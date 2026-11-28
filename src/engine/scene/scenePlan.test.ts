@@ -122,8 +122,18 @@ describe('reading a live secret', () => {
     expect(readersOf(fixture, yardScene(), 'mara')).toEqual([])
   })
 
-  it('notes a live secret with someone to see through it and no read', () => {
-    expect(ledger()).toMatchObject({ plan: { pressures: [{ approach: 'lie' }] }, corrections: ['mara plays mara.two-books live with tobin here to see through it, and no one reads them'] })
+  // Since 2026-11-27 (user; the closing run: a companion read in 1 of 6 deception plays) the game adds the missed read.
+  it('adds the read when a live secret is played with someone to see through it and no one reads', () => {
+    const out = ledger()
+    expect(out).toMatchObject({ plan: { pressures: [{ approach: 'lie' }] }, corrections: ['added a read: mara plays mara.two-books live, and tobin could see through it'] })
+    expect(out.plan.checks).toEqual([expect.objectContaining({ id: 'tobin-reads-mara', who: 'tobin', target: 'mara', stakes: 'whether Tobin notices Mara dodging' })])
+  })
+
+  it('only notes the missed read when the turn already has as many checks as it may', () => {
+    const full = ledger({ player_action: { doing: 'slips past the gate twice', uncertain: true }, checks: [1, 2].map((n) => ({ id: `sneak-${n}`, who: 'player', skill: 'sneak', difficulty: 'tough', stakes: 'past the gate' })) })
+    expect(full.plan.checks).toHaveLength(2)
+    expect(full.corrections).toContain('mara plays mara.two-books live with tobin here to see through it, and no one reads them')
+    expect(full.plan.checks.some((c) => c.target === 'mara')).toBe(false)
   })
 
   it('is satisfied by a read on the holder, and reads an unknown approach as deflect', () => {

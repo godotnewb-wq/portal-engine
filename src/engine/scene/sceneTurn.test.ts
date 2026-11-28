@@ -212,7 +212,7 @@ describe('the place’s details for the scene writer', () => {
     const state = yard()
     const llm = scripted(LEDGER, [SCENE])
     await runTurn(fixture, state, 'Is there a second ledger, Mara?', llm, () => {}, { pipeline: 'scene' })
-    expect(llm.prompts[1]!.user).toMatch(/# The place's details \(use one or two in the narration\)\n- /)
+    expect(llm.prompts[1]!.user).toMatch(/# The place's details \(about one each turn, worked into what happens\)\n- /)
     const texture = { sights: ['a lamp swinging over the scales', 'crates stacked to the rafters'], sounds: ['gulls over the water'], smells: ['tar'] }
     const scene = { ...state.scene!, turns: [{ ...state.scene!.turns[0]!, beats: [{ kind: 'narration' as const, text: 'The lamp over the scales swings once.' }] }] }
     expect(placeDetails(texture, scene)).toEqual(['crates stacked to the rafters', 'gulls over the water', 'tar'])

@@ -29,7 +29,7 @@ import { claimLines, knowledgeLines, speakerTies, voiceCard } from './writer'
 /** How the scene should read (redesign §6.3): a few principles and short examples with made-up people, as engine text must. */
 export const SCENE_STYLE = `How it should read:
 - One scene, one story. Everything the scene has established stays true until a line on screen changes it: where people are and who is with whom; what they hold, ordered or put down; what was asked, offered, agreed or refused, and at what price; names given; what each person knows; how each feels and how they are getting on. "Where the scene stands", "How the scene opened", "Earlier in the scene" and "Last turns" are the story so far: only what they show has happened here, and nobody refers back to anything else. What happened before tonight comes from their cards.
-- Each line, narration included, answers or follows the one before it, or what the player just did; a line that does neither doesn't belong. Each speaker has heard the line before theirs and responds to it, not to the brief. A question gets an answer, or a dodge the reader can see.
+- Each line, narration included, answers or follows the one before it, or what the player just did; a line that does neither doesn't belong. Narration may also set the moment in the place, as part of what someone does or what the player notices. Each speaker has heard the line before theirs and responds to it, not to the brief. A question gets an answer, or a dodge the reader can see.
 - People mean what they said: a later line agrees with their earlier ones, or shows them changing their mind and why.
 - What someone says and does comes from what just happened to them: what was said, who is there, how it lands. What presses on them is an undercurrent: it shows in what they choose, avoid or notice, rarely in what they say outright.
 - People talk like people: complete, plain sentences that someone hearing them for the first time can follow. No sayings, maxims, riddles or figures of speech a stranger couldn't follow. Each line means one plain thing and answers what was just said: no clever twist at the end, no echoing someone's words back for effect. When a short line could be taken several ways (dry, offended, joking), the words or a few words of narration make plain how it's meant.
@@ -41,9 +41,13 @@ export const SCENE_STYLE = `How it should read:
 - The brief is material, not lines. A fact a line uses comes out the way this person would say it here, to these people, never in the brief's words; what people are to each other is background; what a portrait says someone would talk about is small talk for when the moment has room, never a topic to raise. Never write the brief's notes out as prose.
 - The scene is what you see and hear from where you are. Someone out of earshot hears only what is said loudly or to them, and shows only in what you can see them do; someone in the moment who is out of earshot is still shown, from where you are. To bring someone in, someone goes over or calls across; when someone moves, show who goes with them. People mind who can hear them.
 - A voice card sets how someone sounds: their rhythm, their words, what they avoid. It never adds to what they know or say.
-- An action only when it matters: a line of speech needs no gesture to carry it, and small business with a prop is filler. Narration only for what happens, and one or two of the place's own details, never generic ones.
+- An action only when it matters: a line of speech needs no gesture to carry it, and small business with a prop is filler.
+- What happens is set in this place. When someone acts, it happens among the place's own things, from its details below, never in a generic room: about one of them each turn, worked into what happens or what the player notices, not given a line of its own.
 - A check result is what happens. A failure means it does not come off: show the attempt falling short, never a success.
 - Only this world's names: no real places, brands or people from outside it.
+
+Narration in a generic room: NARRATION: Ada pours the tea.
+Set in this place: NARRATION: Ada pours the tea under the ticking pipe, and the steam fogs the ledger.
 
 A line that doesn't follow: Ada: "Sit down." Ben: "The boiler's leaking again."
 One that does: Ada: "Sit down." Ben: "I'll stand. I'm not staying."
@@ -226,7 +230,7 @@ export function buildSceneWriterPrompt(content: Pack, state: GameState, view: Be
 
   const user = [
     `# Where you are\n${location.name}. ${location.description}`,
-    details.length > 0 && `# The place's details (use one or two in the narration)\n${details.map((d) => `- ${d}`).join('\n')}`,
+    details.length > 0 && `# The place's details (about one each turn, worked into what happens)\n${details.map((d) => `- ${d}`).join('\n')}`,
     told.length > 0 ? `# What the player has been told this scene\n${told.map((f) => `- ${f.text}`).join('\n')}` : '# What the player has been told this scene\nNothing yet beyond what they can see.',
     claims.length > 0 && `# Claimed but never confirmed (claims, not facts: anyone may doubt or deny them)\n${claims.join('\n')}`,
     // Material by person, labelled as material: laid out person by person and called "this moment", it was written as

@@ -7,7 +7,7 @@ import { justSaid, type Gathered, type LiveRecord, type PoolFact, type SecretOpt
 import { feltNow, NEW_FACT_WORDS, playerChecks, RawFeelsSchema, validateChecks, validateLeaves, validateWalkOns } from './plan'
 import { sceneFacts } from './facts'
 import { sharedBeyond, sharedWords } from './phrases'
-import { list, MAX_SPEAKERS, oneOrList, PlannedCheckSchema, presentId, QUOTED_WORDS, text, type BeatPlan, type PlannedCheck, type Read } from './planShape'
+import { list, MAX_CHECKS, MAX_SPEAKERS, oneOrList, PlannedCheckSchema, presentId, QUOTED_WORDS, text, type BeatPlan, type PlannedCheck, type Read } from './planShape'
 
 /**
  * The `scene` pipeline's plan (scene system redesign §4 "The director: a game master, not a playwright"; Milestone 5
@@ -287,11 +287,20 @@ export function validateScenePlan(content: Pack, state: GameState, raw: RawScene
 
   // Seeing through someone takes a roll (redesign §5.2; criterion 5). A live secret is always dodged or lied about, never
   // simply told, so when someone here could see through the holder and no one is reading them, the plan missed the read
-  // (Milestone 5 plan, task 2: no companion read in any run before this milestone). Noted, counted, not added: whether
-  // the moment calls for a read stays the director's call.
+  // (Milestone 5 plan, task 2: no companion read in any run before this milestone). Since 2026-11-27 (user) the game adds
+  // the read for the first who could see through them: the closing run had a companion read the liar in 1 of 6 deception
+  // plays, though the director's own moment had her watching the liar's face. Rolled like any read, so a lie is caught
+  // only on a successful roll (criterion 8). Only when there is room under `MAX_CHECKS`.
   for (const p of pressures.filter((x) => x.kind === 'secret')) {
-    const readers = gathered.readers[p.who] ?? []
-    if (readers.length > 0 && !checks.some((c) => c.target === p.who && c.skill === r.people.reading.skill)) fix(`${p.who} plays ${p.ref} live with ${readers.map((x) => x.who).join(' or ')} here to see through it, and no one reads them`)
+    const readers = (gathered.readers[p.who] ?? []).filter((x) => x.who !== 'player')
+    if (readers.length === 0 || checks.some((c) => c.target === p.who && c.skill === r.people.reading.skill)) continue
+    const reader = readers[0]!.who
+    const name = (id: string) => firstName(characterById(content, id)?.name ?? id)
+    const [read] = checks.length < MAX_CHECKS ? validateChecks(content, state, [{ id: `${reader}-reads-${p.who}`, who: reader, skill: r.people.reading.skill, difficulty: '', target: p.who, stakes: `whether ${name(reader)} notices ${name(p.who)} dodging` }], felt, fix) : []
+    if (read) {
+      checks.push(read)
+      fix(`added a read: ${p.who} plays ${p.ref} live, and ${reader} could see through it`)
+    } else fix(`${p.who} plays ${p.ref} live with ${readers.map((x) => x.who).join(' or ')} here to see through it, and no one reads them`)
   }
 
   return {
