@@ -84,7 +84,7 @@ describe('a held feeling in the scene writer’s brief (issue 4)', () => {
     let writer = ''
     for (let i = 0; i <= turns; i++) {
       const llm: TurnLlm = { direct: async () => JSON.stringify(plan(i === turns ? intensity : undefined)), write: async (p, d) => ((writer = p.user), d('Brask: "Fine."'), 'Brask: "Fine."') }
-      state = (await runTurn(content, state, 'How are you?', llm, () => {}, { pipeline: 'scene' })).state
+      state = (await runTurn(content, state, 'How are you?', llm, () => {})).state
     }
     return writer.split('\n').find((l) => l.includes('Feels'))!
   }

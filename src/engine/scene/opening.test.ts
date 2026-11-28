@@ -35,7 +35,7 @@ describe('the scene opening (Milestone 5 task 8)', () => {
     const prompts: Prompt[] = []
     const plan = { player_action: { doing: 'greets her', uncertain: false }, focus: ['mara'], moments: [{ who: 'mara', lands: 'a greeting', wants: 'to finish', pressure: 'idle' }], stakes: 'none' }
     const llm: TurnLlm = { direct: async (p) => (prompts.push(p), JSON.stringify(plan)), write: async (p) => (prompts.push(p), 'Mara: "Evening."') }
-    await runTurn(fixture, opened.state, 'Evening.', llm, () => {}, { pipeline: 'scene' })
+    await runTurn(fixture, opened.state, 'Evening.', llm)
     for (const p of prompts) expect(p.user).toContain('# How the scene opened\nMara is at the tally desk with the ledger open.\nTobin leans on the gate')
   })
 

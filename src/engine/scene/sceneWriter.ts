@@ -97,7 +97,7 @@ export function placeDetails(texture: { sights: string[]; sounds: string[]; smel
  * isn't that good") and a lying shift played when no one was lying (a clean glass wiped). What a sample line says is no
  * more real than its wording: one naming a job's details was taken as said, and someone else repeated them (task 8c
  * bench run, 2026-11-25). Nor is their subject: four machine lines out of five made a mechanic talk machines unasked
- * (play 2026-11-25_1242_a1af). The situation writer's card is unchanged.
+ * (play 2026-11-25_1242_a1af).
  */
 export function sceneVoiceCard(card: string): string {
   return card.replace(/^Sample lines: /m, "How they sound, not what they talk about (never use these lines; nothing in them has been said here, and nobody here has heard it): ").replace(/^When angry: /m, 'How they change, only when they feel it now. Angry: ')
@@ -219,8 +219,7 @@ export function buildSceneWriterPrompt(content: Pack, state: GameState, view: Be
   // given as someone's undercurrent isn't given twice: said twice, it was said word for word.
   const undercurrentTies = new Set(plan.pressures.filter((p) => p.kind === 'tie').map((p) => `- ${nameOf(p.who)} → ${p.ref === 'player' ? 'you' : nameOf(p.ref)}:`))
   const ties = speakerTies(content, state, { ...view, speakers: plan.focus.map((id) => ({ id, intent: '' })) }).filter((l) => ![...undercurrentTies].some((p) => l.startsWith(p)))
-  // A secret the brief doesn't give the writer can't be said by anyone; the line naming it only showed the machinery.
-  const knowledge = knowledgeLines(content, state, view).filter((l) => !l.includes("which this brief doesn't give you"))
+  const knowledge = knowledgeLines(content, state, view)
   const claims = claimLines(content, state)
   const recent = Object.entries(used).map(([id, u]) => `- ${nameOf(id)}: ${[...u.slang.map((t) => `"${t}"`), ...u.gestures.map(wholeWords)].join('; ')}`)
   const stands = whereSceneStands(scene)

@@ -20,7 +20,7 @@ import { list, MAX_CHECKS, MAX_SPEAKERS, oneOrList, PlannedCheckSchema, presentI
 /** How what just happened lands on someone in focus, and what they want right now (Q3: `feels` plus a line in words). */
 export interface Moment {
   who: string
-  /** What they feel now, checked and eased as in the situation plan; left out, their feeling from before carries. */
+  /** What they feel now, checked and eased (`feltNow`); left out, their feeling from before carries. */
   feels?: Feeling
   /** How what just happened lands on them, in plain situational words. */
   lands: string
@@ -46,7 +46,7 @@ export interface LivePressure {
   approach?: Approach
 }
 
-/** How someone handles a live secret (redesign §5.2): engine words the writer reads, as the situation plan's were. */
+/** How someone handles a live secret (redesign §5.2): engine words the writer reads. */
 export const APPROACHES = ['deflect', 'partial truth', 'lie'] as const
 export type Approach = (typeof APPROACHES)[number]
 
@@ -138,16 +138,16 @@ function tieFor(content: Pack, state: GameState, options: TieOption[], written: 
 
 /**
  * Checks the scene plan against the scene and what the game gathered, and fixes what it can; every change is a
- * correction, counted as the situation plan's are.
+ * correction, counted for the bench and the logs.
  * - **Focus:** people present, at most `MAX_SPEAKERS`; when the director gives none, the moments' people.
- * - **Moments:** for people in focus; a feeling checked and eased as in the situation plan; the lines in plain words.
+ * - **Moments:** for people in focus; a feeling checked and eased (`feltNow`); the lines in plain words.
  *   Someone in focus without one is moved out of focus (still present), unless no one has one.
  * - **Aim strength:** a ruleset pressure word, moving at most one step a turn from the gathered strength.
  * - **Pressures:** at most one each, for people in focus, and only from the gathered options: a secret something just
  *   said touched, a tie in play, or an aim stronger than the weakest word (a background aim shapes choices silently
  *   and is never the topic on its own: redesign §5.3).
  * - **Facts:** only from the character's gathered pool.
- * - **Checks, walk-ons, departures:** as the situation plan checks them.
+ * - **Checks, walk-ons, departures:** `validateChecks`, `playerChecks`, `validateWalkOns`, `validateLeaves`.
  */
 export function validateScenePlan(content: Pack, state: GameState, raw: RawScenePlan, gathered: Gathered, input = ''): { plan: ScenePlan; corrections: string[] } {
   const scene = state.scene!
@@ -327,7 +327,7 @@ export function validateScenePlan(content: Pack, state: GameState, raw: RawScene
 export const liveRecords = (plan: Pick<ScenePlan, 'pressures'>): LiveRecord[] => plan.pressures.map((p) => ({ who: p.who, kind: p.kind, ref: p.ref }))
 
 /**
- * The scene plan seen as a situation plan (Milestone 5 plan, task 3), so everything after the writer reads it as before:
+ * The scene plan in the shape the rest of the turn reads (`BeatPlan`; Milestone 5 plan, task 3), so everything after the writer reads it as before:
  * applying the turn (feelings, aim strengths, kept secrets, reads, departures), settling the checks (tells, reads), the
  * bookkeeper, the trace and the metrics. The people in focus are its speakers: what they want is their intent, a live
  * secret is what they keep. No moves, no exchange, no reactions and no texture: the writer writes the scene. The plan
@@ -363,8 +363,7 @@ export function sceneView(plan: ScenePlan): BeatPlan {
 }
 
 /**
- * The plan when the director's reply can't be read: the game's own, at no extra call, as the situation pipeline's
- * `fallbackPlan`. Whoever spoke last turn, else everyone present up to the cap, is in focus, wanting to answer what
+ * The plan when the director's reply can't be read: the game's own, at no extra call. Whoever spoke last turn, else everyone present up to the cap, is in focus, wanting to answer what
  * was asked; nothing is live and nothing is drawn on.
  */
 export function sceneFallback(state: GameState, gathered: Gathered): ScenePlan {

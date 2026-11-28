@@ -230,13 +230,9 @@ export function applyTurn(content: Pack, state: GameState, written: TurnWritten)
   const dropped = turns.length > RECENT_TURNS ? turns[turns.length - RECENT_TURNS - 1] : undefined
   const summary = dropped ? keepEnds(`${scene.summary}\n\n${turnText(content, state.player.name, dropped)}`.trim(), SUMMARY_CHARS) : scene.summary
 
-  // Facts said on screen join the scene's common ground: a fact is introduced the first time, and anyone present can
-  // repeat it after. Only moves whose speaker actually had a line count, in case the writer or salvage dropped one.
-  // Known facts stay plan-based (milestone 4c, until milestone 5); secrets and new details come from the records.
-  const voiced = new Set(written.beats.flatMap((b) => (b.kind === 'dialogue' ? [b.speaker] : [])))
-  const said = (written.plan.moves ?? []).filter((m) => voiced.has(m.who))
-  const isSecret = (id: string) => content.characters.some((c) => c.secrets.some((x) => `${c.id}.${x.id}` === id))
-  const told = [...new Set([...scene.told, ...said.flatMap((m) => m.says.flatMap((s) => (s.id && !isSecret(s.id) ? [s.id] : [])))])]
+  // What the player has heard comes from the turn's records (`applyRecords`): the facts a line stated, the secrets that
+  // came out and the new details. The situation plan's moves added the facts they drew on here, until Milestone 5 task 9.
+  const told = scene.told
 
   // How hard each speaker's aim pressed this turn, so the next can move it only a step; and which secrets' tells have shown.
   const pressures = { ...scene.pressures }

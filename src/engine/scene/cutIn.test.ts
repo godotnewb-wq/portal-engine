@@ -48,7 +48,7 @@ function scripted(): TurnLlm {
 
 async function played() {
   const before = yard()
-  const out = await runTurn(fixture, before, 'Is there a second ledger, Mara?', scripted(), () => {}, { pipeline: 'scene', forceNatural: 18 })
+  const out = await runTurn(fixture, before, 'Is there a second ledger, Mara?', scripted(), () => {}, { forceNatural: 18 })
   return { before, out }
 }
 

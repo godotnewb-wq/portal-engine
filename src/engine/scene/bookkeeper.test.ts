@@ -2,7 +2,7 @@ import { describe, expect, it } from 'vitest'
 import { MemorySchema, type Beat, type GameState } from '@engine/state'
 import { fixture, yardScene } from '@tests/fixture'
 import { bookkeep, buildBookkeeperPrompt, checkBookkeeping, parseBookkeeping, planBookkeeping, secretCandidates, type WrittenBookkeeping, type WrittenSecret } from './bookkeeper'
-import type { BeatPlan, Move, PlannedCheck } from './planShape'
+import type { BeatPlan, PlannedCheck } from './planShape'
 
 // The bookkeeper (milestone 4c task 1; milestone-4 plan Part 4c, decisions J–L): the model judges how a secret came up,
 // the game decides who could say it and whether anyone learns it.
@@ -217,21 +217,9 @@ describe('the other records', () => {
 })
 
 describe('when the call fails (decision L, change 1)', () => {
-  const moving = (who: string, move: string, id = TOBIN): Move => ({ who, answers: 'player', move, says: [{ id, text: tobinText, unheard: true }] })
-
-  it('keeps only a holder’s voiced reveal or concede, not kept, and marks the turn unaudited', () => {
-    const records = (m: Move, beats: Beat[], over: Partial<BeatPlan> = {}) => planBookkeeping(fixture, yardScene(), turn(beats, { plan: plan({ moves: [m], ...over }) }))
-    const line = [say('tobin', 'All right, I let someone in after closing.')]
-    expect(records(moving('tobin', 'concede'), line)).toMatchObject({ source: 'plan', unaudited: true, out: [{ secret: TOBIN, by: 'tobin', at: 1, to: ['mara'] }] })
-    expect(records(moving('tobin', 'reveal'), []).out).toEqual([])
-    expect(records(moving('tobin', 'answer'), line).out).toEqual([])
-    expect(records(moving('tobin', 'concede'), line, { speakers: [{ id: 'tobin', intent: '', kept: [TOBIN] }] }).out).toEqual([])
-    expect(records(moving('mara', 'reveal'), [say('mara', 'He let someone in.')]).out).toEqual([])
-  })
-
-  it('takes the plan’s new details, as before', () => {
-    const m: Move = { who: 'tobin', answers: 'player', move: 'answer', says: [{ text: 'three pennies', unheard: true }] }
-    expect(planBookkeeping(fixture, yardScene(), turn([say('tobin', 'Three.')], { plan: plan({ moves: [m] }) })).new).toEqual([{ text: 'three pennies', by: 'tobin' }])
+  it('takes no secret from the plan, and marks the turn unaudited', () => {
+    const records = planBookkeeping(fixture, yardScene(), turn([say('tobin', 'All right, I let someone in after closing.')], { plan: plan({ speakers: [{ id: 'tobin', intent: '' }] }) }))
+    expect(records).toMatchObject({ source: 'plan', unaudited: true, out: [], leaks: [], new: [] })
   })
 
   it('falls back on a failed or unreadable call, and records the call either way', async () => {

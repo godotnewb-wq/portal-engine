@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest'
 import { GameStateSchema, type GameState } from '@engine/state'
-import { buildDirectorPrompt } from '@engine/scene'
+import { buildSceneDirectorPrompt } from '@engine/scene'
 import { selectMemories } from '@engine/memory'
 import { applySummaries, buildMemoryPrompt, buildRelationshipPrompt, parseSummary, plainSummary, transcript, witnesses } from '@engine/relationships'
 import { barScene, content } from './support'
@@ -138,7 +138,7 @@ describe('memories in later scenes', () => {
     state.scene!.told.push('oria-senn.client-is-grid-corporation')
     const { state: after } = applySummaries(content, state, [{ id: 'oria-senn', summary: { ...plainSummary(content, state, 'oria-senn'), memories: [{ text: 'Oria was caught lying.', level: 'fleeting', why: '' }] } }])
     const again = { ...after, scene: barScene(3).scene }
-    const { system } = buildDirectorPrompt(content, again, 'Hello again.')
+    const { system } = buildSceneDirectorPrompt(content, again, 'Hello again.')
     // The player found out her secret: a game-forced Core memory (memory §4).
     expect(system).toMatch(/Remembers: \(core\) Oria was caught lying\./)
     expect(system).toMatch(/The player already knows: The 'private client' is the Aether Grid Corporation/)

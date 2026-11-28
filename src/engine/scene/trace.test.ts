@@ -3,24 +3,22 @@ import { TracedError, type Prompt } from '@engine/core'
 import { MemorySchema } from '@engine/state'
 import { fixture, yardScene } from '@tests/fixture'
 import { runTurn, type TurnLlm } from './runTurn'
-import { planItems } from './trace'
-import type { BeatPlan } from './planShape'
-import { BEATS } from './style'
 
 const PLAN = JSON.stringify({
-  speakers: [
-    { id: 'tobin', goal: 'Avoid the question.', mood: 'uneasy', keeps: ['tobin.after-closing'], touched: 'after closing', approach: 'deflect' },
-    { id: 'mara', goal: 'Catch him out.', feels: { shade: 'livid', intensity: 4, reason: 'he is hiding something' } }
+  player_action: { doing: 'asks Tobin who came by after closing', uncertain: false },
+  checks: [{ id: 'see', who: 'mara', skill: 'notice', target: 'tobin', stakes: 'Mara notices Tobin humming', edge: 'advantage' }],
+  focus: ['tobin', 'mara'],
+  moments: [
+    { who: 'tobin', lands: 'the question he dreads', wants: 'to avoid the question' },
+    { who: 'mara', feels: { shade: 'livid', intensity: 4, reason: 'he is hiding something' }, lands: 'a dodge she has heard before', wants: 'to catch him out' }
   ],
-  moves: [
-    { who: 'tobin', answers: 'player', move: 'dodge' },
-    { who: 'mara', answers: 1, move: 'push back', needs: 'see' }
-  ],
-  reactions: [],
   walk_ons: [{ id: 'clerk', line: 'stamps a ledger, loudly' }],
-  checks: [{ id: 'see', who: 'mara', skill: 'notice', difficulty: 'tough', stakes: 'notices Tobin humming', edge: 'advantage' }],
-  texture: ['wet cobbles']
+  stakes: 'whether Tobin says who came by'
 })
+
+/** A scene plan with these people in focus, each wanting what is given; `over` adds or replaces fields. */
+const focusPlan = (wants: Record<string, string>, over: object = {}) =>
+  JSON.stringify({ player_action: { doing: 'speaks', uncertain: false }, focus: Object.keys(wants), moments: Object.entries(wants).map(([who, w]) => ({ who, lands: 'what was said', wants: w })), ...over })
 
 const CLEAN = `NARRATION: The clerk stamps a ledger, loudly.
 
@@ -77,22 +75,22 @@ describe('the turn trace (milestone 2, A1)', () => {
     const { trace } = await runTurn(fixture, yardScene(), 'Tobin?', scripted(PLAN, CLEAN), () => {}, { forceNatural: 11 })
     expect(trace.beats.map((b) => [b.index, b.source, b.line, b.plan])).toEqual([
       [1, 'draft', 1, ['walk-on:clerk']],
-      [2, 'draft', 3, ['speaker:tobin', 'line:1']],
-      [3, 'draft', 4, ['speaker:mara', 'line:2', 'check:see']]
+      [2, 'draft', 3, ['speaker:tobin']],
+      [3, 'draft', 4, ['speaker:mara']]
     ])
   })
 
   it('records the findings, the rewrite and what salvage dropped and cut', async () => {
-    const unplanned = 'Tobin: "Usual hour."\nMara: "Humming."\nClerk: "Next!"'
-    // Still wrong after the rewrite: a line by no one in the scene (beat 2), then enough narration to go one beat over the budget once it is dropped.
-    const stillWrong = ['Tobin: "Usual hour."', 'You say: "Fine."', 'Mara: "Humming."', ...Array.from({ length: BEATS.max - 1 }, (_, i) => `NARRATION: Rain ${i + 1}.`)].join('\n')
-    const { trace, beats } = await runTurn(fixture, yardScene(), 'Tobin?', scripted(JSON.stringify({ speakers: [{ id: 'tobin', goal: 'x' }, { id: 'mara', goal: 'y' }], moves: [{ who: 'tobin', answers: 'player', move: 'answer' }, { who: 'mara', answers: 1, move: 'ask' }] }), unplanned, stillWrong), () => {}, { now: clock() })
-    expect(trace.findings).toEqual([expect.objectContaining({ kind: 'unplanned-speaker', beat: 3, text: 'Next!' })])
-    expect(trace.rewrite).toMatchObject({ callId: expect.stringMatching(/:rewrite$/), salvage: { dropped: [2], cut: 1 } })
+    const unplanned = 'Tobin: "Usual hour."\nMara: "Humming."\nGhost: "Next!"'
+    // Still wrong after the rewrite: a line by no one in the scene (beat 2).
+    const stillWrong = ['Tobin: "Usual hour."', 'You say: "Fine."', 'Mara: "Humming."'].join('\n')
+    const { trace, beats } = await runTurn(fixture, yardScene(), 'Tobin?', scripted(focusPlan({ tobin: 'x', mara: 'y' }), unplanned, stillWrong), () => {}, { now: clock() })
+    expect(trace.findings).toEqual([expect.objectContaining({ kind: 'unknown-speaker', beat: 3, text: 'Ghost' })])
+    expect(trace.rewrite).toMatchObject({ callId: expect.stringMatching(/:rewrite$/), salvage: { dropped: [2], cut: 0 } })
     expect(trace.rewrite!.remaining.map((p) => p.kind)).toContain('unknown-speaker')
-    expect(beats).toHaveLength(BEATS.max)
+    expect(beats).toHaveLength(2)
     expect(trace.beats.every((b) => b.source === 'rewrite' && b.salvaged)).toBe(true)
-    expect(trace.beats[1]).toMatchObject({ index: 2, line: 3, plan: ['speaker:mara', 'line:2'] })
+    expect(trace.beats[1]).toMatchObject({ index: 2, line: 3, plan: ['speaker:mara'] })
     expect(trace.calls.map((c) => c.role)).toEqual(['director', 'writer', 'rewrite'])
   })
 
@@ -104,15 +102,6 @@ describe('the turn trace (milestone 2, A1)', () => {
     expect(trace.findings[0]!.fix).toMatch(/^Beat 4 puts spoken words in narration \("Gate's been warm all week, if anyone asked me\."\)\./)
     expect(beats.at(-1)).toEqual({ kind: 'narration', text: "Pell doesn't look up." })
     expect(trace.beats.at(-1)!.salvaged).toBe(true)
-  })
-
-  // Session 2026-11-07_0039_e46a: one planned line written as two beats was linked to the speaker's next line.
-  it('links a line written in parts, with only narration between, to one planned line', () => {
-    const plan = { speakers: [{ id: 'tobin' }, { id: 'mara' }], walk_ons: [], reactions: [], exchange: [{ who: 'tobin', answers: 'player', point: 'a' }, { who: 'mara', answers: 1, point: 'b' }, { who: 'tobin', answers: 2, point: 'c' }] } as unknown as BeatPlan
-    const said = (who: string) => ({ kind: 'dialogue' as const, speaker: who, text: '' })
-    const rain = { kind: 'narration' as const, text: 'Rain.' }
-    const beats = [said('tobin'), rain, said('tobin'), said('mara'), said('tobin'), said('tobin')]
-    expect(beats.map((b, i) => planItems(fixture, plan, b, beats.slice(0, i)).find((p) => p.startsWith('line:')))).toEqual(['line:1', undefined, 'line:1', 'line:2', 'line:3', 'line:3'])
   })
 
   it('says when the director reply was unreadable or needed a retry without JSON mode', async () => {
@@ -135,10 +124,10 @@ describe('the turn trace (milestone 2, A1)', () => {
 describe('the writer’s tags', () => {
   const ASK = 'Whose seal was it?'
   const plan = (over: object = {}) =>
-    JSON.stringify({ speakers: [{ id: 'mara', goal: 'narrow it down' }], moves: [{ who: 'mara', answers: 'player', move: 'answer' }], reactions: [{ id: 'tobin', beat: 'looks at the ground' }], ...over })
+    focusPlan({ mara: 'to narrow it down' }, over)
   const TAGS = '[Tobin: MOOD rattled]\n[Tobin: COMFORT 1 he said too much]\n[Tobin: EXPRESSION wide-eyed]\n[Mara: EXPRESSION thoughtful]'
-  // Tobin speaks without being planned, in the draft and again in the rewrite, so salvage cuts his line.
-  const cutTobin = `Mara: "Only clerks carry seals."\nNARRATION: Rain on the crates.\nTobin: "Seven, counting Pell."\n${TAGS}`
+  // Tobin is only in a line that acts for the player, in the draft and again in the rewrite, so salvage cuts it.
+  const cutTobin = `Mara: "Only clerks carry seals."\nNARRATION: Rain on the crates.\nNARRATION: You nod at Tobin, and he nods back.\n${TAGS}`
 
   it('drops the comfort and expression of someone salvage cut out of the turn, and says why; a MOOD tag is no longer read', async () => {
     const before = yardScene()
@@ -155,7 +144,7 @@ describe('the writer’s tags', () => {
   })
 
   it('keeps the tags of someone still in the kept prose, and of anyone on a turn nothing was cut from', async () => {
-    const reacted = `Mara: "Only clerks carry seals."\nNARRATION: Tobin looks at the ground.\nTobin: "Seven, counting Pell."\n${TAGS}`
+    const reacted = `Mara: "Only clerks carry seals."\nNARRATION: Tobin looks at the ground.\nNARRATION: You nod at Tobin, and he nods back.\n${TAGS}`
     const salvaged = await runTurn(fixture, yardScene(), ASK, scripted(plan(), reacted, reacted))
     expect(salvaged.state.scene!.expressions['tobin']).toBe('wide-eyed')
     expect(salvaged.trace.tags.dropped).toEqual(['[Tobin: MOOD rattled]'])
@@ -183,12 +172,7 @@ describe('the writer’s tags', () => {
 // Milestone 3.6, task 6a: the writer is told who leaves, and the game narrates a departure the kept prose doesn't show.
 describe('planned departures', () => {
   const ASK = 'Tobin, you should go.'
-  const LEAVE = JSON.stringify({
-    speakers: [{ id: 'tobin', goal: 'get out of sight', mood: 'grateful' }],
-    moves: [{ who: 'tobin', answers: 'player', move: 'agree' }],
-    reactions: [{ id: 'mara', beat: 'watches him go' }],
-    leaves: ['tobin']
-  })
+  const LEAVE = focusPlan({ tobin: 'to get out of sight', mara: 'to see him go' }, { leaves: ['tobin'] })
   const recorded = (...writes: string[]) => {
     const prompts: Prompt[] = []
     const llm = scripted(LEAVE, ...writes)

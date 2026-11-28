@@ -7,7 +7,7 @@ import type { PackListing } from '@platform/packs'
 import { mockLlm } from '../bench/mock'
 import type { GameState } from '@engine/state'
 import type { RendererApi, SceneEvent } from '@app/ipc'
-import { applyTurn, bookkeep, cutTurn, DEFAULT_PIPELINE, runTurn, type Pipeline, type TurnLlm, type TurnWritten } from '@engine/scene'
+import { applyTurn, bookkeep, cutTurn, runTurn, type TurnLlm, type TurnWritten } from '@engine/scene'
 import type { CallTrace } from '@engine/core'
 import { endScene, judgeScene } from '@engine/relationships'
 import { currentFlags, type FlagRecord } from '@engine/review'
@@ -59,12 +59,15 @@ const listings: PackListing[] = found.map(({ key, built, cover }) => {
 let content: Pack
 
 const PLAN = JSON.stringify({
-  speakers: [
-    { id: 'oria', intent: 'Deflect; claim a private collector.', mood: 'composed, slightly too polished', hiding: 'client is the consortium', approach: 'lie' },
-    { id: 'vex', intent: 'Call out the lie if she catches it.', mood: 'wary', depends_on_check: 'vex_empathy' }
+  player_action: { doing: 'asks Oria who the client is', uncertain: false },
+  checks: [{ id: 'vex_empathy', who: 'vex', skill: 'empathy', target: 'oria', stakes: 'Vex notices Oria is lying' }],
+  focus: ['oria', 'vex'],
+  moments: [
+    { who: 'oria', lands: 'the one question she came to dodge', wants: 'to claim a private collector' },
+    { who: 'vex', lands: 'an answer too smooth', wants: 'to call out the lie if she catches it' }
   ],
-  reactions: [{ id: 'brask', beat: 'fidgets with his glass, ears flat' }],
-  checks: [{ id: 'vex_empathy', who: 'vex', skill: 'empathy', difficulty: 'moderate', stakes: 'notices Oria is lying' }]
+  pressures: [{ who: 'oria', kind: 'secret', secret: 'oria-senn.client-is-grid-corporation', touched: 'client', approach: 'lie' }],
+  stakes: 'whether the crew takes the job on her word'
 })
 
 const WRITTEN = `NARRATION: Water ticks from the cooled pipe overhead onto the table edge, inches from your hand. Oria doesn't move her glass out of its way.
@@ -98,7 +101,6 @@ const scripted: TurnLlm = {
 // Logs live in memory for the preview: one session, its turns' details and its flags.
 const SESSION = 'preview'
 let logging = true
-let pipeline: Pipeline = DEFAULT_PIPELINE
 let loreBudgets: LoreBudgetOverrides = {}
 const logged = new Map<string, TurnDetails>()
 // Every call made, whole, so a Calls tab can open its prompt and reply (milestone 4d).
@@ -170,7 +172,7 @@ const api: RendererApi = {
     pending = null
     const trimmed = held && cut && cut.turnId === held.turnId && given.scene?.turns.at(-1)?.id === held.turnId ? cutTurn(content, held.written, cut.after) : undefined
     const state = trimmed?.cut ? applyTurn(content, held!.before, trimmed) : given
-    const outcome = await runTurn(content, state, input, llm, emit, { loreBudgets, pipeline, ...(logging && { log: SESSION }) })
+    const outcome = await runTurn(content, state, input, llm, emit, { loreBudgets, ...(logging && { log: SESSION }) })
     pending = { turnId: outcome.written.id, before: state, written: outcome.written }
     const { calls, ...trace } = outcome.trace
     for (const c of calls) made.set(c.id, c)
@@ -235,8 +237,6 @@ const api: RendererApi = {
   endLog: async () => {},
   getLogging: async () => logging,
   setLogging: async (on) => (logging = on),
-  getPipeline: async () => pipeline,
-  setPipeline: async (next) => (pipeline = next),
   openLogsFolder: async () => '(preview: logs are in memory)',
   flag: async (input) => {
     const record: FlagRecord = { session: SESSION, ...input, at: new Date().toISOString() }

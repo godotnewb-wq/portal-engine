@@ -119,10 +119,15 @@ describe('runBench (acceptance 9: the bench runs its scenarios)', () => {
 describe('runScenario', () => {
   const caught = scenarios.find((s) => s.id === 'deception-caught')!
   const plan = JSON.stringify({
-    speakers: [{ id: 'oria', intent: 'Lie.', mood: 'composed', hiding: 'the consortium', approach: 'lie' }, { id: 'vex', intent: 'Catch it.', mood: 'wary', depends_on_check: 'e' }],
-    checks: [{ id: 'e', who: 'vex', skill: 'empathy', difficulty: 'moderate', stakes: 'notices the lie' }]
+    player_action: { doing: 'asks Oria who the client is', uncertain: false },
+    checks: [{ id: 'e', who: 'vex', skill: 'empathy', target: 'oria-senn', stakes: 'Vex notices the lie' }],
+    focus: ['oria-senn', 'vex'],
+    moments: [{ who: 'oria-senn', lands: 'the question she came to dodge', wants: 'to keep the client hidden', pressure: 'keen' }],
+    pressures: [{ who: 'oria-senn', kind: 'secret', secret: 'oria-senn.client-is-grid-corporation', approach: 'lie' }],
+    draws_on: [],
+    stakes: 'whether the crew takes the job on her word'
   })
-  /** A director that always plans the worked example; a writer whose first draft gives Brask an unplanned line. */
+  /** A director that always plans the worked example; a writer whose first draft gives a line to someone who isn't there. */
   const scripted = (): BenchLlm => {
     let writes = 0
     return {
@@ -132,7 +137,7 @@ describe('runScenario', () => {
           // The scene's opening (Milestone 5 task 8) is written first; it isn't one of the turn's drafts.
           if (p.user.trim().endsWith('Write the opening.')) return 'NARRATION: Oria sits alone in her booth.'
           writes++
-          const reply = `Oria: "A collector, darling."\nVex: "Liar."${writes === 1 ? '\nBrask: "Can we go?"' : ''}`
+          const reply = `Oria: "A collector, darling."\nVex: "Liar."${writes === 1 ? '\nGhost: "Can we go?"' : ''}`
           onDelta(reply)
           return reply
         }
@@ -147,14 +152,14 @@ describe('runScenario', () => {
     expect(run.opening?.beats).toEqual([{ kind: 'narration', text: 'Oria sits alone in her booth.' }])
     expect(calls.map((c) => c.role)).toEqual(['opening', 'director', 'writer', 'rewrite'])
     expect(calls[1]!.prompt.user).toMatch(/who's the client/)
-    expect(calls[2]!.reply).toMatch(/Brask: "Can we go\?"/)
+    expect(calls[2]!.reply).toMatch(/Ghost: "Can we go\?"/)
     expect(calls[2]!.firstTextMs).toBeDefined()
-    expect(run.turns[0]!.findings.map((p) => p.fix)).toEqual(['Beat 3: Brask was not planned to speak. Show them only through a reaction in narration.'])
+    expect(run.turns[0]!.findings.map((p) => p.fix)).toEqual(['Beat 3 is spoken by "Ghost", who is not in the scene. Use narration instead.'])
   })
 
   it('forces the scenario’s rolls', async () => {
     const run = await runScenario(content, { ...caught, turns: [caught.turns[0]!], summaries: false }, scripted())
-    expect(run.turns[0]!.checks.map((c) => c.line)).toEqual(['Vex — Empathy 22 vs 15: strong success'])
+    expect(run.turns[0]!.checks.map((c) => c.line)).toEqual(['Vex — Empathy 22 vs 20: success'])
     const bench = await runBench(content, [{ ...caught, turns: [caught.turns[0]!], summaries: false }], scripted(), 'test', { all: 'scripted' })
     expect(renderReport(content, bench)).not.toContain('Expected check not exercised')
     const missed = await runScenario(content, { ...caught, forceNatural: 3, turns: [caught.turns[0]!], summaries: false }, scripted())
@@ -296,7 +301,7 @@ describe('the bookkeeper in the report (milestone 4c task 4)', () => {
   })
 })
 
-// Milestone 5 plan, task 0b: runs say which pipeline made them, comparisons leave out plays that stopped, and
+// Milestone 5 plan, task 0b: runs say which pipeline made them (only `scene` since task 9), comparisons leave out plays that stopped, and
 // --fill re-plays a run's stopped plays into it on the inputs it recorded.
 describe('pipelines, stopped plays and --fill', () => {
   const two = byId('deception-caught', 'deception-uncaught')
@@ -309,18 +314,17 @@ describe('pipelines, stopped plays and --fill', () => {
 
   it('records the pipeline on the run, its report and every turn', async () => {
     const bench = await runBench(content, two, mockLlm(), 'A', { all: 'mock' })
-    expect(bench.options.pipeline).toBe('situation')
-    expect(bench.scenarios.flatMap((r) => r.turns).every((t) => t.director.pipeline === 'situation')).toBe(true)
-    expect(renderReport(content, bench)).toMatch(/prompts `\w+`, pipeline `situation`/)
+    expect(bench.options.pipeline).toBe('scene')
+    expect(bench.scenarios.flatMap((r) => r.turns).every((t) => t.director.pipeline === 'scene')).toBe(true)
+    expect(renderReport(content, bench)).toMatch(/prompts `\w+`, pipeline `scene`/)
   })
 
-  it('compares runs on different pipelines, saying so, and counts a run from before the choice as situation', async () => {
+  it('compares a run with one from before task 9, saying so, and counts a run from before the choice as situation', async () => {
     const a = await runBench(content, two, mockLlm(), 'A', { all: 'mock' })
     const b = await runBench(content, two, mockLlm(), 'B', { all: 'mock' })
+    expect(comparability(a, b).differences).toEqual([])
     const { pipeline: _gone, ...older } = a.options
-    expect(comparability({ ...a, options: older }, b).differences).toEqual([])
-    const other = { ...b, options: { ...b.options, pipeline: 'scene' as never } }
-    const c = comparability(a, other)
+    const c = comparability({ ...a, options: older }, b)
     expect(c.differences).toContain('pipeline: A `situation`, B `scene`')
     expect(c.matched).toHaveLength(2)
   })

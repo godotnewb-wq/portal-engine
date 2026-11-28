@@ -24,7 +24,7 @@ describe('the scene writer’s Also here (2026-11-24 writer replays)', () => {
       write: async (p) => (prompts.push(p), 'Dunmar: "It\'s a roof."\nVex: "Mostly."')
     }
     const state = startScene(content, createInitialState(content, 3), 'sump-lantern', ['vex', 'brask', 'oria-senn', 'dunmar'])
-    await runTurn(content, state, '"Nice place."', llm, () => {}, { pipeline: 'scene' })
+    await runTurn(content, state, '"Nice place."', llm, () => {})
     const writer = prompts[1]!.user
     const around = writer.split('# Also here')[1]!.split('\n\n')[0]!
     const brask = around.split('\n').find((l) => l.startsWith('- Brask.'))!

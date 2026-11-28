@@ -1,7 +1,7 @@
 import { describe, expect, it } from 'vitest'
 import type { Pack } from '@engine/pack'
 import type { GameState } from '@engine/state'
-import { buildDirectorPrompt, resolvePlan, type BeatPlan } from '@engine/scene'
+import { buildSceneDirectorPrompt, resolvePlan, type BeatPlan } from '@engine/scene'
 import { barScene, content } from './support'
 
 /** The pack with Vex's, Brask's and Oria's Empathy set (the cast rewrite, task 6, raises the party to rank 3). */
@@ -68,8 +68,8 @@ describe('assists', () => {
 
   it('tells the director in words who would back the player up', () => {
     const state = barScene()
-    expect(buildDirectorPrompt(content, state, 'Hello.').user).toMatch(/# Help with the player's checks\nVex would back the player up\. Brask would back the player up\./)
+    expect(buildSceneDirectorPrompt(content, state, 'Hello.').user).toMatch(/# Help with the player's checks\nVex would back the player up\. Brask would back the player up\./)
     state.meters['brask'] = { approval: -20, trust: 15, interest: 0 }
-    expect(buildDirectorPrompt(content, state, 'Hello.').user).toMatch(/Brask won't lift a finger\./)
+    expect(buildSceneDirectorPrompt(content, state, 'Hello.').user).toMatch(/Brask won't lift a finger\./)
   })
 })

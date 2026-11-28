@@ -5,7 +5,7 @@ import { TracedError, type CallTrace, type LlmReply, type Prompt } from '@engine
 import { bookkeepWithin } from '@platform/roles'
 import { consolidate, endScene, judgeScene, nextDay, type ConsolidationTrace, type RelationshipTrace, type SceneEndTrace, type Summarize } from '@engine/relationships'
 import { answerTie, GameStateSchema, type GameState } from '@engine/state'
-import { applyRecords, applyTurn, cutTrace, cutTurn, DEFAULT_PIPELINE, establishScene, promptSources, runTurn, type BookkeeperTrace, type OpeningTrace, type Pipeline, type TurnLlm, type TurnTrace } from '@engine/scene'
+import { applyRecords, applyTurn, cutTrace, cutTurn, establishScene, PIPELINE, promptSources, runTurn, type BookkeeperTrace, type OpeningTrace, type Pipeline, type TurnLlm, type TurnTrace } from '@engine/scene'
 import { callTrace, LogSession, promptVersion, readSession, type SessionRecord } from '@platform/logs'
 import type { FlagRecord, ScoreRecord } from '@engine/review'
 import { loreBudgets, type LoreBudgetOverrides, type LoreBudgets } from '@engine/rules'
@@ -96,7 +96,7 @@ export interface BenchRun {
   startedAt: string
   /** Which models played each role, for reading results later. */
   models: Record<string, string>
-  /** `pipeline`: which pipeline made the turns (Milestone 5); absent in runs from before the choice, which are all `situation` since Milestone 3.6. */
+  /** `pipeline`: which pipeline made the turns (Milestone 5): `scene` since task 9; absent in runs from before the choice, which are all `situation` since Milestone 3.6. */
   options: { repeat: number; summaries: boolean; score?: boolean; pipeline?: Pipeline }
   /** The lore budgets every turn ran with, and which came from the config; absent in runs from before they could be set. */
   loreBudgets?: LoreBudgets
@@ -130,8 +130,6 @@ export interface BenchOptions {
   source?: RunInputs['source']
   /** Each role's model settings without keys (`roleSettings`), for the run's inputs. */
   roles?: RunInputs['roles']
-  /** Which pipeline makes the turns (`--pipeline`); `situation` when unset. */
-  pipeline?: Pipeline
 }
 
 /** The seed of a repeat: the scenario's own for the first, then the next ones, so repeats roll differently. */
@@ -152,7 +150,7 @@ const reload = (state: GameState): GameState => GameStateSchema.parse(JSON.parse
  * scenes goes on as play would (milestone 4b): a save and reload, each Next day's upkeep and consolidation, then the
  * next scene opens on what the last one left.
  */
-export async function runScenario(content: Pack, scenario: Scenario, llm: BenchLlm, repeat = 1, session?: LogSession, loreBudgets?: LoreBudgetOverrides, pipeline?: Pipeline): Promise<ScenarioRun> {
+export async function runScenario(content: Pack, scenario: Scenario, llm: BenchLlm, repeat = 1, session?: LogSession, loreBudgets?: LoreBudgetOverrides): Promise<ScenarioRun> {
   const seed = repeatSeed(scenario, repeat)
   const run: ScenarioRun = {
     id: scenario.id,
@@ -172,7 +170,7 @@ export async function runScenario(content: Pack, scenario: Scenario, llm: BenchL
   const played = scenarioContent(content, scenario)
   const scenes = scenesOf(scenario)
   if (scenes.length > 1) run.scenes = []
-  const options = { ...(scenario.forceNatural !== undefined && { forceNatural: scenario.forceNatural }), ...(loreBudgets && { loreBudgets }), ...(pipeline && { pipeline }) }
+  const options = { ...(scenario.forceNatural !== undefined && { forceNatural: scenario.forceNatural }), ...(loreBudgets && { loreBudgets }) }
   let state: GameState | undefined
   let where: 'turn' | 'scene-end' = 'turn'
   let sceneId = scenario.id
@@ -286,19 +284,19 @@ async function playOne(content: Pack, bench: BenchRun, scenario: Scenario, llm: 
         sessionId
       )
     : undefined
-  const run = await runScenario(content, scenario, llm, n, session, options.loreBudgets, bench.options.pipeline)
+  const run = await runScenario(content, scenario, llm, n, session, options.loreBudgets)
   session?.close()
   return run
 }
 
 export async function runBench(content: Pack, scenarios: Scenario[], llm: BenchLlm, label: string, models: Record<string, string>, options: BenchOptions = {}): Promise<BenchRun> {
   const repeat = Math.max(1, options.repeat ?? 1)
-  const pipeline = options.pipeline ?? DEFAULT_PIPELINE
+  const pipeline = PIPELINE
   const bench: BenchRun = {
     label,
     pack: content.manifest.id,
     packVersion: content.manifest.version,
-    prompts: promptVersion(promptSources(content, pipeline)),
+    prompts: promptVersion(promptSources(content)),
     engine: options.engine ?? '',
     startedAt: new Date().toISOString(),
     models,

@@ -17,14 +17,21 @@ let situation: SessionLog
 beforeAll(async () => {
   const out = mkdtempSync(join(tmpdir(), 'rewrite-'))
   const scenario = scenarios.find((s) => s.id === 'deception-caught')!
-  writeRun(out, await runBench(content, [scenario], mockLlm(), 'scene', { all: 'mock' }, { out, pipeline: 'scene' }))
+  writeRun(out, await runBench(content, [scenario], mockLlm(), 'scene', { all: 'mock' }, { out }))
   const dir = join(out, 'deception-caught-1')
   const log = LogSession.resume(dir)
   log.flag({ session: log.id, turnSession: log.id, turnId: 'deception-caught-2', beat: 1, text: 'x', flag: { rating: 'bad', reasons: [], note: 'stock opener' }, at: '2026-11-24T20:00:00Z' })
   played = readSession(dir)
-  const old = mkdtempSync(join(tmpdir(), 'rewrite-situation-'))
-  writeRun(old, await runBench(content, [scenario], mockLlm(), 'situation', { all: 'mock' }, { out: old }))
-  situation = readSession(join(old, 'deception-caught-1'))
+  // A session from before task 9, made by the situation pipeline: its turns have no scene plan and name no pipeline.
+  situation = {
+    ...played,
+    session: { ...played.session, id: 'situation' },
+    turns: played.turns.map((t) => {
+      const { scene: _scene, ...plan } = t.director.plan
+      const { pipeline: _pipeline, ...director } = t.director
+      return { ...t, director: { ...director, plan } }
+    })
+  }
 })
 
 /** A writer that answers with the same two lines, and keeps the prompts it was sent. */

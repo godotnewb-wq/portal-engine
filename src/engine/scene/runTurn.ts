@@ -1,21 +1,21 @@
 import type { Beat, GameState } from '@engine/state'
 import { parseReply, type ParsedReply } from './beats'
 import type { Pack } from '@engine/pack'
-import { buildBriefs, buildDirectorPrompt } from './director'
+import { buildBriefs } from './director'
 import { carryDetails } from './brief'
 import { traced, TracedError, type CallTrace, type LlmReply, type Prompt } from '@engine/core'
 import { checkReply, droppedBeats, loreProblems, salvaged, withoutSpeech, type Problem } from './checks'
-import { fallbackPlan, parsePlan, settlePlan, validatePlan } from './plan'
+import { settlePlan } from './plan'
 import type { BeatPlan } from './planShape'
 import { resolvePlan, type ResolveOptions } from './resolve'
 import { castSnapshot, checkTraces, planItems, shownTraces, type BeatTrace, type TurnTrace } from './trace'
 import { activeSecrets } from './secrets'
 import { acceptTags, applyTurn, showDepartures, type TurnWritten } from './turn'
-import { buildRewritePrompt, buildWriterPrompt, sceneSpeakers } from './writer'
+import { buildRewritePrompt, sceneSpeakers } from './writer'
 import { RECENT_USE_TURNS, recentlyUsed, repeatProblems, usageOf } from './repeats'
 import { loreTrace, turnLore } from './lore'
 import type { LoreBudgetOverrides } from '@engine/rules'
-import { DEFAULT_PIPELINE, isPipeline, type Pipeline } from './pipeline'
+import { PIPELINE } from './pipeline'
 import { gatherScene } from './gather'
 import { buildSceneDirectorPrompt } from './sceneDirector'
 import { liveRecords, parseScenePlan, sceneFallback, sceneView, validateScenePlan } from './scenePlan'
@@ -75,30 +75,24 @@ export interface TurnOptions extends ResolveOptions {
   now?: () => number
   /** Lore budgets the player set in Settings, over the pack's; left out, the pack's apply (milestone 3, task 10). */
   loreBudgets?: LoreBudgetOverrides
-  /** Which pipeline makes the turn (Milestone 5 plan, task 0b); `situation` when unset. */
-  pipeline?: Pipeline
 }
 
 /**
  * The code checks on the writer's reply, as a turn runs them before deciding on a rewrite. Shared with the log tools'
  * writer replay (Milestone 5 task 8), so a replayed draft is judged exactly as a played one.
  */
-export function writerChecks(content: Pack, state: GameState, plan: BeatPlan, input: string, pipeline: Pipeline): (reply: ParsedReply) => Problem[] {
+export function writerChecks(content: Pack, state: GameState, plan: BeatPlan, input: string): (reply: ParsedReply) => Problem[] {
   const scene = state.scene
   if (!scene) throw new Error('No scene in progress')
   const speakers = sceneSpeakers(content, state)
-  if (pipeline === 'scene') {
-    const recent = recentlyUsed(content, scene, RECENT_USE_TURNS, scene.turns.length)
-    // The scene writer: anyone present may speak, length is in words, repeats are sent back from the third (Q10), and someone saying what only
-    // another knows is a problem (redesign §6.4), and so is a fact or note said in the brief's own words.
-    return (reply) => {
-      const owned = ownedProblems(content, state, reply)
-      const recited = recitedProblems(content, state, plan, reply, new Set(owned.flatMap((p) => (p.beat ? [p.beat] : []))))
-      return [...checkReply(reply, plan, speakers, input, content.phrases, { alsoSpeaking: presentCast(scene) }), ...repeatProblems(content, reply, recent, SCENE_REPEAT_REWRITE), ...loreProblems(content, state, reply), ...owned, ...recited]
-    }
+  const recent = recentlyUsed(content, scene, RECENT_USE_TURNS, scene.turns.length)
+  // Anyone present may speak, length is in words, repeats are sent back from the third (Q10), and someone saying what
+  // only another knows is a problem (redesign §6.4), and so is a fact or note said in the brief's own words.
+  return (reply) => {
+    const owned = ownedProblems(content, state, reply)
+    const recited = recitedProblems(content, state, plan, reply, new Set(owned.flatMap((p) => (p.beat ? [p.beat] : []))))
+    return [...checkReply(reply, plan, speakers, input, content.phrases, { alsoSpeaking: presentCast(scene) }), ...repeatProblems(content, reply, recent, SCENE_REPEAT_REWRITE), ...loreProblems(content, state, reply), ...owned, ...recited]
   }
-  const recent = recentlyUsed(content, scene)
-  return (reply) => [...checkReply(reply, plan, speakers, input, content.phrases), ...repeatProblems(content, reply, recent), ...loreProblems(content, state, reply)]
 }
 
 /**
@@ -120,9 +114,6 @@ export async function runTurn(
   const now = options.now ?? Date.now
   const started = now()
   const turnId = options.turnId ?? `${scene.id}-${scene.turns.length + 1}`
-  // Checked here too, since the choice can come from outside the type system (a flag, a settings file).
-  const pipeline = options.pipeline ?? DEFAULT_PIPELINE
-  if (!isPipeline(pipeline)) throw new Error(`Unknown pipeline "${pipeline as string}"`)
   const calls: CallTrace[] = []
   const call = (role: CallTrace['role'], prompt: Prompt, run: Parameters<typeof traced>[4]) =>
     traced(calls, { id: `${turnId}:${role}`, role, turnId, sceneId: scene.id }, prompt, now, run)
@@ -131,24 +122,13 @@ export async function runTurn(
     // Call 1: the director.
     const lore = turnLore(content, state, input, options.loreBudgets)
     const briefs = buildBriefs(content, state, input, lore)
-    // The two pipelines differ in the director and the writer; everything between and after reads the same plan shape
-    // (the scene plan through its view, Milestone 5 task 3).
-    const scenePipeline = pipeline === 'scene'
-    let directed: boolean
-    let validated: { plan: BeatPlan; corrections: string[] }
-    if (scenePipeline) {
-      const gathered = gatherScene(content, state, input, lore, briefs)
-      const directorPrompt = buildSceneDirectorPrompt(content, state, input, lore, briefs, gathered)
-      const raw = parseScenePlan(await call('director', directorPrompt, () => llm.direct(directorPrompt)))
-      const checked = raw ? validateScenePlan(content, state, raw, gathered, input) : { plan: sceneFallback(state, gathered), corrections: [] }
-      directed = !!raw
-      validated = { plan: sceneView(checked.plan), corrections: checked.corrections }
-    } else {
-      const directorPrompt = buildDirectorPrompt(content, state, input, lore, briefs)
-      const raw = parsePlan(await call('director', directorPrompt, () => llm.direct(directorPrompt)))
-      directed = !!raw
-      validated = raw ? validatePlan(content, state, raw, input, lore) : { plan: fallbackPlan(content, state, input), corrections: [] }
-    }
+    // The scene plan is read through its view (Milestone 5 task 3): everything after the director reads that plan shape.
+    const gathered = gatherScene(content, state, input, lore, briefs)
+    const directorPrompt = buildSceneDirectorPrompt(content, state, input, lore, briefs, gathered)
+    const raw = parseScenePlan(await call('director', directorPrompt, () => llm.direct(directorPrompt)))
+    const checked = raw ? validateScenePlan(content, state, raw, gathered, input) : { plan: sceneFallback(state, gathered), corrections: [] }
+    const directed = !!raw
+    const validated: { plan: BeatPlan; corrections: string[] } = { plan: sceneView(checked.plan), corrections: checked.corrections }
     const resolved = resolvePlan(content, state, validated.plan, options)
     const dice = resolved.dice
     const settled = settlePlan(content, state, resolved.plan)
@@ -158,7 +138,7 @@ export async function runTurn(
 
     // Call 2: the writer, streamed.
     const speakers = sceneSpeakers(content, state)
-    const writerPrompt = scenePipeline ? buildSceneWriterPrompt(content, state, plan, input) : buildWriterPrompt(content, state, plan, input)
+    const writerPrompt = buildSceneWriterPrompt(content, state, plan, input)
     const stream = (role: 'writer' | 'rewrite', prompt: Prompt) =>
       call(role, prompt, (hooks) =>
         llm.write(
@@ -174,8 +154,8 @@ export async function runTurn(
         )
       )
     const draft = await stream('writer', writerPrompt)
-    let parsed: ParsedReply = parseReply(draft, speakers, { script: scenePipeline })
-    const check = writerChecks(content, state, plan, input, pipeline)
+    let parsed: ParsedReply = parseReply(draft, speakers)
+    const check = writerChecks(content, state, plan, input)
     const problems = check(parsed)
     let remaining: Problem[] = []
     let kept = parsed.beats.map((_, i) => i)
@@ -184,9 +164,9 @@ export async function runTurn(
     if (problems.length > 0) {
       emit({ type: 'restart', reason: 'rewrite', problems: problems.map((p) => p.fix) })
       const rewrite = await stream('rewrite', buildRewritePrompt(writerPrompt, draft, problems.map((p) => p.fix)))
-      parsed = parseReply(rewrite, speakers, { script: scenePipeline })
+      parsed = parseReply(rewrite, speakers)
       remaining = check(parsed)
-      kept = remaining.length > 0 ? salvaged(parsed.beats.length, remaining, !scenePipeline) : parsed.beats.map((_, i) => i)
+      kept = remaining.length > 0 ? salvaged(parsed.beats.length, remaining) : parsed.beats.map((_, i) => i)
       const spoken = new Set(remaining.filter((p) => p.kind === 'speech-in-narration').map((p) => p.beat! - 1))
       if (spoken.size > 0) {
         parsed = { ...parsed, beats: parsed.beats.map((b, i) => (spoken.has(i) ? { ...b, text: withoutSpeech(b.text) } : b)) }
@@ -208,7 +188,7 @@ export async function runTurn(
       source: rewritten ? 'rewrite' : 'draft',
       line: parsed.lines[i]!,
       salvaged: salvage,
-      plan: planItems(content, plan, parsed.beats[i]!, parsed.beats.slice(0, i))
+      plan: planItems(plan, parsed.beats[i]!)
     }))
     for (const { id, beat } of departures.added) beatTraces.push({ index: beatTraces.length + 1, beat, source: 'game', line: 0, salvaged: false, plan: [`leaves:${id}`] })
     const directorCall = calls.find((c) => c.role === 'director')!
@@ -220,7 +200,7 @@ export async function runTurn(
       at: new Date(started).toISOString(),
       input,
       cast: { before: castSnapshot(state), after: castSnapshot(next) },
-      director: { callId: directorCall.id, read: !directed ? 'unreadable' : directorCall.meta?.jsonRetried ? 'json-retried' : 'json', plan, corrections: validated.corrections, pipeline },
+      director: { callId: directorCall.id, read: !directed ? 'unreadable' : directorCall.meta?.jsonRetried ? 'json-retried' : 'json', plan, corrections: validated.corrections, pipeline: PIPELINE },
       dice: { before: state.dice, after: dice },
       checks: checkTraces(plan),
       lore: loreTrace(lore),

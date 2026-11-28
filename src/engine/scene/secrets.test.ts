@@ -4,13 +4,13 @@ import { SecretSchema, type Character } from '@engine/characters'
 import { packWarnings, type Pack } from '@engine/pack'
 import type { GameState } from '@engine/state'
 import { fixture, yardScene } from '@tests/fixture'
-import { buildDirectorPrompt } from './director'
+import { scenePlan } from '@tests/scenePlan'
 import { turnLore } from './lore'
-import { parsePlan, validatePlan } from './plan'
 import { runTurn, type TurnLlm } from './runTurn'
+import { buildSceneDirectorPrompt } from './sceneDirector'
 import { secretDisplay } from './secrets'
 
-// Secrets on the director's situation sheet (lore injection.md §7.1, milestone 3.5 task 5).
+// Secrets on the director's sheet (lore injection.md §7.1, milestone 3.5 task 5).
 
 /** The fixture with Tobin carrying extra personal secrets, and the secret budgets set. */
 function pack(secrets: Partial<Character['secrets'][number]>[] = [], budgets: { linked?: number; personal?: number } = {}): Pack {
@@ -36,7 +36,7 @@ describe('secret cues and full text on the sheet', () => {
   it('shows every held secret, as a cue or in full, with its id', () => {
     const list = shown(fixture, yardScene(), 'Ask the Guild.')
     expect(list.map((s) => s.id).sort()).toEqual(['mara.two-books', 'tobin.after-closing'])
-    const prompt = buildDirectorPrompt(fixture, yardScene(), 'Nice evening.', turnLore(fixture, yardScene(), 'Nice evening.')).system
+    const prompt = buildSceneDirectorPrompt(fixture, yardScene(), 'Nice evening.', turnLore(fixture, yardScene(), 'Nice evening.')).system
     expect(prompt).toContain('Secret [mara.two-books]')
     expect(prompt).toContain('Secret [tobin.after-closing]')
   })
@@ -44,7 +44,7 @@ describe('secret cues and full text on the sheet', () => {
   it('writes a linked cue from the holder’s part and the codex summary, and a personal one from its summary or first sentence', () => {
     const content = pack([{ id: 'debt', text: LONG, summary: 'He owes a fence across the river' }, { id: 'name', text: 'He was born Tobias Hale. Nobody here knows it.' }], { linked: 0 })
     const state = yardScene()
-    const system = buildDirectorPrompt(content, state, 'Nice evening.', turnLore(content, state, 'Nice evening.')).system
+    const system = buildSceneDirectorPrompt(content, state, 'Nice evening.', turnLore(content, state, 'Nice evening.')).system
     expect(system).toContain("Secret [mara.two-books] (in short): Mara's part: she keeps the second ledger. The Guild keeps a second set of books.")
     expect(system).toContain('Secret [tobin.debt] (in short): He owes a fence across the river.')
     expect(system).toContain('Secret [tobin.name] (in short): He was born Tobias Hale.')
@@ -118,27 +118,25 @@ describe('keeping a secret shown as a cue', () => {
     }
   })
   const content = pack([{ id: 'debt', text: LONG, summary: 'He owes a fence across the river', keywords: ['tallow'] }], { personal: 0 })
-  const plan = JSON.stringify({
-    player_action: { doing: 'asks about the river', uncertain: false },
-    speakers: [{ id: 'tobin', goal: 'change the subject', mood: 'uneasy', keeps: ['tobin.debt'], touched: 'across the river', approach: 'deflect' }],
-    moves: [{ who: 'tobin', answers: 'player', move: 'dodge', uses: [] }],
-    change: 'nothing',
-    reactions: [],
-    checks: [],
-    texture: []
-  })
+  const plan = {
+    player_action: { doing: 'asks about the tallow across the river', uncertain: false },
+    focus: ['tobin'],
+    moments: [{ who: 'tobin', lands: 'a question too close to home', wants: 'to change the subject' }],
+    pressures: [{ who: 'tobin', kind: 'secret', secret: 'tobin.debt', touched: 'tallow', approach: 'deflect' }],
+    stakes: 'whether the debt comes up'
+  }
+  const input = 'Anyone you sold tallow to across the river?'
 
   it('passes the relevance check from the cue and gives the writer the whole secret', () => {
-    const input = 'Anyone you know across the river?'
     expect(form(shown(content, yardScene(), input), 'tobin.debt')?.form).toBe('cue')
-    const { plan: checked } = validatePlan(content, yardScene(), parsePlan(plan)!, input)
+    const { plan: checked } = scenePlan(content, yardScene(), input, plan)
     const tobin = checked.speakers.find((s) => s.id === 'tobin')!
     expect(tobin.kept).toEqual(['tobin.debt'])
     expect(tobin.hiding).toContain('the fence has started asking after his sister')
   })
 
   it('records the keep, so the secret is first in line next turn', async () => {
-    const { state, trace } = await runTurn(pack([{ id: 'debt', text: LONG, summary: 'He owes a fence across the river' }]), yardScene(), 'Anyone you know across the river?', llm(plan, 'Tobin: "Not a soul."'))
+    const { state, trace } = await runTurn(pack([{ id: 'debt', text: LONG, summary: 'He owes a fence across the river', keywords: ['tallow'] }]), yardScene(), input, llm(JSON.stringify(plan), 'Tobin: "Not a soul."'))
     expect(state.scene!.turns.at(-1)!.kept).toEqual(['tobin.debt'])
     expect(trace.lore?.secrets?.map((s) => s.id)).toContain('tobin.debt')
     expect(form(shown(pack([{ id: 'debt', text: LONG }]), state, 'Nice evening.'), 'tobin.debt')).toMatchObject({ form: 'full', priority: 'kept' })

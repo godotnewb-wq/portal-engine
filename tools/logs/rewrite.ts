@@ -133,14 +133,14 @@ export async function replayTurn(content: Pack, log: SessionLog, n: number, writ
   const prompt = asLogged ? promptOf(log, call!) : rebuilt
   const drift = call ? promptDrift(rebuilt, promptOf(log, call)) : { changed: ['(the logged writer call is missing)'], gone: [] }
   const speakers = sceneSpeakers(played, state)
-  const check = writerChecks(played, state, plan, turn.input, 'scene')
+  const check = writerChecks(played, state, plan, turn.input)
   const earlier = (state.scene?.turns ?? []).flatMap((t) => t.beats.map((b) => b.text))
 
   const one = async (): Promise<Sample> => {
     const started = Date.now()
     try {
       const reply = await write(prompt, () => {}, () => {})
-      const parsed = parseReply(replyText(reply), speakers, { script: true })
+      const parsed = parseReply(replyText(reply), speakers)
       return {
         beats: parsed.beats,
         problems: check(parsed).map((p) => p.fix),

@@ -383,33 +383,16 @@ export function checkBookkeeping(content: Pack, before: GameState, written: Turn
 }
 
 /**
- * The records the plan gives when the bookkeeper can't (decision L, change 1, 2026-11-18, user): a holder who voiced a
- * line the director planned as a reveal or concede, drawing on their own secret while not keeping it, gives it away;
- * nothing else about secrets is taken from the plan (no keyword answers, no one telling another's secret, no player
- * keyword rule). New details are the plan's, as before 4c; on the `scene` pipeline, a pool fact a line repeats is said.
- * The turn is marked unaudited.
+ * The records the plan gives when the bookkeeper can't (decision L, change 1, 2026-11-18, user; the scene plan since
+ * Milestone 5 task 4): a fact the plan offered counts as said when a line by someone it was offered to carries a run of
+ * its words, the same test as `ownedProblems`. Secrets are never taken from the plan: only the bookkeeper's records
+ * bring one out. The turn is marked unaudited.
  */
-export function planBookkeeping(content: Pack, before: GameState, written: Turned): Bookkeeping {
-  const present = presentCast(before.scene!)
-  const kept = new Set(written.plan.speakers.flatMap((s) => s.kept ?? []))
-  const lineBy = (who: string) => written.beats.findIndex((b) => b.kind === 'dialogue' && b.speaker === who) + 1
+export function planBookkeeping(_content: Pack, before: GameState, written: Turned): Bookkeeping {
   const records: Bookkeeping = { source: 'plan', out: [], leaks: [], guesses: [], around: [], unresolved: [], partial: [], said: [], new: [], moods: [], checks: [], refused: [], unaudited: true }
-  // The `scene` pipeline has no moves (Milestone 5 plan, task 4): a fact counts as said when a line by someone it was
-  // offered to carries a run of its words, the same test as `ownedProblems`. Secrets aren't taken from the plan at all.
   for (const [id, f] of offered(written)) {
     const line = written.beats.find((b) => b.kind === 'dialogue' && f.to.includes(b.speaker) && statesFact(f.text, b.text))
     if (line && line.kind === 'dialogue') heard(records, before.scene!.newFacts, id, f.text, line.speaker, '')
-  }
-  for (const m of written.plan.moves ?? []) {
-    const at = lineBy(m.who)
-    if (at === 0) continue
-    for (const s of m.says) {
-      const secret = s.id ? secretById(content, s.id) : undefined
-      if (secret) {
-        const out = secret.holder === m.who && (m.move === 'reveal' || m.move === 'concede') && !kept.has(secret.id) && !records.out.some((o) => o.secret === secret.id)
-        if (out) records.out.push({ secret: secret.id, by: m.who, at, words: '', how: 'confirmed', to: present.filter((x) => x !== secret.holder) })
-      } else if (!s.id && ![...before.scene!.newFacts, ...records.new].some((f) => f.text === s.text)) records.new.push({ text: s.text, by: m.who })
-    }
   }
   return records
 }

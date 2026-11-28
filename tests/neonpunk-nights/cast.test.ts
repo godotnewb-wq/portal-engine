@@ -1,9 +1,10 @@
 import { describe, expect, it } from 'vitest'
 import { join } from 'node:path'
 import { createInitialState, startScene } from '@engine/state'
-import { buildBriefs, buildWriterPrompt, speakerTies, type BeatPlan } from '@engine/scene'
+import { buildBriefs, buildSceneWriterPrompt, speakerTies, type BeatPlan } from '@engine/scene'
 import { nature } from '@engine/characters'
 import { loadScenarios } from '../../tools/bench/scenario'
+import { scenePlan } from '../scenePlan'
 import { content, PACK_DIR } from './support'
 
 /**
@@ -35,7 +36,10 @@ describe('the Dace siblings see each other differently', () => {
     const ties = speakerTies(content, onTheCar(), speaking(['tam-dace', 'ilse-dace']))
     expect(ties.find((l) => l.startsWith('- Tam → Ilse:'))).toMatch(/^- Tam → Ilse: older sister, rival; /)
     expect(ties.find((l) => l.startsWith('- Ilse → Tam:'))).toMatch(/^- Ilse → Tam: younger brother; /)
-    const user = buildWriterPrompt(content, onTheCar(), speaking(['tam-dace', 'ilse-dace']), siblings.turns[0]!).user
+    const input = siblings.turns[0]!
+    const plan = scenePlan(content, onTheCar(), input, { focus: ['tam-dace', 'ilse-dace'], moments: ['tam-dace', 'ilse-dace'].map((who) => ({ who, lands: 'the question', wants: 'to answer' })) }).plan
+    const user = buildSceneWriterPrompt(content, onTheCar(), plan, input).user
+    expect(user).toMatch(/- Tam → Ilse: older sister, rival; /)
     for (const m of content.ruleset.meters.list) expect(user).not.toContain(`${m.id}:`)
   })
 })

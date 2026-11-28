@@ -11,7 +11,6 @@
 //   npm run bench -- --no-summaries                skip the end-of-scene summaries
 //   npm run bench -- --repeat 10                   play each scenario 10 times with different seeds
 //   npm run bench -- --score                       run the AI scorer on the run as it finishes
-//   npm run bench -- --pipeline situation          which pipeline makes the turns (situation, the default, or scene)
 //   npm run bench -- --scenario turn.json          also a scenario file from elsewhere (e.g. made by `npm run logs -- to-scenario`)
 //   npm run bench -- --compare bench-output/A bench-output/B   side by side, into bench-output/compare-….md; it lists
 //                                                  what differs between the runs' inputs, and computes shared metrics
@@ -38,7 +37,7 @@ import { roleSettings, runInputs, sourceRevision, type RunInputs } from './input
 import { scoreSession, type Scorer } from '../logs/score'
 import { loadScenarios, pickScenarios, scenarioFile } from './scenario'
 import { bookkeeperLlm, bookkeeperWaitMs, scorerLlm, summaryLlm, turnLlm } from '@platform/roles'
-import { isPipeline, PIPELINES, promptSources, type Pipeline } from '@engine/scene'
+import { promptSources } from '@engine/scene'
 import { loreBudgets } from '@engine/rules'
 import type { Pack } from '@engine/pack'
 
@@ -114,7 +113,7 @@ async function fill(out: string): Promise<void> {
   const lore = benchLoreBudgets(configPath)
   const source = sourceRevision(root)
   const problems = fillProblems(bench, {
-    prompts: promptVersion(promptSources(content, bench.options.pipeline)),
+    prompts: promptVersion(promptSources(content)),
     inputs: runInputs(content, scenarios, { ...(source && { source }), roles: m.roles }),
     loreBudgets: loreBudgets(content.ruleset, lore.budgets)
   })
@@ -162,9 +161,9 @@ async function main(): Promise<void> {
 
   const repeat = Number(option('--repeat') ?? 1)
   if (!Number.isInteger(repeat) || repeat < 1) throw new Error('--repeat needs a whole number of 1 or more')
-  const chosen = option('--pipeline')
-  if (chosen !== undefined && !isPipeline(chosen)) throw new Error(`--pipeline is one of: ${PIPELINES.join(', ')}`)
-  const pipeline: Pipeline | undefined = chosen
+  // `scene` is the only pipeline since Milestone 5 task 9; the flag is refused rather than ignored, so an old command line
+  // doesn't run something other than it says.
+  if (option('--pipeline') !== undefined) throw new Error('--pipeline was removed in Milestone 5 task 9: every run plays the scene pipeline')
 
   const configPath = option('--config') ?? join(root, 'bench.config.json')
   const { llm, models, sessionModels, scorer, roles } = setUp(flag('--mock'), configPath, flag('--score'))
@@ -177,7 +176,7 @@ async function main(): Promise<void> {
   const engine = (JSON.parse(readFileSync(join(root, 'package.json'), 'utf8')) as { version: string }).version
   const source = sourceRevision(root)
   if (source?.dirty) console.log('Note: the checkout has uncommitted changes; the run records that.')
-  const bench = await runBench(content, scenarios, llm, label, models, { repeat, out, engine, roleModels: sessionModels, log: (line) => console.log(line), loreBudgets: lore.budgets, ...(source && { source }), roles, ...(pipeline && { pipeline }) })
+  const bench = await runBench(content, scenarios, llm, label, models, { repeat, out, engine, roleModels: sessionModels, log: (line) => console.log(line), loreBudgets: lore.budgets, ...(source && { source }), roles })
   bench.options.score = flag('--score')
   writeRun(out, bench)
   await finish(content, out, flag('--score') ? scorer : undefined, bench.scenarios.map((s) => s.session))

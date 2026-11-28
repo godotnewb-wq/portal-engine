@@ -278,7 +278,7 @@ export function gestureRepeats(turns: Omit<TurnTrace, 'calls'>[]): number {
 }
 
 /** The automatic metrics (milestone 2, B2), over one or more sessions. */
-/** A correction for a speaker the director also listed as a silent reaction (`validatePlan`'s wording). */
+/** A correction for a speaker the director also listed as a silent reaction (the situation plan's wording, in older logs). */
 const isSpeakerReaction = (c: string) => /^dropped reaction for .*: they speak this beat$/.test(c)
 
 export function metrics(inputs: MetricInput[]): Metrics {

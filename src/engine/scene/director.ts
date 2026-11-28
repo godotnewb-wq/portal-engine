@@ -1,4 +1,4 @@
-import { firstName, type Prompt } from '@engine/core'
+import { firstName } from '@engine/core'
 import type { Character } from '@engine/characters'
 import type { GameState, Scene, Turn } from '@engine/state'
 import { type Ruleset } from '@engine/rules'
@@ -7,8 +7,7 @@ import { recall } from '@engine/memory'
 import { tokensOf } from '@engine/codex'
 import { tierById } from '@engine/world'
 import { sceneFacts } from './facts'
-import { MAX_CHECKS, MAX_LINES, MAX_SPEAKERS, QUIET_TURNS, presentCast, silence } from './planShape'
-import { LORE_LINE_WORDS, MOVE_KINDS, NEW_FACT_WORDS } from './plan'
+import { presentCast, silence } from './planShape'
 import { turnLore, type TurnLore } from './lore'
 import { cueSecretLine, fullSecretLine, type SecretShown } from './secrets'
 import { willingHelpers, wouldDisclose } from './resolve'
@@ -29,49 +28,6 @@ export const RECENT_TURNS = 3
 /** How the director's sheet names a tier. */
 const TIER_WORDS: Record<Character['tier'], string> = { recurring: 'recurring character', major: 'major character' }
 
-
-/**
- * The director's rules (director writer review, option B, the situation plan). It plans what is true, wanted and at stake, as
- * choices and fact ids, and writes no prose and no dialogue. Short on purpose: what code can check (who knows what,
- * what's been said, who may speak) is checked in code, not asked for here.
- */
-export const directorRules = (r: Ruleset, loreLines = r.codex.loreLines): string => `You are the director of a visual-novel RPG scene. You don't write prose or dialogue. You decide what happens this turn and return JSON; a writer turns it into the scene.
-
-Return only this JSON object:
-{
-  "player_action": {"doing", "uncertain", "reading"},
-  "checks": [{"id","who","skill","difficulty","target","stakes","edge","edge_reason"}],
-  "speakers": [{"id","goal","feels","pressure","keeps","touched","approach","framing"}],
-  "moves": [{"who","answers","move","uses","new","needs"}],
-${loreLines > 0 ? '  "lore": [{"entry","who","line"}],\n' : ''}  "change": "...",
-  "reactions": [{"id","beat","feels"}],
-  "walk_ons": [{"id","line"}],
-  "texture": [], "avoid": [], "leaves": [], "end_scene": false
-}
-
-- The player leads, and people are in the moment. Move 1 answers what the player just said or did, in its own terms; what people say comes first from what was just said and done: they answer, notice, react. Their aims for the night and their secrets are background that shapes them, not the topic of every line: they come in after that, or in a later turn, unless something urgent cuts in.
-- player_action: what the player is doing, in plain words. uncertain: true only for an attempt whose outcome is in doubt (persuading, sneaking, climbing, fixing, studying someone closely). Talking and asking are not uncertain. reading: the id of the person the player is trying to read (watching their face, studying them, looking for a lie); leave it out otherwise. Asking a question is not reading.
-- checks: only for an uncertain player action, or a character attempting something uncertain. The skill fits the action. At most ${MAX_CHECKS}. who is "player" or a character id. skill is one of: ${r.skills.map((x) => x.id).join(', ')}. difficulty is one of: ${r.difficulties.map((d) => d.word).join(', ')}; leave it out for a check that reads someone, since the game sets it. target: the character being read, for a check that reads someone. stakes says what success means. Companions in the player's party help on their own when they are willing and trained; the game works it out.
-- Feelings on the sheets are words for each meter, toward the player and toward others here. ${r.meters.list.map((m) => `${m.name} (${m.id}): ${m.description}.`).join(' ')} Each is a separate feeling; when they pull apart, play the tension.
-- speakers: at most ${MAX_SPEAKERS} characters with lines. goal: what they want right now, in this exchange; often simply to answer, help, get it right, or be left alone.
-- feels: what the character really feels now, whatever they show: {"shade","family","intensity","reason"}. shade is one of the shades below. family only when the shade is listed under more than one. intensity is 1 to 5. reason: what it's about, in a few words. Leave feels out to keep what they felt before. The game works out how much shows. A mask hides a feeling; it doesn't lessen it: never lower feels because they are hiding it or look composed. A feeling eases at most one step a turn.
-- Shades by family: ${shadeNames(r)}.
-- To see what someone really feels behind what they show, give the person looking a check with ${r.skills.find((s) => s.id === r.people.reading.skill)?.name ?? r.people.reading.skill} and the one being read as target. The player looks only at the person player_action.reading names. A companion can be the one looking; on success they may tell the player.
-- pressure: how hard their aim for tonight (on their sheet) presses on them right now, one of: ${r.pressures.join(', ')} (weakest first). Most of the time it is ${r.pressures[0]}. It rises when time runs short or events push.
-- keeps: a list of ids of their own secrets, only when what was just said or done touches one; touched: the words that touched it, as said. Most turns nobody keeps anything. approach: lie, deflect or partial truth. A secret marked "in short" is shown as a brief cue; keep it by its id all the same, and the writer will get the whole secret.
-- A plan gives nobody knowledge. Someone may ask about another's secret, guess, suspect or deny it, and that needs nothing in uses; a secret is confirmed only by its holder, by someone who knows it, or by what is shown on screen.
-- When someone lies or deflects about a kept secret and someone present could see through it, give the person reading them a check with the skill that fits. If a character is reading the speaker, set who to that character's id. Simply asking a question does not make the player the one reading the speaker. Put the check id in needs on the reader's move that sees through the dodge. They can still question the answer or show distrust without that move. Success lets them recognize the dodge, not learn the secret itself. Example: the player asks a question, Ada dodges, and Ben studies Ada. Set player_action.uncertain to false. Give the check id read-ada to who: ben. Leave needs blank on Ada's dodge. Put needs: read-ada on Ben's move where he realizes Ada dodged.
-- moves: the conversation in order, at most ${MAX_LINES}. who: a speaker. answers: "player", or the number of an earlier move (1 is the first). move: one of ${MOVE_KINDS.join(', ')}. uses: ids of facts the line may draw on, if it needs any: a pool to pick from, not a list to recite. Plenty of lines need none. A speaker can use only their own facts, the place's, and facts already said on screen. A line that gives a speaker's own secret away is a reveal or a concede; a dodge never does. new: anything the line needs that no fact holds (a price, a time, a plan), in at most ${NEW_FACT_WORDS} plain words; never a line of dialogue. needs: the id of a check the move depends on; it happens only if the check succeeds. A speaker can have two moves when someone answers them.
-- framing: only when it matters, how a speaker colours what they say about the world (e.g. "bitter, street-level view").
-${loreLines > 0 ? `- lore: at most ${loreLines} facts of world lore the writer may draw on this turn, when the conversation turns to the world; usually none. entry: the [id] of a lore entry given above. line: the fact in plain words, at most ${LORE_LINE_WORDS}, never dialogue. An insider entry needs who: a speaker it says knows it. A lore line is something to draw on, not a line to say.\n` : ''}- Don't repeat a fact already said unless someone asks again. A question asked and not answered gets an answer or a visible dodge.
-- change: what is different at the end of this turn: something decided, conceded, refused, revealed or learned. A check result that matters changes it.
-- reactions: only the people present who don't speak this turn: one silent beat each (a look, a gesture, a move), and feels when something lands on them. Anyone in speakers or moves is never listed here; a speaker's own gestures go in the writing, not in reactions.
-- walk_ons: only when the player speaks to them, or they have news that changes things.
-- texture: at most one detail from the location, as a plain fact, or none.
-- Quiet characters are listed with what they care about: if the conversation touches it, they have something to say.
-- leaves: characters who walk out. end_scene: true only at a natural close.
-- Relationship tags (what people are to each other) change only after the scene, from what happened in it: play out a wedding, a breakup or a hiring, and never plan the tag change.
-- Never decide, say or do anything for the player.`
 
 /**
  * Every present character's brief for this turn (director writer §7): the always-on part, the 3.5 secret display, and
@@ -158,32 +114,6 @@ export function sceneSoFar(content: Pack, state: GameState, lore: TurnLore): { b
     lore.layers.stances.length > 0 && `# Official stances between the factions here (individuals feel as their sheets say)\n${lore.layers.stances.join('\n')}`
   ].filter((x): x is string => !!x)
   return { before, after }
-}
-
-export function buildDirectorPrompt(content: Pack, state: GameState, input: string, lore: TurnLore = turnLore(content, state, input), briefs: Briefs = buildBriefs(content, state, input, lore)): Prompt {
-  const scene = state.scene
-  if (!scene) throw new Error('No scene in progress')
-  const present = presentCast(scene)
-  const cast = present.map((id) => characterById(content, id)!)
-  const system = [directorRules(content.ruleset, lore.budgets.loreLines), ...directorContext(content, state, lore, briefs)].join('\n\n')
-
-  const quiet = silence(scene)
-  const quietOnes = cast
-    .filter((c) => quiet[c.id]! >= QUIET_TURNS)
-    .map((c) => `- ${c.name} [id: ${c.id}], silent ${quiet[c.id]} turns. Trade: ${c.role}. Tonight: ${c.agenda.current}. Wants: ${c.agenda.longTerm.join('; ')}.`)
-  const so = sceneSoFar(content, state, lore)
-  const user = [
-    ...so.before,
-    Object.keys(scene.pressures).length > 0 && `# Pressure now\n${present.filter((id) => scene.pressures[id] !== undefined).map((id) => `${id}: ${content.ruleset.pressures[scene.pressures[id]!]}`).join(', ')}`,
-    quietOnes.length > 0 && `# Quiet for a while\n${quietOnes.join('\n')}`,
-    ...so.after,
-    `# The player says or does\n${input}`,
-    'Return the JSON plan.'
-  ]
-    .filter(Boolean)
-    .join('\n\n')
-
-  return { system, user }
 }
 
 /**

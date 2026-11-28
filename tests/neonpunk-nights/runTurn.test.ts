@@ -5,12 +5,16 @@ import { barScene, content } from './support'
 import { runTurn, type TurnEvent, type TurnLlm } from '@engine/scene'
 
 const PLAN = JSON.stringify({
-  speakers: [
-    { id: 'oria', intent: 'Deflect.', feels: { shade: 'dread', intensity: 3, reason: 'the client could come out' }, hiding: 'client is the consortium', approach: 'lie' },
-    { id: 'vex', intent: 'Call out the lie if she catches it.', mood: 'wary', depends_on_check: 'vex_empathy' }
+  player_action: { doing: 'asks Oria who the client is', uncertain: false },
+  checks: [{ id: 'vex_empathy', who: 'vex', skill: 'empathy', target: 'oria-senn', stakes: 'Vex notices Oria is lying' }],
+  focus: ['oria-senn', 'vex'],
+  moments: [
+    { who: 'oria-senn', feels: { shade: 'dread', intensity: 3, reason: 'the client could come out' }, lands: 'the question she came to dodge', wants: 'to keep the client hidden', pressure: 'keen' },
+    { who: 'vex', lands: 'a story that sounds rehearsed', wants: 'to catch the lie' }
   ],
-  reactions: [{ id: 'brask', beat: 'fidgets, ears flat' }],
-  checks: [{ id: 'vex_empathy', who: 'vex', skill: 'empathy', difficulty: 'moderate', stakes: 'notices Oria is lying' }]
+  pressures: [{ who: 'oria-senn', kind: 'secret', secret: 'oria-senn.client-is-grid-corporation', approach: 'lie' }],
+  draws_on: [],
+  stakes: 'whether the crew takes the job on her word'
 })
 
 const GOOD = `NARRATION: Water ticks from the cooled pipe onto the table edge.
@@ -52,7 +56,7 @@ describe('runTurn', () => {
 
     const scene = outcome.state.scene!
     expect(scene.turns).toHaveLength(1)
-    expect(scene.turns[0]!.checks[0]).toMatchObject({ who: 'vex', skill: 'empathy', dc: 15 })
+    expect(scene.turns[0]!.checks[0]).toMatchObject({ who: 'vex', skill: 'empathy', dc: 20 })
     expect(scene.turns[0]!.speakers).toEqual(['oria-senn', 'vex'])
     expect(scene.expressions['vex']).toBe('smirk')
     expect(scene.comfort['brask']).toBe(2)
@@ -64,24 +68,24 @@ describe('runTurn', () => {
   })
 
   it('rewrites once when a check fails, telling the writer what to fix', async () => {
-    const bad = `${GOOD}\nBrask: "Can we go?"\nNARRATION: You nod and take the job.`
+    const bad = `${GOOD}\nGhost: "Can we go?"\nNARRATION: You nod and take the job.`
     const llm = scripted(PLAN, bad, GOOD)
     const events: TurnEvent[] = []
     const outcome = await runTurn(content, barScene(9), 'Who is the client?', llm, (e) => events.push(e))
     expect(outcome.calls).toBe(3)
-    expect(outcome.problems.map((p) => p.kind)).toEqual(['unplanned-speaker', 'player-action'])
-    expect(llm.calls[2]!.prompt.user).toMatch(/Brask was not planned to speak/)
+    expect(outcome.problems.map((p) => p.kind)).toEqual(['unknown-speaker', 'player-action'])
+    expect(llm.calls[2]!.prompt.user).toMatch(/spoken by "Ghost", who is not in the scene/)
     expect(events.find((e) => e.type === 'restart')).toMatchObject({ reason: 'rewrite' })
     expect(outcome.beats).toHaveLength(4)
   })
 
   it('never makes a fourth call: a rewrite that still fails is salvaged', async () => {
-    const bad = `${GOOD}\nBrask: "Can we go?"`
+    const bad = `${GOOD}\nGhost: "Can we go?"`
     const llm = scripted(PLAN, bad, bad)
     const outcome = await runTurn(content, barScene(9), 'Who is the client?', llm)
     expect(outcome.calls).toBe(3)
-    expect(outcome.remaining.map((p) => p.kind)).toEqual(['unplanned-speaker'])
-    expect(outcome.beats.some((b) => b.kind === 'dialogue' && b.speaker === 'brask')).toBe(false)
+    expect(outcome.remaining.map((p) => p.kind)).toEqual(['unknown-speaker'])
+    expect(outcome.beats.some((b) => b.kind === 'dialogue' && b.speaker === 'Ghost')).toBe(false)
   })
 
   it('plans the turn itself, at no extra call, when the director’s reply can’t be read', async () => {
@@ -89,11 +93,11 @@ describe('runTurn', () => {
     const outcome = await runTurn(content, barScene(9), 'Oria, talk.', llm)
     expect(outcome.calls).toBe(2)
     expect(outcome.fallback).toBe(true)
-    expect(outcome.plan.speakers.map((s) => s.id)).toEqual(['oria-senn'])
+    expect(outcome.plan.scene!.focus).toEqual(['vex', 'brask', 'oria-senn'])
   })
 
   it('lets someone leave and only lets the plan end the scene', async () => {
-    const plan = JSON.stringify({ speakers: [{ id: 'brask', intent: 'Excuse himself.', mood: 'relieved' }], leaves: ['brask'] })
+    const plan = JSON.stringify({ player_action: { doing: 'tells Brask to go', uncertain: false }, focus: ['brask'], moments: [{ who: 'brask', lands: 'a way out', wants: 'to get back to the workshop' }], leaves: ['brask'] })
     const llm = scripted(plan, 'Brask: "I— sorry. Workshop."\nNARRATION: He slips out the back.\n[LEAVES: Brask]\n[END SCENE]')
     const outcome = await runTurn(content, barScene(9), 'Go on, Brask.', llm)
     expect(outcome.state.scene!.departed).toEqual(['brask'])

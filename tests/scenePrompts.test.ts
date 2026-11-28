@@ -97,7 +97,7 @@ const SCENE_SUMMARIES = {
 
 describe('prompt snapshots: the scene pipeline, test fixture', () => {
   it('plays the yard through the scene pipeline with the same prompts and decisions', async () => {
-    const played = await playScene(fixture, yardScene(13), SCENE_TURNS, SCENE_SUMMARIES, true, 'scene')
+    const played = await playScene(fixture, yardScene(13), SCENE_TURNS, SCENE_SUMMARIES, true)
     await expect(played.prompts).toMatchFileSnapshot('./__snapshots__/prompts/yard.scene.prompts.txt')
     await expect(played.record).toMatchFileSnapshot('./__snapshots__/prompts/yard.scene.record.txt')
     expect(played.state.scene).toBeNull()

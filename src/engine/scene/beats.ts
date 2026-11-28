@@ -54,7 +54,7 @@ function clean(text: string): string {
   return t
 }
 
-function parseTag(body: string, speakers: Speaker[], tags: Tags, dropped: string[], script = false): void {
+function parseTag(body: string, speakers: Speaker[], tags: Tags, dropped: string[]): void {
   const raw = `[${body}]`
   if (/^\s*END[\s_-]*SCENE\s*$/i.test(body)) {
     tags.ended = true
@@ -68,7 +68,7 @@ function parseTag(body: string, speakers: Speaker[], tags: Tags, dropped: string
     return
   }
   // The scene writer often leaves the word EXPRESSION out ("[Ada: WARY]"); one plain word after a name is what the face shows.
-  const bare = script ? body.match(/^\s*([^:]+?)\s*:\s*(?!EXPRESSION\b|COMFORT\b)(\p{L}[\p{L}-]*)\s*$/iu) : null
+  const bare = body.match(/^\s*([^:]+?)\s*:\s*(?!EXPRESSION\b|COMFORT\b)(\p{L}[\p{L}-]*)\s*$/iu)
   const named = bare ? [bare[0], bare[1], 'EXPRESSION', bare[2]] : body.match(/^\s*([^:]+?)\s*:\s*(EXPRESSION|COMFORT)\s*:?\s*(.*?)\s*$/i)
   const s = named ? who(named[1]!, speakers) : undefined
   if (!named || s?.kind !== 'cast') {
@@ -178,14 +178,6 @@ function dialogueBeats(raw: string, s: Speaker): Beat[] {
   return parts.map((p): Beat => (p.said ? { kind: 'dialogue', speaker: s.id, text: p.text } : { kind: 'narration', text: p.text }))
 }
 
-export interface ParseOptions {
-  /**
-   * The scene writer's script form (Milestone 5 task 3): a paragraph may run into the next speaker's label after a
-   * sentence ends ("Ada looks away. Ben: \"Well?\""), and an expression tag may leave out the word EXPRESSION.
-   */
-  script?: boolean
-}
-
 /** A sentence end followed by a short, capitalized label and a colon: maybe the next speaker, mid-paragraph. */
 const MID_LABEL = /(?<=[.!?…"”*)]\s+)([\p{Lu}][\p{L}'-]*(?:\s[\p{Lu}][\p{L}'-]*){0,2})\s*:\s/gu
 
@@ -196,15 +188,19 @@ function speakerTurns(line: string, speakers: Speaker[]): string[] {
   return [0, ...cuts].map((at, k) => line.slice(at, cuts[k] ?? line.length).trim()).filter(Boolean)
 }
 
-/** Reads the writer's reply into beats and tags. Lenient: an unlabelled line is narration. */
-export function parseReply(reply: string, speakers: Speaker[], options: ParseOptions = {}): ParsedReply {
+/**
+ * Reads the writer's reply into beats and tags, in the scene writer's script form (Milestone 5 task 3; the only form
+ * since task 9): a paragraph may run into the next speaker's label after a sentence ends ("Ada looks away. Ben:
+ * \"Well?\""), and an expression tag may leave out the word EXPRESSION. Lenient: an unlabelled line is narration.
+ */
+export function parseReply(reply: string, speakers: Speaker[]): ParsedReply {
   const tags: Tags = { expressions: {}, comfort: {}, leaves: [], ended: false }
   const droppedTags: string[] = []
   const unknownSpeakers: string[] = []
   const reshaped: number[] = []
   // Thinking is blanked rather than cut, keeping its newlines, so line numbers still match the raw reply.
   const withoutThinking = reply.replace(/<think(?:ing)?>[\s\S]*?<\/think(?:ing)?>/gi, (m) => m.replace(/[^\n]/g, ''))
-  for (const m of withoutThinking.matchAll(TAG)) parseTag(m[1]!, speakers, tags, droppedTags, options.script)
+  for (const m of withoutThinking.matchAll(TAG)) parseTag(m[1]!, speakers, tags, droppedTags)
 
   const beats: Beat[] = []
   const lines: number[] = []
@@ -212,7 +208,7 @@ export function parseReply(reply: string, speakers: Speaker[], options: ParseOpt
     beats.push(beat)
     lines.push(n)
   }
-  const rows = withoutThinking.replace(TAG, '').split(/\r?\n/).flatMap((line, i) => (options.script ? speakerTurns(line, speakers) : [line]).map((part) => [i, part] as const))
+  const rows = withoutThinking.replace(TAG, '').split(/\r?\n/).flatMap((line, i) => speakerTurns(line, speakers).map((part) => [i, part] as const))
   for (const [i, line] of rows) {
     const n = i + 1
     if (line.trim().length === 0 || /^\s*(?:```|---+)\s*$/.test(line)) continue

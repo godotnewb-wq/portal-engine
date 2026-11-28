@@ -16,7 +16,7 @@ export interface TurnLore {
   layers: LoreLayers
   /** The budgets this turn ran with: the pack's, with any the player set in Settings. */
   budgets: LoreBudgets
-  /** How each held secret shows on the director's situation sheet: a cue or in full (lore injection.md §7.1). */
+  /** How each held secret shows on the director's sheet: a cue or in full (lore injection.md §7.1). */
   secrets: SecretShown[]
 }
 

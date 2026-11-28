@@ -37,7 +37,7 @@ beforeAll(async () => {
   const log = LogSession.resume(dir)
   const turn = (n: number) => `deception-caught-${n}`
   log.flag({ session: log.id, turnSession: log.id, turnId: turn(1), beat: 1, text: 'The conduit buzzes overhead.', flag: { rating: 'bad', reasons: ['generic'], note: 'stock opener' }, at: '2026-11-05T20:00:00Z' })
-  log.flag({ session: log.id, turnSession: log.id, turnId: turn(1), beat: 2, speaker: 'oria-senn', flag: { rating: 'good', reasons: ['voice'], note: '' }, at: '2026-11-05T20:00:01Z' })
+  log.flag({ session: log.id, turnSession: log.id, turnId: turn(1), beat: 4, speaker: 'oria-senn', flag: { rating: 'good', reasons: ['voice'], note: '' }, at: '2026-11-05T20:00:01Z' })
   log.flag({ session: log.id, turnSession: log.id, turnId: turn(2), flag: { rating: 'meh', reasons: [], note: 'slow' }, at: '2026-11-05T20:00:02Z' })
   caught = readSession(dir)
 })
@@ -85,23 +85,23 @@ describe('npm run logs (milestone 2, A4)', () => {
     expect(bad).toMatch(/\*\*You:\*\* So, Oria/)
     expect(bad).toMatch(/\*\*→\*\* 1\. The conduit/)
     const oria = renderFlags(content, [{ log: caught, flags: caught.flags }], { speaker: 'Oria' })
-    expect(oria).toMatch(/GOOD — beat 2 \(Oria\)/)
-    expect(oria).toMatch(/Oria's brief: Answer what the player just said/)
+    expect(oria).toMatch(/GOOD — beat 4 \(Oria\)/)
+    expect(oria).toMatch(/Oria's brief: to answer what was asked/)
     expect(renderFlags(content, [{ log: caught, flags: caught.flags }], { ai: true })).toMatch(/^# Flags \(6\)[\s\S]*🤖 AI: BAD/)
   })
 
   it('stats: the B2 metrics, with flag shares and the scorer’s agreement with people', () => {
     const m = metrics([metricInput(caught)])
-    expect(m).toMatchObject({ turns: 3, beats: 6, director: { unreadableRate: 1 }, writer: { rewriteRate: 0 }, pacing: { beatsPerTurn: 2 } })
+    expect(m).toMatchObject({ turns: 3, beats: 12, director: { unreadableRate: 1 }, writer: { rewriteRate: 0 }, pacing: { beatsPerTurn: 4 } })
     expect(m.flags).toMatchObject({ beatsFlagged: 2, turnFlags: 1, byReason: { generic: 1, voice: 1 } })
-    expect(m.flags.badShare).toBeCloseTo(1 / 6)
+    expect(m.flags.badShare).toBeCloseTo(1 / 12)
     expect(m.flags.bySpeaker).toEqual({ narration: { good: 0, meh: 0, bad: 1 }, 'oria-senn': { good: 1, meh: 0, bad: 0 } })
     expect(m.ai.agreement).toEqual({ both: 1, same: 1, humanBadMarkedBad: 1, humanBad: 1, aiBadFlaggedBad: 1, aiBad: 3 })
     expect(m.ai.items['7. second person']).toBe(2)
     expect(m.checks.successRate).toBeNaN()
     // Every turn of the mock opens on the same line: the repetition count catches it.
-    expect(m.repetition.top[0]).toEqual(['the conduit buzzes overhead', 2])
-    expect(renderMetrics(m)).toMatch(/\| beats flagged bad \| 17% \|/)
+    expect(m.repetition.top).toContainEqual(['the conduit buzzes overhead', 2])
+    expect(renderMetrics(m)).toMatch(/\| beats flagged bad \| 8% \|/)
   })
 
   // Session 2026-11-06_2313_c313, turn 1: Oria, Oria, Vex, Vex with narration between; nobody answered anybody.
@@ -194,7 +194,7 @@ describe('npm run logs (milestone 2, A4)', () => {
     expect(state.scene!.turns).toHaveLength(2)
     expect(state.dice).toBe(caught.turns[2]!.dice.before)
     const flagged = toScenario(caught, 1, caught.flags)
-    expect(flagged.watchFor).toMatch(/Beat 1 was flagged bad \(generic\): stock opener\. Beat 2 was flagged good \(voice\)\./)
+    expect(flagged.watchFor).toMatch(/Beat 1 was flagged bad \(generic\): stock opener\. Beat 4 was flagged good \(voice\)\./)
   })
 
   it('show: one turn in full, every prompt put back together and the raw reply', () => {
@@ -213,7 +213,7 @@ describe('bench metrics (milestone 2, B4)', () => {
     const other = await runBench(content, byId('deception-caught'), mockLlm(), 'B', { all: 'mock' })
     const md = compareRuns(content, back, other)
     expect(md).toMatch(/## Metrics \(matching scenario plays\)\n\n\| Metric \| A \| B \| Change \|/)
-    expect(md).toMatch(/\| beats flagged bad \| 17% \| 0% \| -17 pts ✓ \|/)
+    expect(md).toMatch(/\| beats flagged bad \| 8% \| 0% \| -8 pts ✓ \|/)
     expect(readFileSync(join(out, 'run.json'), 'utf8')).not.toMatch(/"turns":/)
   })
 })

@@ -121,9 +121,8 @@ export class PlayLogs {
   begin(from: string, now = new Date()): string | null {
     this.end(now)
     if (!this.enabled()) return null
-    // The prompt version of the pipeline in use: it used to be the default's whatever played (2026-11-24 play logs).
     const { engine, models, pipeline } = this.info()
-    this.session = LogSession.open(this.root, { kind: 'play', pack: { id: this.pack.manifest.id, version: this.pack.manifest.version }, engine, prompts: promptVersion(promptSources(this.pack, pipeline)), ...(pipeline && { pipeline }), models, from }, now)
+    this.session = LogSession.open(this.root, { kind: 'play', pack: { id: this.pack.manifest.id, version: this.pack.manifest.version }, engine, prompts: promptVersion(promptSources(this.pack)), ...(pipeline && { pipeline }), models, from }, now)
     this.scenes.clear()
     return this.session.id
   }

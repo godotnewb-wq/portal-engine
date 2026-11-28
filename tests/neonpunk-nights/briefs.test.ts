@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest'
 import { createInitialState, startScene, type GameState, type Turn } from '@engine/state'
-import { buildBriefs, buildDirectorPrompt, fullDetails, selectDetails } from '@engine/scene'
+import { buildBriefs, buildSceneDirectorPrompt, fullDetails, selectDetails } from '@engine/scene'
 import { tokensOf } from '@engine/codex'
 import { content } from './support'
 
@@ -20,7 +20,7 @@ describe('selected briefs on a crowded scene', () => {
     const briefs = buildBriefs(content, state, question)
     const full = fullDetails(content, state).reduce((n, d) => n + d.tokens, 0)
     expect(briefs.trace.used).toBeLessThan(full / 2)
-    const prompt = buildDirectorPrompt(content, state, question, undefined, briefs)
+    const prompt = buildSceneDirectorPrompt(content, state, question, undefined, briefs)
     expect(tokensOf(prompt.system)).toBeLessThan(tokensOf(prompt.system) - briefs.trace.used + full)
   })
 

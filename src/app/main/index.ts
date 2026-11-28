@@ -4,7 +4,7 @@ import { join } from 'node:path'
 import type { Pack } from '@engine/pack'
 import { TracedError } from '@engine/core'
 import { consolidate, endScene, judgeScene } from '@engine/relationships'
-import { applyRecords, applyTurn, cutTurn, establishScene, runTurn, type TurnWritten } from '@engine/scene'
+import { applyRecords, applyTurn, cutTurn, establishScene, PIPELINE, runTurn, type TurnWritten } from '@engine/scene'
 import { FlagSchema } from '@engine/review'
 import { detailsOf, PlayLogs, roleModels, summarized, type FlagInput } from '@platform/logs'
 import { AUTO_SLOT_ID, GameStateSchema, SaveRequestSchema, SlotIdSchema, stateProblems, type GameState } from '@engine/state'
@@ -95,7 +95,7 @@ app.whenReady().then(() => {
       return { ok: false, error: listing ? `This pack can't be played: ${listing.problems.join('; ')}` : 'That pack is no longer there.' }
     }
     playing?.logs.end()
-    const logs = new PlayLogs(join(logsRoot(), pack.manifest.id), pack, () => ({ engine: app.getVersion(), models: roleModels(settings.get()), pipeline: settings.getPipeline() }), () => settings.getLogging())
+    const logs = new PlayLogs(join(logsRoot(), pack.manifest.id), pack, () => ({ engine: app.getVersion(), models: roleModels(settings.get()), pipeline: PIPELINE }), () => settings.getLogging())
     playing = { pack, saves: new SaveStore(savesDir(pack.manifest.id), { id: pack.manifest.id, version: pack.manifest.version }), logs }
     return { ok: true, pack }
   })
@@ -231,7 +231,7 @@ app.whenReady().then(() => {
       // Scene ids are random and unique; the number makes the turn id read in order.
       const turnId = scene ? `${scene.id}-${scene.turns.length + 1}` : undefined
       try {
-        const outcome = await runTurn(pack, state, input.trim(), turnLlm(settings.get()), send, { ...(turnId && { turnId }), ...(session && { log: session }), loreBudgets: settings.getLoreBudgets(), pipeline: settings.getPipeline() })
+        const outcome = await runTurn(pack, state, input.trim(), turnLlm(settings.get()), send, { ...(turnId && { turnId }), ...(session && { log: session }), loreBudgets: settings.getLoreBudgets() })
         const details = logs.turn(outcome.trace, { location: scene!.locationId, cast: scene!.cast }) ?? detailsOf('', outcome.trace)
         // The turn is shown now and stays provisional until the player moves past it; its bookkeeper starts when it settles.
         pending = { turnId: outcome.written.id, before: state, written: outcome.written, settled: false }
@@ -388,8 +388,6 @@ app.whenReady().then(() => {
   ipcMain.handle(IPC.beginLog, (_event, from: unknown) => current().logs.begin(typeof from === 'string' ? from.slice(0, 80) : 'unknown'))
   ipcMain.handle(IPC.endLog, () => playing?.logs.end())
   ipcMain.handle(IPC.getLogging, () => settings.getLogging())
-  ipcMain.handle(IPC.getPipeline, () => settings.getPipeline())
-  ipcMain.handle(IPC.setPipeline, (_event, pipeline: unknown) => settings.setPipeline(pipeline))
   ipcMain.handle(IPC.setLogging, (_event, on: unknown) => {
     const enabled = settings.setLogging(on === true)
     if (!enabled) playing?.logs.end()

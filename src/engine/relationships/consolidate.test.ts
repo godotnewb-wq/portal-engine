@@ -1,9 +1,10 @@
 import { describe, expect, it } from 'vitest'
 import { hasLearned, learnedEntries, recall } from '@engine/memory'
 import { characterById } from '@engine/pack'
-import { applyTurn, parsePlan, parseReply, validatePlan } from '@engine/scene'
-import { MINUTES_PER_DAY, type GameState, type Memory } from '@engine/state'
+import { applyRecords, applyTurn, parseReply } from '@engine/scene'
+import { BookkeepingSchema, MINUTES_PER_DAY, type GameState, type Memory } from '@engine/state'
 import { fixture, yardScene } from '@tests/fixture'
+import { scenePlan } from '@tests/scenePlan'
 import { applyConsolidation, consolidate, consolidationGroups, parseConsolidation, subjectsOf } from './consolidate'
 import { applySummaries, buildMemoryPrompt, plainSummary } from './summary'
 
@@ -100,8 +101,9 @@ describe('merging', () => {
 describe('topics', () => {
   it('come from the codex entries the conversation brought up and the secrets that came out; the summary picks only those', () => {
     const base = yardScene()
-    const p = validatePlan(fixture, base, parsePlan(JSON.stringify({ speakers: [{ id: 'tobin', goal: 'x' }], moves: [{ who: 'tobin', answers: 'player', move: 'reveal', uses: ['tobin.after-closing'] }] }))!, 'x').plan
-    const state = applyTurn(fixture, base, { id: 't1', input: 'x', plan: p, beats: [{ kind: 'dialogue', speaker: 'tobin', text: 'x' }], tags: parseReply('', []).tags, dice: 1, topics: ['faction.guild'] })
+    const p = scenePlan(fixture, base, 'x', { focus: ['tobin'], moments: [{ who: 'tobin', lands: 'a question', wants: 'to come clean' }] }).plan
+    const played = applyTurn(fixture, base, { id: 't1', input: 'x', plan: p, beats: [{ kind: 'dialogue', speaker: 'tobin', text: 'x' }], tags: parseReply('', []).tags, dice: 1, topics: ['faction.guild'] })
+    const state = applyRecords(played, { ...BookkeepingSchema.parse({ source: 'bookkeeper' }), out: [{ secret: 'tobin.after-closing', by: 'tobin', at: 1, words: 'x', how: 'confirmed', to: ['mara'] }] })
     expect(state.scene!.turns[0]!.topics).toEqual(['faction.guild', 'tobin.after-closing'])
     const prompt = buildMemoryPrompt(fixture, state, 'mara')
     expect(prompt.user).toContain("- Topics that came up this scene: [faction.guild] The Guild; [tobin.after-closing] Tobin's secret.")

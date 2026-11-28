@@ -28,7 +28,7 @@ describe('where the scene stands', () => {
     expect(buildSceneDirectorPrompt(fixture, state, 'And the cart?').user).toContain('# Where the scene stands (all of it stays true unless someone changes it on screen)\n- Turn 1: Mara set the price at two pennies a crate.\n- Turn 2: Kit agreed.')
     const prompts: Prompt[] = []
     const llm: TurnLlm = { direct: async (p) => (prompts.push(p), '{}'), write: async (p, onDelta) => (prompts.push(p), onDelta('NARRATION: The yard is quiet.'), 'NARRATION: The yard is quiet.') }
-    await runTurn(fixture, state, 'And the cart?', llm, () => {}, { pipeline: 'scene' })
+    await runTurn(fixture, state, 'And the cart?', llm)
     expect(prompts[1]!.user).toContain('# Where the scene stands (all of it stays true unless a line changes it)\n- Turn 1: Mara set the price at two pennies a crate.')
   })
 })

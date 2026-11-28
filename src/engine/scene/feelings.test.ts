@@ -4,11 +4,13 @@ import type { CheckResult } from '@engine/rules'
 import type { GameState } from '@engine/state'
 import { characterById, type Pack } from '@engine/pack'
 import { fixture, yardScene } from '@tests/fixture'
+import { scenePlan } from '@tests/scenePlan'
 import { parseReply } from './beats'
 import { audienceOf, watchingWalkOns, readingDifficulty, shown } from './feelings'
-import { parsePlan, settlePlan, validatePlan } from './plan'
+import { settlePlan } from './plan'
+import { buildSceneWriterPrompt } from './sceneWriter'
 import { applyTurn } from './turn'
-import { buildWriterPrompt, sceneSpeakers } from './writer'
+import { sceneSpeakers } from './writer'
 
 // Milestone 4b, task 2: felt vs. shown (npc design §7; decided 2026-11-13).
 const R = fixture.ruleset
@@ -99,30 +101,31 @@ describe('reading through the mask', () => {
   })
 
   const ASK = 'Tobin, who came by?'
-  const reading = (checks: object[], over: object = {}) =>
-    parsePlan(
-      JSON.stringify({
-        player_action: { doing: 'asks Tobin who came by', uncertain: true },
-        speakers: [{ id: 'tobin', goal: 'get it dropped', feels: { shade: 'sore', family: 'mad', intensity: 4, reason: 'she keeps asking' } }],
-        moves: [{ who: 'tobin', answers: 'player', move: 'dodge' }],
-        reactions: [{ id: 'mara', beat: 'watches him', feels: { shade: 'glum', intensity: 2 } }],
-        checks,
-        ...over
-      })
-    )!
+  /** Tobin in focus, dodging and sore; Mara watching him, glum. `over` replaces fields of the raw plan. */
+  const reading = (checks: object[], over: object = {}) => ({
+    player_action: { doing: 'asks Tobin who came by', uncertain: true },
+    focus: ['tobin', 'mara'],
+    moments: [
+      { who: 'tobin', feels: { shade: 'sore', family: 'mad', intensity: 4, reason: 'she keeps asking' }, lands: 'the question again', wants: 'to get it dropped' },
+      { who: 'mara', feels: { shade: 'glum', intensity: 2 }, lands: 'another dodge', wants: 'to watch him' }
+    ],
+    checks,
+    ...over
+  })
+  const planOf = (state: GameState, raw: object, input: string) => scenePlan(fixture, state, input, raw)
 
   it('names who is read, sets the difficulty, and refuses a reader reading themselves or someone not here', () => {
-    const { plan, corrections } = validatePlan(fixture, yardScene(), reading([
+    const { plan, corrections } = planOf(yardScene(), reading([
       { id: 'look', who: 'mara', skill: 'notice', difficulty: 'routine', target: 'Tobin', stakes: 'sees what he feels' },
       { id: 'self', who: 'tobin', skill: 'notice', difficulty: 'routine', target: 'tobin', stakes: 'x' }
     ]), ASK)
     expect(plan.checks.map((c) => [c.id, c.target, c.difficulty])).toEqual([['look', 'tobin', 'tough'], ['self', undefined, 'routine']])
     expect(corrections).toContain('check "look": reading tobin is tough, not routine, by their masking')
     expect(corrections).toContain("check \"self\": tobin can't read themselves; it has no target")
-    const away = validatePlan(fixture, yardScene(), reading([{ id: 'look', who: 'mara', skill: 'notice', difficulty: 'routine', target: 'Pell', stakes: 'x' }]), ASK)
+    const away = planOf(yardScene(), reading([{ id: 'look', who: 'mara', skill: 'notice', difficulty: 'routine', target: 'Pell', stakes: 'x' }]), ASK)
     expect(away.corrections).toContain('check "look": "Pell" can\'t be read here; it has no target')
     // Another skill aimed at someone keeps the director's word.
-    const fight = validatePlan(fixture, yardScene(), reading([{ id: 'shove', who: 'mara', skill: 'fight', difficulty: 'routine', target: 'tobin', stakes: 'x' }]), ASK)
+    const fight = planOf(yardScene(), reading([{ id: 'shove', who: 'mara', skill: 'fight', difficulty: 'routine', target: 'tobin', stakes: 'x' }]), ASK)
     expect(fight.plan.checks[0]).toMatchObject({ target: 'tobin', difficulty: 'routine' })
   })
 
@@ -132,12 +135,12 @@ describe('reading through the mask', () => {
     const look = { id: 'look', who: 'player', skill: 'notice', difficulty: 'routine', target: 'tobin', stakes: 'sees what he feels' }
     const sore = shown(fixture, yardScene(), 'tobin', felt('sore', 4, 'mad'))!
     expect(sore.visibility).toBeLessThan(4)
-    const kept = validatePlan(fixture, yardScene(), reading([look], watching), ASK)
+    const kept = planOf(yardScene(), reading([look], watching), ASK)
     expect(kept.plan.checks.map((c) => c.id)).toEqual(['look'])
     expect(kept.plan.player_action?.reading).toBe('tobin')
     expect(kept.corrections).not.toContain('dropped the player check: the player action is not an uncertain attempt')
     // Not a reading check: dropped as before.
-    const notice = validatePlan(fixture, yardScene(), reading([{ ...look, target: undefined }], watching), ASK)
+    const notice = planOf(yardScene(), reading([{ ...look, target: undefined }], watching), ASK)
     expect(notice.plan.checks).toEqual([])
     expect(notice.corrections).toContain('dropped the player check: the player action is not an uncertain attempt')
   })
@@ -145,45 +148,45 @@ describe('reading through the mask', () => {
   it('drops a read of someone the player isn’t trying to read: asking a question is not reading (manual run of 2026-11-19)', () => {
     const look = { id: 'look', who: 'player', skill: 'notice', difficulty: 'routine', target: 'tobin', stakes: 'sees what he feels' }
     for (const action of [{ doing: 'asks Tobin who came by', uncertain: false }, { doing: 'persuades Tobin', uncertain: true }, { doing: 'watches Mara', uncertain: false, reading: 'mara' }]) {
-      const r = validatePlan(fixture, yardScene(), reading([look], { player_action: action }), ASK)
+      const r = planOf(yardScene(), reading([look], { player_action: action }), ASK)
       expect(r.plan.checks).toEqual([])
       expect(r.corrections).toContain("dropped look: the player isn't trying to read tobin")
     }
     // A companion noticing without trying still reads.
-    const mara = validatePlan(fixture, yardScene(), reading([{ ...look, who: 'mara' }], { player_action: { doing: 'asks Tobin who came by', uncertain: false } }), ASK)
+    const mara = planOf(yardScene(), reading([{ ...look, who: 'mara' }], { player_action: { doing: 'asks Tobin who came by', uncertain: false } }), ASK)
     expect(mara.plan.checks.map((c) => c.who)).toEqual(['mara'])
   })
 
   const rolled = (degree: CheckResult['degree']) => ({ degree, natural: 10, total: 10, dc: 10 }) as CheckResult
   const settled = (who: string, degree: CheckResult['degree'], state = yardScene()) => {
-    const { plan } = validatePlan(fixture, state, reading([{ id: 'look', who, skill: 'notice', difficulty: 'routine', target: 'tobin', stakes: 'sees what he feels' }], { player_action: { doing: 'watches Tobin', uncertain: false, reading: 'tobin' } }), ASK)
+    const { plan } = planOf(state, reading([{ id: 'look', who, skill: 'notice', difficulty: 'routine', target: 'tobin', stakes: 'sees what he feels' }], { player_action: { doing: 'watches Tobin', uncertain: false, reading: 'tobin' } }), ASK)
     return settlePlan(fixture, state, { ...plan, checks: plan.checks.map((c) => ({ ...c, result: rolled(degree) })) })
   }
 
   it('lets a success see through to what the target feels: the writer is told, and the turn keeps it for the reader’s memory', () => {
     const plan = settled('mara', 'success')
     expect(plan.reads).toEqual([{ by: 'mara', target: 'tobin', feeling: { shade: 'sore', family: 'mad', intensity: 4, reason: 'she keeps asking' } }])
-    const brief = buildWriterPrompt(fixture, yardScene(), plan, ASK).user
-    expect(brief).toContain('- Tobin: in this exchange, get it dropped. Feels sore (mad): she keeps asking. It is plain to see: slams the gate. Mara sees through to it and may say so.')
-    expect(buildWriterPrompt(fixture, yardScene(), settled('player', 'success'), ASK).user).toContain('You see through to it.')
+    const brief = buildSceneWriterPrompt(fixture, yardScene(), plan, ASK).user
+    expect(brief).toMatch(/- Tobin: the question again\. Right now Tobin wants to get it dropped\. Feels sore \(mad\)[^\n]*Mara sees through to it and may say so\./)
+    expect(buildSceneWriterPrompt(fixture, yardScene(), settled('player', 'success'), ASK).user).toContain('You see through to it.')
     const next = applyTurn(fixture, yardScene(), { id: 't1', input: ASK, plan, beats: [], tags: parseReply('', []).tags, dice: 1 })
     expect(next.scene!.turns[0]!.reads).toEqual(plan.reads)
     expect(settled('mara', 'failure').reads).toBeUndefined()
   })
 
-  it('makes the plan’s feels the new moods, for speakers and reactions alike, and leaves everyone else’s', () => {
+  it('makes the plan’s feels the new moods, for everyone in focus, and leaves everyone else’s', () => {
     const state = yardScene()
     const plan = settled('mara', 'failure', state)
     const next = applyTurn(fixture, state, { id: 't1', input: ASK, plan, beats: [], tags: parseReply('', []).tags, dice: 1 })
     expect(next.scene!.moods['tobin']).toEqual({ shade: 'sore', family: 'mad', intensity: 4, reason: 'she keeps asking' })
     expect(next.scene!.moods['mara']).toEqual({ shade: 'glum', family: 'sad', intensity: 2 })
-    const silent = applyTurn(fixture, state, { id: 't1', input: ASK, plan: { ...plan, speakers: [{ id: 'tobin', intent: 'x' }], reactions: [] }, beats: [], tags: parseReply('', []).tags, dice: 1 })
+    const silent = applyTurn(fixture, state, { id: 't1', input: ASK, plan: { ...plan, speakers: [{ id: 'tobin', intent: 'x' }] }, beats: [], tags: parseReply('', []).tags, dice: 1 })
     expect(silent.scene!.moods).toEqual(state.scene!.moods)
   })
 
   it('lets a feeling ease at most one step a turn within its family; a new family or a rise is free (decided 2026-11-16)', () => {
     const state = withScene(yardScene(), { moods: { ...yardScene().scene!.moods, tobin: felt('sore', 5, 'mad') } })
-    const plan = (feels: object) => validatePlan(fixture, state, reading([], { speakers: [{ id: 'tobin', goal: 'x', feels }] }), ASK)
+    const plan = (feels: object) => planOf(state, reading([], { moments: [{ who: 'tobin', feels, lands: 'x', wants: 'x' }] }), ASK)
     const eased = plan({ shade: 'sore', family: 'mad', intensity: 2 })
     expect(eased.plan.speakers[0]!.feels!.intensity).toBe(4)
     expect(eased.corrections).toContain('tobin\'s mad eases at most 1 a turn: 4, not 2')
@@ -192,7 +195,7 @@ describe('reading through the mask', () => {
   })
 
   it('refuses a feeling not in the ruleset with a correction, and the one from before carries', () => {
-    const { plan, corrections } = validatePlan(fixture, yardScene(), reading([], { speakers: [{ id: 'tobin', goal: 'x', feels: { shade: 'livid', family: 'sad', intensity: 4 } }] }), ASK)
+    const { plan, corrections } = planOf(yardScene(), reading([], { moments: [{ who: 'tobin', feels: { shade: 'livid', family: 'sad', intensity: 4 }, lands: 'x', wants: 'x' }] }), ASK)
     expect(plan.speakers[0]!.feels).toBeUndefined()
     expect(corrections).toContain('tobin\'s feeling: "livid" isn\'t listed under "sad"; their feeling from before carries')
   })

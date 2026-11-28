@@ -35,10 +35,10 @@ export const OVERUSED_PHRASES = [
 ]
 
 /**
- * The beat budget for a turn (director writer §2, tune). Speech and action are separate beats (milestone 2,
- * round 0 F1), so a turn needs more of them than when one beat could hold both.
+ * How long one beat runs (director writer §2, tune): over `maxWords` the rewrite is asked to keep it under
+ * `targetWords`. A turn's length is `SCENE_LENGTH`.
  */
-export const BEATS = { min: 2, max: 12, target: '4–8', maxWords: 60, targetWords: 40 } as const
+export const BEATS = { maxWords: 60, targetWords: 40 } as const
 
 /**
  * How long a scene-pipeline turn runs (Milestone 5 plan, Q8): a guide in the units the writer controls, lines (one beat

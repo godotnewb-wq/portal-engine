@@ -1,30 +1,26 @@
 import { describe, expect, it } from 'vitest'
-import { finishedPart, parseReply } from '@engine/scene'
-import { checkReply, salvage } from '@engine/scene'
-import { parsePlan, validatePlan } from '@engine/scene'
-import { resolvePlan } from '@engine/scene'
+import { buildRewritePrompt, buildSceneWriterPrompt, checkReply, finishedPart, parseReply, presentCast, resolvePlan, salvage, sceneSpeakers, settlePlan } from '@engine/scene'
+import { scenePlan } from '../scenePlan'
 import { barScene, content } from './support'
-import { buildRewritePrompt, buildWriterPrompt, sceneSpeakers } from '@engine/scene'
 
 const state = barScene(5)
 const speakers = sceneSpeakers(content, state)
 const INPUT = 'So, Oria, who is the client, really?'
 
-const { plan } = validatePlan(content, state, parsePlan(JSON.stringify({
-  speakers: [
-    { id: 'oria-senn', goal: 'Deflect.', mood: 'composed', keeps: ['oria-senn.client-is-grid-corporation'], touched: 'who is the client', approach: 'lie' },
-    { id: 'vex', goal: 'Call out the lie if she catches it.', mood: 'wary' }
+const { plan } = scenePlan(content, state, INPUT, {
+  player_action: { doing: 'asks Oria who the client is', uncertain: false },
+  checks: [{ id: 'vex_empathy', who: 'vex', skill: 'empathy', target: 'oria-senn', stakes: 'Vex notices Oria is lying' }],
+  focus: ['oria-senn', 'vex'],
+  moments: [
+    { who: 'oria-senn', lands: 'the one question she came to dodge', wants: 'to keep the client hidden' },
+    { who: 'vex', lands: 'an answer too smooth', wants: 'to call out the lie if she catches it' }
   ],
-  moves: [
-    { who: 'oria-senn', answers: 'player', move: 'dodge' },
-    { who: 'vex', answers: 1, move: 'push back', needs: 'vex_empathy' }
-  ],
-  reactions: [{ id: 'brask', beat: 'fidgets with his glass, ears flat' }],
-  checks: [{ id: 'vex_empathy', who: 'vex', skill: 'empathy', difficulty: 'moderate', stakes: 'notices Oria is lying' }],
+  pressures: [{ who: 'oria-senn', kind: 'secret', secret: 'oria-senn.client-is-grid-corporation', touched: 'client', approach: 'lie' }],
   walk_ons: [{ id: 'card-player', line: 'slaps down a losing hand and swears' }],
-  texture: ['condensation dripping from an Aether-cooled pipe overhead'],
+  stakes: 'whether the crew takes the job on her word',
   avoid: ['darling, darling']
-}))!, INPUT)
+})
+const scene = { alsoSpeaking: presentCast(state.scene!) }
 
 /** The worked example's turn, as the writer should return it. */
 const GOOD = `NARRATION: Water ticks from the cooled pipe onto the table edge, inches from your hand. Oria doesn't move her glass.
@@ -104,14 +100,16 @@ describe('parseReply', () => {
 })
 
 describe('checkReply', () => {
-  const kinds = (reply: string, input = INPUT) => checkReply(parseReply(reply, speakers), plan, speakers, input).map((p) => p.kind)
+  const kinds = (reply: string, input = INPUT) => checkReply(parseReply(reply, speakers), plan, speakers, input, [], scene).map((p) => p.kind)
 
   it('passes the worked example', () => {
     expect(kinds(GOOD)).toEqual([])
   })
 
-  it('catches a speaker who was not planned, and someone who is not here', () => {
-    expect(kinds(`${GOOD}\nBrask: "Can we go?"`)).toEqual(['unplanned-speaker'])
+  it('lets anyone here speak, and catches a walk-on not brought in and someone who isn’t here', () => {
+    expect(kinds(`${GOOD}\nBrask: "Can we go?"`)).toEqual([])
+    expect(checkReply(parseReply(`${GOOD}\nHollis: "On the slate."`, speakers), { ...plan, walk_ons: [] }, speakers, INPUT, [], scene).map((p) => p.kind)).toEqual(['unplanned-speaker'])
+    expect(kinds(`${GOOD}\nDunmar: "Last call."`)).toEqual(['unknown-speaker'])
     expect(kinds(`${GOOD}\nMarla: "Evening."`)).toEqual(['unknown-speaker'])
   })
 
@@ -134,44 +132,43 @@ describe('checkReply', () => {
     expect(kinds(`${GOOD}\nNARRATION: At the word "surveyors", Brask turns his cup.`)).toEqual([])
   })
 
-  it('catches overused phrases, the director’s avoid list, long beats and a bad beat count', () => {
+  it('catches overused phrases, the director’s avoid list, long beats and a scene that runs long', () => {
     expect(kinds(GOOD.replace('Water ticks', 'The air is thick. Water ticks'))).toEqual(['overused-phrase'])
     expect(kinds(GOOD.replace('A private collector, darling.', 'A private collector, darling, darling.'))).toEqual(['overused-phrase'])
-    expect(kinds(`NARRATION: ${'word '.repeat(70)}`)).toEqual(['beat-length', 'beat-count'])
+    expect(kinds(`NARRATION: ${'word '.repeat(70)}`)).toEqual(['beat-length'])
+    expect(kinds(Array.from({ length: 5 }, () => `NARRATION: ${'word '.repeat(50)}`).join('\n'))).toContain('scene-length')
   })
 })
 
 describe('salvage', () => {
-  it('drops beats that speak for the player or come from the unplanned, and cuts to the budget', () => {
-    const parsed = parseReply(`${GOOD}\nBrask: "Can we go?"\nRook: "Sure."`, speakers)
-    const kept = salvage(parsed.beats, checkReply(parsed, plan, speakers, INPUT))
+  it('drops beats that speak for the player or come from someone who can’t speak here', () => {
+    const parsed = parseReply(`${GOOD}\nDunmar: "Can we go?"\nRook: "Sure."`, speakers)
+    const kept = salvage(parsed.beats, checkReply(parsed, plan, speakers, INPUT, [], scene))
     expect(kept.map((b) => (b.kind === 'dialogue' ? b.speaker : 'n'))).toEqual(['n', 'oria-senn', 'n', 'vex'])
   })
 })
 
-describe('buildWriterPrompt', () => {
-  const resolved = resolvePlan(content, state, plan).plan
-  const prompt = buildWriterPrompt(content, state, resolved, INPUT)
+describe('the scene writer’s prompt', () => {
+  const resolved = settlePlan(content, state, resolvePlan(content, state, plan).plan)
+  const prompt = buildSceneWriterPrompt(content, state, resolved, INPUT)
 
-  it('gives the writer only this beat’s speakers’ voice cards and no secrets they aren’t told', () => {
+  it('gives the writer only the voice cards of those in focus, and no secrets they aren’t told', () => {
     expect(prompt.system).toMatch(/## Oria's voice/)
     expect(prompt.system).toMatch(/## Vex's voice/)
     expect(prompt.system).not.toMatch(/## Brask's voice/)
-    // Vex's own secret is not part of this beat.
+    // Vex's own secret is not part of this turn.
     expect(prompt.system + prompt.user).not.toMatch(/running partner/)
-    expect(prompt.user).toMatch(/Keeping to themselves: The 'private client' is the Aether Grid Corporation/)
+    expect(prompt.user).toMatch(/Underneath, Oria is keeping something: The 'private client' is the Aether Grid Corporation/)
   })
 
-  it('states the check result as decided', () => {
+  it('states the check result as what happens', () => {
     const degree = resolved.checks[0]!.result!.degree
-    expect(prompt.user).toMatch(degree === 'failure' ? /FAILURE: this does not happen: notices Oria is lying/ : /success.*notices Oria is lying/)
+    expect(prompt.user).toMatch(degree === 'failure' ? /Vex[^\n]*(doesn't|does not|fails|misses)/ : /Vex[^\n]*notices Oria is lying/)
   })
 
-  it('carries the reactions, the walk-on and the texture, and ends on the player’s words', () => {
-    expect(prompt.user).toMatch(/# Also present, silent\n- Brask: fidgets/)
-    expect(prompt.user).toMatch(/# Walk-ons\n- Hollis: slaps down a losing hand/)
-    expect(prompt.user).toMatch(/condensation dripping/)
-    expect(prompt.user.trim().endsWith('Write the beats.')).toBe(true)
+  it('carries who else is here and the walk-on, and ends on its instruction', () => {
+    expect(prompt.user).toMatch(/# Also here [^\n]*\n- Brask\./)
+    expect(prompt.user).toMatch(/Hollis[^\n]*slaps down a losing hand/)
   })
 
   it('builds the rewrite from the same prompt plus the draft and the fixes', () => {

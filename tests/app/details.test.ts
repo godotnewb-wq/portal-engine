@@ -15,13 +15,14 @@ import { fixture, yardScene } from '../fixture'
 import { SUMMARIES, TURNS } from '../yard'
 
 /**
- * Turn details and the scene's end on recorded logs (milestone 4d task 3). The yard scene's first three turns are
+ * Turn details and the scene's end on recorded logs (milestone 4d task 3). The yard scene's four scripted turns are
  * played and logged the way the app does it (the turn, then its bookkeeper), read back from the log folder, and every
  * tab of both overlays is drawn from what was read: one test per tab, an old log missing what later milestones added,
  * and tabs with nothing in them.
  */
 
 const TOBIN = 'tobin.after-closing'
+const MARA = 'mara.two-books'
 const nameOf = (id: string) => (id === 'player' ? fixture.player.name : (fixture.characters.find((c) => c.id === id)?.name.split(' ')[0] ?? id))
 
 /** A tab drawn as plain text, the way it reads on screen. */
@@ -52,7 +53,7 @@ const BOOKKEEPER: ((beats: { text: string }[]) => object | null)[] = [
     moods: [{ id: 'tobin', shade: 'sore', family: 'mad', intensity: 3 }],
     checks: [{ id: 'read-tobin', shown: "doesn't happen", at: beats.findIndex((b) => b.text.includes('You were here after closing')) + 1, words: 'You were here after closing' }]
   }),
-  // Turn 2: Tobin says the secret he is keeping, which is left for review.
+  // Turn 2: Tobin says his secret in front of Mara, and it comes out.
   (beats) => ({
     secrets: [{ id: TOBIN, at: beats.findIndex((b) => b.text.includes('Guild seal knocked')) + 1, how: 'stated', words: 'Someone with a Guild seal knocked' }],
     new: [],
@@ -60,7 +61,15 @@ const BOOKKEEPER: ((beats: { text: string }[]) => object | null)[] = [
     moods: [],
     checks: [{ id: 'persuade-tobin', shown: 'happens', at: beats.findIndex((b) => b.text.includes('Guild seal knocked')) + 1, words: 'Someone with a Guild seal knocked' }]
   }),
-  // Turn 3: the call fails, so the plan's records stand in.
+  // Turn 3: Mara says the secret she is keeping live, which is left for review.
+  (beats) => ({
+    secrets: [{ id: MARA, at: beats.findIndex((b) => b.text.includes('second ledger')) + 1, how: 'stated', words: 'There is a second ledger' }],
+    new: [],
+    changed: 'Mara owns up to the second ledger.',
+    moods: [],
+    checks: []
+  }),
+  // Turn 4: the call fails, so the plan's records stand in.
   () => null
 ]
 
@@ -73,7 +82,7 @@ beforeAll(async () => {
   const logs = new PlayLogs(root, fixture, () => ({ engine: 'test', models: {} }), () => true)
   const session = logs.begin('test')!
   let state: GameState = yardScene(13)
-  for (const [i, t] of TURNS.slice(0, 3).entries()) {
+  for (const [i, t] of TURNS.entries()) {
     const writes = [...t.writes]
     const llm: TurnLlm = {
       direct: async () => JSON.stringify(t.plan),
@@ -116,15 +125,15 @@ afterAll(() => rmSync(root, { recursive: true, force: true }))
 
 describe('Turn details on a recorded turn', () => {
   it('reads every turn back with its bookkeeper record', () => {
-    expect(read.map((d) => d.records?.records.source)).toEqual(['bookkeeper', 'bookkeeper', 'plan'])
-    expect(read.map((d) => d.turn.turn)).toEqual([1, 2, 3])
+    expect(read.map((d) => d.records?.records.source)).toEqual(['bookkeeper', 'bookkeeper', 'bookkeeper', 'plan'])
+    expect(read.map((d) => d.turn.turn)).toEqual([1, 2, 3, 4])
   })
 
   it('Turn: the player, the change meant, the outline and the beats', () => {
     const s = text(tab(tabsOf(read[0]!), 'turn'))
     expect(s).toContain('Who was in the yard last night?')
     expect(s).toContain('Read as: asks who was in the yard last night')
-    expect(s).toContain('Mara suspects Tobin.')
+    expect(s).toContain("What's at stake whether Mara suspects Tobin")
     expect(s).toContain('I sang to them.')
   })
 
@@ -134,7 +143,7 @@ describe('Turn details on a recorded turn', () => {
     const s = text(people)
     expect(s).toContain('Tobin')
     expect(s).toContain('Mara')
-    expect(s).toContain('Speaks: change the subject')
+    expect(s).toContain('In the moment: the question he hoped nobody would ask · wants to change the subject')
     expect(s).toMatch(/Showed: \S/)
     expect(s).not.toContain('not recorded')
   })
@@ -146,8 +155,8 @@ describe('Turn details on a recorded turn', () => {
     expect(text(first)).toContain('Secrets on the director')
     // Talk around the secret is shown, and counts for nothing.
     expect(text(first)).toContain(`Talked around: ${TOBIN} by Tobin, beat`)
-    const second = text(tab(tabsOf(read[1]!), 'secrets'))
-    expect(second).toContain(`Left for review: ${TOBIN} by Tobin`)
+    expect(text(tab(tabsOf(read[1]!), 'secrets'))).toContain(`Came out (confirmed): ${TOBIN} by Tobin`)
+    expect(text(tab(tabsOf(read[2]!), 'secrets'))).toContain(`Left for review: ${MARA} by Mara`)
   })
 
   it('Lore: the layers, with their budgets', () => {
@@ -168,7 +177,7 @@ describe('Turn details on a recorded turn', () => {
   it('Fixes: the corrections the plan needed and the rewrite', () => {
     const first = tab(tabsOf(read[0]!), 'fixes')
     expect(first.warn).toBe(true)
-    expect(text(first)).toContain('read-pell')
+    expect(text(first)).toContain('mara can\'t draw on "mara.k9"')
     expect(text(tab(tabsOf(read[1]!), 'fixes'))).toContain("The writer's draft")
   })
 
@@ -191,7 +200,7 @@ describe('Turn details on a recorded turn', () => {
   })
 
   it('Records: a failed bookkeeper says the plan stood in', () => {
-    const records = tab(tabsOf(read[2]!), 'records')
+    const records = tab(tabsOf(read[3]!), 'records')
     expect(records.warn).toBe(true)
     expect(text(records)).toContain('timeout')
   })
@@ -199,7 +208,7 @@ describe('Turn details on a recorded turn', () => {
 
 describe('Turn details with nothing to show', () => {
   it('says so in each empty tab instead of leaving it blank', () => {
-    const tabs = tabsOf(read[2]!)
+    const tabs = tabsOf(read[3]!)
     expect(text(tab(tabs, 'checks'))).toBe('No checks this turn.')
     expect(text(tab(tabs, 'secrets'))).toContain('No secret came up.')
     expect(tab(tabs, 'checks').count).toBe(0)
@@ -246,15 +255,15 @@ describe("The scene's end on a recorded scene", () => {
     expect(s).toContain('Mara: Tobin is now my apprentice')
   })
 
-  it('Memory: each memory and its level, what each carries, and a secret claimed but never seen', () => {
+  it('Memory: each memory and its level, what each carries, and a secret learned', () => {
     const memory = tab(tabs(), 'memory')
-    expect(memory.count).toBe(3)
+    // Mara's two, the one she keeps of the secret she learned, and Tobin's.
+    expect(memory.count).toBe(4)
     const s = text(memory)
     expect(s).toContain('(core) Tobin is my apprentice now.')
     expect(s).toContain('Carries toward Tobin: sore 3/5 (he lied to her)')
-    // Tobin's line was left for review, so his secret never came out in front of Mara, and she learns nothing.
-    expect(s).toContain(`Note: heard "${TOBIN}": it didn't come out in front of them this scene`)
-    expect(s).not.toContain('Learned a secret')
+    // Tobin said it in front of Mara, so she learns it.
+    expect(s).toContain(`Learned a secret: ${TOBIN}`)
   })
 
   it('Calls: each call names its witness', () => {
@@ -271,7 +280,7 @@ describe("The scene's end on a recorded scene", () => {
   })
 })
 
-describe('Turn details on a scene-pipeline turn (Milestone 5 task 4)', () => {
+describe('Turn details on a scene turn with details offered (Milestone 5 task 4)', () => {
   let scene: TurnDetails
   beforeAll(async () => {
     const dir = mkdtempSync(join(tmpdir(), 'details-scene-'))
@@ -294,7 +303,7 @@ describe('Turn details on a scene-pipeline turn (Milestone 5 task 4)', () => {
       }
     }
     const before = yardScene(13)
-    const outcome = await runTurn(fixture, before, 'Is there a second ledger, Mara?', llm, () => {}, { turnId: 'scene-1', log: session, now: () => 0, pipeline: 'scene' })
+    const outcome = await runTurn(fixture, before, 'Is there a second ledger, Mara?', llm, () => {}, { turnId: 'scene-1', log: session, now: () => 0 })
     logs.turn(outcome.trace, { location: before.scene!.locationId, cast: before.scene!.cast })
     scene = logs.details(session, 'scene-1')!
     logs.end()

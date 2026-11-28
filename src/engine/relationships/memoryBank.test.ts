@@ -1,9 +1,10 @@
 import { describe, expect, it } from 'vitest'
 import { fadeMemories, recall, selectMemories } from '@engine/memory'
 import { characterById } from '@engine/pack'
-import { buildBriefs, applyTurn, parseReply, validatePlan, parsePlan } from '@engine/scene'
+import { buildBriefs, applyTurn, parseReply } from '@engine/scene'
 import { MINUTES_PER_DAY, type GameState, type Memory } from '@engine/state'
 import { fixture, yardScene } from '@tests/fixture'
+import { scenePlan } from '@tests/scenePlan'
 import { dailyUpkeep } from './aftermath'
 import { applySummaries, buildMemoryPrompt, plainSummary, type Summary, type WrittenMemory } from './summary'
 
@@ -140,7 +141,7 @@ describe('memories from a scene', () => {
     const briefs = buildBriefs(fixture, state, 'Where is the second ledger now?')
     expect(briefs.details.find((d) => d.id === 'mara.m1')).toMatchObject({ kind: 'memory', rank: 'answer' })
     expect(briefs.trace.memories!['mara']).toBeGreaterThan(0)
-    const plan = validatePlan(fixture, state, parsePlan(JSON.stringify({ speakers: [{ id: 'mara', goal: 'x' }], moves: [{ who: 'mara', answers: 'player', move: 'answer' }] }))!, 'x').plan
+    const plan = scenePlan(fixture, state, 'x', { focus: ['mara'], moments: [{ who: 'mara', lands: 'a question', wants: 'to answer' }] }).plan
     const next = applyTurn(fixture, state, { id: 't1', input: 'x', plan, beats: [], tags: parseReply('', []).tags, dice: 1, memories: ['mara.m1'] })
     const user = buildMemoryPrompt(fixture, next, 'mara').user
     expect(user).toContain('- Remembers:\n  - [mara.m2] (normal) Tobin owes the yard a week.\n  - [mara.m1] (fleeting) The second ledger was moved to the tally office.')

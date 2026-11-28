@@ -3,9 +3,11 @@ import type { Pack } from '@engine/pack'
 import type { GameState, Turn } from '@engine/state'
 import { fixture, yardScene } from '@tests/fixture'
 import { carryDetails, contentWords, selectDetails } from './brief'
-import { buildBriefs, buildDirectorPrompt } from './director'
-import { parsePlan, validatePlan } from './plan'
-import { buildWriterPrompt, speakerTies } from './writer'
+import { scenePlan } from '@tests/scenePlan'
+import { buildBriefs } from './director'
+import { buildSceneDirectorPrompt } from './sceneDirector'
+import { buildSceneWriterPrompt } from './sceneWriter'
+import { speakerTies } from './writer'
 import type { BeatPlan } from './planShape'
 
 // Director briefs (director writer §7, milestone 4a task 7): what every character present carries always, and what
@@ -165,38 +167,29 @@ describe('the director prompt', () => {
   it('carries the briefs it was given', () => {
     const state = yardScene()
     const briefs = buildBriefs(fixture, state, 'Tobin, where were you?')
-    const prompt = buildDirectorPrompt(fixture, state, 'Tobin, where were you?', undefined, briefs)
+    const prompt = buildSceneDirectorPrompt(fixture, state, 'Tobin, where were you?', undefined, briefs)
     expect(prompt.system).toContain(briefs.sheets.mara!)
     expect(prompt.system).toContain('[mara.k1]')
   })
 
-  it('tells the director a speaker is never a reaction', () => {
-    expect(buildDirectorPrompt(fixture, yardScene(), 'Evening.').system).toMatch(/reactions: only the people present who don't speak this turn/)
-  })
-
-  it('a fact left out of the brief can still be cited by its owner, and validation still checks ownership', () => {
-    const raw = parsePlan(JSON.stringify({ player_action: { doing: 'asks', uncertain: false }, speakers: [{ id: 'tobin', goal: 'answer' }], moves: [{ who: 'tobin', answers: 'player', move: 'answer', uses: ['mara.k1'] }] }))!
-    expect(validatePlan(fixture, yardScene(), raw, 'Evening.').corrections).toContainEqual(expect.stringContaining("tobin can't know mara.k1"))
+  it('a fact in one person’s brief can’t be drawn on by another', () => {
+    const raw = { player_action: { doing: 'asks', uncertain: false }, focus: ['tobin'], moments: [{ who: 'tobin', lands: 'a question', wants: 'to answer' }], draws_on: [{ who: 'tobin', facts: ['mara.k1'] }] }
+    expect(scenePlan(fixture, yardScene(), 'Evening.', raw).corrections).toContain('tobin can\'t draw on "mara.k1": not in their pool')
   })
 })
 
 describe('the writer prompt', () => {
-  const plan = (speakers: string[]): BeatPlan =>
-    ({
-      speakers: speakers.map((id) => ({ id, intent: 'give the player a way out without saying so', mood: 'guarded' })),
-      exchange: [],
-      reactions: [],
-      checks: [],
-      walk_ons: [],
-      texture: [],
-      avoid: [],
-      leaves: [],
-      end_scene: false,
-      moves: speakers.map((who, i) => ({ who, answers: i === 0 ? 'player' : i, move: 'answer', says: [] }))
-    }) as BeatPlan
+  /** These people in focus, each wanting the same; `keeps`: Mara keeping her ledger live. */
+  const plan = (speakers: string[], keeps = false): BeatPlan =>
+    scenePlan(fixture, yardScene(), keeps ? 'Is there a second ledger?' : 'Well?', {
+      player_action: { doing: 'waits', uncertain: false },
+      focus: speakers,
+      moments: speakers.map((who) => ({ who, lands: 'a long silence', wants: 'to give the player a way out without saying so' })),
+      ...(keeps && { pressures: [{ who: 'mara', kind: 'secret', secret: 'mara.two-books', touched: 'second ledger', approach: 'deflect' }] })
+    }).plan
 
-  it('gets the settled intention, the speakers’ portrayal and their ties in words', () => {
-    const prompt = buildWriterPrompt(fixture, yardScene(), plan(['mara', 'tobin']), 'Well?')
+  it('gets the moment, the speakers’ portrayal and their ties in words', () => {
+    const prompt = buildSceneWriterPrompt(fixture, yardScene(), plan(['mara', 'tobin']), 'Well?')
     expect(prompt.user).toContain('give the player a way out without saying so')
     expect(prompt.system).toContain(fixture.characters.find((c) => c.id === 'mara')!.portrait)
     expect(prompt.user).toContain('- Mara → Tobin: rival; has known him since the guild took him on')
@@ -204,24 +197,24 @@ describe('the writer prompt', () => {
   })
 
   it('gives a silent bystander’s tie without the history note', () => {
-    expect(speakerTies(fixture, yardScene(), plan(['mara']))).toEqual(['- Mara → Tobin: rival'])
+    const one = { speakers: [{ id: 'mara', intent: '' }], exchange: [], reactions: [], checks: [], walk_ons: [], texture: [], avoid: [], leaves: [], end_scene: false } as BeatPlan
+    expect(speakerTies(fixture, yardScene(), one)).toEqual(['- Mara → Tobin: rival'])
   })
 
   it('never gets layer labels, meter bands, the director’s cue lines or a private tag', () => {
     const state = yardScene()
     const hidden: GameState = { ...state, relations: state.relations.map((r) => ({ ...r, tags: r.tags.map((t) => ({ ...t, private: true })) })) }
-    const prompt = buildWriterPrompt(fixture, hidden, plan(['mara', 'tobin']), 'Well?')
+    const prompt = buildSceneWriterPrompt(fixture, hidden, plan(['mara', 'tobin']), 'Well?')
     const text = `${prompt.system}\n${prompt.user}`
     for (const label of ['Nature:', 'Cares about:', 'Cue:', 'Close ties', 'Relevant now', '(private)', 'rival']) expect(text).not.toContain(label)
     for (const m of fixture.ruleset.meters.list) expect(text).not.toContain(`${m.id}:`)
   })
 
-  it('gets a secret’s text only when a speaker keeps it', () => {
-    const text = (p: BeatPlan) => buildWriterPrompt(fixture, yardScene(), p, 'Well?').user
-    expect(text(plan(['tobin']))).not.toContain('Tobin let someone into the yard after closing')
-    const keeping = plan(['tobin'])
-    keeping.speakers[0] = { ...keeping.speakers[0]!, hiding: 'Tobin let someone into the yard after closing.', kept: ['tobin.after-closing'], approach: 'deflect' }
-    expect(text(keeping)).toContain('Tobin let someone into the yard after closing')
+  it('gets a secret’s text only when someone in focus keeps it', () => {
+    const text = (p: BeatPlan, input: string) => buildSceneWriterPrompt(fixture, yardScene(), p, input).user
+    const secret = 'she keeps the second ledger'
+    expect(text(plan(['mara']), 'Well?')).not.toContain(secret)
+    expect(text(plan(['mara'], true), 'Is there a second ledger?')).toContain(secret)
   })
 })
 
@@ -247,8 +240,8 @@ describe('two characters at the same stages', () => {
   })
 
   it('reach the writer through their own portraits and voices, never the stages', () => {
-    const plan = { speakers: [{ id: 'mara', intent: 'answer', mood: 'flat' }, { id: 'tobin', intent: 'answer', mood: 'flat' }], exchange: [], reactions: [], checks: [], walk_ons: [], texture: [], avoid: [], leaves: [], end_scene: false } as unknown as BeatPlan
-    const system = buildWriterPrompt(pack, yardScene(), plan, 'Well?').system
+    const plan = scenePlan(pack, yardScene(), 'Well?', { focus: ['mara', 'tobin'], moments: [{ who: 'mara', lands: 'x', wants: 'to answer' }, { who: 'tobin', lands: 'x', wants: 'to answer' }] }).plan
+    const system = buildSceneWriterPrompt(pack, yardScene(), plan, 'Well?').system
     const mara = fixture.characters.find((c) => c.id === 'mara')!
     expect(system).toContain(mara.portrait)
     expect(system).toContain(twin.portrait)

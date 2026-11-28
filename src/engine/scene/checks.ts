@@ -85,11 +85,10 @@ export interface SceneChecks {
  * Everything wrong with a reply that one rewrite should fix (director writer §3, code checks). `phrases` are the
  * pack's own over-used phrases, checked with the engine's.
  */
-export function checkReply(parsed: ParsedReply, plan: BeatPlan, speakers: Speaker[], input: string, phrases: string[] = [], scene?: SceneChecks): Problem[] {
+export function checkReply(parsed: ParsedReply, plan: BeatPlan, speakers: Speaker[], input: string, phrases: string[], scene: SceneChecks): Problem[] {
   const problems: Problem[] = []
-  // Who else may speak this turn; in the `scene` pipeline anyone present may (redesign §4).
-  const alsoSpeaking = scene?.alsoSpeaking ?? []
-  const planned = new Set([...plan.speakers.map((s) => s.id), ...plan.walk_ons.map((w) => w.id), ...alsoSpeaking])
+  // Who else may speak this turn: anyone present (redesign §4).
+  const planned = new Set([...plan.speakers.map((s) => s.id), ...plan.walk_ons.map((w) => w.id), ...scene.alsoSpeaking])
   const byId = new Map(speakers.map((s) => [s.id, s]))
   const nameOf = (id: string) => byId.get(id)?.names[2] ?? byId.get(id)?.names[1] ?? id
 
@@ -126,20 +125,18 @@ export function checkReply(parsed: ParsedReply, plan: BeatPlan, speakers: Speake
     }
   })
 
+  // A scene is measured in words: a line that still mixes speech and action is cut into beats, so beats aren't the writer's count.
   const count = parsed.beats.length
-  if (scene) {
-    // A scene is measured in words: a line that still mixes speech and action is cut into beats, so beats aren't the writer's count.
-    const total = parsed.beats.reduce((n, b) => n + words(b.text), 0)
-    if (count < SCENE_LENGTH.minBeats) problems.push({ kind: 'beat-count', fix: `Write ${SCENE_LENGTH.lines} lines; there are ${count} beats.` })
-    else if (total > SCENE_LENGTH.maxWords) problems.push({ kind: 'scene-length', text: `${total} words`, fix: `The scene is ${total} words. Write it in ${SCENE_LENGTH.lines} lines, ${SCENE_LENGTH.words} words in all: keep what the moment needs and cut the rest.` })
-  } else if (count < BEATS.min || count > BEATS.max) problems.push({ kind: 'beat-count', fix: `Write ${BEATS.target} beats; there are ${count}.` })
+  const total = parsed.beats.reduce((n, b) => n + words(b.text), 0)
+  if (count < SCENE_LENGTH.minBeats) problems.push({ kind: 'beat-count', fix: `Write ${SCENE_LENGTH.lines} lines; there are ${count} beats.` })
+  else if (total > SCENE_LENGTH.maxWords) problems.push({ kind: 'scene-length', text: `${total} words`, fix: `The scene is ${total} words. Write it in ${SCENE_LENGTH.lines} lines, ${SCENE_LENGTH.words} words in all: keep what the moment needs and cut the rest.` })
   return problems
 }
 
 /**
  * When the rewrite still fails, the game keeps what it can rather than spend a fourth call: beats that speak for the
- * player or come from someone not planned are dropped, spoken words are cut out of narration (`withoutSpeech`, in
- * `runTurn`), and the turn is cut to the beat budget. Other problems (a
+ * player or come from someone who can't speak here are dropped, and spoken words are cut out of narration
+ * (`withoutSpeech`, in `runTurn`). The turn is never cut to a length: that loses its ending (Q8). Other problems (a
  * stale phrase, a long beat) are tolerated.
  */
 export function salvage(beats: Beat[], problems: Problem[]): Beat[] {
@@ -147,11 +144,9 @@ export function salvage(beats: Beat[], problems: Problem[]): Beat[] {
 }
 
 /** Which beats salvage keeps, by index into the rewrite's beats, so the logs can say what was dropped and cut. */
-export function salvaged(count: number, problems: Problem[], cut = true): number[] {
+export function salvaged(count: number, problems: Problem[]): number[] {
   const drop = new Set(droppedBeats(problems).map((n) => n - 1))
-  // A scene-pipeline turn is shown whole (`cut` false): cutting it to a beat budget loses its ending (Q8).
-  const kept = [...Array(count).keys()].filter((i) => !drop.has(i))
-  return cut ? kept.slice(0, BEATS.max) : kept
+  return [...Array(count).keys()].filter((i) => !drop.has(i))
 }
 
 const SALVAGE_DROPS: ProblemKind[] = ['player-voice', 'player-action', 'unplanned-speaker', 'unknown-speaker']

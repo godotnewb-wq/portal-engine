@@ -7,7 +7,7 @@ import { content } from './support'
 const bar = () => startScene(content, createInitialState(content, 5), 'sump-lantern', ['vex', 'brask', 'oria-senn', 'dunmar'])
 const problems = (line: string) => {
   const state = bar()
-  return ownedProblems(content, state, parseReply(line, sceneSpeakers(content, state), { script: true }))
+  return ownedProblems(content, state, parseReply(line, sceneSpeakers(content, state)))
 }
 
 describe('what each person knows (2026-11-24 play)', () => {

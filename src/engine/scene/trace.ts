@@ -3,8 +3,7 @@ import type { CallTrace } from '@engine/core'
 import { feelingLabel, type Feeling, type Meters } from '@engine/characters'
 import type { Beat, GameState } from '@engine/state'
 import type { Degree, Edge } from '@engine/rules'
-import { characterById, type Pack } from '@engine/pack'
-import { firstName } from '@engine/core'
+import type { Pack } from '@engine/pack'
 import type { Tags } from './beats'
 import type { Problem } from './checks'
 import { presentCast, type BeatPlan } from './planShape'
@@ -203,34 +202,18 @@ export function checkTraces(plan: BeatPlan): CheckTrace[] {
 const escape = (s: string) => s.replace(/[.*+?^${}()|[\]\\]/g, '\\$&')
 
 /**
- * Which plan items a beat carries out. A line by a planned speaker is their brief (and the check its move needs, or
- * in older logs the check their line depended on), and their nth line in the turn is their nth line of the exchange, numbered as the writer saw it (beats in a row by
- * the same speaker, with only narration between, are one line written in parts); a walk-on's line is theirs; narration that names someone with a planned reaction is that reaction. Narration
- * naming no one is plain narration. Names are matched as whole words, by id, full name or first name.
+ * Which plan items a beat carries out: a line by someone in focus is theirs, a walk-on's line is theirs, and narration
+ * that names a planned walk-on is theirs too; anything else is plain narration (or, for a line by someone else here,
+ * nothing planned). The situation plan's lines, reactions and gated checks were traced too, until Milestone 5 task 9;
+ * older logs keep what they recorded.
  */
-export function planItems(content: Pack, plan: BeatPlan, beat: Beat, earlier: Beat[] = []): string[] {
+export function planItems(plan: BeatPlan, beat: Beat): string[] {
   if (beat.kind === 'dialogue') {
-    const speaker = plan.speakers.find((s) => s.id === beat.speaker)
-    if (speaker) {
-      const said = earlier.flatMap((b) => (b.kind === 'dialogue' ? [b.speaker] : []))
-      const runs = said.filter((w, i) => w === beat.speaker && said[i - 1] !== w).length
-      const nth = said.at(-1) === beat.speaker ? runs - 1 : runs
-      const line = plan.exchange.map((l, i) => ({ ...l, n: i + 1 })).filter((l) => l.who === beat.speaker)[nth]
-      const check = (line && plan.moves?.[line.n - 1]?.needs) || speaker.depends_on_check
-      return [`speaker:${speaker.id}`, ...(line ? [`line:${line.n}`] : []), ...(check ? [`check:${check}`] : [])]
-    }
+    if (plan.speakers.some((s) => s.id === beat.speaker)) return [`speaker:${beat.speaker}`]
     if (plan.walk_ons.some((w) => w.id === beat.speaker)) return [`walk-on:${beat.speaker}`]
     return []
   }
-  const names = (id: string) => {
-    const c = characterById(content, id)
-    return c ? [c.name, firstName(c.name)] : [id]
-  }
-  const mentions = (id: string) => new RegExp(`\\b(?:${names(id).map(escape).join('|')})\\b`, 'i').test(beat.text)
-  const items = [
-    ...plan.reactions.filter((r) => mentions(r.id)).map((r) => `reaction:${r.id}`),
-    ...plan.walk_ons.filter((w) => new RegExp(`\\b${escape(w.id.replace(/-/g, ' '))}\\b`, 'i').test(beat.text.replace(/-/g, ' '))).map((w) => `walk-on:${w.id}`)
-  ]
+  const items = plan.walk_ons.filter((w) => new RegExp(`\\b${escape(w.id.replace(/-/g, ' '))}\\b`, 'i').test(beat.text.replace(/-/g, ' '))).map((w) => `walk-on:${w.id}`)
   return items.length > 0 ? items : ['narration']
 }
 

@@ -1,25 +1,29 @@
 import { describe, expect, it } from 'vitest'
 import { entryById, knows } from '@engine/codex'
 import { characterById, type Pack } from '@engine/pack'
-import { applyRecords, applyTurn, buildBriefs, canSay, knowerIn, parsePlan, parseReply, sceneFacts, settlePlan, turnLore, validatePlan, type BeatPlan } from '@engine/scene'
+import { applyRecords, applyTurn, buildBriefs, canSay, knowerIn, parseReply, sceneFacts, settlePlan, turnLore, type BeatPlan } from '@engine/scene'
 import { BookkeepingSchema, GameStateSchema, startScene, type Bookkeeping, type GameState } from '@engine/state'
 import type { CheckResult } from '@engine/rules'
 import { fixture, yardScene } from '@tests/fixture'
+import { scenePlan } from '@tests/scenePlan'
 import { applySummaries, buildMemoryPrompt, plainSummary, type Summary } from './summary'
 
 // Milestone 4b, task 5b: secrets learned in play, who knows them, and dormant secrets (decided 2026-11-13).
 const ASK = 'Tobin, who did you let in?'
-const plan = (raw: object) => validatePlan(fixture, yardScene(), parsePlan(JSON.stringify(raw))!, ASK).plan
+/** A scene plan with these people in focus. */
+const focus = (...who: string[]) => ({ player_action: { doing: 'asks', uncertain: false }, focus: who, moments: who.map((w) => ({ who: w, lands: 'a question', wants: 'to answer' })) })
+const plan = (raw: object, state = yardScene(), input = ASK) => scenePlan(fixture, state, input, raw).plan
 const said = (state: GameState, p: BeatPlan, speaker: string) => applyTurn(fixture, state, { id: 't1', input: ASK, plan: p, beats: [{ kind: 'dialogue', speaker, text: 'x' }], tags: parseReply('', []).tags, dice: 1 })
+/** A turn where the bookkeeper read `by` saying their secret `id` aloud, in front of `to`. */
+const outBy = (state: GameState, by: string, id: string, to: string[]) =>
+  applyRecords(said(state, plan(focus(by), state), by), { ...BookkeepingSchema.parse({ source: 'bookkeeper' }), out: [{ secret: id, by, at: 1, words: 'x', how: 'confirmed', to }] })
 const end = (state: GameState, id: string, over: Partial<Summary>) => applySummaries(fixture, state, [{ id, summary: { ...plainSummary(fixture, state, id), ...over } }])
-const tells = plan({ speakers: [{ id: 'tobin', goal: 'come clean' }], moves: [{ who: 'tobin', answers: 'player', move: 'reveal', uses: ['tobin.after-closing'] }] })
+const tells = (state = yardScene()) => outBy(state, 'tobin', 'tobin.after-closing', ['mara'])
 
-// Since milestone 4c (decisions J–L, 2026-11-18, user) a secret comes out through the turn's records: the bookkeeper's,
-// or the plan's until it answers and when it fails. The plan gives only a holder's voiced reveal or concede, not kept;
-// the bookkeeper's own rules are tested in @engine/scene's bookkeeper.test.ts.
+// Since milestone 4c (decisions J–L, 2026-11-18, user) a secret comes out through the turn's records; since Milestone
+// 5 task 9 only the bookkeeper's: the plan's records, when it fails, never bring one out. The bookkeeper's own rules are
+// tested in @engine/scene's bookkeeper.test.ts.
 describe('a secret coming out on screen', () => {
-  const by = (move: string, extra: object = {}) =>
-    validatePlan(fixture, yardScene(), parsePlan(JSON.stringify({ speakers: [{ id: 'tobin', goal: 'get through it', ...extra }], moves: [{ who: 'tobin', answers: 'player', move, uses: ['tobin.after-closing'] }] }))!, 'Tobin, who came by after closing?').plan
   const run = (p: BeatPlan, text = 'x', input = ASK, state = yardScene()) => {
     const next = applyTurn(fixture, state, { id: 't1', input, plan: p, beats: text ? [{ kind: 'dialogue', speaker: 'tobin', text }] : [], tags: parseReply('', []).tags, dice: 1 })
     return { exposed: next.scene!.turns.at(-1)!.exposed ?? [], told: next.scene!.told }
@@ -27,40 +31,32 @@ describe('a secret coming out on screen', () => {
   const none = { exposed: [], told: [] }
   const out = { exposed: [{ secret: 'tobin.after-closing', to: ['mara'] }], told: ['tobin.after-closing'] }
 
-  it('until the bookkeeper answers, comes out on its holder’s voiced reveal or concede, unless they keep it, whatever the approach', () => {
-    expect(run(by('reveal'))).toEqual(out)
-    expect(run(by('concede'))).toEqual(out)
-    expect(run(by('reveal'), '')).toEqual(none)
-    expect(run(by('concede', { keeps: ['tobin.after-closing'], touched: 'after closing', approach: 'lie' }))).toEqual(none)
-    expect(run(by('reveal', { keeps: ['tobin.after-closing'], touched: 'after closing', approach: 'partial truth' }))).toEqual(none)
-    expect(said(yardScene(), tells, 'tobin').scene!.turns[0]!.records).toMatchObject({ source: 'plan', unaudited: true })
-  })
-
-  it('no longer comes out on a dodge, an answer naming it, someone else’s telling, or the player saying it by its keywords', () => {
-    expect(run(by('dodge'), 'Someone came by after closing? No idea.')).toEqual(none)
-    expect(run(by('answer'), 'Fine. I let someone in after closing.')).toEqual(none)
+  it('never comes out on the plan’s records alone, whoever says what', () => {
+    expect(run(plan(focus('tobin')), 'Fine. I let someone in after closing.')).toEqual(none)
     const text = fixture.characters.find((c) => c.id === 'tobin')!.secrets[0]!.text
     const knowing = { ...yardScene(), facts: { tobin: [text] } }
-    const quiet = plan({ speakers: [{ id: 'mara', goal: 'listen' }], moves: [{ who: 'mara', answers: 'player', move: 'answer' }] })
-    expect(run(quiet, '', 'Mara, Tobin let someone in after closing.', knowing)).toEqual(none)
+    expect(run(plan(focus('mara'), knowing), '', 'Mara, Tobin let someone in after closing.', knowing)).toEqual(none)
+    expect(said(yardScene(), plan(focus('tobin')), 'tobin').scene!.turns[0]!.records).toMatchObject({ source: 'plan', unaudited: true })
   })
 
   it('a reading check that sees through someone keeping one shows that something is hidden, never what', () => {
-    const p = validatePlan(fixture, yardScene(), parsePlan(JSON.stringify({
-      player_action: { doing: 'presses Tobin', uncertain: true },
-      speakers: [{ id: 'tobin', goal: 'dodge', keeps: ['tobin.after-closing'], touched: 'after closing', approach: 'lie' }],
-      moves: [{ who: 'tobin', answers: 'player', move: 'dodge' }],
-      checks: [{ id: 'look', who: 'mara', skill: 'notice', difficulty: 'tough', target: 'tobin', stakes: 'sees he is lying' }]
-    }))!, 'Tobin, who came by after closing?').plan
+    const input = 'Mara, is there a second ledger?'
+    const p = plan({
+      player_action: { doing: 'asks Mara about a second ledger', uncertain: false },
+      checks: [{ id: 'look', who: 'tobin', skill: 'notice', target: 'mara', stakes: 'sees she is lying' }],
+      focus: ['mara'],
+      moments: [{ who: 'mara', lands: 'the question she dreads', wants: 'to close it down' }],
+      pressures: [{ who: 'mara', kind: 'secret', secret: 'mara.two-books', touched: 'second ledger', approach: 'lie' }]
+    }, yardScene(), input)
     const settled = settlePlan(fixture, yardScene(), { ...p, checks: p.checks.map((c) => ({ ...c, result: { degree: 'success', natural: 15, total: 15, dc: 13 } as CheckResult })) })
-    expect(settled.reads).toMatchObject([{ by: 'mara', target: 'tobin', hiding: true }])
-    const next = applyTurn(fixture, yardScene(), { id: 't1', input: ASK, plan: settled, beats: [{ kind: 'dialogue', speaker: 'tobin', text: 'Nobody.' }], tags: parseReply('', []).tags, dice: 1 })
+    expect(settled.reads).toMatchObject([{ by: 'tobin', target: 'mara', hiding: true }])
+    const next = applyTurn(fixture, yardScene(), { id: 't1', input, plan: settled, beats: [{ kind: 'dialogue', speaker: 'mara', text: 'One book.' }], tags: parseReply('', []).tags, dice: 1 })
     expect(next.scene!.turns[0]!.exposed).toBeUndefined()
-    expect(buildMemoryPrompt(fixture, next, 'mara').user).toMatch(/Mara saw through to what Tobin really felt: .*, and saw that Tobin was hiding something, though not what\./)
+    expect(buildMemoryPrompt(fixture, next, 'tobin').user).toMatch(/Tobin saw through to what Mara really felt: .*, and saw that Mara was hiding something, though not what\./)
   })
 
   it('takes the bookkeeper’s records in place of the plan’s, and the same records twice change nothing', () => {
-    const quiet = applyTurn(fixture, yardScene(), { id: 't1', input: ASK, plan: by('dodge'), beats: [{ kind: 'dialogue', speaker: 'tobin', text: 'I let her in, all right?' }], tags: parseReply('', []).tags, dice: 1 })
+    const quiet = applyTurn(fixture, yardScene(), { id: 't1', input: ASK, plan: plan(focus('tobin')), beats: [{ kind: 'dialogue', speaker: 'tobin', text: 'I let her in, all right?' }], tags: parseReply('', []).tags, dice: 1 })
     const records: Bookkeeping = {
       ...BookkeepingSchema.parse({ source: 'bookkeeper' }),
       out: [{ secret: 'tobin.after-closing', by: 'tobin', at: 1, words: 'I let her in', how: 'confirmed', to: ['mara'] }],
@@ -71,16 +67,15 @@ describe('a secret coming out on screen', () => {
     expect(once.scene!.turns[0]).toMatchObject({ exposed: out.exposed, toldSecrets: ['tobin.after-closing'], records: { source: 'bookkeeper' } })
     expect(once.scene!.newFacts).toEqual([{ id: 'said.1', text: 'three pennies', by: 'tobin', turn: 't1' }])
     expect(applyRecords(once, records)).toEqual(once)
-    // Records that take it back (the bookkeeper read a leak, say) undo what the plan's had added.
-    const revealed = applyTurn(fixture, yardScene(), { id: 't1', input: ASK, plan: by('reveal'), beats: [{ kind: 'dialogue', speaker: 'tobin', text: 'x' }], tags: parseReply('', []).tags, dice: 1 })
-    const back = applyRecords(revealed, BookkeepingSchema.parse({ source: 'bookkeeper' }))
+    // Records that take it back (a second reading of the turn, say) undo what the first had added.
+    const back = applyRecords(once, BookkeepingSchema.parse({ source: 'bookkeeper' }))
     expect(back.scene!.told).toEqual([])
     expect(back.scene!.turns[0]!.exposed).toBeUndefined()
   })
 })
 
 describe('learning a secret', () => {
-  const told = said(yardScene(), tells, 'tobin')
+  const told = tells()
 
   it('offers the summary what came out in front of them, and keeps what they took in as a memory of at least Normal with the secret', () => {
     expect(buildMemoryPrompt(fixture, told, 'mara').user).toContain("- Other people's secrets that came out in front of Mara this scene:\n  - [tobin.after-closing] Tobin: Tobin let someone into the yard after closing.")
@@ -90,7 +85,7 @@ describe('learning a secret', () => {
     expect(state.memories.map((m) => [m.id, m.level, m.secret, m.about])).toEqual([['mara.m1', 'fleeting', undefined, ['player', 'tobin']], ['mara.m2', 'normal', 'tobin.after-closing', ['tobin']]])
     expect(reports[0]!).toMatchObject({ heard: ['tobin.after-closing'], memoryNotes: ['heard "tobin.made-up": it didn\'t come out in front of them this scene'] })
     // Once learned, it isn't offered again.
-    const again = { ...said(state.scene ? state : startScene(fixture, state, 'the-yard', ['mara', 'tobin']), tells, 'tobin') }
+    const again = tells(state.scene ? state : startScene(fixture, state, 'the-yard', ['mara', 'tobin']))
     expect(buildMemoryPrompt(fixture, again, 'mara').user).not.toContain("Other people's secrets")
   })
 
@@ -105,8 +100,7 @@ describe('learning a secret', () => {
   it('carries a linked secret’s codex pointer, so the knowledge filter counts the learner, and the knowledge outlasts recall', () => {
     // Mara warm enough toward the player to tell it (her secret's disclosure minimums).
     const base = { ...yardScene(), meters: { ...yardScene().meters, mara: { warmth: 9, bond: 9 } } }
-    const p = validatePlan(fixture, base, parsePlan(JSON.stringify({ speakers: [{ id: 'mara', goal: 'confide' }], moves: [{ who: 'mara', answers: 'player', move: 'reveal', uses: ['mara.two-books'] }] }))!, 'x').plan
-    const exposed = applyTurn(fixture, base, { id: 't1', input: 'x', plan: p, beats: [{ kind: 'dialogue', speaker: 'mara', text: 'x' }], tags: parseReply('', []).tags, dice: 1 })
+    const exposed = outBy(base, 'mara', 'mara.two-books', ['tobin'])
     const { state } = end(exposed, 'tobin', { heard: [{ id: 'mara.two-books', memory: 'Mara keeps a second ledger.' }] })
     const learned = state.memories.find((m) => m.secret === 'mara.two-books')!
     expect(learned.codex).toBe('faction.guild.second-ledger')
@@ -121,7 +115,7 @@ describe('learning a secret', () => {
 
 describe('after a save and reload (acceptance 8)', () => {
   it('lets the learner use the secret when it comes up, holder here or not, with no kept-secret cue, and nobody else', () => {
-    const { state } = end(said(yardScene(), tells, 'tobin'), 'mara', { heard: [{ id: 'tobin.after-closing', memory: 'Tobin let someone in.' }] })
+    const { state } = end(tells(), 'mara', { heard: [{ id: 'tobin.after-closing', memory: 'Tobin let someone in.' }] })
     const reloaded = GameStateSchema.parse(JSON.parse(JSON.stringify(state)))
     // A scene with Mara and without Tobin: she can say it, and her brief brings it in when the player asks about it.
     const alone = startScene(fixture, reloaded, 'the-yard', ['mara'])
@@ -137,7 +131,7 @@ describe('after a save and reload (acceptance 8)', () => {
   })
 
   it('keeps a secret on the holder’s sheet only from those here who don’t know it', () => {
-    const { state } = end(said(yardScene(), tells, 'tobin'), 'mara', { heard: [{ id: 'tobin.after-closing', memory: 'Tobin let someone in.' }] })
+    const { state } = end(tells(), 'mara', { heard: [{ id: 'tobin.after-closing', memory: 'Tobin let someone in.' }] })
     const scene = startScene(fixture, state, 'the-yard', ['mara', 'tobin'])
     const line = (s: GameState) => buildBriefs(fixture, s, 'Evening.').sheets['tobin']!.split('\n').find((l) => l.includes('tobin.after-closing'))
     expect(line(scene)).toMatch(/Already known to Mara\.$/)
@@ -163,7 +157,7 @@ describe('dormant secrets (acceptance 9)', () => {
     // The dockmaster comes up: it is back, and that is saved.
     expect(shownIds(start, 'Do you know the dockmaster?')).toEqual(['mara.dockmaster'])
     const lore = turnLore(two, start, 'Do you know the dockmaster?')
-    const p = validatePlan(two, start, parsePlan(JSON.stringify({ speakers: [{ id: 'mara', goal: 'x' }], moves: [{ who: 'mara', answers: 'player', move: 'answer' }] }))!, 'x', lore).plan
+    const p = scenePlan(two, start, 'Do you know the dockmaster?', focus('mara')).plan
     const after = applyTurn(two, start, { id: 't1', input: 'Do you know the dockmaster?', plan: p, beats: [], tags: parseReply('', []).tags, dice: 1, secrets: lore.secrets.filter((x) => x.priority).map((x) => ({ id: x.id, how: x.priority! })) })
     expect(after.secretActivity['mara.dockmaster']).toEqual({ at: start.time, how: 'keyword' })
     const reloaded = GameStateSchema.parse(JSON.parse(JSON.stringify({ ...after, scene: null })))

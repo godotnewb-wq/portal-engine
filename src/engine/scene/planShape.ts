@@ -61,8 +61,9 @@ export interface PlannedCheck {
 }
 
 /**
- * A speaker's brief after validation. The situation plan fills `feels`, `pressure`, `hiding`, `approach`, `kept`,
- * `tell` and `framing`. `mood` (free text, before milestone 4b's `feels`), `point`, `knows` and `depends_on_check`
+ * A speaker's brief after validation: a person in focus as the scene plan's view gives them (`sceneView`), with
+ * `feels`, `pressure`, `hiding`, `approach`, `kept`, and `tell` once settled. `framing` (the situation plan's, removed
+ * in Milestone 5 task 9), `mood` (free text, before milestone 4b's `feels`), `point`, `knows` and `depends_on_check`
  * come only from older logs; read-outs still read them.
  */
 export interface PlannedSpeaker {
@@ -92,7 +93,8 @@ export const moodOf = (s: { feels?: Feeling; mood?: string }): string => (s.feel
 
 /**
  * One line of the turn's conversation, for read-outs: who says it, what it answers (the player, or an earlier line
- * by its 1-based number) and its point. The situation plan derives it from its moves; older logs planned it directly.
+ * by its 1-based number) and its point. Older logs only: the situation plan derived it from its moves, and logs before
+ * that planned it directly; a scene plan has none.
  */
 export interface ExchangeLine {
   who: string
@@ -163,7 +165,9 @@ export interface BeatPlan {
   contrast?: string
   /**
    * A turn the `scene` pipeline made (Milestone 5): its own plan. The rest of this plan is a view of it (`sceneView`),
-   * so applying the turn, the bookkeeper, the trace and the metrics read it as they read the situation plan.
+   * so applying the turn, the bookkeeper, the trace and the metrics read it as they read the plans before it. Since
+   * task 9 every new turn has one; the other fields of this shape that a scene plan leaves empty (moves, exchange,
+   * reactions, texture, lore, change) are there for older logs.
    */
   scene?: ScenePlan
 }

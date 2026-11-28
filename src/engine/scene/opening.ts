@@ -125,9 +125,9 @@ export async function establishScene(
   try {
     const prompt = buildOpeningPrompt(content, state)
     const draft = await call('opening', prompt)
-    let parsed = parseReply(draft, speakers, { script: true })
+    let parsed = parseReply(draft, speakers)
     const findings = openingProblems(content, state, parsed)
-    if (findings.length > 0) parsed = parseReply(await call('opening-rewrite', buildRewritePrompt(prompt, draft, findings)), speakers, { script: true })
+    if (findings.length > 0) parsed = parseReply(await call('opening-rewrite', buildRewritePrompt(prompt, draft, findings)), speakers)
     const kept = parsed.beats.filter((b) => b.kind === 'narration')
     const trace: OpeningTrace = { sceneId: scene.id, at, beats: kept, dropped: parsed.beats.length - kept.length, findings, calls }
     if (kept.length === 0) return { state, beats: [], trace }
