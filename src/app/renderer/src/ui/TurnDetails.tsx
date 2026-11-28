@@ -202,7 +202,7 @@ function TurnTab({ details, nameOf, flags, onBeat }: { details: Details; nameOf:
 function BriefLine({ brief, id }: { brief: BriefTrace; id: string }) {
   const chosen = brief.selected.filter((d) => d.owner === id)
   const cut = brief.cut.filter((d) => d.owner === id)
-  const dropped = brief.dropped.filter((d) => d.startsWith(`${id}.`) || d.startsWith(`${id}:`))
+  const dropped = (brief.dropped ?? []).filter((d) => d.startsWith(`${id}.`) || d.startsWith(`${id}:`))
   return (
     <li>
       Brief: ≈{brief.recurring[id] ?? 0} tokens always{brief.memories?.[id] ? `, ≈${brief.memories[id]} of memories` : ''}
@@ -401,7 +401,7 @@ function SecretsTab({ details, records, missing, nameOf }: { details: Details; r
   )
 }
 
-/** Which codex entries reached the director this turn, layer by layer (milestone 3), and the lore lines planned. */
+/** Which codex entries reached the director this turn, layer by layer (milestone 3), and, in older logs, the lore lines planned. */
 function Lore({ lore, plan, nameOf }: { lore: NonNullable<Details['turn']['lore']>; plan: Details['turn']['director']['plan']; nameOf: (id: string) => string }) {
   const total = lore.tokens.stage + lore.tokens.scene + lore.tokens.triggered
   const b = lore.budgets
@@ -433,12 +433,11 @@ function Lore({ lore, plan, nameOf }: { lore: NonNullable<Details['turn']['lore'
         {list(lore.scene, 'None: no codex lore for this place or these people.')}
         <div className="muted layer">
           Stage: {lore.stage.length} lines, always on (≈{lore.tokens.stage} tok) · writer's stage ≈{lore.tokens.writerStage} tok
-          {b && ` · lore lines: up to ${b.loreLines}${b.set.includes('loreLines') ? ', your setting' : ''}`}
         </div>
       </section>
-      <section>
-        <h3>Lore lines planned</h3>
-        {plan.lore && plan.lore.length > 0 ? (
+      {plan.lore && plan.lore.length > 0 && (
+        <section>
+          <h3>Lore lines planned</h3>
           <ul>
             {plan.lore.map((l) => (
               <li key={l.entry + l.line} title={l.entry}>
@@ -447,10 +446,8 @@ function Lore({ lore, plan, nameOf }: { lore: NonNullable<Details['turn']['lore'
               </li>
             ))}
           </ul>
-        ) : (
-          <p className="muted">None.</p>
-        )}
-      </section>
+        </section>
+      )}
       <section>
         <h3>Faction stances given</h3>
         {lore.stances && lore.stances.length > 0 ? (

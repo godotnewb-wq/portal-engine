@@ -89,8 +89,9 @@ function loreLines(turn: TurnTrace, budgets?: BenchRun['loreBudgets']): string[]
     if (cuts?.shortened.length) lines.push(`${layer} shortened to fit: ${cuts.shortened.join(', ')}.`)
     if (cuts?.dropped.length) lines.push(`${layer} dropped to fit: ${cuts.dropped.join(', ')}.`)
   }
+  // Lore lines were the situation director's (until Milestone 5 task 9): only older runs have any.
   const planned = turn.director.plan.lore ?? []
-  lines.push(`Lore lines: ${planned.length}${limits ? ` / ${limits.loreLines}` : ''}.`)
+  if (planned.length > 0) lines.push(`Lore lines: ${planned.length}.`)
   for (const line of planned) lines.push(`${line.entry}${line.who ? ` (${line.who})` : ''}: ${line.line}`)
   for (const correction of turn.director.corrections.filter((c) => /^(dropped )?lore line /.test(c))) {
     lines.push(`Lore correction: ${correction}`)
@@ -110,7 +111,7 @@ function briefLines(turn: TurnTrace): string[] {
     `Optional detail: ≈${b.used} / ${b.budget} tokens, ${b.selected.length} chosen.`,
     ...b.selected.map((d) => `+ ${d.id} (${d.rank}; ${d.trigger}; ≈${d.tokens})`),
     ...b.cut.map((d) => `− ${d.id} (${d.rank}; ${d.trigger}; cut: ${d.why})`),
-    ...(b.dropped.length > 0 ? [`Topic changed; let go: ${b.dropped.join(', ')}.`] : [])
+    ...(b.dropped?.length ? [`Topic changed; let go: ${b.dropped.join(', ')}.`] : [])
   ]
 }
 
@@ -248,8 +249,8 @@ const reportsOf = (end: SceneEndTrace | undefined): WitnessReport[] => end?.witn
 const budgetsLine = (bench: BenchRun): string => {
   const b = bench.loreBudgets
   if (!b) return ''
-  const mark = (f: 'sceneTokens' | 'triggeredTokens' | 'loreLines', v: number) => `${v}${b.set.includes(f) ? ' (config)' : ''}`
-  return ` Lore budgets: scene ${mark('sceneTokens', b.sceneTokens)}, triggered ${mark('triggeredTokens', b.triggeredTokens)}, lines ${mark('loreLines', b.loreLines)}.`
+  const mark = (f: 'sceneTokens' | 'triggeredTokens', v: number) => `${v}${b.set.includes(f) ? ' (config)' : ''}`
+  return ` Lore budgets: scene ${mark('sceneTokens', b.sceneTokens)}, triggered ${mark('triggeredTokens', b.triggeredTokens)}.`
 }
 
 /** Where a run's code and content came from, as far as it recorded. */

@@ -2,7 +2,7 @@ import { describe, expect, it } from 'vitest'
 import type { Pack } from '@engine/pack'
 import type { GameState, Turn } from '@engine/state'
 import { fixture, yardScene } from '@tests/fixture'
-import { carryDetails, contentWords, selectDetails } from './brief'
+import { contentWords, selectDetails } from './brief'
 import { scenePlan } from '@tests/scenePlan'
 import { buildBriefs } from './director'
 import { buildSceneDirectorPrompt } from './sceneDirector'
@@ -135,31 +135,6 @@ describe('choosing optional detail', () => {
 
   it('needs no model call and gives the same answer twice', () => {
     expect(ids(yardScene(), 'Tobin, where were you?')).toEqual(ids(yardScene(), 'Tobin, where were you?'))
-  })
-})
-
-describe('carrying detail from one turn to the next', () => {
-  const asked = selectDetails(fixture, yardScene(), 'Who was in the yard after closing?').details
-  const plan = (move: string, uses: string[] = []): BeatPlan =>
-    ({ speakers: [], exchange: [], reactions: [], checks: [], walk_ons: [], texture: [], avoid: [], leaves: [], end_scene: false, moves: [{ who: 'mara', answers: 'player', move, says: uses.map((id) => ({ id, text: '', unheard: true })) }] }) as BeatPlan
-
-  it('carries what a move used, and what answered the player when the exchange ends on something open', () => {
-    expect(carryDetails(asked, plan('answer', ['mara.k1']))).toContain('mara.k1')
-    expect(carryDetails(asked, plan('dodge'))).toContain('mara.k1')
-    // Having been in the prompt isn't enough.
-    expect(carryDetails(asked, plan('answer'))).toEqual([])
-  })
-
-  const after = withTurns(yardScene(), turn({ player: 'Who was in the yard after closing?', beats: [{ kind: 'dialogue', speaker: 'mara', text: 'Ask him.' }], speakers: ['mara'], details: ['mara.k1'] }))
-
-  it('keeps it for a short follow-up', () => {
-    expect(selectDetails(fixture, after, 'Why?').details.find((d) => d.id === 'mara.k1')).toMatchObject({ trigger: 'carried' })
-  })
-
-  it('drops it on a clear change of topic, and says so', () => {
-    const changed = selectDetails(fixture, after, 'Nice weather for the season, cold mornings though.')
-    expect(changed.details.map((d) => d.id)).not.toContain('mara.k1')
-    expect(changed.trace.dropped).toEqual(['mara.k1'])
   })
 })
 

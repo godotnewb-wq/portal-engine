@@ -117,7 +117,6 @@
     "budgets": {
       "sceneTokens": 1200,
       "triggeredTokens": 800,
-      "loreLines": 3,
       "set": []
     },
     "budgetCuts": {
@@ -154,7 +153,6 @@
     "used": 0,
     "selected": [],
     "cut": [],
-    "dropped": [],
     "recurring": {
       "mara": 173,
       "tobin": 136
@@ -396,7 +394,6 @@
     "budgets": {
       "sceneTokens": 1200,
       "triggeredTokens": 800,
-      "loreLines": 3,
       "set": []
     },
     "budgetCuts": {
@@ -451,7 +448,6 @@
       }
     ],
     "cut": [],
-    "dropped": [],
     "recurring": {
       "mara": 211,
       "tobin": 136
@@ -681,7 +677,6 @@
     "budgets": {
       "sceneTokens": 1200,
       "triggeredTokens": 800,
-      "loreLines": 3,
       "set": []
     },
     "budgetCuts": {
@@ -719,7 +714,6 @@
     "used": 0,
     "selected": [],
     "cut": [],
-    "dropped": [],
     "recurring": {
       "mara": 211,
       "tobin": 136

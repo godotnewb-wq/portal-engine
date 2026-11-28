@@ -2,10 +2,11 @@ import { factionById, factionChain, tierById, type Location, type Setting } from
 import { MAX_LOCATION_LAYER, selectorText, type CodexEntry, type Selector } from './schema'
 
 /**
- * The most words in a lore line the director writes for the writer: one fact in plain words (lore injection.md §8).
- * An entry's summary keeps to it too, because the summary stands in for a line that runs long.
+ * The most words in an entry's summary: one fact in plain words. A summary stands in for the entry where the prompts
+ * are short of room (a linked entry in the scene layer, an entry cut to fit its budget, a linked secret's cue). It was
+ * set for the situation director's lore lines (lore injection.md §8), which went in Milestone 5 task 9.
  */
-export const LORE_LINE_WORDS = 30
+export const SUMMARY_WORDS = 30
 
 /** What the content check needs from the rest of the pack. */
 export interface CodexContext {
@@ -60,7 +61,7 @@ export function codexProblems(entries: CodexEntry[], ctx: CodexContext): string[
   }
 
   for (const e of entries) {
-    if (words(e.summary) > LORE_LINE_WORDS) at(e, `its summary is ${words(e.summary)} words; the most is ${LORE_LINE_WORDS}, since it stands in for a lore line that runs long`)
+    if (words(e.summary) > SUMMARY_WORDS) at(e, `its summary is ${words(e.summary)} words; the most is ${SUMMARY_WORDS}, since it stands in for the entry where the prompts are short of room`)
     if (words(e.full) > ctx.fullWords) at(e, `its text is ${words(e.full)} words; the most is ${ctx.fullWords}`)
     if (e.knowledge === 'secret' && e.audience.includes('writer')) at(e, 'a secret entry can’t have the writer in its audience')
     if (e.stage && e.knowledge !== 'common') at(e, 'only common entries have a stage line')

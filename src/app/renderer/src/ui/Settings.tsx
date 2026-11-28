@@ -126,8 +126,7 @@ function PackFolders() {
 
 const BUDGET_LABEL: Record<LoreBudgetField, { name: string; hint: string }> = {
   sceneTokens: { name: 'Scene lore (tokens)', hint: 'Lore about the place and the people present, rebuilt each turn. 0 turns it off.' },
-  triggeredTokens: { name: 'Lore that comes up (tokens)', hint: 'Lore brought in by what was just said. 0 turns it off.' },
-  loreLines: { name: 'Lore lines a turn', hint: 'Facts about the world the director may hand the writer each turn. 0 gives none.' }
+  triggeredTokens: { name: 'Lore that comes up (tokens)', hint: 'Lore brought in by what was just said. 0 turns it off.' }
 }
 
 /** The engine's own defaults, shown before a game is chosen. */

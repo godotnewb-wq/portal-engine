@@ -156,7 +156,7 @@ export interface BeatPlan {
   leaves: string[]
   end_scene: boolean
   moves?: Move[]
-  /** A pool of lore lines, apart from the moves. */
+  /** Older logs only: the situation plan's lore lines, apart from the moves (removed in Milestone 5 task 9). */
   lore?: LoreLine[]
   /** reading: who the player is trying to read, when they are (milestone 4d); only then can the player roll to read someone. */
   player_action?: { doing: string; uncertain: boolean; reading?: string }

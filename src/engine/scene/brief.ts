@@ -6,7 +6,7 @@ import { characterById, locationById, type Pack } from '@engine/pack'
 import { meterWords, type Ruleset } from '@engine/rules'
 import { absenceWords, carrying, type GameState, type Relation } from '@engine/state'
 import { learnedSecrets, recall } from '@engine/memory'
-import { presentCast, type BeatPlan } from './planShape'
+import { presentCast } from './planShape'
 
 /**
  * The director's briefs (director writer §7, milestone 4a). Every character present gets a compact, always-on brief:
@@ -51,8 +51,11 @@ export interface BriefTrace {
   selected: Omit<BriefDetail, 'text'>[]
   /** Details that qualified but didn't fit the budget, or were over a cap on people who aren't here. */
   cut: (Omit<BriefDetail, 'text'> & { why: 'budget' | 'absent cap' })[]
-  /** Details carried from last turn that a clear change of topic let go. */
-  dropped: string[]
+  /**
+   * Older logs only: details carried from last turn that a clear change of topic let go. Carrying went with the
+   * `situation` pipeline's moves (Milestone 5 task 9; retired by the user, 2026-11-28).
+   */
+  dropped?: string[]
   /** Estimated tokens of each character's recalled memories, reported apart (memory §6; milestone 4b). */
   memories?: Record<string, number>
   /** The memories recalled into each character's brief, by id (milestone 4d: Turn details' People tab); always set since then, so an older log is the one without it. */
@@ -117,8 +120,6 @@ interface Signals {
   addressed: Set<string>
   /** Who had a line last turn. */
   spokeLast: Set<string>
-  /** The player's words carry on from the last exchange ("Why?", "And then?") rather than change the subject. */
-  followUp: boolean
 }
 
 const namesOf = (c: Character) => [c.name, firstName(c.name)]
@@ -131,9 +132,7 @@ function signals(content: Pack, state: GameState, input: string): Signals {
   const inputWords = contentWords(input, skip)
   const recentWords = contentWords(recent, skip)
   const addressed = new Set(presentCast(scene).filter((id) => namesOf(characterById(content, id)!).some((n) => mentions(input, n))))
-  // A short reply depends on what came before; so does one that picks up its words.
-  const followUp = !!last && (inputWords.size < 2 || [...inputWords].some((w) => recentWords.has(w)))
-  return { input, inputWords, recent, recentWords, summaryWords: contentWords(scene.summary, skip), addressed, spokeLast: new Set(last?.speakers ?? []), followUp }
+  return { input, inputWords, recent, recentWords, summaryWords: contentWords(scene.summary, skip), addressed, spokeLast: new Set(last?.speakers ?? []) }
 }
 
 /** Tags in words, for the director: a private one says so. */
@@ -204,7 +203,7 @@ function candidates(content: Pack, state: GameState): Candidate[] {
 }
 
 /** Ranks one candidate for this turn, or leaves it out. */
-function rankOf(content: Pack, state: GameState, s: Signals, x: Candidate, carried: Set<string>): { rank: DetailRank; trigger: string; score: number } | undefined {
+function rankOf(content: Pack, state: GameState, s: Signals, x: Candidate): { rank: DetailRank; trigger: string; score: number } | undefined {
   const inInput = shared(x.words, s.inputWords)
   const namedNow = x.names.filter((n) => mentions(s.input, n))
   const roleWord = x.kind === 'absent' || x.kind === 'note' ? tieWordsSaid(content, state, x, s.input) : []
@@ -218,14 +217,13 @@ function rankOf(content: Pack, state: GameState, s: Signals, x: Candidate, carri
   // A memory comes back on the player's words or last turn's, not on the summary or a haunt.
   if (x.kind === 'memory') {
     const inRecent = shared(x.words, s.recentWords, true)
-    return inRecent.length > 0 ? { rank: 'choice', trigger: `last turn: ${inRecent.join(', ')}`, score: inRecent.length } : carried.has(x.id) ? { rank: 'choice', trigger: 'carried', score: 0 } : undefined
+    return inRecent.length > 0 ? { rank: 'choice', trigger: `last turn: ${inRecent.join(', ')}`, score: inRecent.length } : undefined
   }
   const inRecent = shared(x.words, s.recentWords, true)
   const namedRecent = x.names.filter((n) => mentions(s.recent, n))
   if (x.kind !== 'note' && (inRecent.length > 0 || (x.kind === 'absent' && namedRecent.length > 0))) {
     return { rank: 'choice', trigger: inRecent.length > 0 ? `last turn: ${inRecent.join(', ')}` : `named last turn: ${namedRecent.join(', ')}`, score: inRecent.length + namedRecent.length }
   }
-  if (carried.has(x.id)) return { rank: 'choice', trigger: 'carried', score: 0 }
   if (x.kind === 'absent' && x.other && hauntsHere(content, state, x.other)) return { rank: 'texture', trigger: 'a haunt of theirs', score: 0 }
   const inSummary = shared(x.words, s.summaryWords, true)
   if (inSummary.length > 0 && x.kind !== 'note') return { rank: 'texture', trigger: `earlier in the scene: ${inSummary.join(', ')}`, score: inSummary.length }
@@ -259,12 +257,8 @@ const RANK = { answer: 0, choice: 1, texture: 2 } as const
 export function selectDetails(content: Pack, state: GameState, input: string): { details: BriefDetail[]; trace: Omit<BriefTrace, 'recurring'> } {
   const r = content.ruleset
   const s = signals(content, state, input)
-  const last = state.scene!.turns.at(-1)
-  const carriedIn = new Set(last?.details ?? [])
-  // A clear change of topic lets carried detail go; a follow-up or a direct match keeps it.
-  const carried = s.followUp ? carriedIn : new Set<string>()
   const ranked = candidates(content, state).flatMap((x) => {
-    const how = rankOf(content, state, s, x, carried)
+    const how = rankOf(content, state, s, x)
     return how ? [{ ...x, ...how }] : []
   })
   ranked.sort(
@@ -272,7 +266,6 @@ export function selectDetails(content: Pack, state: GameState, input: string): {
       RANK[a.rank] - RANK[b.rank] ||
       Number(s.addressed.has(b.owner)) - Number(s.addressed.has(a.owner)) ||
       b.score - a.score ||
-      Number(carried.has(b.id)) - Number(carried.has(a.id)) ||
       a.id.localeCompare(b.id)
   )
   const budget = r.briefs.detailTokens
@@ -299,15 +292,13 @@ export function selectDetails(content: Pack, state: GameState, input: string): {
     }
     details.push(detail)
   }
-  const kept = new Set(details.map((d) => d.id))
   return {
     details,
     trace: {
       budget,
       used: budget - left,
       selected: details.map(({ text: _text, ...d }) => d),
-      cut,
-      dropped: [...carriedIn].filter((id) => !kept.has(id) && !s.followUp)
+      cut
     }
   }
 }
@@ -318,19 +309,6 @@ export function selectDetails(content: Pack, state: GameState, input: string): {
  */
 export function fullDetails(content: Pack, state: GameState): BriefDetail[] {
   return candidates(content, state).map((x) => ({ id: x.id, owner: x.owner, kind: x.kind, text: x.text, rank: 'texture', trigger: 'full card', tokens: tokensOf(x.text) }))
-}
-
-/** Move kinds that leave something open for the next turn: a question, an offer or a challenge waiting on an answer. */
-const OPEN_MOVES = new Set(['ask', 'offer', 'push back', 'dodge', 'refuse'])
-
-/**
- * Which of this turn's details go forward to the next (director writer §7): those a move used, and those that answered
- * the player's action when the exchange ended on something still open. Having been in the prompt alone isn't enough.
- */
-export function carryDetails(details: BriefDetail[], plan: BeatPlan): string[] {
-  const used = new Set((plan.moves ?? []).flatMap((m) => m.says.flatMap((x) => (x.id ? [x.id] : []))))
-  const open = OPEN_MOVES.has(plan.moves?.at(-1)?.move ?? '')
-  return details.filter((d) => used.has(d.id) || (open && d.rank === 'answer')).map((d) => d.id)
 }
 
 /** The close-ties line (relationships §3, Major Characters only): up to the ruleset's count of people not here, family first. */

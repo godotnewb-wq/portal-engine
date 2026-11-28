@@ -237,11 +237,11 @@ describe('run inputs and comparability', () => {
   it('leaves out a scenario whose content changed, a play only one run has, and says what differs', async () => {
     const changed = [two[0]!, { ...two[1]!, turns: [...two[1]!.turns.slice(0, 2), 'Something else entirely.'] }]
     const a = await run('A', { repeat: 1 })
-    const b = await run('B', { repeat: 2, loreBudgets: { loreLines: 1 } }, changed)
+    const b = await run('B', { repeat: 2, loreBudgets: { triggeredTokens: 600 } }, changed)
     const c = comparability(a, b)
     expect(c.matched.map(([x]) => x.id)).toEqual(['deception-caught'])
     expect(c.left).toEqual(['deception-uncaught #1 (seed 11): the scenario changed between the runs', 'deception-caught #2 (seed 12): only in B', 'deception-uncaught #2 (seed 12): only in B'])
-    expect(c.differences).toEqual(expect.arrayContaining(['repeats: A `1`, B `2`', 'lore budgets: A `{"scene":1200,"triggered":800,"lines":3}`, B `{"scene":1200,"triggered":800,"lines":1}`', 'scenario deception-uncaught: its content differs']))
+    expect(c.differences).toEqual(expect.arrayContaining(['repeats: A `1`, B `2`', 'lore budgets: A `{"scene":1200,"triggered":800}`, B `{"scene":1200,"triggered":600}`', 'scenario deception-uncaught: its content differs']))
     const md = compareRuns(content, a, b)
     expect(md).toMatch(/## What differs between the runs\n\n- /)
     expect(md).toContain('Compared: 1 matching scenario plays. Left out of the shared metrics (3 of 6 plays):')
@@ -385,7 +385,7 @@ describe('pipelines, stopped plays and --fill', () => {
     changed.inputs.source = { commit: 'fff9999aaa', dirty: true }
     changed.inputs.scenarios['deception-caught'] = 'other'
     changed.inputs.roles = { writer: { profile: 'writer', host: 'x', model: 'm' } as never }
-    changed.loreBudgets = { ...changed.loreBudgets, loreLines: 1 }
+    changed.loreBudgets = { ...changed.loreBudgets, triggeredTokens: 600 }
     expect(fillProblems(bench, changed)).toEqual([
       `the prompt version is \`other\`, not the run's \`${bench.prompts}\``,
       "the pack's content changed",

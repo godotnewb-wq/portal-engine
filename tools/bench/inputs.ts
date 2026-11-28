@@ -109,7 +109,8 @@ interface Side {
   engine: string
   models: Record<string, string>
   options: { repeat: number; summaries: boolean; pipeline?: string }
-  loreBudgets?: { sceneTokens: number; triggeredTokens: number; loreLines: number }
+  /** Runs from before Milestone 5 task 9 also recorded `loreLines`, which comparisons leave out. */
+  loreBudgets?: { sceneTokens: number; triggeredTokens: number }
   inputs?: RunInputs
   scenarios: ScenarioRun[]
 }
@@ -127,7 +128,7 @@ export function comparability(a: Side, b: Side): Comparability {
   differ('models', a.models, b.models)
   differ('repeats', a.options.repeat, b.options.repeat)
   differ('summaries', a.options.summaries, b.options.summaries)
-  const budgets = (s: Side) => (s.loreBudgets ? { scene: s.loreBudgets.sceneTokens, triggered: s.loreBudgets.triggeredTokens, lines: s.loreBudgets.loreLines } : 'not recorded')
+  const budgets = (s: Side) => (s.loreBudgets ? { scene: s.loreBudgets.sceneTokens, triggered: s.loreBudgets.triggeredTokens } : 'not recorded')
   differ('lore budgets', budgets(a), budgets(b))
   const unknown: Comparability['unknown'] = [...(a.inputs ? [] : (['A'] as const)), ...(b.inputs ? [] : (['B'] as const))]
   if (a.inputs && b.inputs) {

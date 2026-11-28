@@ -340,7 +340,6 @@
     "budgets": {
       "sceneTokens": 1200,
       "triggeredTokens": 800,
-      "loreLines": 3,
       "set": []
     },
     "budgetCuts": {
@@ -467,7 +466,6 @@
       }
     ],
     "cut": [],
-    "dropped": [],
     "recurring": {
       "vex": 377,
       "brask": 393,
@@ -911,7 +909,6 @@
     "budgets": {
       "sceneTokens": 1200,
       "triggeredTokens": 800,
-      "loreLines": 3,
       "set": []
     },
     "budgetCuts": {
@@ -1086,7 +1083,6 @@
       }
     ],
     "cut": [],
-    "dropped": [],
     "recurring": {
       "vex": 368,
       "brask": 387,
@@ -1558,7 +1554,6 @@
     "budgets": {
       "sceneTokens": 1200,
       "triggeredTokens": 800,
-      "loreLines": 3,
       "set": []
     },
     "budgetCuts": {
@@ -1693,7 +1688,6 @@
       }
     ],
     "cut": [],
-    "dropped": [],
     "recurring": {
       "vex": 368,
       "brask": 387,

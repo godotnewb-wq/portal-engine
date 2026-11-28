@@ -36,8 +36,6 @@ export interface TurnWritten {
   tags: Tags
   /** The dice's state after the plan's checks were rolled. */
   dice: number
-  /** Brief detail to carry into the next turn (`carryDetails`). */
-  details?: string[]
   /** Memories the briefs brought in as optional detail this turn (milestone 4b). */
   memories?: string[]
   /** Codex entries the conversation brought up this turn (the triggered layer), for tagging memories (milestone 4b). */
@@ -212,7 +210,6 @@ export function applyTurn(content: Pack, state: GameState, written: TurnWritten)
   const kept = written.plan.speakers.flatMap((s) => s.kept ?? [])
   if (kept.length > 0) turn.kept = kept
   if (written.live && written.live.length > 0) turn.live = written.live
-  if (written.details && written.details.length > 0) turn.details = written.details
   if (reads.length > 0) turn.reads = reads
   if (written.cut) turn.interrupted = written.cut
   if (written.memories && written.memories.length > 0) turn.memories = written.memories

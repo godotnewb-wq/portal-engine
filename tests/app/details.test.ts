@@ -161,7 +161,8 @@ describe('Turn details on a recorded turn', () => {
 
   it('Lore: the layers, with their budgets', () => {
     const s = text(tab(tabsOf(read[0]!), 'lore'))
-    expect(s).toContain('Lore lines planned')
+    expect(s).toMatch(/Triggered this turn \(≈\d+ \/ 800 tok\)/)
+    expect(s).not.toContain('Lore lines planned')
     expect(s).not.toContain('before the codex')
   })
 

@@ -2,7 +2,6 @@ import type { Beat, GameState } from '@engine/state'
 import { parseReply, type ParsedReply } from './beats'
 import type { Pack } from '@engine/pack'
 import { buildBriefs } from './director'
-import { carryDetails } from './brief'
 import { traced, TracedError, type CallTrace, type LlmReply, type Prompt } from '@engine/core'
 import { checkReply, droppedBeats, loreProblems, salvaged, withoutSpeech, type Problem } from './checks'
 import { settlePlan } from './plan'
@@ -177,7 +176,7 @@ export async function runTurn(
     const departures = showDepartures(content, plan, kept.map((i) => parsed.beats[i]!))
     const beats = departures.beats
 
-    const written: TurnWritten = { id: turnId, ...(options.log && { log: options.log }), input, plan, beats, tags: accepted.tags, dice, details: carryDetails(briefs.details, plan), memories: briefs.details.filter((d) => d.kind === 'memory').map((d) => d.id), secrets: activeSecrets(lore.secrets), topics: lore.layers.triggered.entries.map((e) => e.id), ...(plan.scene && { live: liveRecords(plan.scene) }) }
+    const written: TurnWritten = { id: turnId, ...(options.log && { log: options.log }), input, plan, beats, tags: accepted.tags, dice, memories: briefs.details.filter((d) => d.kind === 'memory').map((d) => d.id), secrets: activeSecrets(lore.secrets), topics: lore.layers.triggered.entries.map((e) => e.id), ...(plan.scene && { live: liveRecords(plan.scene) }) }
     const next = applyTurn(content, state, written)
     const rewritten = problems.length > 0
     const salvage = rewritten && remaining.length > 0

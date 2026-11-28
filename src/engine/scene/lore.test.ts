@@ -10,7 +10,7 @@ const ASK = 'What do the tallies say about the Guild?'
 describe('the turn’s lore', () => {
   it('records the budgets in effect, and which the player set', () => {
     const state = yardScene()
-    expect(turnLore(fixture, state, ASK).budgets).toEqual({ sceneTokens: 1200, triggeredTokens: 800, loreLines: 3, set: [] })
+    expect(turnLore(fixture, state, ASK).budgets).toEqual({ sceneTokens: 1200, triggeredTokens: 800, set: [] })
     const lore = turnLore(fixture, state, ASK, { sceneTokens: 0 })
     expect(lore.budgets).toMatchObject({ sceneTokens: 0, set: ['sceneTokens'] })
     expect(lore.layers.scene.entries).toEqual([])

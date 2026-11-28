@@ -119,8 +119,9 @@ export const TurnSchema = z.object({
   /** Memories brought into the director's briefs this turn as optional detail (milestone 4b), so the summary can name them as revisited. */
   memories: z.array(z.string()).optional(),
   /**
-   * Optional brief detail this turn used or left open (director writer §7): carried into the next turn's brief on a
-   * follow-up, dropped on a change of topic. Absent when none.
+   * Older saves only: optional brief detail this turn used or left open (director writer §7), carried into the next
+   * turn's brief on a follow-up. Carrying read the `situation` pipeline's moves and was retired with it (Milestone 5
+   * task 9, user, 2026-11-28); a save that has it still loads, and nothing reads it.
    */
   details: z.array(z.string()).optional(),
   /**

@@ -150,9 +150,9 @@ export const RulesetSchema = z.object({
    */
   narration: z.object({ departure: z.string().min(1) }),
   /**
-   * Codex tuning (lore injection.md §4–5): the most words an entry's full text may have, the rough token
-   * budgets for the scene-scoped and triggered layers, and the most lore lines the director may give the writer a
-   * turn (generous starting points, tuned from the bench). The player can override the budgets in Settings
+   * Codex tuning (lore injection.md §4–5): the most words an entry's full text may have, and the rough token
+   * budgets for the scene-scoped and triggered layers (generous starting points, tuned from the bench). `loreLines`,
+   * the situation director's lore lines a turn, went with it (Milestone 5 task 9); a ruleset that still sets it loads. The player can override the budgets in Settings
    * (`loreBudgets`); these are the pack's defaults.
    */
   codex: z
@@ -160,7 +160,6 @@ export const RulesetSchema = z.object({
       fullWords: z.number().int().positive().default(120),
       sceneTokens: z.number().int().min(0).default(1200),
       triggeredTokens: z.number().int().min(0).default(800),
-      loreLines: z.number().int().min(0).default(3),
       /**
        * Per character, the extra estimated tokens the director's sheet may spend showing secrets in full rather than as
        * short cues: one budget for secrets linked to the codex, one for personal secrets (lore injection.md §7.1).
@@ -175,7 +174,7 @@ export const RulesetSchema = z.object({
        */
       activeSecrets: z.number().int().min(0).default(3)
     })
-    .default({ fullWords: 120, sceneTokens: 1200, triggeredTokens: 800, loreLines: 3, linkedSecretTokens: 200, personalSecretTokens: 100, startingSecrets: 3, activeSecrets: 3 }),
+    .default({ fullWords: 120, sceneTokens: 1200, triggeredTokens: 800, linkedSecretTokens: 200, personalSecretTokens: 100, startingSecrets: 3, activeSecrets: 3 }),
   /**
    * Director briefs (director writer §7, milestone 4a; *tune*): the rough token budget the whole scene's optional
    * detail shares (knowledge, goals, contradictions, history notes, ties to people who aren't here), how many absent

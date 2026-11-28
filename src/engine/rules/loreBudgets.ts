@@ -3,23 +3,22 @@ import type { Ruleset } from './ruleset'
 
 /**
  * The lore budgets a player may override in Settings (milestone-3-plan.md, task 10): the scene-scoped and
- * triggered layers' token budgets and the lore lines a turn. One set for every pack; a field left out uses the pack's
- * ruleset. The stage isn't here: it's built once per session and only reported.
+ * triggered layers' token budgets. One set for every pack; a field left out uses the pack's ruleset. The stage isn't
+ * here: it's built once per session and only reported. The lore lines a turn went with the `situation` pipeline
+ * (Milestone 5 task 9, user, 2026-11-28); a saved setting or bench config that still has `loreLines` is read without it.
  */
-export const LORE_BUDGET_FIELDS = ['sceneTokens', 'triggeredTokens', 'loreLines'] as const
+export const LORE_BUDGET_FIELDS = ['sceneTokens', 'triggeredTokens'] as const
 export type LoreBudgetField = (typeof LORE_BUDGET_FIELDS)[number]
 
-/** What Settings accepts. 0 turns a layer off, or gives the director no lore lines, for comparing with and without. */
+/** What Settings accepts. 0 turns a layer off, for comparing with and without. */
 export const LORE_BUDGET_BOUNDS: Record<LoreBudgetField, { min: number; max: number }> = {
   sceneTokens: { min: 0, max: 4000 },
-  triggeredTokens: { min: 0, max: 4000 },
-  loreLines: { min: 0, max: 5 }
+  triggeredTokens: { min: 0, max: 4000 }
 }
 
 export const LoreBudgetOverridesSchema = z.object({
   sceneTokens: z.number().optional(),
-  triggeredTokens: z.number().optional(),
-  loreLines: z.number().optional()
+  triggeredTokens: z.number().optional()
 })
 export type LoreBudgetOverrides = z.infer<typeof LoreBudgetOverridesSchema>
 
@@ -27,7 +26,6 @@ export type LoreBudgetOverrides = z.infer<typeof LoreBudgetOverridesSchema>
 export interface LoreBudgets {
   sceneTokens: number
   triggeredTokens: number
-  loreLines: number
   /** The fields Settings overrode; empty when the pack's defaults apply. */
   set: LoreBudgetField[]
 }
@@ -58,7 +56,6 @@ export function loreBudgets(ruleset: Ruleset, overrides: LoreBudgetOverrides = {
   return {
     sceneTokens: clean.sceneTokens ?? ruleset.codex.sceneTokens,
     triggeredTokens: clean.triggeredTokens ?? ruleset.codex.triggeredTokens,
-    loreLines: clean.loreLines ?? ruleset.codex.loreLines,
     set
   }
 }
