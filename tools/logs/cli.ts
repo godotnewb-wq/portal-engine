@@ -38,7 +38,23 @@ import { renderTranscript } from './transcript'
 
 const ROOT = resolve(__dirname, '../..')
 const [command, ...args] = process.argv.slice(2)
-const VALUED = new Set(['--out', '--rating', '--reason', '--speaker', '--count', '--seed', '--key', '--turn', '--pack', '--config', '--beat', '--note', '--samples', '--label', '--sample'])
+const VALUED = new Set([
+  '--out',
+  '--rating',
+  '--reason',
+  '--speaker',
+  '--count',
+  '--seed',
+  '--key',
+  '--turn',
+  '--pack',
+  '--config',
+  '--beat',
+  '--note',
+  '--samples',
+  '--label',
+  '--sample'
+])
 const option = (name: string) => {
   const at = args.indexOf(name)
   return at >= 0 ? args[at + 1] : undefined
@@ -77,7 +93,24 @@ async function main(): Promise<void> {
       const rating = option('--rating')
       if (rating && !RATINGS.includes(rating as Rating)) throw new Error(`--rating is one of ${RATINGS.join(', ')}`)
       const content = packFor(logs[0]!, option('--pack'))
-      emit(renderFlags(content, logs.map((log) => ({ log, flags: flagsFor(log, logs.filter((l) => l !== log)) })), { ...(rating && { rating: rating as Rating }), ...(option('--reason') && { reason: option('--reason') }), ...(option('--speaker') && { speaker: option('--speaker') }), ai: flag('--ai') }))
+      emit(
+        renderFlags(
+          content,
+          logs.map((log) => ({
+            log,
+            flags: flagsFor(
+              log,
+              logs.filter((l) => l !== log)
+            )
+          })),
+          {
+            ...(rating && { rating: rating as Rating }),
+            ...(option('--reason') && { reason: option('--reason') }),
+            ...(option('--speaker') && { speaker: option('--speaker') }),
+            ai: flag('--ai')
+          }
+        )
+      )
       return
     }
     case 'stats': {
@@ -95,7 +128,15 @@ async function main(): Promise<void> {
       const calls = logs.flatMap((log) => [...log.calls.values()])
       const turns = logs.reduce((n, log) => n + log.turns.length, 0)
       const ends = logs.reduce((n, log) => n + log.scenes.filter((s) => s.type === 'end').length, 0)
-      emit(['# Tokens by role', '', `${logs.length} session${logs.length === 1 ? '' : 's'}, ${turns} turns, ${ends} scene ends.`, '', renderTokenRows(tokenRows(calls, turns, ends))].join('\n'))
+      emit(
+        [
+          '# Tokens by role',
+          '',
+          `${logs.length} session${logs.length === 1 ? '' : 's'}, ${turns} turns, ${ends} scene ends.`,
+          '',
+          renderTokenRows(tokenRows(calls, turns, ends))
+        ].join('\n')
+      )
       return
     }
     case 'blind': {
@@ -121,11 +162,13 @@ async function main(): Promise<void> {
     }
     case 'rewrite': {
       const logs = sessionsAt(paths)
-      if (option('--turn') && logs.length !== 1) throw new Error(`--turn needs one session folder; ${paths.join(', ')} holds ${logs.length}.`)
+      if (option('--turn') && logs.length !== 1)
+        throw new Error(`--turn needs one session folder; ${paths.join(', ')} holds ${logs.length}.`)
       const samples = Number(option('--samples') ?? 3)
       if (!Number.isInteger(samples) || samples < 1 || samples > 10) throw new Error('--samples is a number from 1 to 10')
       const settings = benchSettings(option('--config') ?? join(ROOT, 'bench.config.json'), process.env)
-      if (!isConfigured(settings.writer)) throw new Error('No writer model. Set "writer" in bench.config.json, or BENCH_WRITER_MODEL with BENCH_BASE_URL.')
+      if (!isConfigured(settings.writer))
+        throw new Error('No writer model. Set "writer" in bench.config.json, or BENCH_WRITER_MODEL with BENCH_BASE_URL.')
       const write = turnLlm(settings).write
       const content = packFor(logs[0]!, option('--pack'))
       const replays: Replay[] = []
@@ -157,7 +200,9 @@ async function main(): Promise<void> {
       const logs = sessionsAt(paths)
       const settings = benchSettings(option('--config') ?? join(ROOT, 'bench.config.json'), process.env)
       if (!isConfigured(settings.scorer) && !isConfigured(settings.summary) && !isConfigured(settings.writer)) {
-        throw new Error('No model for the scorer. Set "scorer" (or "summary", or "writer") in bench.config.json, or BENCH_SCORER_MODEL with BENCH_BASE_URL.')
+        throw new Error(
+          'No model for the scorer. Set "scorer" (or "summary", or "writer") in bench.config.json, or BENCH_SCORER_MODEL with BENCH_BASE_URL.'
+        )
       }
       const scorer = scorerLlm(settings)
       for (const log of logs) {
@@ -174,7 +219,16 @@ async function main(): Promise<void> {
       const beatN = option('--beat') ? Number(option('--beat')) : undefined
       const beat = beatN !== undefined ? turn.beats.find((b) => b.index === beatN) : undefined
       if (beatN !== undefined && !beat) throw new Error(`Turn ${turn.turn} has ${turn.beats.length} beats.`)
-      const given = flag('--clear') ? null : FlagSchema.parse({ rating: option('--rating'), reasons: (option('--reason') ?? '').split(',').map((r) => r.trim()).filter(Boolean), note: option('--note') ?? '' })
+      const given = flag('--clear')
+        ? null
+        : FlagSchema.parse({
+            rating: option('--rating'),
+            reasons: (option('--reason') ?? '')
+              .split(',')
+              .map((r) => r.trim())
+              .filter(Boolean),
+            note: option('--note') ?? ''
+          })
       LogSession.resume(log.dir).flag({
         session: log.session.id,
         turnSession: log.session.id,
@@ -183,11 +237,15 @@ async function main(): Promise<void> {
         flag: given,
         at: new Date().toISOString()
       })
-      console.log(`${given ? `Flagged ${given.rating}` : 'Cleared'}: ${log.session.id} turn ${turn.turn}${beat ? ` beat ${beat.index}` : ''}`)
+      console.log(
+        `${given ? `Flagged ${given.rating}` : 'Cleared'}: ${log.session.id} turn ${turn.turn}${beat ? ` beat ${beat.index}` : ''}`
+      )
       return
     }
     default:
-      throw new Error(`Unknown command "${command ?? ''}". Commands: transcript, flags, stats, blind, to-scenario, show, rewrite, score, flag. See tools/logs/README.md.`)
+      throw new Error(
+        `Unknown command "${command ?? ''}". Commands: transcript, flags, stats, blind, to-scenario, show, rewrite, score, flag. See tools/logs/README.md.`
+      )
   }
 }
 

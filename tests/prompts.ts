@@ -1,7 +1,16 @@
 import type { Prompt } from '@engine/core'
 import type { Pack } from '@engine/pack'
 import type { GameState } from '@engine/state'
-import { runTurn, type TurnLlm, buildBriefs, buildSceneDirectorPrompt, gatherScene, parseScenePlan, turnLore, validateScenePlan } from '@engine/scene'
+import {
+  runTurn,
+  type TurnLlm,
+  buildBriefs,
+  buildSceneDirectorPrompt,
+  gatherScene,
+  parseScenePlan,
+  turnLore,
+  validateScenePlan
+} from '@engine/scene'
 import { endScene, judgeScene, witnesses } from '@engine/relationships'
 import { answerTie } from '@engine/state'
 
@@ -29,14 +38,21 @@ export interface PlayedScene {
 /** Pack text read on Windows keeps its CRLF line ends; snapshots compare the same on every platform. */
 const lf = (s: string) => s.replace(/\r\n?/g, '\n')
 const json = (value: unknown) => lf(JSON.stringify(value, null, 2))
-const promptText = (heading: string, p: Prompt) => `===== ${heading} =====\n----- system -----\n${lf(p.system)}\n----- user -----\n${lf(p.user)}\n`
+const promptText = (heading: string, p: Prompt) =>
+  `===== ${heading} =====\n----- system -----\n${lf(p.system)}\n----- user -----\n${lf(p.user)}\n`
 
 /**
  * `replies`: each witness's end-of-scene reply, by id. One reply holds both of their calls' answers (the relationship
  * call's meters, feelings and ties, and the memory call's memories), and each call reads its own fields from it.
  * `answer`: how the player answers any relationship change that waits on them (milestone 4b); yes by default.
  */
-export async function playScene(content: Pack, start: GameState, turns: ScriptedTurn[], replies: Record<string, object | string> = {}, answer = true): Promise<PlayedScene> {
+export async function playScene(
+  content: Pack,
+  start: GameState,
+  turns: ScriptedTurn[],
+  replies: Record<string, object | string> = {},
+  answer = true
+): Promise<PlayedScene> {
   const prompts: string[] = []
   const record: string[] = []
   let state = start
@@ -98,7 +114,9 @@ export async function playScene(content: Pack, start: GameState, turns: Scripted
   state = judged.state
   while (state.scene!.pendingTies.length > 0) state = answerTie(content, state, 0, answer)
   const { calls: _calls, witnesses: said, ...tieRecord } = judged.trace
-  record.push(`===== relationship calls =====\n${json({ witnesses: said.map(({ callId: _c, ...w }) => w), ...tieRecord, answered: state.scene!.answered })}\n`)
+  record.push(
+    `===== relationship calls =====\n${json({ witnesses: said.map(({ callId: _c, ...w }) => w), ...tieRecord, answered: state.scene!.answered })}\n`
+  )
   asked = 0
   const ended = await endScene(
     content,
@@ -136,7 +154,9 @@ export function sceneDirector(content: Pack, moments: SceneMoment[]): Omit<Playe
     const gathered = gatherScene(content, m.state, m.input, lore, briefs)
     prompts.push(promptText(`${m.heading}: scene director`, buildSceneDirectorPrompt(content, m.state, m.input, lore, briefs, gathered)))
     const raw = parseScenePlan(JSON.stringify(m.reply))
-    record.push(`===== ${m.heading} =====\n${json({ gathered, ...(raw ? validateScenePlan(content, m.state, raw, gathered, m.input) : { unreadable: true }) })}\n`)
+    record.push(
+      `===== ${m.heading} =====\n${json({ gathered, ...(raw ? validateScenePlan(content, m.state, raw, gathered, m.input) : { unreadable: true }) })}\n`
+    )
   }
   return { prompts: prompts.join('\n'), record: record.join('\n') }
 }

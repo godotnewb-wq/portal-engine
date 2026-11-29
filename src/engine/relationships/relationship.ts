@@ -55,7 +55,15 @@ function task(content: Pack, state: GameState, c: Character, others: Character[]
   const people = [...others.map((o) => `"${o.id}"`), `or "player" for ${player}`].join(', ')
   // Each tag's words, and what the other person is to the holder when the pack says it, so work ties run the right way.
   const tagText = (t: (typeof r.ties.tags)[number]) => `${t.words.join('/')}${t.means ? ` (${t.means.replaceAll('{me}', me)})` : ''}`
-  const groups = r.ties.groups.map((g) => `${g.name}: ${r.ties.tags.filter((t) => t.group === g.id).map(tagText).join(', ')}`).join('. ')
+  const groups = r.ties.groups
+    .map(
+      (g) =>
+        `${g.name}: ${r.ties.tags
+          .filter((t) => t.group === g.id)
+          .map(tagText)
+          .join(', ')}`
+    )
+    .join('. ')
   const lasting = r.ties.lasting
   // One word for each tag keeps the line short; the full words are in the list below.
   const lastingWords = lasting ? r.ties.tags.filter((t) => lasting.tags.includes(t.id)).map((t) => t.words[0]!) : []
@@ -80,11 +88,17 @@ Reply with only a JSON object:
 /** The prompt for one witness's relationship call (outside the turn budget; one per witness, in parallel). */
 export function buildRelationshipPrompt(content: Pack, state: GameState, id: string): Prompt {
   const c = characterById(content, id)!
-  const others = witnesses(state).filter((x) => x !== id).map((x) => characterById(content, x)!)
+  const others = witnesses(state)
+    .filter((x) => x !== id)
+    .map((x) => characterById(content, x)!)
   const location = locationById(content, state.scene!.locationId)!
   return {
     system: task(content, state, c, others),
-    user: [about(content, state, c, others, 'relationship'), `Place: ${location.name}, ${location.district}.`, `The scene:\n${transcript(content, state) || '(Nothing much was said.)'}`].join('\n\n')
+    user: [
+      about(content, state, c, others, 'relationship'),
+      `Place: ${location.name}, ${location.district}.`,
+      `The scene:\n${transcript(content, state) || '(Nothing much was said.)'}`
+    ].join('\n\n')
   }
 }
 
@@ -107,14 +121,20 @@ export function parseRelationship(content: Pack, reply: string): Relationship | 
   return {
     reason: str(raw['reason']),
     delta: deltaOf(r, raw),
-    others: Array.isArray(raw['others']) ? raw['others'].filter(isObject).flatMap((o) => (str(o['with']) ? [{ with: str(o['with']), delta: deltaOf(r, o), reason: str(o['reason']) }] : [])) : [],
+    others: Array.isArray(raw['others'])
+      ? raw['others']
+          .filter(isObject)
+          .flatMap((o) => (str(o['with']) ? [{ with: str(o['with']), delta: deltaOf(r, o), reason: str(o['reason']) }] : []))
+      : [],
     ...(isObject(raw['feels']) && { feels: raw['feels'] as WrittenFeeling }),
     toward: Array.isArray(raw['toward']) ? raw['toward'].filter(isObject).map((x) => x as WrittenFeeling) : [],
     resolved: strings(raw['resolved']),
     ties: Array.isArray(raw['ties'])
       ? raw['ties'].filter(isObject).flatMap((t): WrittenTie[] => {
           const [who, now, gone, lasting] = [str(t['with']), str(t['now']), str(t['no_longer']), str(t['lasting'])]
-          return who && (now || gone) ? [{ with: who, ...(now && { now }), ...(gone && { no_longer: gone }), ...(lasting && { lasting }), line: str(t['line']) }] : []
+          return who && (now || gone)
+            ? [{ with: who, ...(now && { now }), ...(gone && { no_longer: gone }), ...(lasting && { lasting }), line: str(t['line']) }]
+            : []
         })
       : []
   }
@@ -128,11 +148,26 @@ const judgment = ({ ties: _ties, ...rest }: Relationship): Judgment => rest
  * A witness whose call fails or can't be read changes nothing: no meters, no feelings, no ties from their side. The
  * scene keeps each witness's answers (`judged`) for the memory calls and the close.
  */
-export async function judgeScene(content: Pack, state: GameState, call: Summarize, now: () => number = Date.now): Promise<{ state: GameState; trace: RelationshipTrace }> {
+export async function judgeScene(
+  content: Pack,
+  state: GameState,
+  call: Summarize,
+  now: () => number = Date.now
+): Promise<{ state: GameState; trace: RelationshipTrace }> {
   const scene = state.scene
   if (!scene) throw new Error('No scene in progress')
   const calls: CallTrace[] = []
-  const trace: RelationshipTrace = { sceneId: scene.id, at: new Date(now()).toISOString(), witnesses: [], stated: [], applied: [], pending: [], refused: [], alone: [], calls }
+  const trace: RelationshipTrace = {
+    sceneId: scene.id,
+    at: new Date(now()).toISOString(),
+    witnesses: [],
+    stated: [],
+    applied: [],
+    pending: [],
+    refused: [],
+    alone: [],
+    calls
+  }
   const ids = witnesses(state).filter((id) => characterById(content, id))
   const asked = await Promise.all(
     ids.map(async (id): Promise<RelationshipTrace['witnesses'][number]> => {
@@ -149,10 +184,26 @@ export async function judgeScene(content: Pack, state: GameState, call: Summariz
   )
   const stated = asked.flatMap((w) => (w.relationship?.ties ?? []).map((t): StatedTie => ({ by: w.id, ...t })))
   const settled = settleTies(content, state, stated)
-  const judged = Object.fromEntries(asked.map((w): [string, Judgment] => [w.id, w.relationship ? judgment(w.relationship) : { reason: '', delta: {}, others: [], toward: [], resolved: [], error: w.error ?? 'failed' }]))
+  const judged = Object.fromEntries(
+    asked.map((w): [string, Judgment] => [
+      w.id,
+      w.relationship
+        ? judgment(w.relationship)
+        : { reason: '', delta: {}, others: [], toward: [], resolved: [], error: w.error ?? 'failed' }
+    ])
+  )
   return {
     state: { ...settled.state, scene: { ...settled.state.scene!, judged } },
     // Parallel calls finish in any order; the log reads better in witness order.
-    trace: { ...trace, witnesses: asked, stated, applied: settled.applied, pending: settled.pending, refused: settled.refused, alone: settled.alone, calls: ids.flatMap((id) => calls.filter((c) => c.id === `${scene.id}:relationship:${id}`)) }
+    trace: {
+      ...trace,
+      witnesses: asked,
+      stated,
+      applied: settled.applied,
+      pending: settled.pending,
+      refused: settled.refused,
+      alone: settled.alone,
+      calls: ids.flatMap((id) => calls.filter((c) => c.id === `${scene.id}:relationship:${id}`))
+    }
   }
 }

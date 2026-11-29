@@ -23,7 +23,8 @@ import { SUMMARIES, TURNS } from '../yard'
 
 const TOBIN = 'tobin.after-closing'
 const MARA = 'mara.two-books'
-const nameOf = (id: string) => (id === 'player' ? fixture.player.name : (fixture.characters.find((c) => c.id === id)?.name.split(' ')[0] ?? id))
+const nameOf = (id: string) =>
+  id === 'player' ? fixture.player.name : (fixture.characters.find((c) => c.id === id)?.name.split(' ')[0] ?? id)
 
 /** A tab drawn as plain text, the way it reads on screen. */
 const text = (tab: DetailsTab) =>
@@ -44,26 +45,54 @@ const BOOKKEEPER: ((beats: { text: string }[]) => object | null)[] = [
   // check the prose dropped, and Tobin's dodge, talk around his secret.
   (beats) => ({
     secrets: [
-      { id: TOBIN, at: beats.findIndex((b) => b.text.includes('You were here after closing')) + 1, how: 'stated', words: 'You were here after closing' },
+      {
+        id: TOBIN,
+        at: beats.findIndex((b) => b.text.includes('You were here after closing')) + 1,
+        how: 'stated',
+        words: 'You were here after closing'
+      },
       { id: 'pell.nothing', at: 1, how: 'stated', words: 'gate' },
       { id: TOBIN, at: beats.findIndex((b) => b.text.includes('I sang to them')) + 1, how: 'around', words: 'I sang to them' }
     ],
     new: [],
     changed: 'Mara has caught Tobin out.',
     moods: [{ id: 'tobin', shade: 'sore', family: 'mad', intensity: 3 }],
-    checks: [{ id: 'read-tobin', shown: "doesn't happen", at: beats.findIndex((b) => b.text.includes('You were here after closing')) + 1, words: 'You were here after closing' }]
+    checks: [
+      {
+        id: 'read-tobin',
+        shown: "doesn't happen",
+        at: beats.findIndex((b) => b.text.includes('You were here after closing')) + 1,
+        words: 'You were here after closing'
+      }
+    ]
   }),
   // Turn 2: Tobin says his secret in front of Mara, and it comes out.
   (beats) => ({
-    secrets: [{ id: TOBIN, at: beats.findIndex((b) => b.text.includes('Guild seal knocked')) + 1, how: 'stated', words: 'Someone with a Guild seal knocked' }],
+    secrets: [
+      {
+        id: TOBIN,
+        at: beats.findIndex((b) => b.text.includes('Guild seal knocked')) + 1,
+        how: 'stated',
+        words: 'Someone with a Guild seal knocked'
+      }
+    ],
     new: [],
     changed: 'Tobin admits it.',
     moods: [],
-    checks: [{ id: 'persuade-tobin', shown: 'happens', at: beats.findIndex((b) => b.text.includes('Guild seal knocked')) + 1, words: 'Someone with a Guild seal knocked' }]
+    checks: [
+      {
+        id: 'persuade-tobin',
+        shown: 'happens',
+        at: beats.findIndex((b) => b.text.includes('Guild seal knocked')) + 1,
+        words: 'Someone with a Guild seal knocked'
+      }
+    ]
   }),
   // Turn 3: Mara says the secret she is keeping live, which is left for review.
   (beats) => ({
-    secrets: [{ id: MARA, at: beats.findIndex((b) => b.text.includes('second ledger')) + 1, how: 'stated', words: 'There is a second ledger' }],
+    secrets: [
+      { id: MARA, at: beats.findIndex((b) => b.text.includes('second ledger')) + 1, how: 'stated', words: 'There is a second ledger' }
+    ],
     new: [],
     changed: 'Mara owns up to the second ledger.',
     moods: [],
@@ -79,7 +108,12 @@ let end: SceneEndDetails
 
 beforeAll(async () => {
   root = mkdtempSync(join(tmpdir(), 'details-'))
-  const logs = new PlayLogs(root, fixture, () => ({ engine: 'test', models: {} }), () => true)
+  const logs = new PlayLogs(
+    root,
+    fixture,
+    () => ({ engine: 'test', models: {} }),
+    () => true
+  )
   const session = logs.begin('test')!
   let state: GameState = yardScene(13)
   for (const [i, t] of TURNS.entries()) {
@@ -285,7 +319,12 @@ describe('Turn details on a scene turn with details offered (Milestone 5 task 4)
   let scene: TurnDetails
   beforeAll(async () => {
     const dir = mkdtempSync(join(tmpdir(), 'details-scene-'))
-    const logs = new PlayLogs(dir, fixture, () => ({ engine: 'test', models: {} }), () => true)
+    const logs = new PlayLogs(
+      dir,
+      fixture,
+      () => ({ engine: 'test', models: {} }),
+      () => true
+    )
     const session = logs.begin('test')!
     const plan = {
       player_action: { doing: 'asks Mara about a second ledger', uncertain: false },
@@ -304,7 +343,11 @@ describe('Turn details on a scene turn with details offered (Milestone 5 task 4)
       }
     }
     const before = yardScene(13)
-    const outcome = await runTurn(fixture, before, 'Is there a second ledger, Mara?', llm, () => {}, { turnId: 'scene-1', log: session, now: () => 0 })
+    const outcome = await runTurn(fixture, before, 'Is there a second ledger, Mara?', llm, () => {}, {
+      turnId: 'scene-1',
+      log: session,
+      now: () => 0
+    })
     logs.turn(outcome.trace, { location: before.scene!.locationId, cast: before.scene!.cast })
     scene = logs.details(session, 'scene-1')!
     logs.end()

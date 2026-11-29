@@ -4,7 +4,17 @@ import { characterById, locationById, type Pack } from '@engine/pack'
 import { readFeeling, type Feeling } from '@engine/characters'
 import type { Ruleset } from '@engine/rules'
 import { feelingsNow, isReading, readingDifficulty, shown } from './feelings'
-import { MAX_CHECKS, PlannedCheckSchema, difficultyNamed, presentId, skillNamed, text, type BeatPlan, type PlannedCheck, type Read } from './planShape'
+import {
+  MAX_CHECKS,
+  PlannedCheckSchema,
+  difficultyNamed,
+  presentId,
+  skillNamed,
+  text,
+  type BeatPlan,
+  type PlannedCheck,
+  type Read
+} from './planShape'
 
 /**
  * The checks every plan goes through (Milestone 5 task 9: what the situation plan's validator shared with the scene
@@ -32,7 +42,13 @@ const EASE_PER_TURN = 1
  * and dropped her panic from 5 to 3 in one turn, so her mask could never break). Within the same family only: a
  * feeling of another family is something new.
  */
-export function feltNow(content: Pack, state: GameState, who: string, raw: z.infer<typeof RawFeelsSchema> | undefined, fix: (why: string) => void): { feels?: Feeling } {
+export function feltNow(
+  content: Pack,
+  state: GameState,
+  who: string,
+  raw: z.infer<typeof RawFeelsSchema> | undefined,
+  fix: (why: string) => void
+): { feels?: Feeling } {
   const read = readFeels(content.ruleset, who, raw)
   if (read.problem) fix(read.problem)
   if (!read.feels) return {}
@@ -57,13 +73,20 @@ function readFeels(r: Ruleset, who: string, raw: z.infer<typeof RawFeelsSchema> 
 
 const normalize = (s: string) => s.trim().toLowerCase().replace(/[_-]+/g, ' ').replace(/\s+/g, ' ')
 
-
 /**
  * The player's checks: the player reads only the person they are trying to read
  * (`action.reading`), and otherwise rolls only for an uncertain attempt. `felt` and `plan` (its walk-ons) say how much
  * each feeling shows, since reading through a mask is in doubt whatever the player is doing.
  */
-export function playerChecks(content: Pack, state: GameState, given: PlannedCheck[], action: { uncertain: boolean; reading?: string }, felt: Record<string, Feeling>, plan: Pick<BeatPlan, 'walk_ons'>, fix: (why: string) => void): PlannedCheck[] {
+export function playerChecks(
+  content: Pack,
+  state: GameState,
+  given: PlannedCheck[],
+  action: { uncertain: boolean; reading?: string },
+  felt: Record<string, Feeling>,
+  plan: Pick<BeatPlan, 'walk_ons'>,
+  fix: (why: string) => void
+): PlannedCheck[] {
   let checks = given
   const reading = action.reading
   // The player reads only the person they are trying to read (manual run of 2026-11-19: a plain question got a read
@@ -96,12 +119,19 @@ export function playerChecks(content: Pack, state: GameState, given: PlannedChec
  * present), a skill and a difficulty that exist, at most `MAX_CHECKS`, and a reading check's difficulty set by the
  * target's masking (npc design §7). `felt`: what each person feels this turn, for that difficulty.
  */
-export function validateChecks(content: Pack, state: GameState, raw: z.infer<typeof PlannedCheckSchema>[], felt: Record<string, Feeling>, fix: (why: string) => void): PlannedCheck[] {
+export function validateChecks(
+  content: Pack,
+  state: GameState,
+  raw: z.infer<typeof PlannedCheckSchema>[],
+  felt: Record<string, Feeling>,
+  fix: (why: string) => void
+): PlannedCheck[] {
   const scene = state.scene!
   const checks: PlannedCheck[] = []
   const r = content.ruleset
   for (const c of raw) {
-    const who = normalize(c.who) === 'player' || normalize(c.who) === normalize(state.player.name) ? 'player' : presentId(content, scene, c.who)
+    const who =
+      normalize(c.who) === 'player' || normalize(c.who) === normalize(state.player.name) ? 'player' : presentId(content, scene, c.who)
     const skill = skillNamed(r, c.skill)
     let difficulty = difficultyNamed(r, c.difficulty)
     // A reading check reads someone present (npc design §7): the game sets its difficulty from their masking.
@@ -139,11 +169,18 @@ export function validateChecks(content: Pack, state: GameState, raw: z.infer<typ
 }
 
 /** The plan's walk-ons: only those at the place now. */
-export function validateWalkOns(content: Pack, state: GameState, raw: { id: string; line: string }[], fix: (why: string) => void): BeatPlan['walk_ons'] {
+export function validateWalkOns(
+  content: Pack,
+  state: GameState,
+  raw: { id: string; line: string }[],
+  fix: (why: string) => void
+): BeatPlan['walk_ons'] {
   const scene = state.scene!
   const location = locationById(content, scene.locationId)!
   return raw.flatMap((w) => {
-    const card = location.walkOns.find((x) => scene.walkOns.includes(x.id) && [x.id, x.label, x.name ?? ''].some((n) => normalize(n) === normalize(w.id)))
+    const card = location.walkOns.find(
+      (x) => scene.walkOns.includes(x.id) && [x.id, x.label, x.name ?? ''].some((n) => normalize(n) === normalize(w.id))
+    )
     if (!card) {
       fix(`dropped walk-on "${w.id}": not here`)
       return []
@@ -184,7 +221,9 @@ export function settlePlan(content: Pack, state: GameState, plan: BeatPlan): Bea
   // Since milestone 4c the reader also sees that something is hidden when the one read is keeping a secret, never what.
   const reads: Read[] = plan.checks.flatMap((c) => {
     const hiding = !!plan.speakers.find((s) => s.id === c.target)?.kept?.length
-    return c.target && c.skill === content.ruleset.people.reading.skill && passed.has(c.id) && felt[c.target] ? [{ by: c.who, target: c.target, feeling: felt[c.target]!, ...(hiding && { hiding }) }] : []
+    return c.target && c.skill === content.ruleset.people.reading.skill && passed.has(c.id) && felt[c.target]
+      ? [{ by: c.who, target: c.target, feeling: felt[c.target]!, ...(hiding && { hiding }) }]
+      : []
   })
   return { ...plan, speakers, ...(reads.length > 0 && { reads }) }
 }

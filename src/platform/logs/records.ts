@@ -44,7 +44,16 @@ export interface SessionRecord {
   /** What the session started from: a save slot, a new game, or a bench scenario. */
   from?: string
   /** Bench sessions: the scenario, its options and the repeat number. */
-  bench?: { run: string; scenario: string; repeat: number; seed: number; forceNatural?: number; watchFor: string; title: string; location: string }
+  bench?: {
+    run: string
+    scenario: string
+    repeat: number
+    seed: number
+    forceNatural?: number
+    watchFor: string
+    title: string
+    location: string
+  }
 }
 
 /** `turns.jsonl`: the readable part of a turn trace; calls by id. */
@@ -120,7 +129,10 @@ export function sessionName(at: Date, random: string): string {
  * The model each role will use, for `session.json`: the profile it goes to and that profile's model and
  * temperature. Keys and addresses are left out on purpose; this is the only way settings reach a log.
  */
-export function roleModels(settings: Settings, roles: readonly LlmRole[] = ['director', 'writer', 'bookkeeper', 'summary']): Record<string, RoleModel> {
+export function roleModels(
+  settings: Settings,
+  roles: readonly LlmRole[] = ['director', 'writer', 'bookkeeper', 'summary']
+): Record<string, RoleModel> {
   const models: Record<string, RoleModel> = {}
   for (const role of roles) {
     const id = profileFor(settings, role)

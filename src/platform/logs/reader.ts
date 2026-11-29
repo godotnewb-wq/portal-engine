@@ -3,7 +3,17 @@ import { join } from 'node:path'
 import type { CallTrace, Prompt } from '@engine/core'
 import { cutTrace } from '@engine/scene'
 import { FlagRecordSchema, type FlagRecord, type ScoreRecord } from '@engine/review'
-import { FILES, joinSections, type BookkeepingRecord, type CallRecord, type ErrorRecord, type PromptRecord, type SceneRecord, type SessionRecord, type TurnRecord } from './records'
+import {
+  FILES,
+  joinSections,
+  type BookkeepingRecord,
+  type CallRecord,
+  type ErrorRecord,
+  type PromptRecord,
+  type SceneRecord,
+  type SessionRecord,
+  type TurnRecord
+} from './records'
 
 /** One session's files, read and joined by id. */
 export interface SessionLog {

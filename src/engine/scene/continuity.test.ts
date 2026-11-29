@@ -10,26 +10,68 @@ import { buildSceneDirectorPrompt } from './sceneDirector'
 
 // Continuity through the whole scene (2026-11-25, user).
 
-const records = (changed: string): Bookkeeping => ({ source: 'bookkeeper', out: [], leaks: [], guesses: [], around: [], unresolved: [], partial: [], said: [], new: [], moods: [], checks: [], refused: [], changed })
-const turn = (n: number, changed?: string): Turn => ({ id: `t${n}`, player: `line ${n}`, beats: [{ kind: 'narration', text: `Beat ${n}.` }], checks: [], speakers: [], texture: [], ...(changed !== undefined && { records: records(changed) }) })
+const records = (changed: string): Bookkeeping => ({
+  source: 'bookkeeper',
+  out: [],
+  leaks: [],
+  guesses: [],
+  around: [],
+  unresolved: [],
+  partial: [],
+  said: [],
+  new: [],
+  moods: [],
+  checks: [],
+  refused: [],
+  changed
+})
+const turn = (n: number, changed?: string): Turn => ({
+  id: `t${n}`,
+  player: `line ${n}`,
+  beats: [{ kind: 'narration', text: `Beat ${n}.` }],
+  checks: [],
+  speakers: [],
+  texture: [],
+  ...(changed !== undefined && { records: records(changed) })
+})
 function withTurns(changes: (string | undefined)[]): GameState {
   const state = yardScene(13)
   return { ...state, scene: { ...state.scene!, turns: changes.map((c, i) => turn(i + 1, c)) } }
 }
 
 describe('where the scene stands', () => {
-  it("lists what each turn changed from the first, leaving out turns that changed nothing", () => {
-    const state = withTurns(['Mara set the price at two pennies a crate.', undefined, '  ', 'Kit agreed, and Tobin went to fetch the cart.'])
-    expect(whereSceneStands(state.scene!)).toEqual(['- Turn 1: Mara set the price at two pennies a crate.', '- Turn 4: Kit agreed, and Tobin went to fetch the cart.'])
+  it('lists what each turn changed from the first, leaving out turns that changed nothing', () => {
+    const state = withTurns([
+      'Mara set the price at two pennies a crate.',
+      undefined,
+      '  ',
+      'Kit agreed, and Tobin went to fetch the cart.'
+    ])
+    expect(whereSceneStands(state.scene!)).toEqual([
+      '- Turn 1: Mara set the price at two pennies a crate.',
+      '- Turn 4: Kit agreed, and Tobin went to fetch the cart.'
+    ])
   })
 
   it('reaches both the scene director and the scene writer, all of it', async () => {
-    const state = withTurns(['Mara set the price at two pennies a crate.', 'Kit agreed.', 'Tobin left for the cart.', 'Mara counted the coins.'])
-    expect(buildSceneDirectorPrompt(fixture, state, 'And the cart?').user).toContain('# Where the scene stands (all of it stays true unless someone changes it on screen)\n- Turn 1: Mara set the price at two pennies a crate.\n- Turn 2: Kit agreed.')
+    const state = withTurns([
+      'Mara set the price at two pennies a crate.',
+      'Kit agreed.',
+      'Tobin left for the cart.',
+      'Mara counted the coins.'
+    ])
+    expect(buildSceneDirectorPrompt(fixture, state, 'And the cart?').user).toContain(
+      '# Where the scene stands (all of it stays true unless someone changes it on screen)\n- Turn 1: Mara set the price at two pennies a crate.\n- Turn 2: Kit agreed.'
+    )
     const prompts: Prompt[] = []
-    const llm: TurnLlm = { direct: async (p) => (prompts.push(p), '{}'), write: async (p, onDelta) => (prompts.push(p), onDelta('NARRATION: The yard is quiet.'), 'NARRATION: The yard is quiet.') }
+    const llm: TurnLlm = {
+      direct: async (p) => (prompts.push(p), '{}'),
+      write: async (p, onDelta) => (prompts.push(p), onDelta('NARRATION: The yard is quiet.'), 'NARRATION: The yard is quiet.')
+    }
     await runTurn(fixture, state, 'And the cart?', llm)
-    expect(prompts[1]!.user).toContain('# Where the scene stands (all of it stays true unless a line changes it)\n- Turn 1: Mara set the price at two pennies a crate.')
+    expect(prompts[1]!.user).toContain(
+      '# Where the scene stands (all of it stays true unless a line changes it)\n- Turn 1: Mara set the price at two pennies a crate.'
+    )
   })
 })
 

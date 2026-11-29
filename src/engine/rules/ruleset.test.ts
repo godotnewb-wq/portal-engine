@@ -36,12 +36,19 @@ describe('meter bands', () => {
 describe('rulesetProblems: reading people (milestone 4b)', () => {
   it('needs the reading skill and its difficulty words to be the ruleset’s', () => {
     const reading = { ...R.people.reading, skill: 'juggle', difficulty: { ...R.people.reading.difficulty, thick: 'brutal' } }
-    expect(rulesetProblems({ ...R, people: { ...R.people, reading } })).toEqual(['people.reading.skill names unknown skill "juggle"', 'people.reading.difficulty gives "thick" the unknown difficulty "brutal"'])
+    expect(rulesetProblems({ ...R, people: { ...R.people, reading } })).toEqual([
+      'people.reading.skill names unknown skill "juggle"',
+      'people.reading.difficulty gives "thick" the unknown difficulty "brutal"'
+    ])
   })
 })
 
 describe('rulesetProblems: meters', () => {
-  const withMeters = (meters: Partial<Ruleset['meters']>, start = R.relations.start): Ruleset => ({ ...R, meters: { ...R.meters, ...meters }, relations: { start } })
+  const withMeters = (meters: Partial<Ruleset['meters']>, start = R.relations.start): Ruleset => ({
+    ...R,
+    meters: { ...R.meters, ...meters },
+    relations: { start }
+  })
 
   it('accepts the fixture', () => {
     expect(rulesetProblems(R)).toEqual([])
@@ -49,8 +56,22 @@ describe('rulesetProblems: meters', () => {
 
   it('needs bands that start at the bottom of the range and rise, within it', () => {
     const list = [
-      { ...R.meters.list[0]!, bands: [{ from: -8, word: 'cold' }, { from: 4, word: 'warm' }] },
-      { ...R.meters.list[1]!, bands: [{ from: -10, word: 'estranged' }, { from: 4, word: 'close' }, { from: 4, word: 'closer' }, { from: 12, word: 'sworn' }] }
+      {
+        ...R.meters.list[0]!,
+        bands: [
+          { from: -8, word: 'cold' },
+          { from: 4, word: 'warm' }
+        ]
+      },
+      {
+        ...R.meters.list[1]!,
+        bands: [
+          { from: -10, word: 'estranged' },
+          { from: 4, word: 'close' },
+          { from: 4, word: 'closer' },
+          { from: 12, word: 'sworn' }
+        ]
+      }
     ]
     expect(rulesetProblems(withMeters({ list }))).toEqual([
       `meter "warmth"'s first band must start at -10`,

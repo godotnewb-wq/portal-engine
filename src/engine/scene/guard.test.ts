@@ -8,7 +8,11 @@ import { buildSceneWriterPrompt } from './sceneWriter'
 
 /** The fixture with Tobin at its minor age stage ("young"). */
 const young: Pack = { ...fixture, characters: fixture.characters.map((c) => (c.id === 'tobin' ? { ...c, age: 'young' } : c)) }
-const plan = { player_action: { doing: 'greets Mara', uncertain: false }, focus: ['mara'], moments: [{ who: 'mara', lands: 'a greeting', wants: 'to answer' }] }
+const plan = {
+  player_action: { doing: 'greets Mara', uncertain: false },
+  focus: ['mara'],
+  moments: [{ who: 'mara', lands: 'a greeting', wants: 'to answer' }]
+}
 
 // Milestone 4a task 6 (director writer §5): the simple child guard, an engine line packs can't turn off.
 describe('the child guard', () => {

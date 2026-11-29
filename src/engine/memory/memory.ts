@@ -54,7 +54,10 @@ export function recall(r: Ruleset, state: GameState, character: Character, conte
 /** The next memory id for a character: `<owner>.m<n>`. */
 export function memoryId(memories: Memory[], owner: string): string {
   const prefix = `${owner}.m`
-  const n = memories.filter((m) => m.id.startsWith(prefix)).map((m) => Number(m.id.slice(prefix.length))).filter(Number.isFinite)
+  const n = memories
+    .filter((m) => m.id.startsWith(prefix))
+    .map((m) => Number(m.id.slice(prefix.length)))
+    .filter(Number.isFinite)
   return `${prefix}${n.length > 0 ? Math.max(...n) + 1 : 1}`
 }
 
@@ -70,7 +73,8 @@ export function fadeMemories(r: Ruleset, memories: Memory[], now: number): Memor
   return memories.map((m) => {
     if (!m.inRecall || m.level === 'core') return m
     let x = m
-    if (x.level === 'normal' && now - x.fadeFrom >= r.memory.fade.normal * DAY) x = { ...x, level: 'fleeting', fadeFrom: x.fadeFrom + r.memory.fade.normal * DAY }
+    if (x.level === 'normal' && now - x.fadeFrom >= r.memory.fade.normal * DAY)
+      x = { ...x, level: 'fleeting', fadeFrom: x.fadeFrom + r.memory.fade.normal * DAY }
     if (x.level === 'fleeting' && now - x.fadeFrom >= r.memory.fade.fleeting * DAY) x = { ...x, inRecall: false }
     return x
   })

@@ -4,7 +4,12 @@ import { fixture, yardScene } from '@tests/fixture'
 import { bookkeeperWaitMs, bookkeepWithin } from './roles'
 
 // Milestone 4c task 2: how long a turn waits for its bookkeeper (decisions A and I, 2026-11-18, user).
-const written = { id: 't1', input: 'Evening.', beats: [{ kind: 'dialogue' as const, speaker: 'tobin', text: 'Evening.' }], plan: { speakers: [], exchange: [], reactions: [], checks: [], walk_ons: [], texture: [], avoid: [], leaves: [], end_scene: false } }
+const written = {
+  id: 't1',
+  input: 'Evening.',
+  beats: [{ kind: 'dialogue' as const, speaker: 'tobin', text: 'Evening.' }],
+  plan: { speakers: [], exchange: [], reactions: [], checks: [], walk_ons: [], texture: [], avoid: [], leaves: [], end_scene: false }
+}
 
 describe('waiting for the bookkeeper', () => {
   it('waits for the answering profile’s timeout: the bookkeeper’s own, else the one it borrows', () => {
@@ -22,6 +27,10 @@ describe('waiting for the bookkeeper', () => {
     const on = await bookkeepWithin(fixture, yardScene(), written, async () => '{"secrets": []}', 1000)
     expect(on).toMatchObject({ late: false, records: { source: 'bookkeeper' } })
     const never = await bookkeepWithin(fixture, yardScene(), written, () => new Promise(() => {}), 20)
-    expect(never).toMatchObject({ late: true, records: { source: 'plan', unaudited: true }, trace: { turnId: 't1', error: 'no answer within 0 seconds', calls: [] } })
+    expect(never).toMatchObject({
+      late: true,
+      records: { source: 'plan', unaudited: true },
+      trace: { turnId: 't1', error: 'no answer within 0 seconds', calls: [] }
+    })
   })
 })

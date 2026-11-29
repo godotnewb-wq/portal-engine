@@ -69,7 +69,11 @@ export const meets = (req: Requirement, value: number): boolean => !req.blocked 
 
 /** The meters an action's gate looks at: those its default or the card name, so an action with none is open. */
 function gatedMeters(r: Ruleset, c: Character, action: GatedAction): string[] {
-  const named = new Set([...Object.keys(r.people.gates[action] ?? {}), ...Object.keys(c.gates[action]?.base ?? {}), ...Object.keys(c.gates[action]?.fixed ?? {})])
+  const named = new Set([
+    ...Object.keys(r.people.gates[action] ?? {}),
+    ...Object.keys(c.gates[action]?.base ?? {}),
+    ...Object.keys(c.gates[action]?.fixed ?? {})
+  ])
   return r.meters.list.map((m) => m.id).filter((m) => named.has(m))
 }
 
@@ -87,6 +91,9 @@ export function wordsMet(r: Ruleset, words: Record<string, string>, toward: Mete
   return Object.entries(words).every(([meter, w]) => {
     const rung = r.people.ladder[rungIndex(r.people, w)]
     if (!rung) return false
-    return meets({ word: rung.word, ...(rung.min !== undefined && { min: rung.min }), blocked: rung.blocked }, toward[meter] ?? r.meters.neutral)
+    return meets(
+      { word: rung.word, ...(rung.min !== undefined && { min: rung.min }), blocked: rung.blocked },
+      toward[meter] ?? r.meters.neutral
+    )
   })
 }

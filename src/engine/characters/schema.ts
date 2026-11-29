@@ -72,8 +72,12 @@ export const SecretSchema = z
     /** Personal: words that, said in the scene, put the secret first in line to be shown in full. Linked: the codex entry's. */
     keywords: z.array(z.string().min(1)).optional()
   })
-  .refine((s) => (s.codex ? !!s.role && !!s.angle : !!s.text), { message: 'a secret needs its text, or a codex pointer with a role and an angle' })
-  .refine((s) => !s.codex || (!s.summary && !s.keywords), { message: 'a linked secret takes its summary and keywords from its codex entry' })
+  .refine((s) => (s.codex ? !!s.role && !!s.angle : !!s.text), {
+    message: 'a secret needs its text, or a codex pointer with a role and an angle'
+  })
+  .refine((s) => !s.codex || (!s.summary && !s.keywords), {
+    message: 'a linked secret takes its summary and keywords from its codex entry'
+  })
 /** After loading every secret has its text: written, or resolved from the codex. */
 export type Secret = z.infer<typeof SecretSchema> & { text: string }
 
@@ -98,7 +102,11 @@ export type Haunt = z.infer<typeof HauntSchema>
 export const LayersSchema = z.object({
   axes: z.record(z.string(), z.string()).default({}),
   attachment: z.record(z.string(), z.string()).default({}),
-  values: z.array(z.object({ value: z.string(), strength: z.string(), stance: z.enum(['likes', 'dislikes']), personal: z.string().min(1).optional() })).default([]),
+  values: z
+    .array(
+      z.object({ value: z.string(), strength: z.string(), stance: z.enum(['likes', 'dislikes']), personal: z.string().min(1).optional() })
+    )
+    .default([]),
   foundations: z.record(z.string(), z.string()).default({})
 })
 export type Layers = z.infer<typeof LayersSchema>
@@ -118,7 +126,11 @@ export const ExpressionSchema = z.object({
  * A feeling in the ruleset's words (npc design §7): a shade, its core family when the shade belongs to more than one,
  * and an intensity on 1–5. Checked against the ruleset where it is read (`readFeeling`).
  */
-export const FeelingWordsSchema = z.object({ shade: z.string().min(1), family: z.string().min(1).optional(), intensity: z.number().int().min(1).max(5) })
+export const FeelingWordsSchema = z.object({
+  shade: z.string().min(1),
+  family: z.string().min(1).optional(),
+  intensity: z.number().int().min(1).max(5)
+})
 export type FeelingWords = z.infer<typeof FeelingWordsSchema>
 
 /** The mood a character walks in with (milestone 4b): a feeling the game can work with, and the card's words for it, kept for flavor. */
@@ -126,7 +138,10 @@ export const DefaultMoodSchema = FeelingWordsSchema.extend({ text: z.string().mi
 export type DefaultMood = z.infer<typeof DefaultMoodSchema>
 
 /** A gate profile's own words for one action (npc design §6): a base in place of the ruleset's, and requirements fixed outright. */
-export const GateSchema = z.object({ base: z.record(z.string(), z.string()).optional(), fixed: z.record(z.string(), z.string()).optional() })
+export const GateSchema = z.object({
+  base: z.record(z.string(), z.string()).optional(),
+  fixed: z.record(z.string(), z.string()).optional()
+})
 
 /** A tie to the player that isn't about feelings (npc design §6): its type, strength, what makes it valid, and why, as they see it. */
 export const MotiveSchema = z.object({ type: z.string(), strength: z.string(), evidence: z.string().min(1), reason: z.string().min(1) })
@@ -155,82 +170,81 @@ export const RelationSeedSchema = z.object({
 /** What the player is to them, if anything (tags and a note); their feelings toward the player are `meters`. The player holds no tags. */
 export const PlayerTieSchema = z.object({ tags: z.array(TieTagSchema).default([]), note: z.string().min(1) })
 
-export const CharacterSchema = z
-  .object({
-    id,
-    name: z.string(),
-    tier: CharacterTierSchema,
-    species: z.string(),
-    pronouns: z.string(),
-    /** Drawable traits only (art prompts). */
-    appearance: z.string(),
-    /** Who they are in the city: work, haunt, faction ties. */
-    role: z.string(),
-    faction: z.string().optional(),
-    /** Their standing in that faction, on the engine's four levels; this is what decides what insiders know. */
-    level: FactionLevelSchema.optional(),
-    /** The title they go by there ("handler", "deacon"): flavor only, never read by rules. */
-    rank: z.string().min(1).optional(),
-    /** Their trade, lower case ("courier", "nurse"); entries can open to people by occupation. */
-    occupation: z.string().min(1).optional(),
-    /**
-     * Their work as one strand of who they are (2026-11-25, user): `domain`, the words of the trade ("pumps",
-     * "valves"), and `talks`, when it comes up in talk ("when someone asks how something works"). The trade belongs in
-     * the role, the knowledge, this block and at most a sentence or two of the portrait; vocabulary may carry it. How
-     * they change and how each feeling shows are the person's (voice, body, silence, how they treat people), never
-     * their trade or a prop: a card that routed every feeling through a mechanic's machines had him talk machines in
-     * every turn. `cardShapeProblems` checks it, for authored and generated cards alike. Needed with `occupation`.
-     */
-    work: z.object({ domain: z.array(z.string().min(1)).min(1), talks: z.string().min(1) }).optional(),
-    /**
-     * How they are with others, in prose: with strangers and with people they know, what they notice, how they handle
-     * a room. The writer's main picture of the person, so goals and secrets don't stand in for one (scene system
-     * redesign.md §7; the short form of milestone 4's portrait). Dispositions, not material: no habits or fidget props
-     * (the writer played one in nearly every turn; decided 2026-11-24, user), no lists of concrete examples ("a weeping
-     * pipe, a loose rail"), which came back almost word for word, no "would talk about X for an hour" and no fallback
-     * activity, which read as things to do in a scene (2026-11-25). Their work in at most two sentences. A gesture
-     * belongs to a moment: a tell or a feeling's display line, which show only when what they show is there.
-     */
-    portrait: z.string(),
-    /**
-     * `pressure`: how hard tonight's aim presses when a scene opens, as one of the ruleset's pressure words (Milestone 5
-     * plan, Q5); the weakest when left out. The `scene` pipeline starts from it; the director moves it a step a turn.
-     */
-    agenda: z.object({ longTerm: z.array(z.string()).min(1), current: z.string(), pressure: z.string().min(1).optional() }),
-    /** At least one internal tension. */
-    contradictions: z.array(z.string()).min(1),
-    voice: VoiceCardSchema,
-    /** The mood they walk in with, as a feeling and in words; the director's `feels` takes over once play starts (milestone 4b). */
-    mood: DefaultMoodSchema,
-    /** Age stage, from the ruleset (npc design §3); drives portrayal and the child guard. */
-    age: z.string().optional(),
-    /** Where they can be found, and when (npc design §2). */
-    haunts: z.array(HauntSchema).default([]),
-    /** How they behave when lying or hiding something (npc design §3). A tell, like a voice shift or a display line, travels
-     *  with the person: their body, voice, way of talking, or something they always have on them (a scarf, a pen). Never
-     *  something the place supplies (a glass, a towel, a wall, a window, chalk), since the scene may be anywhere (2026-11-25). */
-    tells: z.array(z.string().min(1)).default([]),
-    layers: LayersSchema.optional(),
-    expression: ExpressionSchema.optional(),
-    /** Their own gate words per action, and what blocks an action outright regardless of feelings. */
-    gates: z.record(z.string(), GateSchema).default({}),
-    blockers: z.array(z.object({ action: z.string(), reason: z.string().min(1) })).default([]),
-    motives: z.array(MotiveSchema).default([]),
-    /** How easily they change, and per-field growth locks (npc design §8); used from milestone 9. */
-    malleability: z.string().optional(),
-    fieldLocks: z.record(z.string(), z.string()).default({}),
-    /** What they know that could matter: about the city, the player, the others. */
-    knowledge: z.array(z.string()).default([]),
-    secrets: z.array(SecretSchema).default([]),
-    /** How they start out toward the player. */
-    meters: MetersSchema,
-    relations: z.array(RelationSeedSchema).default([]),
-    playerTie: PlayerTieSchema.optional(),
-    /** A full stat block. Party members need one; others get one from a tier template when first needed. */
-    stats: StatBlockSchema.optional(),
-    /** Placeholder sprite path relative to the content folder, until art generation exists. */
-    sprite: z.string().optional()
-  })
+export const CharacterSchema = z.object({
+  id,
+  name: z.string(),
+  tier: CharacterTierSchema,
+  species: z.string(),
+  pronouns: z.string(),
+  /** Drawable traits only (art prompts). */
+  appearance: z.string(),
+  /** Who they are in the city: work, haunt, faction ties. */
+  role: z.string(),
+  faction: z.string().optional(),
+  /** Their standing in that faction, on the engine's four levels; this is what decides what insiders know. */
+  level: FactionLevelSchema.optional(),
+  /** The title they go by there ("handler", "deacon"): flavor only, never read by rules. */
+  rank: z.string().min(1).optional(),
+  /** Their trade, lower case ("courier", "nurse"); entries can open to people by occupation. */
+  occupation: z.string().min(1).optional(),
+  /**
+   * Their work as one strand of who they are (2026-11-25, user): `domain`, the words of the trade ("pumps",
+   * "valves"), and `talks`, when it comes up in talk ("when someone asks how something works"). The trade belongs in
+   * the role, the knowledge, this block and at most a sentence or two of the portrait; vocabulary may carry it. How
+   * they change and how each feeling shows are the person's (voice, body, silence, how they treat people), never
+   * their trade or a prop: a card that routed every feeling through a mechanic's machines had him talk machines in
+   * every turn. `cardShapeProblems` checks it, for authored and generated cards alike. Needed with `occupation`.
+   */
+  work: z.object({ domain: z.array(z.string().min(1)).min(1), talks: z.string().min(1) }).optional(),
+  /**
+   * How they are with others, in prose: with strangers and with people they know, what they notice, how they handle
+   * a room. The writer's main picture of the person, so goals and secrets don't stand in for one (scene system
+   * redesign.md §7; the short form of milestone 4's portrait). Dispositions, not material: no habits or fidget props
+   * (the writer played one in nearly every turn; decided 2026-11-24, user), no lists of concrete examples ("a weeping
+   * pipe, a loose rail"), which came back almost word for word, no "would talk about X for an hour" and no fallback
+   * activity, which read as things to do in a scene (2026-11-25). Their work in at most two sentences. A gesture
+   * belongs to a moment: a tell or a feeling's display line, which show only when what they show is there.
+   */
+  portrait: z.string(),
+  /**
+   * `pressure`: how hard tonight's aim presses when a scene opens, as one of the ruleset's pressure words (Milestone 5
+   * plan, Q5); the weakest when left out. The `scene` pipeline starts from it; the director moves it a step a turn.
+   */
+  agenda: z.object({ longTerm: z.array(z.string()).min(1), current: z.string(), pressure: z.string().min(1).optional() }),
+  /** At least one internal tension. */
+  contradictions: z.array(z.string()).min(1),
+  voice: VoiceCardSchema,
+  /** The mood they walk in with, as a feeling and in words; the director's `feels` takes over once play starts (milestone 4b). */
+  mood: DefaultMoodSchema,
+  /** Age stage, from the ruleset (npc design §3); drives portrayal and the child guard. */
+  age: z.string().optional(),
+  /** Where they can be found, and when (npc design §2). */
+  haunts: z.array(HauntSchema).default([]),
+  /** How they behave when lying or hiding something (npc design §3). A tell, like a voice shift or a display line, travels
+   *  with the person: their body, voice, way of talking, or something they always have on them (a scarf, a pen). Never
+   *  something the place supplies (a glass, a towel, a wall, a window, chalk), since the scene may be anywhere (2026-11-25). */
+  tells: z.array(z.string().min(1)).default([]),
+  layers: LayersSchema.optional(),
+  expression: ExpressionSchema.optional(),
+  /** Their own gate words per action, and what blocks an action outright regardless of feelings. */
+  gates: z.record(z.string(), GateSchema).default({}),
+  blockers: z.array(z.object({ action: z.string(), reason: z.string().min(1) })).default([]),
+  motives: z.array(MotiveSchema).default([]),
+  /** How easily they change, and per-field growth locks (npc design §8); used from milestone 9. */
+  malleability: z.string().optional(),
+  fieldLocks: z.record(z.string(), z.string()).default({}),
+  /** What they know that could matter: about the city, the player, the others. */
+  knowledge: z.array(z.string()).default([]),
+  secrets: z.array(SecretSchema).default([]),
+  /** How they start out toward the player. */
+  meters: MetersSchema,
+  relations: z.array(RelationSeedSchema).default([]),
+  playerTie: PlayerTieSchema.optional(),
+  /** A full stat block. Party members need one; others get one from a tier template when first needed. */
+  stats: StatBlockSchema.optional(),
+  /** Placeholder sprite path relative to the content folder, until art generation exists. */
+  sprite: z.string().optional()
+})
 /** A character file as written; linked secrets have no text yet. */
 export type CharacterFile = z.infer<typeof CharacterSchema>
 /** A loaded character: every secret has its text. */

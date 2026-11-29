@@ -51,7 +51,9 @@ describe('prompts take the pack’s slots', () => {
     const { system } = buildSceneDirectorPrompt(fixture, state, 'Hello.')
     expect(system).toMatch(/# World: Testhold\nTesthold is a small walled town/)
     expect(system).toMatch(/# Tone\nPlain and brisk\./)
-    expect(system).toMatch(/skill is one of: fight, sneak, notice, talk, bluff\. difficulty is one of: routine, tough, grim; leave it out for a reading check/)
+    expect(system).toMatch(
+      /skill is one of: fight, sneak, notice, talk, bluff\. difficulty is one of: routine, tough, grim; leave it out for a reading check/
+    )
     expect(system).toMatch(/Toward the player: warmth: civil; bond: loose/)
     expect(system).not.toMatch(/warmth -?\d|\(-?\d+–-?\d+\)/)
     expect(system).toMatch(/\(The Lower Ward, east gate\)/)
@@ -66,7 +68,9 @@ describe('prompts take the pack’s slots', () => {
 
   it('checks the writer’s prose against the pack’s own over-used phrases too', () => {
     const parsed = parseReply('NARRATION: It was a dark and stormy night.\nTobin: "I could not say."', sceneSpeakers(fixture, state))
-    expect(checkReply(parsed, plan().plan, sceneSpeakers(fixture, state), 'Hi', fixture.phrases, { alsoSpeaking: [] }).map((p) => p.kind)).toEqual(['overused-phrase'])
+    expect(
+      checkReply(parsed, plan().plan, sceneSpeakers(fixture, state), 'Hi', fixture.phrases, { alsoSpeaking: [] }).map((p) => p.kind)
+    ).toEqual(['overused-phrase'])
   })
 })
 

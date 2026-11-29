@@ -16,12 +16,17 @@ export interface MetricInput {
 
 const avg = (xs: number[]) => (xs.length === 0 ? 0 : xs.reduce((a, b) => a + b, 0) / xs.length)
 const words = (text: string) => text.split(/\s+/).filter(Boolean).length
-const count = <T extends string>(xs: T[]): Record<string, number> => xs.reduce<Record<string, number>>((m, x) => ((m[x] = (m[x] ?? 0) + 1), m), {})
+const count = <T extends string>(xs: T[]): Record<string, number> =>
+  xs.reduce<Record<string, number>>((m, x) => ((m[x] = (m[x] ?? 0) + 1), m), {})
 const share = (part: number, whole: number) => (whole === 0 ? 0 : part / whole)
 
 /** Word n-grams of a text, lower-cased, punctuation dropped. */
 export function ngrams(text: string, n = 4): string[] {
-  const w = text.toLowerCase().replace(/[^\p{L}\p{N}' ]+/gu, ' ').split(/\s+/).filter(Boolean)
+  const w = text
+    .toLowerCase()
+    .replace(/[^\p{L}\p{N}' ]+/gu, ' ')
+    .split(/\s+/)
+    .filter(Boolean)
   return w.length < n ? [] : [...Array(w.length - n + 1).keys()].map((i) => w.slice(i, i + n).join(' '))
 }
 
@@ -36,7 +41,8 @@ export function repeatedPhrases(turns: Omit<TurnTrace, 'calls'>[], n = 4): Map<s
     for (const g of grams) seen.set(`${t.sceneId}\u0000${g}`, new Set([...(seen.get(`${t.sceneId}\u0000${g}`) ?? []), t.turnId]))
   }
   const repeated = new Map<string, number>()
-  for (const [key, ids] of seen) if (ids.size > 1) repeated.set(key.split('\u0000')[1]!, (repeated.get(key.split('\u0000')[1]!) ?? 0) + ids.size - 1)
+  for (const [key, ids] of seen)
+    if (ids.size > 1) repeated.set(key.split('\u0000')[1]!, (repeated.get(key.split('\u0000')[1]!) ?? 0) + ids.size - 1)
   return repeated
 }
 
@@ -63,7 +69,12 @@ export function copiedFromPlan(turns: Omit<TurnTrace, 'calls'>[]): number {
         return [m?.lands, m?.wants, ...scene.pressures.filter((x) => x.who === speaker).map((x) => x.text)].filter(Boolean).join(' ')
       }
       const n = b.plan.find((p) => p.startsWith('line:'))
-      return n ? lines[Number(n.slice(5)) - 1]?.point ?? '' : lines.filter((l) => l.who === speaker).map((l) => l.point).join(' ')
+      return n
+        ? (lines[Number(n.slice(5)) - 1]?.point ?? '')
+        : lines
+            .filter((l) => l.who === speaker)
+            .map((l) => l.point)
+            .join(' ')
     }
     return t.beats.flatMap((b) => {
       if (b.beat.kind !== 'dialogue') return []
@@ -101,7 +112,10 @@ export function paragraphs(t: Omit<TurnTrace, 'calls'>): { who: string; text: st
  * many of those open by picking up what they answer (naming its speaker, or a word of it in the first sentence), and
  * the longest run of paragraphs in a row by one speaker.
  */
-export function conversation(turns: Omit<TurnTrace, 'calls'>[], nameOf: (id: string) => string = (id) => id): { repliesPerTurn: number; replyOpenerRate: number; longestRunPerTurn: number } {
+export function conversation(
+  turns: Omit<TurnTrace, 'calls'>[],
+  nameOf: (id: string) => string = (id) => id
+): { repliesPerTurn: number; replyOpenerRate: number; longestRunPerTurn: number } {
   const content = (text: string) => new Set(plainWords(text).filter((w) => w.length > 3 && !FUNCTION_WORDS.has(w)))
   let replies = 0
   let openers = 0
@@ -118,13 +132,18 @@ export function conversation(turns: Omit<TurnTrace, 'calls'>[], nameOf: (id: str
       n++
       const first = p.text.split(/(?<=[.!?])\s/)[0] ?? p.text
       const theirs = content(prev.text)
-      const picksUp = plainWords(first).includes(plainWords(nameOf(prev.who))[0] ?? '\u0000') || [...content(first)].some((w) => theirs.has(w))
+      const picksUp =
+        plainWords(first).includes(plainWords(nameOf(prev.who))[0] ?? '\u0000') || [...content(first)].some((w) => theirs.has(w))
       if (picksUp) openers++
     })
     replies += n
     return { n, longest }
   })
-  return { repliesPerTurn: avg(shaped.map((s) => s.n)), replyOpenerRate: replies === 0 ? Number.NaN : share(openers, replies), longestRunPerTurn: avg(shaped.map((s) => s.longest)) }
+  return {
+    repliesPerTurn: avg(shaped.map((s) => s.n)),
+    replyOpenerRate: replies === 0 ? Number.NaN : share(openers, replies),
+    longestRunPerTurn: avg(shaped.map((s) => s.longest))
+  }
 }
 
 /**
@@ -165,8 +184,14 @@ export function exchangeShape(turns: Omit<TurnTrace, 'calls'>[]): { answeredBack
     // older plans, without one, are read from the beats.
     // A scene turn has no exchange; its own paragraphs say who spoke twice in a row (Milestone 5 task 6).
     const exchange = t.director?.plan?.scene ? undefined : t.director?.plan?.exchange
-    const spoken = paragraphs(t).filter((p) => p.who !== 'narration').map((p) => p.who)
-    const same = exchange ? exchange.filter((l, i) => i > 0 && exchange[i - 1]!.who === l.who).length : t.director?.plan?.scene ? spoken.filter((w, i) => i > 0 && spoken[i - 1] === w).length : who.length - runs.length
+    const spoken = paragraphs(t)
+      .filter((p) => p.who !== 'narration')
+      .map((p) => p.who)
+    const same = exchange
+      ? exchange.filter((l, i) => i > 0 && exchange[i - 1]!.who === l.who).length
+      : t.director?.plan?.scene
+        ? spoken.filter((w, i) => i > 0 && spoken[i - 1] === w).length
+        : who.length - runs.length
     return { back: runs.filter((w, i) => i >= 2 && runs[i - 2] === w).length, same }
   })
   return { answeredBackPerTurn: avg(shapes.map((s) => s.back)), sameSpeakerPerTurn: avg(shapes.map((s) => s.same)) }
@@ -201,10 +226,23 @@ export interface Metrics {
    * apart (milestone 4a task 7) because they were most of all corrections and hid the ones that matter.
    * `otherCorrectionsPerTurn`: every other correction. `correctionsPerTurn` stays the total, for comparing older runs.
    */
-  director: { unreadableRate: number; jsonRetried: number; correctionsPerTurn: number; speakerReactionsPerTurn: number; otherCorrectionsPerTurn: number }
+  director: {
+    unreadableRate: number
+    jsonRetried: number
+    correctionsPerTurn: number
+    speakerReactionsPerTurn: number
+    otherCorrectionsPerTurn: number
+  }
   /** What the director's briefs cost a turn, in estimated tokens: always-on, and optional detail chosen (milestone 4a); absent from older logs. */
   briefs?: { recurringTokens: number; detailTokens: number; detailsPerTurn: number; cutPerTurn: number }
-  writer: { rewriteRate: number; rewriteReasons: Record<string, number>; salvageRate: number; tagErrorsPerTurn: number; reshapedPerTurn: number; fallbackProfileRate: number }
+  writer: {
+    rewriteRate: number
+    rewriteReasons: Record<string, number>
+    salvageRate: number
+    tagErrorsPerTurn: number
+    reshapedPerTurn: number
+    fallbackProfileRate: number
+  }
   /**
    * `answeredBackPerTurn`: a speaker answered by someone who then gets answered in turn (A, B, A), the sign of a
    * conversation rather than speeches; `sameSpeakerPerTurn`: a line followed by another from the same speaker.
@@ -325,11 +363,13 @@ export function metrics(inputs: MetricInput[]): Metrics {
   for (const s of inputs.flatMap((i) => i.scores)) {
     const key = `${s.turnSession}/${s.turnId}`
     const had = latestScores.get(key)
-    if (!had || s.scorer.version > had.scorer.version || (s.scorer.version === had.scorer.version && s.at > had.at)) latestScores.set(key, s)
+    if (!had || s.scorer.version > had.scorer.version || (s.scorer.version === had.scorer.version && s.at > had.at))
+      latestScores.set(key, s)
   }
   const scores = [...latestScores.values()]
   const aiMarks = scores.flatMap((s) => s.beats.map((m) => ({ ...m, turnSession: s.turnSession, turnId: s.turnId })))
-  const human = (m: { turnSession: string; turnId: string; beat: number }) => beatFlags.find((f) => f.turnSession === m.turnSession && f.turnId === m.turnId && f.beat === m.beat)
+  const human = (m: { turnSession: string; turnId: string; beat: number }) =>
+    beatFlags.find((f) => f.turnSession === m.turnSession && f.turnId === m.turnId && f.beat === m.beat)
   const both = aiMarks.filter((m) => human(m))
   const humanBad = beatFlags.filter((f) => f.flag!.rating === 'bad')
   const aiBad = aiMarks.filter((m) => m.rating === 'bad')
@@ -362,7 +402,9 @@ export function metrics(inputs: MetricInput[]): Metrics {
       fallbackProfileRate: share(writerCalls.filter((c) => c.restarted || c.meta?.declined).length, writerCalls.length)
     },
     cast: {
-      speakingShare: Object.fromEntries(Object.entries(count(dialogue.map((b) => (b.beat as { speaker: string }).speaker))).map(([k, v]) => [k, share(v, dialogue.length)])),
+      speakingShare: Object.fromEntries(
+        Object.entries(count(dialogue.map((b) => (b.beat as { speaker: string }).speaker))).map(([k, v]) => [k, share(v, dialogue.length)])
+      ),
       longestSilence: longestSilence(turns),
       ...exchangeShape(turns),
       ...conversation(turns),
@@ -382,7 +424,10 @@ export function metrics(inputs: MetricInput[]): Metrics {
     pacing: { beatsPerTurn: avg(turns.map((t) => t.beats.length)), wordsPerBeat: avg(beats.map((b) => words(b.beat.text))) },
     copiedFromPlan: copiedFromPlan(turns),
     repetition: {
-      repeatedPerTurn: share([...repeated.values()].reduce((a, b) => a + b, 0), turns.length),
+      repeatedPerTurn: share(
+        [...repeated.values()].reduce((a, b) => a + b, 0),
+        turns.length
+      ),
       top: [...repeated.entries()].sort((a, b) => b[1] - a[1] || a[0].localeCompare(b[0])).slice(0, 10),
       factRepeatsPerScene: share(factRepeats(turns), new Set(turns.map((t) => t.sceneId)).size)
     },
@@ -419,7 +464,9 @@ export function metrics(inputs: MetricInput[]): Metrics {
       agreement: {
         both: both.length,
         same: both.filter((m) => human(m)!.flag!.rating === m.rating).length,
-        humanBadMarkedBad: humanBad.filter((f) => aiMarks.some((m) => m.turnSession === f.turnSession && m.turnId === f.turnId && m.beat === f.beat && m.rating === 'bad')).length,
+        humanBadMarkedBad: humanBad.filter((f) =>
+          aiMarks.some((m) => m.turnSession === f.turnSession && m.turnId === f.turnId && m.beat === f.beat && m.rating === 'bad')
+        ).length,
         humanBad: humanBad.length,
         aiBadFlaggedBad: aiBad.filter((m) => human(m)?.flag?.rating === 'bad').length,
         aiBad: aiBad.length
@@ -436,7 +483,8 @@ export function relevanceOf(turns: Omit<TurnTrace, 'calls'>[]): Metrics['relevan
   const counted = turns.filter((t) => t.usage)
   const lines = counted.flatMap((t) => t.beats.filter((b) => b.beat.kind === 'dialogue').map((b) => ({ t, b })))
   const linesBy = count(lines.map(({ b }) => (b.beat as { speaker: string }).speaker))
-  const per = (hits: { speaker: string }[]) => Object.fromEntries(Object.entries(count(hits.map((h) => h.speaker))).map(([k, v]) => [k, share(v, linesBy[k] ?? 0)]))
+  const per = (hits: { speaker: string }[]) =>
+    Object.fromEntries(Object.entries(count(hits.map((h) => h.speaker))).map(([k, v]) => [k, share(v, linesBy[k] ?? 0)]))
   const slang = counted.flatMap((t) => t.usage!.slang)
   const aim = counted.flatMap((t) => t.usage!.aim)
   const rate = (n: number) => (counted.length === 0 ? Number.NaN : share(n, lines.length))
@@ -527,9 +575,26 @@ export function renderMetrics(m: Metrics, nameOf: (id: string) => string = (id) 
     `- **Slang lines by speaker:** ${list(named(m.relevance.slangBySpeaker), pct)}; **aim lines by speaker:** ${list(named(m.relevance.aimBySpeaker), pct)}`,
     `- **Repeated phrases:** ${m.repetition.top.map(([g, n]) => `"${g}" ×${n}`).join(', ') || '—'}`,
     `- **Flags:** ${m.flags.beatsFlagged} beats, ${m.flags.turnFlags} turns; reasons ${list(m.flags.byReason)}`,
-    `- **Flags by speaker:** ${Object.entries(m.flags.bySpeaker).map(([k, v]) => `${nameOf(k)} ${v.good}/${v.meh}/${v.bad} (good/meh/bad)`).join(', ') || '—'}`,
-    `- **Bad flags by kind:** ${Object.entries(m.flags.byKind).map(([k, v]) => `${k} ${v.bad}/${v.beats}`).join(', ') || '—'}; **by source:** ${Object.entries(m.flags.bySource).map(([k, v]) => `${k} ${v.bad}/${v.beats}`).join(', ') || '—'}`,
-    `- **AI scores:** ${m.ai.turnsScored} turns${Number.isNaN(m.ai.mean) ? '' : `, mean over every score ${num(m.ai.mean)}`}; ${Object.entries(m.ai.items).sort((x, y) => parseInt(x[0]) - parseInt(y[0])).map(([k, v]) => `${k} ${num(v)}`).join(', ') || '—'}`,
+    `- **Flags by speaker:** ${
+      Object.entries(m.flags.bySpeaker)
+        .map(([k, v]) => `${nameOf(k)} ${v.good}/${v.meh}/${v.bad} (good/meh/bad)`)
+        .join(', ') || '—'
+    }`,
+    `- **Bad flags by kind:** ${
+      Object.entries(m.flags.byKind)
+        .map(([k, v]) => `${k} ${v.bad}/${v.beats}`)
+        .join(', ') || '—'
+    }; **by source:** ${
+      Object.entries(m.flags.bySource)
+        .map(([k, v]) => `${k} ${v.bad}/${v.beats}`)
+        .join(', ') || '—'
+    }`,
+    `- **AI scores:** ${m.ai.turnsScored} turns${Number.isNaN(m.ai.mean) ? '' : `, mean over every score ${num(m.ai.mean)}`}; ${
+      Object.entries(m.ai.items)
+        .sort((x, y) => parseInt(x[0]) - parseInt(y[0]))
+        .map(([k, v]) => `${k} ${num(v)}`)
+        .join(', ') || '—'
+    }`,
     `- **AI vs people:** same rating on ${a.same} of ${a.both} beats both marked; scorer marked bad ${a.humanBadMarkedBad} of ${a.humanBad} beats people flagged bad; people flagged bad ${a.aiBadFlaggedBad} of ${a.aiBad} beats the scorer marked bad`,
     `- **Errors:** ${list(m.errors)}`
   ].join('\n')
@@ -550,7 +615,12 @@ export function compareMetrics(a: Metrics, b: Metrics): string {
     }),
     // The AI scores (milestone 4c: the rubric is an acceptance check, so a comparison shows it), higher is better.
     ...(a.ai.turnsScored > 0 || b.ai.turnsScored > 0
-      ? [['AI score, mean over every score', a.ai.mean, b.ai.mean] as const, ...[...new Set([...Object.keys(a.ai.items), ...Object.keys(b.ai.items)])].sort((x, y) => parseInt(x) - parseInt(y)).map((k) => [`AI score ${k}`, a.ai.items[k] ?? Number.NaN, b.ai.items[k] ?? Number.NaN] as const)].map(([name, va, vb]) => {
+      ? [
+          ['AI score, mean over every score', a.ai.mean, b.ai.mean] as const,
+          ...[...new Set([...Object.keys(a.ai.items), ...Object.keys(b.ai.items)])]
+            .sort((x, y) => parseInt(x) - parseInt(y))
+            .map((k) => [`AI score ${k}`, a.ai.items[k] ?? Number.NaN, b.ai.items[k] ?? Number.NaN] as const)
+        ].map(([name, va, vb]) => {
           const d = Number.isNaN(va) || Number.isNaN(vb) ? 0 : vb - va
           return `| ${name} | ${Number.isNaN(va) ? '—' : num(va)} | ${Number.isNaN(vb) ? '—' : num(vb)} | ${d === 0 ? '—' : `${d > 0 ? '+' : ''}${num(d)}${d > 0 ? ' ✓' : ' ✗'}`} |`
         })

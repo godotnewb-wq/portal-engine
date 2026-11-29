@@ -23,7 +23,11 @@ describe('the Neonpunk Nights pack', () => {
   })
 
   it('opens on the Sump Lantern with everyone, and carries its ruleset, setting, primer and tone', () => {
-    expect(content.manifest.start).toEqual({ location: 'sump-lantern', cast: ['vex', 'brask', 'oria-senn', 'dunmar'], party: ['vex', 'brask'] })
+    expect(content.manifest.start).toEqual({
+      location: 'sump-lantern',
+      cast: ['vex', 'brask', 'oria-senn', 'dunmar'],
+      party: ['vex', 'brask']
+    })
     expect(content.ruleset.skills).toHaveLength(19)
     expect(content.ruleset.difficulties.map((d) => d.dc)).toEqual([5, 10, 15, 20, 25, 30])
     expect(content.setting.tiers.map((t) => t.id)).toEqual(['crown', 'high-turns', 'bulk', 'low-turns', 'deepwell'])
@@ -45,7 +49,9 @@ describe('the Neonpunk Nights pack', () => {
   // so appearances no longer have to say "adult". Rafe Halloway (teen) is the cast's one minor (cast review, pass 2).
   it('gives every character a full card for its tier, with an age stage', () => {
     for (const c of content.characters) expect(cardFormProblems(content.ruleset, c), c.id).toEqual([])
-    expect(content.characters.filter((c) => content.ruleset.people.ages.minors.includes(c.age!)).map((c) => c.id)).toEqual(['rafe-halloway'])
+    expect(content.characters.filter((c) => content.ruleset.people.ages.minors.includes(c.age!)).map((c) => c.id)).toEqual([
+      'rafe-halloway'
+    ])
   })
 })
 
@@ -98,7 +104,16 @@ describe('reading a pack folder', () => {
 
   it('reports problems across files', () => {
     const vex = characterById(content, 'vex')!
-    const broken = { ...content, characters: [...content.characters, vex, { ...vex, id: 'ghost', relations: [{ to: 'nobody', tags: [], note: 'x', meters: vex.meters }] }] }
-    expect(packProblems(broken)).toEqual(expect.arrayContaining(['character id "vex" is used twice', 'ghost has a relation to unknown character "nobody"']))
+    const broken = {
+      ...content,
+      characters: [
+        ...content.characters,
+        vex,
+        { ...vex, id: 'ghost', relations: [{ to: 'nobody', tags: [], note: 'x', meters: vex.meters }] }
+      ]
+    }
+    expect(packProblems(broken)).toEqual(
+      expect.arrayContaining(['character id "vex" is used twice', 'ghost has a relation to unknown character "nobody"'])
+    )
   })
 })

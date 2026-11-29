@@ -86,7 +86,14 @@ Ben: "Traffic."
  * A detail counts as used when two of its longer words came up in the last turns' narration.
  */
 export function placeDetails(texture: { sights: string[]; sounds: string[]; smells: string[] }, scene: Scene): string[] {
-  const recent = new Set(plainWords(scene.turns.slice(-RECENT_USE_TURNS).flatMap((t) => t.beats.filter((b) => b.kind === 'narration').map((b) => b.text)).join(' ')))
+  const recent = new Set(
+    plainWords(
+      scene.turns
+        .slice(-RECENT_USE_TURNS)
+        .flatMap((t) => t.beats.filter((b) => b.kind === 'narration').map((b) => b.text))
+        .join(' ')
+    )
+  )
   const used = (d: string) => plainWords(d).filter((w) => w.length > 3 && !FUNCTION_WORDS.has(w) && recent.has(w)).length >= 2
   return [...texture.sights, ...texture.sounds, ...texture.smells].filter((d) => !used(d))
 }
@@ -100,7 +107,12 @@ export function placeDetails(texture: { sights: string[]; sounds: string[]; smel
  * (play 2026-11-25_1242_a1af).
  */
 export function sceneVoiceCard(card: string): string {
-  return card.replace(/^Sample lines: /m, "How they sound, not what they talk about (never use these lines; nothing in them has been said here, and nobody here has heard it): ").replace(/^When angry: /m, 'How they change, only when they feel it now. Angry: ')
+  return card
+    .replace(
+      /^Sample lines: /m,
+      'How they sound, not what they talk about (never use these lines; nothing in them has been said here, and nobody here has heard it): '
+    )
+    .replace(/^When angry: /m, 'How they change, only when they feel it now. Angry: ')
 }
 
 /** A check's result as what happens (Q9: results as events, not an attempt with a label). */
@@ -133,14 +145,18 @@ const KEEPING: Record<Approach, (self: string) => string> = {
 function undercurrent(content: Pack, who: string, p: LivePressure, tell?: string): string {
   const name = (id: string) => (id === 'player' ? 'you' : firstName(characterById(content, id)?.name ?? id))
   const self = name(who)
-  if (p.kind === 'secret') return ` Underneath, ${self} is keeping something: ${clip(p.text)}. ${KEEPING[p.approach ?? 'deflect'](self)}.${tell ? ` It shows only as: ${clip(tell)}. Show it; nobody remarks on it unless their check to read ${self} succeeded.` : " It doesn't show."}`
-  if (p.kind === 'tie') return ` Underneath, what ${name(p.ref)} ${p.ref === 'player' ? 'are' : 'is'} to ${self} matters here: ${clip(p.text)}.`
+  if (p.kind === 'secret')
+    return ` Underneath, ${self} is keeping something: ${clip(p.text)}. ${KEEPING[p.approach ?? 'deflect'](self)}.${tell ? ` It shows only as: ${clip(tell)}. Show it; nobody remarks on it unless their check to read ${self} succeeded.` : " It doesn't show."}`
+  if (p.kind === 'tie')
+    return ` Underneath, what ${name(p.ref)} ${p.ref === 'player' ? 'are' : 'is'} to ${self} matters here: ${clip(p.text)}.`
   const words = content.ruleset.pressures
   const level = words.indexOf(p.strength ?? '')
   // An aim is its holder's alone: given in the brief beside everyone else's, it turned up as another's knowledge
   // (2026-11-24 play: a mechanic naming the place a fixer's job was in before she'd said it).
   const own = ` It is ${self}'s own: nobody else here knows it.`
-  return level >= words.length - 1 ? ` Underneath, tonight's aim drives what ${self} does: ${clip(p.text)}.${own}` : ` Underneath, tonight's aim is on ${self}'s mind and may come up if it fits: ${clip(p.text)}.${own}`
+  return level >= words.length - 1
+    ? ` Underneath, tonight's aim drives what ${self} does: ${clip(p.text)}.${own}`
+    : ` Underneath, tonight's aim is on ${self}'s mind and may come up if it fits: ${clip(p.text)}.${own}`
 }
 
 /** The writer's brief from the scene plan and its view (redesign §6.2). */
@@ -159,7 +175,9 @@ export function buildSceneWriterPrompt(content: Pack, state: GameState, view: Be
   // Portraits of everyone present; voice cards for the people in the moment (redesign §4, "The writer"). A portrait
   // holds no habits (decided 2026-11-24, user): a habit on the card came back in nearly every turn as filler.
   const used = recentlyUsed(content, scene, RECENT_USE_TURNS, scene.turns.length)
-  const cards = people.map((c) => (plan.focus.includes(c.id) ? sceneVoiceCard(voiceCard(firstName(c.name), c.voice, c.portrait)) : `## ${firstName(c.name)}\n${c.portrait}`))
+  const cards = people.map((c) =>
+    plan.focus.includes(c.id) ? sceneVoiceCard(voiceCard(firstName(c.name), c.voice, c.portrait)) : `## ${firstName(c.name)}\n${c.portrait}`
+  )
 
   const system = [
     'You write one turn of a visual-novel RPG scene as a short scene: the conversation and what happens, in one continuous piece.',
@@ -182,7 +200,10 @@ export function buildSceneWriterPrompt(content: Pack, state: GameState, view: Be
   // What the player has heard: sheet facts by id, and lore or memories said on screen, which no sheet holds (task 4).
   const sheets = new Set(facts.map((f) => f.id))
   const heard = scene.turns.flatMap((t) => (t.records?.said ?? []).filter((f) => !sheets.has(f.fact) && scene.told.includes(f.fact)))
-  const told = [...facts.filter((f) => f.kind === 'said' || scene.told.includes(f.id)), ...heard.filter((f, i) => heard.findIndex((x) => x.fact === f.fact) === i).map((f) => ({ text: f.text }))]
+  const told = [
+    ...facts.filter((f) => f.kind === 'said' || scene.told.includes(f.id)),
+    ...heard.filter((f, i) => heard.findIndex((x) => x.fact === f.fact) === i).map((f) => ({ text: f.text }))
+  ]
   const felt = feelingsNow(state, view)
   // Someone outside the moment gets how much their feeling shows, not its display line: given "gets precise: numbers,
   // valves, how long until", the writer had them volunteer a reading in every sample of the 2026-11-24 replays.
@@ -199,7 +220,9 @@ export function buildSceneWriterPrompt(content: Pack, state: GameState, view: Be
     const seen = scene.turns.some((t) => t.speakers.includes(id))
     const held = seen && same && f.intensity <= before!.intensity
     const how = held ? ', as before' : seen && same ? ', more than before' : ''
-    const reads = (view.reads ?? []).filter((x) => x.target === id).map((x) => (x.by === 'player' ? ' You see through to it.' : ` ${nameOf(x.by)} sees through to it and may say so.`))
+    const reads = (view.reads ?? [])
+      .filter((x) => x.target === id)
+      .map((x) => (x.by === 'player' ? ' You see through to it.' : ` ${nameOf(x.by)} sees through to it and may say so.`))
     return ` Feels ${feltWords(content.ruleset, f)}${how}. ${shownWords(display && !held ? s : { ...s, display: undefined })}.${[...new Set(reads)].join('')}`
   }
   const tells = new Map(view.speakers.flatMap((s) => (s.tell ? [[s.id, s.tell]] : [])))
@@ -210,18 +233,26 @@ export function buildSceneWriterPrompt(content: Pack, state: GameState, view: Be
     return [
       `- ${nameOf(who)}:${m?.lands ? ` ${clip(m.lands)}.` : ''} Right now ${nameOf(who)} wants ${clip(m?.wants || 'to answer what was asked')}.${feltLine(who)}`,
       pressure ? undercurrent(content, who, pressure, tells.get(who)) : '',
-      pool.length > 0 ? ` May draw on, if a line needs it: ${pool.map((f) => `${clip(f.text)} ${f.unheard ? '[new to the player]' : "[already said; don't repeat it]"}`).join('; ')}.` : ''
+      pool.length > 0
+        ? ` May draw on, if a line needs it: ${pool.map((f) => `${clip(f.text)} ${f.unheard ? '[new to the player]' : "[already said; don't repeat it]"}`).join('; ')}.`
+        : ''
     ].join('')
   }
   const around = present.filter((id) => !plan.focus.includes(id))
   // What the people in the moment hold toward the others, notes only between them (2026-11-25 audit: fifteen lines,
   // both ways round, mostly about people who start no topic, were more wording to recite than help). A tie already
   // given as someone's undercurrent isn't given twice: said twice, it was said word for word.
-  const undercurrentTies = new Set(plan.pressures.filter((p) => p.kind === 'tie').map((p) => `- ${nameOf(p.who)} → ${p.ref === 'player' ? 'you' : nameOf(p.ref)}:`))
-  const ties = speakerTies(content, state, { ...view, speakers: plan.focus.map((id) => ({ id, intent: '' })) }).filter((l) => ![...undercurrentTies].some((p) => l.startsWith(p)))
+  const undercurrentTies = new Set(
+    plan.pressures.filter((p) => p.kind === 'tie').map((p) => `- ${nameOf(p.who)} → ${p.ref === 'player' ? 'you' : nameOf(p.ref)}:`)
+  )
+  const ties = speakerTies(content, state, { ...view, speakers: plan.focus.map((id) => ({ id, intent: '' })) }).filter(
+    (l) => ![...undercurrentTies].some((p) => l.startsWith(p))
+  )
   const knowledge = knowledgeLines(content, state, view)
   const claims = claimLines(content, state)
-  const recent = Object.entries(used).map(([id, u]) => `- ${nameOf(id)}: ${[...u.slang.map((t) => `"${t}"`), ...u.gestures.map(wholeWords)].join('; ')}`)
+  const recent = Object.entries(used).map(
+    ([id, u]) => `- ${nameOf(id)}: ${[...u.slang.map((t) => `"${t}"`), ...u.gestures.map(wholeWords)].join('; ')}`
+  )
   const stands = whereSceneStands(scene)
   const doing = plan.player_action?.doing?.trim()
   const details = placeDetails(location.texture, scene)
@@ -229,31 +260,47 @@ export function buildSceneWriterPrompt(content: Pack, state: GameState, view: Be
 
   const user = [
     `# Where you are\n${location.name}. ${location.description}`,
-    details.length > 0 && `# The place's details (about one each turn, worked into what happens)\n${details.map((d) => `- ${d}`).join('\n')}`,
-    told.length > 0 ? `# What the player has been told this scene\n${told.map((f) => `- ${f.text}`).join('\n')}` : '# What the player has been told this scene\nNothing yet beyond what they can see.',
+    details.length > 0 &&
+      `# The place's details (about one each turn, worked into what happens)\n${details.map((d) => `- ${d}`).join('\n')}`,
+    told.length > 0
+      ? `# What the player has been told this scene\n${told.map((f) => `- ${f.text}`).join('\n')}`
+      : '# What the player has been told this scene\nNothing yet beyond what they can see.',
     claims.length > 0 && `# Claimed but never confirmed (claims, not facts: anyone may doubt or deny them)\n${claims.join('\n')}`,
     // Material by person, labelled as material: laid out person by person and called "this moment", it was written as
     // each one's part rather than one exchange (2026-11-24 play: a fact and a want joined into a line that answered nothing).
-    plan.focus.length > 0 && `# What each person brings to this exchange (one conversation, not a turn each; draw on it when the conversation reaches it)\n${plan.focus.map(momentLine).join('\n')}`,
-    around.length > 0 && `# Also here (not in this conversation: a look, or a short word when someone speaks to them or about them, and nothing more; a feeling that shows is in how they react)\n${around.map((id) => `- ${nameOf(id)}.${feltLine(id, false)}`).join('\n')}`,
-    ties.length > 0 && `# How people here stand with each other (background, never said as written; each line is what the first person knows of the second, and theirs alone)\n${ties.join('\n')}`,
+    plan.focus.length > 0 &&
+      `# What each person brings to this exchange (one conversation, not a turn each; draw on it when the conversation reaches it)\n${plan.focus.map(momentLine).join('\n')}`,
+    around.length > 0 &&
+      `# Also here (not in this conversation: a look, or a short word when someone speaks to them or about them, and nothing more; a feeling that shows is in how they react)\n${around.map((id) => `- ${nameOf(id)}.${feltLine(id, false)}`).join('\n')}`,
+    ties.length > 0 &&
+      `# How people here stand with each other (background, never said as written; each line is what the first person knows of the second, and theirs alone)\n${ties.join('\n')}`,
     knowledge.length > 0 && `# Who knows what\n${knowledge.join('\n')}`,
     plan.stakes && `# What's at stake\n${plan.stakes}`,
-    plan.leaves.length > 0 && `# Leaving this turn\n${listed(plan.leaves.map(nameOf))} ${plan.leaves.length === 1 ? 'leaves' : 'leave'}. Show them going.`,
+    plan.leaves.length > 0 &&
+      `# Leaving this turn\n${listed(plan.leaves.map(nameOf))} ${plan.leaves.length === 1 ? 'leaves' : 'leave'}. Show them going.`,
     plan.walk_ons.length > 0 && `# Walk-ons\n${plan.walk_ons.map((w) => `- ${nameOf(w.id)}: ${w.line}`).join('\n')}`,
     // The writer is told when the plan ends the scene (a gap found in Milestone 3.6: it was asked to tag it "only then").
     plan.end_scene && '# The scene ends this turn\nBring it to a close, and add [END SCENE].',
-    recent.length > 0 && `# Used already: slang in the last turns, gestures this scene (don't repeat these, or bring back the things in them)\n${recent.join('\n')}`,
+    recent.length > 0 &&
+      `# Used already: slang in the last turns, gestures this scene (don't repeat these, or bring back the things in them)\n${recent.join('\n')}`,
     plan.avoid.length > 0 && `# Avoid\n${plan.avoid.join('; ')}`,
     // The thread last, nearest the writing, in the order it happened: how the scene opened, the turns since, where that
     // left things, the last turns as written, what the player just did, and what the dice made of it.
     scene.opening && scene.opening.length > 0 && `# How the scene opened\n${scene.opening.map((b) => b.text).join('\n')}`,
     scene.summary && `# Earlier in the scene\n${scene.summary}`,
     stands.length > 0 && `# Where the scene stands (all of it stays true unless a line changes it)\n${stands.join('\n')}`,
-    scene.turns.length > 0 && `# Last turns\n${scene.turns.slice(-RECENT_TURNS).map((t) => turnText(content, state.player.name, t)).join('\n\n')}`,
+    scene.turns.length > 0 &&
+      `# Last turns\n${scene.turns
+        .slice(-RECENT_TURNS)
+        .map((t) => turnText(content, state.player.name, t))
+        .join('\n\n')}`,
     cutIn(content, state) && `# Cut in\n${cutIn(content, state)}`,
     `# The player says or does\n${input}${doing ? `\nWhat they're doing: ${clip(doing)}.` : ''}`,
-    view.checks.some((c) => c.result) && `# What the rolls decided (this happens; honor it)\n${view.checks.filter((c) => c.result).map((c) => checkEvent(content, c)).join('\n')}`,
+    view.checks.some((c) => c.result) &&
+      `# What the rolls decided (this happens; honor it)\n${view.checks
+        .filter((c) => c.result)
+        .map((c) => checkEvent(content, c))
+        .join('\n')}`,
     'Write the scene from where it stands: it answers everything the player just said and did, and every line after it follows from the one before it.'
   ]
     .filter(Boolean)
@@ -281,11 +328,19 @@ export const RECITED_KEY_WORDS = 3
  * row, or `RECITED_KEY_WORDS` of a fact's key words in order, instead: the facts and details on hand (not secrets, nor what was already said on screen) and every note about
  * people present. A beat already sent back for saying someone else's is left to that.
  */
-export function recitedProblems(content: Pack, state: GameState, plan: Pick<BeatPlan, 'scene'>, parsed: ParsedReply, skip: Set<number> = new Set()): Problem[] {
+export function recitedProblems(
+  content: Pack,
+  state: GameState,
+  plan: Pick<BeatPlan, 'scene'>,
+  parsed: ParsedReply,
+  skip: Set<number> = new Set()
+): Problem[] {
   const scene = state.scene!
   const present = presentCast(scene)
   const material = [
-    ...sceneFacts(content, state).filter((f) => f.kind === 'knows' || f.kind === 'place').map((f) => f.text),
+    ...sceneFacts(content, state)
+      .filter((f) => f.kind === 'knows' || f.kind === 'place')
+      .map((f) => f.text),
     // A director's detail is bare data to be said, a label and a value ("the round: three filtered ambers, twelve
     // cinders"), so saying it isn't reciting it (2026-11-25 play and replay: "Three filtered ambers. Twelve cinders." and
     // "Eel plate's four" were sent back, and there is no other way to say a price). Card facts on hand still count.
@@ -301,10 +356,21 @@ export function recitedProblems(content: Pack, state: GameState, plan: Pick<Beat
     if (b.kind !== 'dialogue' || skip.has(i + 1)) return
     const said = ` ${plainWords(b.text).join(' ')} `
     const line = keyWords(b.text, names)
-    const hit = phrases.find((r) => said.includes(` ${r} `)) ?? keyed.map((k) => sharedRun(line, k, RECITED_KEY_WORDS)).find(Boolean)?.split(' ').join(' … ')
+    const hit =
+      phrases.find((r) => said.includes(` ${r} `)) ??
+      keyed
+        .map((k) => sharedRun(line, k, RECITED_KEY_WORDS))
+        .find(Boolean)
+        ?.split(' ')
+        .join(' … ')
     if (!hit) return
     const speaker = firstName(characterById(content, b.speaker)?.name ?? b.speaker)
-    problems.push({ kind: 'recited', beat: i + 1, text: hit, fix: `Beat ${i + 1}: ${speaker} says it in the brief's words ("${hit}"). Say it the way ${speaker} would here, to these people, or leave it out.` })
+    problems.push({
+      kind: 'recited',
+      beat: i + 1,
+      text: hit,
+      fix: `Beat ${i + 1}: ${speaker} says it in the brief's words ("${hit}"). Say it the way ${speaker} would here, to these people, or leave it out.`
+    })
   })
   return problems
 }
@@ -323,7 +389,9 @@ export function ownedProblems(content: Pack, state: GameState, parsed: ParsedRep
   const ownWords = (speaker: string): string => {
     if (!theirs.has(speaker)) {
       const c = characterById(content, speaker)
-      const lore = c ? content.codex.filter((e) => knows(content.setting, e, knowerOf(c))).flatMap((e) => [e.summary, e.full, e.stage ?? '']) : []
+      const lore = c
+        ? content.codex.filter((e) => knows(content.setting, e, knowerOf(c))).flatMap((e) => [e.summary, e.full, e.stage ?? ''])
+        : []
       const said = facts.filter((f) => canSay(scene, f, speaker)).map((f) => f.text)
       theirs.set(speaker, ` ${plainWords([...lore, ...said].join(' . ')).join(' ')} `)
     }
@@ -335,8 +403,12 @@ export function ownedProblems(content: Pack, state: GameState, parsed: ParsedRep
       const c = characterById(content, id)
       return c ? [{ owner: id, about: [id], text: c.agenda.current }] : []
     }),
-    ...state.relations.filter((r) => present.includes(r.from) && r.note).map((r) => ({ owner: r.from, about: [r.from, r.to], text: r.note! })),
-    ...Object.entries(state.playerTies).flatMap(([id, t]) => (present.includes(id) && t.note ? [{ owner: id, about: [id], text: t.note }] : []))
+    ...state.relations
+      .filter((r) => present.includes(r.from) && r.note)
+      .map((r) => ({ owner: r.from, about: [r.from, r.to], text: r.note! })),
+    ...Object.entries(state.playerTies).flatMap(([id, t]) =>
+      present.includes(id) && t.note ? [{ owner: id, about: [id], text: t.note }] : []
+    )
   ]
   const problems: Problem[] = []
   parsed.beats.forEach((b, i) => {
@@ -349,7 +421,12 @@ export function ownedProblems(content: Pack, state: GameState, parsed: ParsedRep
       if (!hit) continue
       const holder = firstName(characterById(content, f.owner)?.name ?? f.owner)
       const speaker = firstName(characterById(content, b.speaker)?.name ?? b.speaker)
-      problems.push({ kind: 'unowned-fact', beat: i + 1, text: hit, fix: `Beat ${i + 1}: ${speaker} says what only ${holder} knows ("${hit}"). Have ${speaker} ask, guess or say nothing about it.` })
+      problems.push({
+        kind: 'unowned-fact',
+        beat: i + 1,
+        text: hit,
+        fix: `Beat ${i + 1}: ${speaker} says what only ${holder} knows ("${hit}"). Have ${speaker} ask, guess or say nothing about it.`
+      })
       return
     }
     // Another person's aim for tonight, or their note about someone, in the words the brief gives it (2026-11-24 play:
@@ -361,7 +438,12 @@ export function ownedProblems(content: Pack, state: GameState, parsed: ParsedRep
       if (!hit) continue
       const holder = firstName(characterById(content, m.owner)?.name ?? m.owner)
       const speaker = firstName(characterById(content, b.speaker)?.name ?? b.speaker)
-      problems.push({ kind: 'unowned-fact', beat: i + 1, text: hit, fix: `Beat ${i + 1}: ${speaker} says what is ${holder}'s own ("${hit}"). Have ${speaker} ask, guess or say nothing about it.` })
+      problems.push({
+        kind: 'unowned-fact',
+        beat: i + 1,
+        text: hit,
+        fix: `Beat ${i + 1}: ${speaker} says what is ${holder}'s own ("${hit}"). Have ${speaker} ask, guess or say nothing about it.`
+      })
       return
     }
   })

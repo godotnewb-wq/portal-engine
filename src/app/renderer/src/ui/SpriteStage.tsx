@@ -22,7 +22,11 @@ export function SpriteStage({ figures }: { figures: StageFigure[] }) {
         const hue = color ?? '#9a8fab'
         const dim = anyone && !speaking
         return (
-          <div key={character.id} className={['figure', speaking && 'speaking', dim && 'dim'].filter(Boolean).join(' ')} style={{ ['--hue' as string]: hue }}>
+          <div
+            key={character.id}
+            className={['figure', speaking && 'speaking', dim && 'dim'].filter(Boolean).join(' ')}
+            style={{ ['--hue' as string]: hue }}
+          >
             {character.sprite ? (
               <img src={character.sprite} alt={character.name} />
             ) : (

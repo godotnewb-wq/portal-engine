@@ -1,7 +1,16 @@
 import type { GameState, TieChange } from '@engine/state'
 import type { Pack } from '@engine/pack'
 import { traced, TracedError, type CallTrace, type LlmReply, type Prompt } from '@engine/core'
-import { applySummaries, buildMemoryPrompt, noChange, parseSummary, plainSummary, witnesses, type Summary, type WitnessReport } from './summary'
+import {
+  applySummaries,
+  buildMemoryPrompt,
+  noChange,
+  parseSummary,
+  plainSummary,
+  witnesses,
+  type Summary,
+  type WitnessReport
+} from './summary'
 
 /** Asks the summary model: a witness's relationship call or memory call, or a consolidation. */
 export type Summarize = (prompt: Prompt) => Promise<LlmReply>
@@ -61,9 +70,20 @@ export async function endScene(content: Pack, state: GameState, summarize: Summa
       witnesses(state).map(async (id): Promise<{ id: string; summary: Summary; error?: string }> => {
         const prompt = buildMemoryPrompt(content, state, id)
         try {
-          const reply = await traced(calls, { id: `${scene.id}:memory:${id}`, role: 'memory', sceneId: scene.id }, prompt, now, () => summarize(prompt))
+          const reply = await traced(calls, { id: `${scene.id}:memory:${id}`, role: 'memory', sceneId: scene.id }, prompt, now, () =>
+            summarize(prompt)
+          )
           const memory = parseSummary(content.ruleset, reply)
-          return { id, summary: summaryOf(content, state, id, memory.memories.length > 0 ? memory : { ...memory, memories: plainSummary(content, state, id).memories }), ...(failed(id) && { error: failed(id) }) }
+          return {
+            id,
+            summary: summaryOf(
+              content,
+              state,
+              id,
+              memory.memories.length > 0 ? memory : { ...memory, memories: plainSummary(content, state, id).memories }
+            ),
+            ...(failed(id) && { error: failed(id) })
+          }
         } catch (error) {
           return { id, summary: summaryOf(content, state, id, plainSummary(content, state, id)), error: (error as Error).message }
         }
@@ -75,7 +95,13 @@ export async function endScene(content: Pack, state: GameState, summarize: Summa
       at,
       witnesses: summaries.map((s) => {
         const report = reports.find((r) => r.id === s.id)
-        return { id: s.id, callId: `${scene.id}:memory:${s.id}`, summary: s.summary, ...(s.error && { error: s.error }), ...(report && { report }) }
+        return {
+          id: s.id,
+          callId: `${scene.id}:memory:${s.id}`,
+          summary: s.summary,
+          ...(s.error && { error: s.error }),
+          ...(report && { report })
+        }
       }),
       ...(scene.answered.length > 0 && { answered: scene.answered.map(({ accepted, ...change }) => ({ change, accepted })) }),
       // Parallel calls finish in any order; the log reads better in witness order.

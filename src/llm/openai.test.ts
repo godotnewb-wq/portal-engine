@@ -2,7 +2,13 @@ import { describe, expect, it } from 'vitest'
 import { LlmProfileSchema } from './settings'
 import { chatCompletion, extraParameters, isRefusalResponse, listModels, RefusalError, reportedTokens, streamCompletion } from './openai'
 
-const profile = LlmProfileSchema.parse({ baseUrl: 'http://host/v1/', apiKey: 'sk-1', model: 'test-model', maxTokens: 50, instructions: 'Be brief.' })
+const profile = LlmProfileSchema.parse({
+  baseUrl: 'http://host/v1/',
+  apiKey: 'sk-1',
+  model: 'test-model',
+  maxTokens: 50,
+  instructions: 'Be brief.'
+})
 const input = { system: 'You direct scenes.', messages: [{ role: 'user' as const, content: 'Hi' }] }
 
 function fakeFetch(status: number, body: unknown) {
@@ -71,7 +77,9 @@ describe('streamCompletion', () => {
   })
 
   it('throws a RefusalError when the stream finishes on a content filter', async () => {
-    await expect(streamCompletion(profile, input, () => {}, streamingFetch(['Partial'], 'content_filter'))).rejects.toBeInstanceOf(RefusalError)
+    await expect(streamCompletion(profile, input, () => {}, streamingFetch(['Partial'], 'content_filter'))).rejects.toBeInstanceOf(
+      RefusalError
+    )
   })
 })
 
@@ -90,7 +98,9 @@ describe('extraParameters', () => {
     expect(extraParameters(at('https://api.openai.com/v1'))).toEqual({})
     expect(extraParameters(at('https://api.openai.com/v1', { reasoning: 'low' }))).toEqual({ reasoning_effort: 'low' })
     expect(extraParameters(at('https://openrouter.ai/api/v1', { reasoning: 'off' }))).toEqual({ reasoning: { enabled: false } })
-    expect(extraParameters(at('http://localhost:1234/v1', { reasoning: 'off' }))).toEqual({ chat_template_kwargs: { enable_thinking: false } })
+    expect(extraParameters(at('http://localhost:1234/v1', { reasoning: 'off' }))).toEqual({
+      chat_template_kwargs: { enable_thinking: false }
+    })
   })
 })
 
@@ -118,8 +128,16 @@ describe('response_format', () => {
 
 describe('reportedTokens (task 8b)', () => {
   it('reads the cached input each provider reports, and nothing when it reports none', () => {
-    expect(reportedTokens({ prompt_tokens: 900, completion_tokens: 40, prompt_tokens_details: { cached_tokens: 600 } })).toEqual({ input: 900, output: 40, cached: 600 })
-    expect(reportedTokens({ prompt_tokens: 900, completion_tokens: 40, prompt_cache_hit_tokens: 512 })).toEqual({ input: 900, output: 40, cached: 512 })
+    expect(reportedTokens({ prompt_tokens: 900, completion_tokens: 40, prompt_tokens_details: { cached_tokens: 600 } })).toEqual({
+      input: 900,
+      output: 40,
+      cached: 600
+    })
+    expect(reportedTokens({ prompt_tokens: 900, completion_tokens: 40, prompt_cache_hit_tokens: 512 })).toEqual({
+      input: 900,
+      output: 40,
+      cached: 512
+    })
     expect(reportedTokens({ prompt_tokens: 900, completion_tokens: 40 })).toEqual({ input: 900, output: 40 })
     expect(reportedTokens(undefined)).toBeUndefined()
   })

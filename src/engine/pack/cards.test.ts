@@ -8,7 +8,13 @@ const R = fixture.ruleset
 const mara = characterById(fixture, 'mara')!
 const tobin = characterById(fixture, 'tobin')!
 const check = (c: Partial<Character>) => cardProblems(R, fixture.codex, { ...mara, ...c } as Character)
-const haunt = (from: string, to: string, days?: 'weekdays' | 'weekends' | string[]) => ({ location: 'location.upper', from, to, note: 'x', ...(days && { days }) })
+const haunt = (from: string, to: string, days?: 'weekdays' | 'weekends' | string[]) => ({
+  location: 'location.upper',
+  from,
+  to,
+  note: 'x',
+  ...(days && { days })
+})
 
 // Milestone 4a, task 4: the full card's fields are checked against the ruleset's vocabularies.
 describe('cardProblems', () => {
@@ -21,7 +27,12 @@ describe('cardProblems', () => {
     expect(
       check({
         age: 'ancient',
-        layers: { axes: { grit: 'squishy', nerve: 'bold' }, attachment: {}, values: [{ value: 'fame', strength: 'lots', stance: 'likes' }], foundations: { law: 'adores' } },
+        layers: {
+          axes: { grit: 'squishy', nerve: 'bold' },
+          attachment: {},
+          values: [{ value: 'fame', strength: 'lots', stance: 'likes' }],
+          foundations: { law: 'adores' }
+        },
         malleability: 'bendy',
         fieldLocks: { guard: 'welded', mood: 'shut' }
       })
@@ -39,7 +50,9 @@ describe('cardProblems', () => {
   })
 
   it('keeps masking and display lines to the non-mood families and listed shades', () => {
-    expect(check({ expression: { masking: { startled: 'thick', sad: 'opaque' }, display: { glad: 'beams' }, shades: { moody: 'sulks' } } })).toEqual([
+    expect(
+      check({ expression: { masking: { startled: 'thick', sad: 'opaque' }, display: { glad: 'beams' }, shades: { moody: 'sulks' } } })
+    ).toEqual([
       'mara: masked family "startled" isn\'t one of: sad, mad',
       'mara: masking for "sad" "opaque" isn\'t one of: bare, thin, thick',
       'mara: display family "glad" isn\'t one of: sad, mad',
@@ -49,12 +62,16 @@ describe('cardProblems', () => {
 
   it('holds the default mood to the ruleset’s shades (milestone 4b)', () => {
     expect(check({ mood: { text: 'cheery', shade: 'happy', intensity: 2 } })).toEqual(['mara: default mood: "happy" isn\'t a shade'])
-    expect(check({ mood: { text: 'raw', shade: 'sore', intensity: 2 } })).toEqual(['mara: default mood: "sore" needs its family: sad or mad'])
+    expect(check({ mood: { text: 'raw', shade: 'sore', intensity: 2 } })).toEqual([
+      'mara: default mood: "sore" needs its family: sad or mad'
+    ])
   })
 
   it('checks gates, blockers and disclosure minimums against the actions, meters and ladder', () => {
     const secret = { ...mara.secrets[0]!, disclose: { bond: 'besties', trust: 'fair' } }
-    expect(check({ gates: { assist: { base: { bond: 'warm' } }, flirt: {} }, blockers: [{ action: 'marry', reason: 'x' }], secrets: [secret] })).toEqual([
+    expect(
+      check({ gates: { assist: { base: { bond: 'warm' } }, flirt: {} }, blockers: [{ action: 'marry', reason: 'x' }], secrets: [secret] })
+    ).toEqual([
       'mara: gates.assist.base\'s bond "warm" isn\'t one of: any, cool, fair, fond, nope',
       'mara: gated action "flirt" isn\'t one of: assist, recruit, warning, leave, bond',
       'mara: blocked action "marry" isn\'t one of: assist, recruit, warning, leave, bond',
@@ -75,7 +92,11 @@ describe('cardProblems', () => {
   })
 
   it('needs haunts at codex locations, on real days, without overlaps', () => {
-    expect(check({ haunts: [{ ...haunt('09:00', '12:00'), location: 'location.nowhere' }, haunt('11:00', '13:00'), haunt('20:00', '20:00', ['funday'])] })).toEqual([
+    expect(
+      check({
+        haunts: [{ ...haunt('09:00', '12:00'), location: 'location.nowhere' }, haunt('11:00', '13:00'), haunt('20:00', '20:00', ['funday'])]
+      })
+    ).toEqual([
       'mara: haunt 1 is at "location.nowhere", which isn\'t a codex location',
       'mara: haunt 3 starts and ends at 20:00',
       'mara: haunt 3 names unknown day "funday"',
@@ -105,7 +126,16 @@ describe('cardFormProblems', () => {
   })
 
   it('names what a card lacks for its tier’s form', () => {
-    const bare = { ...mara, age: undefined, malleability: undefined, haunts: [], tells: [], layers: undefined, expression: undefined, voice: { ...mara.voice, shifts: { ...mara.voice.shifts, afraid: undefined } } } as Character
+    const bare = {
+      ...mara,
+      age: undefined,
+      malleability: undefined,
+      haunts: [],
+      tells: [],
+      layers: undefined,
+      expression: undefined,
+      voice: { ...mara.voice, shifts: { ...mara.voice.shifts, afraid: undefined } }
+    } as Character
     expect(cardFormProblems(R, bare)).toEqual([
       'mara has no age stage',
       'mara has no malleability',
@@ -125,7 +155,12 @@ describe('cardFormProblems', () => {
 describe('tieProblems', () => {
   const cast = fixture.characters
   const withTies = (maraTags: { tag: string }[], tobinRelations: Character['relations'] = []) =>
-    tieProblems(R, cast.map((c) => (c.id === 'mara' ? { ...c, relations: [{ ...c.relations[0]!, tags: maraTags }] } : { ...c, relations: tobinRelations })))
+    tieProblems(
+      R,
+      cast.map((c) =>
+        c.id === 'mara' ? { ...c, relations: [{ ...c.relations[0]!, tags: maraTags }] } : { ...c, relations: tobinRelations }
+      )
+    )
 
   it('accepts the fixture: a one-sided tag needs no counterpart, and tags toward the player aren’t mirrored', () => {
     expect(tieProblems(R, cast)).toEqual([])

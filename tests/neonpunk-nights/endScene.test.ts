@@ -12,12 +12,22 @@ describe('endScene', () => {
       await new Promise((r) => setTimeout(r, 10))
       running--
       const who = prompt.user.match(/^About (\w+)/)![1]
-      return JSON.stringify({ memory: `${who} had a drink with Rook.`, level: 'fleeting', approval: 'a little more', trust: 'unchanged', interest: 'unchanged' })
+      return JSON.stringify({
+        memory: `${who} had a drink with Rook.`,
+        level: 'fleeting',
+        approval: 'a little more',
+        trust: 'unchanged',
+        interest: 'unchanged'
+      })
     })
     // Three witnesses at once, in each half.
     expect(most).toBe(3)
     expect(state.scene).toBeNull()
-    expect(reports.map((r) => r.memory).sort()).toEqual(['Brask had a drink with Rook.', 'Oria had a drink with Rook.', 'Vex had a drink with Rook.'])
+    expect(reports.map((r) => r.memory).sort()).toEqual([
+      'Brask had a drink with Rook.',
+      'Oria had a drink with Rook.',
+      'Vex had a drink with Rook.'
+    ])
     expect(state.meters['vex']!.approval).toBe(6)
   })
 

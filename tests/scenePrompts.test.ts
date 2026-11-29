@@ -9,7 +9,10 @@ import { playScene, sceneDirector, type ScriptedTurn } from './prompts'
 /** The yard after one turn: Tobin mentioned the tallies, and the bookkeeper recorded what changed. Tobin knows Mara here. */
 function afterATurn(): GameState {
   const state = yardScene(13)
-  state.relations = [...state.relations, { from: 'tobin', to: 'mara', tags: [], note: 'has worked under her a year', meters: { warmth: 0, bond: 0 } }]
+  state.relations = [
+    ...state.relations,
+    { from: 'tobin', to: 'mara', tags: [], note: 'has worked under her a year', meters: { warmth: 0, bond: 0 } }
+  ]
   state.scene!.turns.push({
     id: 'yard-1',
     player: 'Evening. Busy night?',
@@ -32,7 +35,21 @@ describe('prompt snapshots: the scene director, test fixture', () => {
         heading: 'the yard opens',
         state: yardScene(13),
         input: 'Evening, Mara. Busy night?',
-        reply: { player_action: { doing: 'greets Mara and asks about the night', uncertain: false }, focus: ['mara'], moments: [{ who: 'mara', lands: 'a plain question at the end of a long shift', wants: 'to finish the count without being drawn into talk', pressure: 'idle' }], pressures: [], draws_on: [], stakes: 'whether Mara talks or keeps counting' }
+        reply: {
+          player_action: { doing: 'greets Mara and asks about the night', uncertain: false },
+          focus: ['mara'],
+          moments: [
+            {
+              who: 'mara',
+              lands: 'a plain question at the end of a long shift',
+              wants: 'to finish the count without being drawn into talk',
+              pressure: 'idle'
+            }
+          ],
+          pressures: [],
+          draws_on: [],
+          stakes: 'whether Mara talks or keeps counting'
+        }
       },
       {
         heading: 'a secret touched, and someone who could see through it',
@@ -43,7 +60,13 @@ describe('prompt snapshots: the scene director, test fixture', () => {
           checks: [{ id: 'read-mara', who: 'tobin', skill: 'notice', target: 'mara', stakes: 'Tobin sees the lie for what it is' }],
           focus: ['mara', 'tobin'],
           moments: [
-            { who: 'mara', feels: { shade: 'glum', intensity: 3, reason: 'the question she has dreaded' }, lands: 'the one question she has no good answer to, asked in front of Tobin', wants: 'to close it down without looking like she is', pressure: 'keen' },
+            {
+              who: 'mara',
+              feels: { shade: 'glum', intensity: 3, reason: 'the question she has dreaded' },
+              lands: 'the one question she has no good answer to, asked in front of Tobin',
+              wants: 'to close it down without looking like she is',
+              pressure: 'keen'
+            },
             { who: 'tobin', lands: 'he has wondered the same and never asked', wants: 'to watch her answer', pressure: 'idle' }
           ],
           pressures: [{ who: 'mara', kind: 'secret', secret: 'mara.two-books', touched: 'second ledger', approach: 'lie' }],
@@ -65,15 +88,35 @@ describe('prompt snapshots: the scene director, test fixture', () => {
 const SCENE_TURNS: ScriptedTurn[] = [
   {
     input: 'Evening, both. Busy night?',
-    plan: { player_action: { doing: 'greets them', uncertain: false }, focus: ['mara', 'tobin'], moments: [{ who: 'mara', lands: 'a greeting at the end of a long count', wants: 'to finish the tally', pressure: 'idle' }, { who: 'tobin', lands: 'someone to talk to who isn’t Mara', wants: 'to be friendly', pressure: 'idle' }], pressures: [], draws_on: [], stakes: 'whether anyone talks about the night' },
-    writes: ['Tobin: He straightens up from the crates. "Busy enough. Carts till dark."\nMara: "Some of us are still counting them." She doesn\'t look up.\n[Tobin: EXPRESSION friendly]\n[Mara: EXPRESSION tired]']
+    plan: {
+      player_action: { doing: 'greets them', uncertain: false },
+      focus: ['mara', 'tobin'],
+      moments: [
+        { who: 'mara', lands: 'a greeting at the end of a long count', wants: 'to finish the tally', pressure: 'idle' },
+        { who: 'tobin', lands: 'someone to talk to who isn’t Mara', wants: 'to be friendly', pressure: 'idle' }
+      ],
+      pressures: [],
+      draws_on: [],
+      stakes: 'whether anyone talks about the night'
+    },
+    writes: [
+      'Tobin: He straightens up from the crates. "Busy enough. Carts till dark."\nMara: "Some of us are still counting them." She doesn\'t look up.\n[Tobin: EXPRESSION friendly]\n[Mara: EXPRESSION tired]'
+    ]
   },
   {
     input: 'Is there a second ledger, Mara?',
     plan: {
       player_action: { doing: 'asks Mara straight out', uncertain: false },
       focus: ['mara'],
-      moments: [{ who: 'mara', feels: { shade: 'glum', intensity: 3, reason: 'the question she dreads' }, lands: 'the one question she has no good answer to', wants: 'to close it down', pressure: 'keen' }],
+      moments: [
+        {
+          who: 'mara',
+          feels: { shade: 'glum', intensity: 3, reason: 'the question she dreads' },
+          lands: 'the one question she has no good answer to',
+          wants: 'to close it down',
+          pressure: 'keen'
+        }
+      ],
       pressures: [{ who: 'mara', kind: 'secret', secret: 'mara.two-books', touched: 'second ledger', approach: 'lie' }],
       draws_on: [{ who: 'mara', facts: ['lore.faction.guild.second-ledger'] }],
       stakes: 'whether Kit believes there is one book'
@@ -85,14 +128,42 @@ const SCENE_TURNS: ScriptedTurn[] = [
   },
   {
     input: 'Then I’ll leave you to it. Goodnight.',
-    plan: { player_action: { doing: 'says goodnight', uncertain: false }, focus: ['mara', 'tobin'], moments: [{ who: 'mara', lands: 'relief she hides', wants: 'the yard shut and empty', pressure: 'keen' }, { who: 'tobin', lands: 'his cue to go', wants: 'to get home', pressure: 'idle' }], pressures: [], draws_on: [], stakes: 'the night ends', leaves: ['tobin'], end_scene: true },
-    writes: ['Tobin: "Night, then." He shoulders his bag and heads for the gate.\nMara: "Lock it behind you." She is already turning the lamp down.\n[LEAVES: Tobin]\n[END SCENE]']
+    plan: {
+      player_action: { doing: 'says goodnight', uncertain: false },
+      focus: ['mara', 'tobin'],
+      moments: [
+        { who: 'mara', lands: 'relief she hides', wants: 'the yard shut and empty', pressure: 'keen' },
+        { who: 'tobin', lands: 'his cue to go', wants: 'to get home', pressure: 'idle' }
+      ],
+      pressures: [],
+      draws_on: [],
+      stakes: 'the night ends',
+      leaves: ['tobin'],
+      end_scene: true
+    },
+    writes: [
+      'Tobin: "Night, then." He shoulders his bag and heads for the gate.\nMara: "Lock it behind you." She is already turning the lamp down.\n[LEAVES: Tobin]\n[END SCENE]'
+    ]
   }
 ]
 
 const SCENE_SUMMARIES = {
-  mara: { memories: [{ text: 'Kit asked about the second ledger, and I told them there was one book.', level: 'normal', about: ['player'] }], reason: 'Kit let it go', warmth: 'same', bond: 'same', ties: [], others: [] },
-  tobin: { memories: [{ text: 'Kit asked Mara about a second ledger.', level: 'normal', about: ['mara'] }], reason: 'a quiet night', warmth: 'same', bond: 'same', ties: [], others: [] }
+  mara: {
+    memories: [{ text: 'Kit asked about the second ledger, and I told them there was one book.', level: 'normal', about: ['player'] }],
+    reason: 'Kit let it go',
+    warmth: 'same',
+    bond: 'same',
+    ties: [],
+    others: []
+  },
+  tobin: {
+    memories: [{ text: 'Kit asked Mara about a second ledger.', level: 'normal', about: ['mara'] }],
+    reason: 'a quiet night',
+    warmth: 'same',
+    bond: 'same',
+    ties: [],
+    others: []
+  }
 }
 
 describe('prompt snapshots: the scene pipeline, test fixture', () => {

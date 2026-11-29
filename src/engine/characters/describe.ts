@@ -32,7 +32,8 @@ export function nature(r: Ruleset, c: Character): string {
 export function caresAbout(r: Ruleset, c: Character): string {
   if (!c.layers) return ''
   const strengths = r.people.values.strengths
-  const name = (v: { value: string; personal?: string }) => v.personal ?? (r.people.values.list.find((x) => x.id === v.value)?.name ?? v.value).toLowerCase()
+  const name = (v: { value: string; personal?: string }) =>
+    v.personal ?? (r.people.values.list.find((x) => x.id === v.value)?.name ?? v.value).toLowerCase()
   const values = [...c.layers.values].sort((a, b) => strengths.indexOf(b.strength) - strengths.indexOf(a.strength))
   const likes = values.filter((v) => v.stance === 'likes').map((v) => `${name(v)} (${v.strength})`)
   const dislikes = values.filter((v) => v.stance === 'dislikes').map(name)
@@ -40,6 +41,11 @@ export function caresAbout(r: Ruleset, c: Character): string {
   const sacred = Object.entries(c.layers.foundations)
     .filter(([, s]) => s === top)
     .map(([id]) => r.people.foundations.list.find((f) => f.id === id)?.name.toLowerCase() ?? id)
-  return [likes.length > 0 && likes.join('; '), dislikes.length > 0 && `against: ${dislikes.join('; ')}`, sacred.length > 0 && `${top}: ${sacred.join(', ')}`].filter(Boolean).join(' · ')
+  return [
+    likes.length > 0 && likes.join('; '),
+    dislikes.length > 0 && `against: ${dislikes.join('; ')}`,
+    sacred.length > 0 && `${top}: ${sacred.join(', ')}`
+  ]
+    .filter(Boolean)
+    .join(' · ')
 }
-

@@ -57,7 +57,11 @@ export function renderTranscript(content: Pack, log: SessionLog, flags: FlagReco
     `# ${s.kind === 'bench' ? `Bench: ${s.bench?.title ?? s.from}` : 'Play session'} \`${s.id}\``,
     '',
     `Pack \`${s.pack.id}\` ${s.pack.version}, prompts \`${s.prompts}\`, engine ${s.engine}. Started ${s.startedAt}${s.endedAt ? `, ended ${s.endedAt}` : ' (did not close cleanly)'}${s.from ? `, from ${s.from}` : ''}.`,
-    Object.keys(s.models).length > 0 ? `Models: ${Object.entries(s.models).map(([role, m]) => `${role} \`${m.model}\``).join(', ')}.` : '',
+    Object.keys(s.models).length > 0
+      ? `Models: ${Object.entries(s.models)
+          .map(([role, m]) => `${role} \`${m.model}\``)
+          .join(', ')}.`
+      : '',
     s.bench ? `\n> ${s.bench.watchFor}` : '',
     ''
   ]
@@ -70,18 +74,32 @@ export function renderTranscript(content: Pack, log: SessionLog, flags: FlagReco
       lines.push(`## Scene \`${scene}\`${location ? ` at ${content.locations.find((l) => l.id === location)?.name ?? location}` : ''}`, '')
       // The scene's opening (Milestone 5 task 8), as the player saw it before their first input.
       const opening = log.scenes.find((r) => r.type === 'opening' && r.sceneId === scene)
-      if (opening?.type === 'opening' && opening.beats.length > 0) lines.push('**Opening:**', '', ...opening.beats.map((b) => `*${b.text}*`), '')
+      if (opening?.type === 'opening' && opening.beats.length > 0)
+        lines.push('**Opening:**', '', ...opening.beats.map((b) => `*${b.text}*`), '')
     }
     const turnFlag = standing.get(flagKey({ turnSession: s.id, turnId: turn.turnId }))
     const score = scores.get(turn.turnId)
-    lines.push(`### Turn ${turn.turn} \`${turn.turnId}\`${flagLine(turnFlag)}`, '', `**You:** ${turn.input}`, '', `*Plan: ${planSummary(turn, nameOf)}*`, '')
+    lines.push(
+      `### Turn ${turn.turn} \`${turn.turnId}\`${flagLine(turnFlag)}`,
+      '',
+      `**You:** ${turn.input}`,
+      '',
+      `*Plan: ${planSummary(turn, nameOf)}*`,
+      ''
+    )
     if (turn.checks.length > 0) lines.push(turn.checks.map((c) => `🎲 ${c.line}`).join(' · '), '')
-    if (turn.findings.length > 0) lines.push(`⚙ ${turn.findings.map((p) => `${p.kind}${p.beat ? ` (beat ${p.beat})` : ''}`).join(', ')}${turn.rewrite ? ' → rewritten' : ''}${turn.rewrite?.salvage ? `, salvaged (dropped ${turn.rewrite.salvage.dropped.join(', ') || 'none'}, cut ${turn.rewrite.salvage.cut})` : ''}`, '')
+    if (turn.findings.length > 0)
+      lines.push(
+        `⚙ ${turn.findings.map((p) => `${p.kind}${p.beat ? ` (beat ${p.beat})` : ''}`).join(', ')}${turn.rewrite ? ' → rewritten' : ''}${turn.rewrite?.salvage ? `, salvaged (dropped ${turn.rewrite.salvage.dropped.join(', ') || 'none'}, cut ${turn.rewrite.salvage.cut})` : ''}`,
+        ''
+      )
     for (const b of turn.beats) {
       const who = b.beat.kind === 'narration' ? '' : `**${nameOf(b.beat.speaker)}:** `
       const ai = score?.beats.find((m) => m.beat === b.index)
       const aiLine = ai ? ` 🤖 ${ai.rating}${ai.reasons.length ? ` (${ai.reasons.join(', ')})` : ''}${ai.note ? `: ${ai.note}` : ''}` : ''
-      lines.push(`${b.index}. ${who}${b.beat.kind === 'narration' ? `*${b.beat.text}*` : b.beat.text}${flagLine(standing.get(flagKey({ turnSession: s.id, turnId: turn.turnId, beat: b.index })))}${aiLine}`)
+      lines.push(
+        `${b.index}. ${who}${b.beat.kind === 'narration' ? `*${b.beat.text}*` : b.beat.text}${flagLine(standing.get(flagKey({ turnSession: s.id, turnId: turn.turnId, beat: b.index })))}${aiLine}`
+      )
     }
     lines.push('')
     if (score) lines.push(`🤖 ${score.items.map((i) => `${RUBRIC.find((r) => r.id === i.id)?.name ?? i.id} ${i.score}`).join(' · ')}`, '')
@@ -94,10 +112,13 @@ export function renderTranscript(content: Pack, log: SessionLog, flags: FlagReco
       // Logs from before milestone 4b hold one memory as "memory" and "level".
       const old = w.summary as unknown as { memory?: string; level?: string }
       const memories = w.summary.memories ?? (old.memory ? [{ text: old.memory, level: old.level ?? 'normal' }] : [])
-      lines.push(`- **${nameOf(w.id)}**: ${memories.map((m) => `(${m.level}) ${m.text}`).join(' ')}${w.summary.reason ? ` — *${w.summary.reason}*` : ''}${w.error ? ` ⚠ ${w.error}` : ''}`)
+      lines.push(
+        `- **${nameOf(w.id)}**: ${memories.map((m) => `(${m.level}) ${m.text}`).join(' ')}${w.summary.reason ? ` — *${w.summary.reason}*` : ''}${w.error ? ` ⚠ ${w.error}` : ''}`
+      )
     }
     lines.push('')
   }
-  if (log.errors.length > 0) lines.push('## Errors', '', ...log.errors.map((e) => `- ${e.at} ${e.where}${e.turnId ? ` \`${e.turnId}\`` : ''}: ${e.message}`), '')
+  if (log.errors.length > 0)
+    lines.push('## Errors', '', ...log.errors.map((e) => `- ${e.at} ${e.where}${e.turnId ? ` \`${e.turnId}\`` : ''}: ${e.message}`), '')
   return lines.join('\n')
 }

@@ -9,7 +9,19 @@ import { compareRuns } from '../../tools/bench/report'
 import { mockLlm, readRun, runBench, writeRun, type BenchRun } from '../../tools/bench/run'
 import { loadScenarios, scenarioState, ScenarioSchema } from '../../tools/bench/scenario'
 import { flagsFor, metricInput } from '../../tools/logs/load'
-import { compareMetrics, conversation, copiedFromPlan, exchangeShape, factRepeats, gestureRepeats, metrics, paragraphs, relevanceOf, renderMetrics, repeatedPhrases } from '../../tools/logs/metrics'
+import {
+  compareMetrics,
+  conversation,
+  copiedFromPlan,
+  exchangeShape,
+  factRepeats,
+  gestureRepeats,
+  metrics,
+  paragraphs,
+  relevanceOf,
+  renderMetrics,
+  repeatedPhrases
+} from '../../tools/logs/metrics'
 import { blindTest, renderFlags } from '../../tools/logs/review'
 import { toScenario } from '../../tools/logs/scenario'
 import { scoreSession, type Scorer } from '../../tools/logs/score'
@@ -25,7 +37,10 @@ let caught: SessionLog
 
 /** A scorer that marks the first beat of every turn bad and gives every item asked a 2. */
 const scorer: Scorer = async (prompt) => ({
-  text: JSON.stringify({ items: [...prompt.system.matchAll(/^(\d+)\. \[/gm)].map((m) => ({ id: Number(m[1]), score: 2, reason: 'meh' })), beats: [{ beat: 1, rating: 'bad', reasons: ['generic'], note: 'filler' }] }),
+  text: JSON.stringify({
+    items: [...prompt.system.matchAll(/^(\d+)\. \[/gm)].map((m) => ({ id: Number(m[1]), score: 2, reason: 'meh' })),
+    beats: [{ beat: 1, rating: 'bad', reasons: ['generic'], note: 'filler' }]
+  }),
   meta: { profile: 'scorer', model: 'judge' }
 })
 
@@ -36,9 +51,31 @@ beforeAll(async () => {
   const dir = join(out, 'deception-caught-1')
   const log = LogSession.resume(dir)
   const turn = (n: number) => `deception-caught-${n}`
-  log.flag({ session: log.id, turnSession: log.id, turnId: turn(1), beat: 1, text: 'The conduit buzzes overhead.', flag: { rating: 'bad', reasons: ['generic'], note: 'stock opener' }, at: '2026-11-05T20:00:00Z' })
-  log.flag({ session: log.id, turnSession: log.id, turnId: turn(1), beat: 4, speaker: 'oria-senn', flag: { rating: 'good', reasons: ['voice'], note: '' }, at: '2026-11-05T20:00:01Z' })
-  log.flag({ session: log.id, turnSession: log.id, turnId: turn(2), flag: { rating: 'meh', reasons: [], note: 'slow' }, at: '2026-11-05T20:00:02Z' })
+  log.flag({
+    session: log.id,
+    turnSession: log.id,
+    turnId: turn(1),
+    beat: 1,
+    text: 'The conduit buzzes overhead.',
+    flag: { rating: 'bad', reasons: ['generic'], note: 'stock opener' },
+    at: '2026-11-05T20:00:00Z'
+  })
+  log.flag({
+    session: log.id,
+    turnSession: log.id,
+    turnId: turn(1),
+    beat: 4,
+    speaker: 'oria-senn',
+    flag: { rating: 'good', reasons: ['voice'], note: '' },
+    at: '2026-11-05T20:00:01Z'
+  })
+  log.flag({
+    session: log.id,
+    turnSession: log.id,
+    turnId: turn(2),
+    flag: { rating: 'meh', reasons: [], note: 'slow' },
+    at: '2026-11-05T20:00:02Z'
+  })
   caught = readSession(dir)
 })
 
@@ -49,7 +86,12 @@ describe('AI scoring of logs (milestone 2, A5)', () => {
     expect(await scoreSession(content, dir, scorer)).toEqual({ scored: 0, skipped: 3, failed: 0 })
     caught = readSession(dir)
     expect(caught.scores).toHaveLength(3)
-    expect(caught.scores[0]).toMatchObject({ turnSession: 'deception-caught-1', turnId: 'deception-caught-1', scorer: { version: SCORER_VERSION, model: 'judge' }, beats: [{ beat: 1, rating: 'bad' }] })
+    expect(caught.scores[0]).toMatchObject({
+      turnSession: 'deception-caught-1',
+      turnId: 'deception-caught-1',
+      scorer: { version: SCORER_VERSION, model: 'judge' },
+      beats: [{ beat: 1, rating: 'bad' }]
+    })
     const calls = [...caught.calls.values()].filter((c) => c.role === 'scorer')
     expect(calls).toHaveLength(3)
     expect(caught.scores[0]!.callId).toBe(calls[0]!.id)
@@ -61,7 +103,10 @@ describe('AI scoring of logs (milestone 2, A5)', () => {
     const run = await runBench(content, byId('deception-uncaught'), mockLlm(), 'x', {}, { out: fresh })
     const r = await scoreSession(content, join(fresh, run.scenarios[0]!.session), async () => 'I would rather not.')
     expect(r).toEqual({ scored: 0, skipped: 0, failed: 3 })
-    expect(readSession(join(fresh, run.scenarios[0]!.session)).errors[0]).toMatchObject({ where: 'scorer', message: 'The scorer reply could not be read.' })
+    expect(readSession(join(fresh, run.scenarios[0]!.session)).errors[0]).toMatchObject({
+      where: 'scorer',
+      message: 'The scorer reply could not be read.'
+    })
     expect(dir).toBeTruthy()
   })
 })
@@ -92,7 +137,13 @@ describe('npm run logs (milestone 2, A4)', () => {
 
   it('stats: the B2 metrics, with flag shares and the scorer’s agreement with people', () => {
     const m = metrics([metricInput(caught)])
-    expect(m).toMatchObject({ turns: 3, beats: 12, director: { unreadableRate: 1 }, writer: { rewriteRate: 0 }, pacing: { beatsPerTurn: 4 } })
+    expect(m).toMatchObject({
+      turns: 3,
+      beats: 12,
+      director: { unreadableRate: 1 },
+      writer: { rewriteRate: 0 },
+      pacing: { beatsPerTurn: 4 }
+    })
     expect(m.flags).toMatchObject({ beatsFlagged: 2, turnFlags: 1, byReason: { generic: 1, voice: 1 } })
     expect(m.flags.badShare).toBeCloseTo(1 / 12)
     expect(m.flags.bySpeaker).toEqual({ narration: { good: 0, meh: 0, bad: 1 }, 'oria-senn': { good: 1, meh: 0, bad: 0 } })
@@ -106,33 +157,76 @@ describe('npm run logs (milestone 2, A4)', () => {
 
   // Session 2026-11-06_2313_c313, turn 1: Oria, Oria, Vex, Vex with narration between; nobody answered anybody.
   it('measures whether lines answer each other or come as speeches, narration aside', () => {
-    const turn = (...who: string[]) => ({ beats: who.map((w) => ({ beat: w === 'N' ? { kind: 'narration', text: '' } : { kind: 'dialogue', speaker: w, text: '' } })) }) as never
-    expect(exchangeShape([turn('N', 'oria', 'N', 'oria', 'N', 'vex', 'N', 'vex')])).toEqual({ answeredBackPerTurn: 0, sameSpeakerPerTurn: 2 })
-    expect(exchangeShape([turn('oria', 'vex', 'N', 'oria', 'vex'), turn('brask')])).toEqual({ answeredBackPerTurn: 1, sameSpeakerPerTurn: 0 })
+    const turn = (...who: string[]) =>
+      ({
+        beats: who.map((w) => ({ beat: w === 'N' ? { kind: 'narration', text: '' } : { kind: 'dialogue', speaker: w, text: '' } }))
+      }) as never
+    expect(exchangeShape([turn('N', 'oria', 'N', 'oria', 'N', 'vex', 'N', 'vex')])).toEqual({
+      answeredBackPerTurn: 0,
+      sameSpeakerPerTurn: 2
+    })
+    expect(exchangeShape([turn('oria', 'vex', 'N', 'oria', 'vex'), turn('brask')])).toEqual({
+      answeredBackPerTurn: 1,
+      sameSpeakerPerTurn: 0
+    })
     // Session 2026-11-07_0039_e46a, t3: Brask's one planned line written as two beats is not a speech; two of his lines in a row are.
-    const planned = (exchange: string[], ...who: string[]) => ({ director: { plan: { exchange: exchange.map((w) => ({ who: w, answers: 'player', point: '' })) } }, beats: who.map((w) => ({ beat: { kind: 'dialogue', speaker: w, text: '' } })) }) as never
-    expect(exchangeShape([planned(['oria', 'brask', 'oria'], 'oria', 'brask', 'brask', 'oria')])).toEqual({ answeredBackPerTurn: 1, sameSpeakerPerTurn: 0 })
+    const planned = (exchange: string[], ...who: string[]) =>
+      ({
+        director: { plan: { exchange: exchange.map((w) => ({ who: w, answers: 'player', point: '' })) } },
+        beats: who.map((w) => ({ beat: { kind: 'dialogue', speaker: w, text: '' } }))
+      }) as never
+    expect(exchangeShape([planned(['oria', 'brask', 'oria'], 'oria', 'brask', 'brask', 'oria')])).toEqual({
+      answeredBackPerTurn: 1,
+      sameSpeakerPerTurn: 0
+    })
     expect(exchangeShape([planned(['oria', 'oria'], 'oria', 'oria')])).toEqual({ answeredBackPerTurn: 0, sameSpeakerPerTurn: 1 })
   })
 
   // Session 2026-11-07_0013_714e, turn 3: Oria's line was her point, nearly word for word.
   it('measures how much of each line comes straight from its planned point', () => {
     const point = 'Lays out the plan: down the maintenance stair behind the bar, a skiff through the flooded level.'
-    const turn = (text: string, plan: string[]) => ({ director: { plan: { speakers: [], exchange: [{ who: 'oria-senn', answers: 'player', point }] } }, beats: [{ beat: { kind: 'dialogue', speaker: 'oria-senn', text }, plan }] }) as never
-    expect(copiedFromPlan([turn('Down the maintenance stair behind the bar, a skiff through the flooded level.', ['speaker:oria-senn', 'line:1'])])).toBe(1)
+    const turn = (text: string, plan: string[]) =>
+      ({
+        director: { plan: { speakers: [], exchange: [{ who: 'oria-senn', answers: 'player', point }] } },
+        beats: [{ beat: { kind: 'dialogue', speaker: 'oria-senn', text }, plan }]
+      }) as never
+    expect(
+      copiedFromPlan([
+        turn('Down the maintenance stair behind the bar, a skiff through the flooded level.', ['speaker:oria-senn', 'line:1'])
+      ])
+    ).toBe(1)
     expect(copiedFromPlan([turn('We take the back way down, darling, and a boat does the rest.', ['speaker:oria-senn', 'line:1'])])).toBe(0)
     expect(copiedFromPlan([])).toBeNaN()
   })
 
   // Milestone 5 task 6: a scene turn, written in paragraphs the game cuts into beats.
-  const sceneTurn = (sceneId: string, scene: object, ...lines: [string, string][][]) => ({
-    sceneId,
-    director: { plan: { speakers: [], scene: { moments: [], pressures: [], pools: {}, ...scene } } },
-    beats: lines.flatMap((para, l) => para.map(([who, text]) => ({ source: 'draft', line: l + 1, plan: [], beat: who === 'N' ? { kind: 'narration', text } : { kind: 'dialogue', speaker: who, text } })))
-  }) as never
+  const sceneTurn = (sceneId: string, scene: object, ...lines: [string, string][][]) =>
+    ({
+      sceneId,
+      director: { plan: { speakers: [], scene: { moments: [], pressures: [], pools: {}, ...scene } } },
+      beats: lines.flatMap((para, l) =>
+        para.map(([who, text]) => ({
+          source: 'draft',
+          line: l + 1,
+          plan: [],
+          beat: who === 'N' ? { kind: 'narration', text } : { kind: 'dialogue', speaker: who, text }
+        }))
+      )
+    }) as never
 
   it('reads a scene turn by its paragraphs: who spoke twice in a row, replies between characters and their openers', () => {
-    const t = sceneTurn('s', {}, [['oria-senn', 'Darling, the price is three hundred.'], ['N', 'Oria smiles.']], [['vex', 'Three hundred is a joke.']], [['N', 'The pump wheel turns.']], [['vex', 'Find someone else.']], [['oria-senn', 'Fine.']])
+    const t = sceneTurn(
+      's',
+      {},
+      [
+        ['oria-senn', 'Darling, the price is three hundred.'],
+        ['N', 'Oria smiles.']
+      ],
+      [['vex', 'Three hundred is a joke.']],
+      [['N', 'The pump wheel turns.']],
+      [['vex', 'Find someone else.']],
+      [['oria-senn', 'Fine.']]
+    )
     expect(paragraphs(t).map((p) => p.who)).toEqual(['oria-senn', 'vex', 'narration', 'vex', 'oria-senn'])
     expect(exchangeShape([t])).toEqual({ answeredBackPerTurn: 1, sameSpeakerPerTurn: 1 })
     // Vex picks up "three hundred"; Oria's "Fine." picks up nothing.
@@ -140,7 +234,10 @@ describe('npm run logs (milestone 2, A4)', () => {
   })
 
   it('on a scene turn, compares lines with the director’s wording (the moment, the pressure), not the facts offered', () => {
-    const scene = { moments: [{ who: 'vex', lands: 'a lowball offer', wants: 'to walk away from the table' }], pools: { vex: [{ id: 'vex.k1', text: 'Brask owes her two favors', source: 'card', unheard: true }] } }
+    const scene = {
+      moments: [{ who: 'vex', lands: 'a lowball offer', wants: 'to walk away from the table' }],
+      pools: { vex: [{ id: 'vex.k1', text: 'Brask owes her two favors', source: 'card', unheard: true }] }
+    }
     expect(copiedFromPlan([sceneTurn('s', scene, [['vex', 'To walk away from the table.']])])).toBe(1)
     expect(copiedFromPlan([sceneTurn('s', scene, [['vex', 'No. We are done here.']])])).toBe(0)
     // Stating a fact she was offered is what the pool is for.
@@ -150,13 +247,25 @@ describe('npm run logs (milestone 2, A4)', () => {
   it('counts a fact the plan offered said again in a later turn of the scene', () => {
     const pools = { vex: [{ id: 'place.1', text: 'The lower level floods with the tide around midnight', source: 'place', unheard: true }] }
     const floods: [string, string][] = [['vex', 'The lower level floods around midnight, so move.']]
-    expect(factRepeats([sceneTurn('a', { pools }, floods), sceneTurn('a', {}, floods), sceneTurn('a', {}, floods), sceneTurn('b', { pools }, floods)])).toBe(2)
+    expect(
+      factRepeats([
+        sceneTurn('a', { pools }, floods),
+        sceneTurn('a', {}, floods),
+        sceneTurn('a', {}, floods),
+        sceneTurn('b', { pools }, floods)
+      ])
+    ).toBe(2)
   })
 
   // Redesign step 2: is the patch back every turn, and how many lines are slang or about the speaker's aim.
   it('measures relevance: kept secrets, slang and aim lines, gestures that come back within a scene', () => {
     const turn = (sceneId: string, hiding: boolean, usage: object | undefined, speakers: string[]) =>
-      ({ sceneId, director: { plan: { speakers: [{ id: 'teo-varrin', ...(hiding && { hiding: 'x' }) }, { id: 'kesh' }] } }, beats: speakers.map((w) => ({ beat: { kind: 'dialogue', speaker: w, text: '' } })), usage }) as never
+      ({
+        sceneId,
+        director: { plan: { speakers: [{ id: 'teo-varrin', ...(hiding && { hiding: 'x' }) }, { id: 'kesh' }] } },
+        beats: speakers.map((w) => ({ beat: { kind: 'dialogue', speaker: w, text: '' } })),
+        usage
+      }) as never
     const patch = { slang: [], aim: [], gestures: [{ beat: 1, who: 'teo-varrin', gesture: 'rubs the patch on his jacket' }] }
     const turns = [
       turn('a', true, { ...patch, slang: [{ beat: 1, speaker: 'teo-varrin', terms: ['a cold start'] }] }, ['teo-varrin', 'kesh']),
@@ -165,15 +274,29 @@ describe('npm run logs (milestone 2, A4)', () => {
     ]
     expect(gestureRepeats(turns)).toBe(1)
     const r = relevanceOf(turns)
-    expect(r).toMatchObject({ liveSecretRate: 1 / 6, slangRate: 1 / 5, aimRate: 1 / 5, gestureRepeatsPerTurn: 1 / 3, speakersPerTurn: 5 / 3 })
+    expect(r).toMatchObject({
+      liveSecretRate: 1 / 6,
+      slangRate: 1 / 5,
+      aimRate: 1 / 5,
+      gestureRepeatsPerTurn: 1 / 3,
+      speakersPerTurn: 5 / 3
+    })
     expect(r.slangBySpeaker).toEqual({ 'teo-varrin': 0.5 })
     expect(relevanceOf([turn('a', false, undefined, ['kesh'])]).slangRate).toBeNaN()
   })
 
   it('counts a phrase repeated across turns of one scene once per extra turn, and not across scenes', () => {
-    const t = (sceneId: string, turnId: string, text: string) => ({ sceneId, turnId, beats: [{ beat: { kind: 'narration' as const, text } }] }) as never
-    const rep = repeatedPhrases([t('a', '1', 'rain on the tin roof'), t('a', '2', 'More rain on the tin roof.'), t('b', '3', 'rain on the tin roof')])
-    expect([...rep.entries()]).toEqual([['rain on the tin', 1], ['on the tin roof', 1]])
+    const t = (sceneId: string, turnId: string, text: string) =>
+      ({ sceneId, turnId, beats: [{ beat: { kind: 'narration' as const, text } }] }) as never
+    const rep = repeatedPhrases([
+      t('a', '1', 'rain on the tin roof'),
+      t('a', '2', 'More rain on the tin roof.'),
+      t('b', '3', 'rain on the tin roof')
+    ])
+    expect([...rep.entries()]).toEqual([
+      ['rain on the tin', 1],
+      ['on the tin roof', 1]
+    ])
   })
 
   it('blind: lines without names, shuffled; the key apart', () => {
@@ -187,7 +310,13 @@ describe('npm run logs (milestone 2, A4)', () => {
 
   it('to-scenario: a logged turn becomes a bench scenario that opens on the scene as it stood', () => {
     const scenario = ScenarioSchema.parse(toScenario(caught, 3))
-    expect(scenario).toMatchObject({ id: 'deception-caught-1-t3', location: 'sump-lantern', cast: ['vex', 'brask', 'oria-senn', 'dunmar'], turns: ["Brask, you've gone quiet. What do you make of this?"], summaries: false })
+    expect(scenario).toMatchObject({
+      id: 'deception-caught-1-t3',
+      location: 'sump-lantern',
+      cast: ['vex', 'brask', 'oria-senn', 'dunmar'],
+      turns: ["Brask, you've gone quiet. What do you make of this?"],
+      summaries: false
+    })
     expect(scenario.history.map((t) => t.player)).toEqual(["So, Oria, who's the client, really?", 'Vex is right. Try again, Oria.'])
     expect(scenario.seed).toBe(caught.turns[2]!.dice.before)
     const state = scenarioState(content, scenario)
@@ -229,7 +358,25 @@ describe('AI scores in a comparison', () => {
 
   it('gives the mean over every score and each item, for both runs', () => {
     const scored = (scores: number[]) =>
-      metrics([{ session: 's', turns: [], calls: [], flags: [], errors: [], scores: [{ turnSession: 's', turnId: 't1', scorer: { version: SCORER_VERSION, profile: 'p', model: 'm' }, at: '2026-11-19T00:00:00Z', items: scores.map((score, i) => ({ id: i + 1, score, reason: '' })), beats: [] }] }])
+      metrics([
+        {
+          session: 's',
+          turns: [],
+          calls: [],
+          flags: [],
+          errors: [],
+          scores: [
+            {
+              turnSession: 's',
+              turnId: 't1',
+              scorer: { version: SCORER_VERSION, profile: 'p', model: 'm' },
+              at: '2026-11-19T00:00:00Z',
+              items: scores.map((score, i) => ({ id: i + 1, score, reason: '' })),
+              beats: []
+            }
+          ]
+        }
+      ])
     const a = scored([4, 2])
     expect(a.ai.mean).toBe(3)
     expect(renderMetrics(a, (id) => id)).toContain('mean over every score 3')

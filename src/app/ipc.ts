@@ -99,7 +99,8 @@ export type SceneTiesResponse = { ok: true; state: GameState; details?: SceneEnd
 export type ConsolidateResponse = { ok: true; state: GameState; merged: number } | { ok: false; error: string }
 
 /** The scene's close: the new state (scene cleared) and what each witness took from it. */
-export type SceneEndResponse = { ok: true; state: GameState; reports: WitnessReport[]; details?: SceneEndDetails } | { ok: false; error: string }
+export type SceneEndResponse =
+  { ok: true; state: GameState; reports: WitnessReport[]; details?: SceneEndDetails } | { ok: false; error: string }
 
 export type SaveResponse = { ok: true; summary: SaveSummary } | { ok: false; error: string }
 export type LoadResponse = { ok: true; state: GameState } | { ok: false; error: string }

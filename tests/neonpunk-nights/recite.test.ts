@@ -13,8 +13,12 @@ const recited = (line: string) => {
 
 describe('a fact or note in the brief’s own words (2026-11-25 play)', () => {
   it('sends back a line carrying a card fact or a note word for word, and lets it be said another way', () => {
-    expect(recited('Dunmar: "Oria Senn. Keeps the standing booth, pays her tab on the first of every month, never late."').map((p) => p.fix)).toEqual([
-      expect.stringMatching(/^Beat 1: Dunmar says it in the brief's words \(".+"\)\. Say it the way Dunmar would here, to these people, or leave it out\.$/)
+    expect(
+      recited('Dunmar: "Oria Senn. Keeps the standing booth, pays her tab on the first of every month, never late."').map((p) => p.fix)
+    ).toEqual([
+      expect.stringMatching(
+        /^Beat 1: Dunmar says it in the brief's words \(".+"\)\. Say it the way Dunmar would here, to these people, or leave it out\.$/
+      )
     ])
     expect(recited('Vex: "I ran sealed packets for her twice. Both paid."')).toHaveLength(1)
     // A note or fact reworded into "I" and "you", with its key words in the same order, is the same line (writing issue 2):
@@ -27,9 +31,29 @@ describe('a fact or note in the brief’s own words (2026-11-25 play)', () => {
     // A director's detail is data to be said: a price said plainly isn't recited (2026-11-25 replay and play).
     const plan = { scene: { pools: { dunmar: [{ id: 'detail.1.1', text: 'eel plate is four', source: 'plan' as const, unheard: true }] } } }
     const state = bar()
-    expect(recitedProblems(content, state, plan as never, parseReply('Dunmar: "Eel plate\'s four, if you want it."', sceneSpeakers(content, state)))).toEqual([])
-    const round = { scene: { pools: { dunmar: [{ id: 'detail.3.1', text: 'the round: three filtered ambers, twelve cinders', source: 'plan' as const, unheard: true }] } } }
-    expect(recitedProblems(content, state, round as never, parseReply('Dunmar: "Three filtered ambers. Twelve cinders."', sceneSpeakers(content, state)))).toEqual([])
+    expect(
+      recitedProblems(
+        content,
+        state,
+        plan as never,
+        parseReply('Dunmar: "Eel plate\'s four, if you want it."', sceneSpeakers(content, state))
+      )
+    ).toEqual([])
+    const round = {
+      scene: {
+        pools: {
+          dunmar: [{ id: 'detail.3.1', text: 'the round: three filtered ambers, twelve cinders', source: 'plan' as const, unheard: true }]
+        }
+      }
+    }
+    expect(
+      recitedProblems(
+        content,
+        state,
+        round as never,
+        parseReply('Dunmar: "Three filtered ambers. Twelve cinders."', sceneSpeakers(content, state))
+      )
+    ).toEqual([])
     expect(recited('Dunmar: "Oria. Never once late with her slate, which is more than I can say for some."')).toEqual([])
     expect(recited('NARRATION: Oria pays her tab on the first of every month.')).toEqual([])
   })
@@ -37,9 +61,20 @@ describe('a fact or note in the brief’s own words (2026-11-25 play)', () => {
 
 describe('ties in the scene writer’s brief (2026-11-25 audit)', () => {
   it('gives only what the people in the moment hold, and a tie given as an undercurrent once', async () => {
-    const plan = { focus: ['vex', 'oria-senn'], moments: [{ who: 'vex', lands: 'Oria waves', wants: 'to watch her' }, { who: 'oria-senn', lands: 'they came', wants: 'to pitch the job' }], pressures: [{ who: 'vex', kind: 'tie', with: 'oria-senn' }], stakes: 'the job' }
+    const plan = {
+      focus: ['vex', 'oria-senn'],
+      moments: [
+        { who: 'vex', lands: 'Oria waves', wants: 'to watch her' },
+        { who: 'oria-senn', lands: 'they came', wants: 'to pitch the job' }
+      ],
+      pressures: [{ who: 'vex', kind: 'tie', with: 'oria-senn' }],
+      stakes: 'the job'
+    }
     let writer = ''
-    const llm: TurnLlm = { direct: async () => JSON.stringify(plan), write: async (p, onDelta) => ((writer = p.user), onDelta('Oria: "Sit down."'), 'Oria: "Sit down."') }
+    const llm: TurnLlm = {
+      direct: async () => JSON.stringify(plan),
+      write: async (p, onDelta) => ((writer = p.user), onDelta('Oria: "Sit down."'), 'Oria: "Sit down."')
+    }
     await runTurn(content, bar(), 'Hello.', llm, () => {})
     const ties = writer.split('# How people here stand with each other')[1]!.split('\n\n')[0]!
     expect(ties).toContain('- Oria → Vex:')
@@ -52,15 +87,25 @@ describe('ties in the scene writer’s brief (2026-11-25 audit)', () => {
 
 describe('a detail the director puts on hand (2026-11-25 play)', () => {
   const plan = (text: string) =>
-    JSON.stringify({ focus: ['oria-senn'], moments: [{ who: 'oria-senn', lands: 'they came over', wants: 'to put the job to them' }], details: [{ who: 'oria-senn', text }], stakes: 'whether they take the job' })
+    JSON.stringify({
+      focus: ['oria-senn'],
+      moments: [{ who: 'oria-senn', lands: 'they came over', wants: 'to put the job to them' }],
+      details: [{ who: 'oria-senn', text }],
+      stakes: 'whether they take the job'
+    })
   const play = async (text: string) => {
-    const llm: TurnLlm = { direct: async () => plan(text), write: async (_p, onDelta) => (onDelta('Oria: "Sit down."'), 'Oria: "Sit down."') }
+    const llm: TurnLlm = {
+      direct: async () => plan(text),
+      write: async (_p, onDelta) => (onDelta('Oria: "Sit down."'), 'Oria: "Sit down."')
+    }
     return runTurn(content, bar(), 'What do you want?', llm, () => {})
   }
 
   it('keeps one that only says what the person knows openly, though it shares words with their secret', async () => {
     const out = await play('the job is a sealed case retrieved from Pump Station Nine before the tide')
-    expect(out.plan.scene!.pools['oria-senn']?.map((f) => f.text)).toContain('the job is a sealed case retrieved from Pump Station Nine before the tide')
+    expect(out.plan.scene!.pools['oria-senn']?.map((f) => f.text)).toContain(
+      'the job is a sealed case retrieved from Pump Station Nine before the tide'
+    )
   })
 
   it('still drops one that says what is hidden', async () => {

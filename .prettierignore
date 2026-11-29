@@ -1,0 +1,9 @@
+# Authored pack data and docs are kept as their authors wrote them; snapshots are compared byte for byte.
+packs/
+**/__snapshots__/
+*.md
+node_modules/
+out/
+dist/
+bench-output/
+package-lock.json

@@ -2,7 +2,15 @@ import { describe, expect, it } from 'vitest'
 import { GameStateSchema, type GameState } from '@engine/state'
 import { buildSceneDirectorPrompt } from '@engine/scene'
 import { selectMemories } from '@engine/memory'
-import { applySummaries, buildMemoryPrompt, buildRelationshipPrompt, parseSummary, plainSummary, transcript, witnesses } from '@engine/relationships'
+import {
+  applySummaries,
+  buildMemoryPrompt,
+  buildRelationshipPrompt,
+  parseSummary,
+  plainSummary,
+  transcript,
+  witnesses
+} from '@engine/relationships'
 import { barScene, content } from './support'
 
 /** The bar scene after the worked example's turn, with Brask having left. */
@@ -16,7 +24,20 @@ function playedScene(): GameState {
       { kind: 'dialogue', speaker: 'oria-senn', text: 'A private collector, darling.' },
       { kind: 'dialogue', speaker: 'vex', text: "'Darling.' She only says that when she's lying." }
     ],
-    checks: [{ id: 'v', who: 'vex', skill: 'empathy', difficulty: 'moderate', stakes: 'notices Oria lying', natural: 14, total: 17, dc: 15, degree: 'success', line: 'Vex — Empathy 17 vs 15: success' }],
+    checks: [
+      {
+        id: 'v',
+        who: 'vex',
+        skill: 'empathy',
+        difficulty: 'moderate',
+        stakes: 'notices Oria lying',
+        natural: 14,
+        total: 17,
+        dc: 15,
+        degree: 'success',
+        line: 'Vex — Empathy 17 vs 15: success'
+      }
+    ],
     speakers: ['oria-senn', 'vex'],
     texture: []
   })
@@ -43,7 +64,9 @@ describe('summary prompt', () => {
     expect(system).toMatch(/Vex \[vex\]/)
     expect(user).toMatch(/Secret \[client-is-grid-corporation\]/)
     expect(user).toMatch(/toward Rook: approval: no settled opinion; trust: wary, distrustful; interest: intrigued/)
-    expect(user).toMatch(/Toward Vex: approval: no settled opinion; trust: undecided; interest: intrigued \(a runner she's hired before who doesn't like her;/)
+    expect(user).toMatch(
+      /Toward Vex: approval: no settled opinion; trust: undecided; interest: intrigued \(a runner she's hired before who doesn't like her;/
+    )
     expect(user).not.toMatch(/-?\d+–-?\d+|approval -?\d/)
     expect(buildMemoryPrompt(content, playedScene(), 'brask').user).toMatch(/left before the scene was over/)
   })
@@ -51,25 +74,38 @@ describe('summary prompt', () => {
 
 describe('parseSummary', () => {
   it('maps the words to numbers through the config table', () => {
-    const s = parseSummary(content.ruleset, JSON.stringify({
-      memory: 'Oria lied and Vex caught her.',
-      level: 'Core',
-      reason: 'Rook pressed her in public.',
-      approval: 'a little less',
-      trust: 'much_less',
-      interest: 'more',
-      others: [{ with: 'vex', approval: 'less', trust: 'unchanged', interest: 'sideways', reason: 'She exposed me.' }]
-    }))
+    const s = parseSummary(
+      content.ruleset,
+      JSON.stringify({
+        memory: 'Oria lied and Vex caught her.',
+        level: 'Core',
+        reason: 'Rook pressed her in public.',
+        approval: 'a little less',
+        trust: 'much_less',
+        interest: 'more',
+        others: [{ with: 'vex', approval: 'less', trust: 'unchanged', interest: 'sideways', reason: 'She exposed me.' }]
+      })
+    )
     // The shape before milestone 4b, one memory: read as a list of one, its reason standing in as why for Core.
-    expect(s).toMatchObject({ memories: [{ level: 'core', why: 'Rook pressed her in public.' }], delta: { approval: -1, trust: -8, interest: 4 } })
+    expect(s).toMatchObject({
+      memories: [{ level: 'core', why: 'Rook pressed her in public.' }],
+      delta: { approval: -1, trust: -8, interest: 4 }
+    })
     expect(s.others).toEqual([{ with: 'vex', delta: { approval: -4, trust: 0, interest: 0 }, reason: 'She exposed me.' }])
   })
 
   it('takes a reply that is not JSON as the memory alone, changing nothing', () => {
-    expect(parseSummary(content.ruleset, 'Vex watched Oria squirm.')).toMatchObject({ memories: [{ text: 'Vex watched Oria squirm.' }], delta: { approval: 0, trust: 0, interest: 0 } })
+    expect(parseSummary(content.ruleset, 'Vex watched Oria squirm.')).toMatchObject({
+      memories: [{ text: 'Vex watched Oria squirm.' }],
+      delta: { approval: 0, trust: 0, interest: 0 }
+    })
     // Session 2026-11-07_1955_cdd1: a reply cut off mid-JSON became Vex's memory, braces and all.
-    const cut = '{"memory": "Vex pushed Oria for a name and got \\"charm\\" instead.", "level": "normal", "others": [{"with": "brask", "trust": "'
-    expect(parseSummary(content.ruleset, cut)).toMatchObject({ memories: [{ text: 'Vex pushed Oria for a name and got "charm" instead.' }], delta: { approval: 0, trust: 0, interest: 0 } })
+    const cut =
+      '{"memory": "Vex pushed Oria for a name and got \\"charm\\" instead.", "level": "normal", "others": [{"with": "brask", "trust": "'
+    expect(parseSummary(content.ruleset, cut)).toMatchObject({
+      memories: [{ text: 'Vex pushed Oria for a name and got "charm" instead.' }],
+      delta: { approval: 0, trust: 0, interest: 0 }
+    })
     expect(parseSummary(content.ruleset, '{"level": "normal", "memo').memories).toEqual([])
   })
 })
@@ -112,7 +148,13 @@ describe('applySummaries', () => {
     // The cast seeds every pair at the bar, so this takes Brask's tie to Oria out to start from none.
     state.relations = state.relations.filter((r) => !(r.from === 'brask' && r.to === 'oria-senn'))
     const { state: next } = applySummaries(content, state, [
-      { id: 'brask', summary: { ...plainSummary(content, state, 'brask'), others: [{ with: 'oria-senn', delta: { approval: -8, trust: -8, interest: 0 }, reason: '' }] } }
+      {
+        id: 'brask',
+        summary: {
+          ...plainSummary(content, state, 'brask'),
+          others: [{ with: 'oria-senn', delta: { approval: -8, trust: -8, interest: 0 }, reason: '' }]
+        }
+      }
     ])
     const r = next.relations.find((x) => x.from === 'brask' && x.to === 'oria-senn')!
     expect(r.meters).toEqual({ approval: -8, trust: -8, interest: 0 })
@@ -122,21 +164,47 @@ describe('applySummaries', () => {
   it('clamps meters to −50 … +50', () => {
     const state = playedScene()
     state.meters['vex'] = { approval: 48, trust: -48, interest: 50 }
-    const { state: next } = applySummaries(content, state, [{ id: 'vex', summary: { ...plainSummary(content, state, 'vex'), delta: { approval: 8, trust: -8, interest: 0 } } }])
+    const { state: next } = applySummaries(content, state, [
+      { id: 'vex', summary: { ...plainSummary(content, state, 'vex'), delta: { approval: 8, trust: -8, interest: 0 } } }
+    ])
     expect(next.meters['vex']).toEqual({ approval: 50, trust: -50, interest: 50 })
   })
 })
 
 describe('memories in later scenes', () => {
   it('ranks core first, then the most recent', () => {
-    const m = (text: string, level: 'core' | 'normal' | 'fleeting', at: number) => ({ id: `vex.${text}`, owner: 'vex', text, level, at, revisits: 0, fadeFrom: at, about: [], focus: [], inRecall: true, topics: [] })
-    expect(selectMemories(content.ruleset, [m('a', 'normal', 1), m('b', 'core', 0), m('c', 'normal', 5), m('d', 'fleeting', 9)], 3, { people: [] }).map((x) => x.text)).toEqual(['b', 'd', 'c'])
+    const m = (text: string, level: 'core' | 'normal' | 'fleeting', at: number) => ({
+      id: `vex.${text}`,
+      owner: 'vex',
+      text,
+      level,
+      at,
+      revisits: 0,
+      fadeFrom: at,
+      about: [],
+      focus: [],
+      inRecall: true,
+      topics: []
+    })
+    expect(
+      selectMemories(content.ruleset, [m('a', 'normal', 1), m('b', 'core', 0), m('c', 'normal', 5), m('d', 'fleeting', 9)], 3, {
+        people: []
+      }).map((x) => x.text)
+    ).toEqual(['b', 'd', 'c'])
   })
 
   it('reach the director, with the secrets the player already knows', () => {
     const state = playedScene()
     state.scene!.told.push('oria-senn.client-is-grid-corporation')
-    const { state: after } = applySummaries(content, state, [{ id: 'oria-senn', summary: { ...plainSummary(content, state, 'oria-senn'), memories: [{ text: 'Oria was caught lying.', level: 'fleeting', why: '' }] } }])
+    const { state: after } = applySummaries(content, state, [
+      {
+        id: 'oria-senn',
+        summary: {
+          ...plainSummary(content, state, 'oria-senn'),
+          memories: [{ text: 'Oria was caught lying.', level: 'fleeting', why: '' }]
+        }
+      }
+    ])
     const again = { ...after, scene: barScene(3).scene }
     const { system } = buildSceneDirectorPrompt(content, again, 'Hello again.')
     // The player found out her secret: a game-forced Core memory (memory §4).

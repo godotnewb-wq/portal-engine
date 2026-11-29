@@ -7,7 +7,19 @@ import { justSaid, type Gathered, type LiveRecord, type PoolFact, type SecretOpt
 import { feltNow, NEW_FACT_WORDS, playerChecks, RawFeelsSchema, validateChecks, validateLeaves, validateWalkOns } from './plan'
 import { sceneFacts } from './facts'
 import { sharedBeyond, sharedWords } from './phrases'
-import { list, MAX_CHECKS, MAX_SPEAKERS, oneOrList, PlannedCheckSchema, presentId, QUOTED_WORDS, text, type BeatPlan, type PlannedCheck, type Read } from './planShape'
+import {
+  list,
+  MAX_CHECKS,
+  MAX_SPEAKERS,
+  oneOrList,
+  PlannedCheckSchema,
+  presentId,
+  QUOTED_WORDS,
+  text,
+  type BeatPlan,
+  type PlannedCheck,
+  type Read
+} from './planShape'
 
 /**
  * The `scene` pipeline's plan (scene system redesign §4 "The director: a game master, not a playwright"; Milestone 5
@@ -74,7 +86,9 @@ export interface ScenePlan {
 }
 
 export const RawScenePlanSchema = z.object({
-  player_action: z.object({ doing: text, uncertain: z.boolean().catch(false), reading: z.string().optional().catch(undefined) }).catch({ doing: '', uncertain: false }),
+  player_action: z
+    .object({ doing: text, uncertain: z.boolean().catch(false), reading: z.string().optional().catch(undefined) })
+    .catch({ doing: '', uncertain: false }),
   checks: list(PlannedCheckSchema),
   focus: oneOrList(z.string()),
   moments: list(z.object({ who: z.string(), feels: RawFeelsSchema.optional().catch(undefined), lands: text, wants: text, pressure: text })),
@@ -149,7 +163,13 @@ function tieFor(content: Pack, state: GameState, options: TieOption[], written: 
  * - **Facts:** only from the character's gathered pool.
  * - **Checks, walk-ons, departures:** `validateChecks`, `playerChecks`, `validateWalkOns`, `validateLeaves`.
  */
-export function validateScenePlan(content: Pack, state: GameState, raw: RawScenePlan, gathered: Gathered, input = ''): { plan: ScenePlan; corrections: string[] } {
+export function validateScenePlan(
+  content: Pack,
+  state: GameState,
+  raw: RawScenePlan,
+  gathered: Gathered,
+  input = ''
+): { plan: ScenePlan; corrections: string[] } {
   const scene = state.scene!
   const r = content.ruleset
   const corrections: string[] = []
@@ -179,7 +199,12 @@ export function validateScenePlan(content: Pack, state: GameState, raw: RawScene
       continue
     }
     const felt = feltNow(content, state, id, m.feels, fix)
-    moments.push({ who: id, ...felt, lands: situationLine(m.lands, `${id}'s moment`, MOMENT_WORDS, fix), wants: situationLine(m.wants, `what ${id} wants`, MOMENT_WORDS, fix) })
+    moments.push({
+      who: id,
+      ...felt,
+      lands: situationLine(m.lands, `${id}'s moment`, MOMENT_WORDS, fix),
+      wants: situationLine(m.wants, `what ${id} wants`, MOMENT_WORDS, fix)
+    })
     const goal = gathered.options[id]?.goal
     const asked = r.pressures.findIndex((w) => w.toLowerCase() === m.pressure.trim().toLowerCase())
     if (m.pressure.trim() && asked < 0) fix(`${id}: no pressure word "${m.pressure.trim()}"`)
@@ -235,9 +260,11 @@ export function validateScenePlan(content: Pack, state: GameState, raw: RawScene
         continue
       }
       // The game found what touched it; a quote the director invented doesn't replace that.
-      if (p.touched.trim() && !said.includes(p.touched.trim().toLowerCase())) fix(`${id}'s secret: "${p.touched.trim()}" isn't in what was just said; "${option.by}" touched it`)
+      if (p.touched.trim() && !said.includes(p.touched.trim().toLowerCase()))
+        fix(`${id}'s secret: "${p.touched.trim()}" isn't in what was just said; "${option.by}" touched it`)
       const approach = APPROACHES.find((a) => a === p.approach.trim().toLowerCase()) ?? 'deflect'
-      if (p.approach.trim() && approach !== p.approach.trim().toLowerCase()) fix(`${id}'s secret: no approach "${p.approach.trim()}"; deflect`)
+      if (p.approach.trim() && approach !== p.approach.trim().toLowerCase())
+        fix(`${id}'s secret: no approach "${p.approach.trim()}"; deflect`)
       pressures.push({ who: id, kind, ref: option.id, text: option.text, how: option.how, touched: option.by, approach })
     } else {
       const tie = tieFor(content, state, options.ties, p.with)
@@ -254,15 +281,26 @@ export function validateScenePlan(content: Pack, state: GameState, raw: RawScene
   // never wording for a line. Not a secret, and within the ruleset's count. Said on screen, they become common ground.
   // A detail is a secret's when it shares its words beyond what the person knows openly: a fixer's job, on her own
   // card, was dropped for sharing words with her secret about it (2026-11-25 play), and she offered pay for no job.
-  const secretTexts = sceneFacts(content, state).filter((f) => f.kind === 'secret').map((f) => f.text)
+  const secretTexts = sceneFacts(content, state)
+    .filter((f) => f.kind === 'secret')
+    .map((f) => f.text)
   for (const d of raw.details) {
     const id = who(d.who)
     const text = d.text.trim()
-    const n = Object.values(pools).flat().filter((f) => f.source === 'plan').length
+    const n = Object.values(pools)
+      .flat()
+      .filter((f) => f.source === 'plan').length
     if (!text) continue
     if (!id || !focus.includes(id)) fix(`dropped the detail for "${d.who}": not in focus`)
     else if (text.split(/\s+/).length > NEW_FACT_WORDS) fix(`dropped ${id}'s detail "${text}": over ${NEW_FACT_WORDS} words`)
-    else if (secretTexts.some((t) => sharedWords(text, t) >= DETAIL_SECRET_WORDS && sharedBeyond(text, t, (characterById(content, id)?.knowledge ?? []).join(' ')) >= DETAIL_SECRET_BEYOND)) fix(`dropped ${id}'s detail "${text}": it says a secret`)
+    else if (
+      secretTexts.some(
+        (t) =>
+          sharedWords(text, t) >= DETAIL_SECRET_WORDS &&
+          sharedBeyond(text, t, (characterById(content, id)?.knowledge ?? []).join(' ')) >= DETAIL_SECRET_BEYOND
+      )
+    )
+      fix(`dropped ${id}'s detail "${text}": it says a secret`)
     else if (n >= r.scene.details) fix(`dropped ${id}'s detail "${text}": over the limit of ${r.scene.details}`)
     else (pools[id] ??= []).push({ id: `detail.${scene.turns.length + 1}.${n + 1}`, text, source: 'plan', unheard: true })
   }
@@ -280,10 +318,21 @@ export function validateScenePlan(content: Pack, state: GameState, raw: RawScene
     }
   }
 
-  const felt: Record<string, Feeling> = { ...scene.moods, ...Object.fromEntries(moments.flatMap((m) => (m.feels ? [[m.who, m.feels]] : []))) }
+  const felt: Record<string, Feeling> = {
+    ...scene.moods,
+    ...Object.fromEntries(moments.flatMap((m) => (m.feels ? [[m.who, m.feels]] : [])))
+  }
   const walk_ons = validateWalkOns(content, state, raw.walk_ons, fix)
   const reading = raw.player_action.reading ? who(raw.player_action.reading) : undefined
-  const checks = playerChecks(content, state, validateChecks(content, state, raw.checks, felt, fix), { uncertain: raw.player_action.uncertain, ...(reading && { reading }) }, felt, { walk_ons }, fix)
+  const checks = playerChecks(
+    content,
+    state,
+    validateChecks(content, state, raw.checks, felt, fix),
+    { uncertain: raw.player_action.uncertain, ...(reading && { reading }) },
+    felt,
+    { walk_ons },
+    fix
+  )
 
   // Seeing through someone takes a roll (redesign §5.2; criterion 5). A live secret is always dodged or lied about, never
   // simply told, so when someone here could see through the holder and no one is reading them, the plan missed the read
@@ -296,7 +345,25 @@ export function validateScenePlan(content: Pack, state: GameState, raw: RawScene
     if (readers.length === 0 || checks.some((c) => c.target === p.who && c.skill === r.people.reading.skill)) continue
     const reader = readers[0]!.who
     const name = (id: string) => firstName(characterById(content, id)?.name ?? id)
-    const [read] = checks.length < MAX_CHECKS ? validateChecks(content, state, [{ id: `${reader}-reads-${p.who}`, who: reader, skill: r.people.reading.skill, difficulty: '', target: p.who, stakes: `whether ${name(reader)} notices ${name(p.who)} dodging` }], felt, fix) : []
+    const [read] =
+      checks.length < MAX_CHECKS
+        ? validateChecks(
+            content,
+            state,
+            [
+              {
+                id: `${reader}-reads-${p.who}`,
+                who: reader,
+                skill: r.people.reading.skill,
+                difficulty: '',
+                target: p.who,
+                stakes: `whether ${name(reader)} notices ${name(p.who)} dodging`
+              }
+            ],
+            felt,
+            fix
+          )
+        : []
     if (read) {
       checks.push(read)
       fix(`added a read: ${p.who} plays ${p.ref} live, and ${reader} could see through it`)
@@ -324,7 +391,8 @@ export function validateScenePlan(content: Pack, state: GameState, raw: RawScene
 }
 
 /** The pressures played live, as the turn keeps them (`Turn.live`), so the next turns' gathering sees them. */
-export const liveRecords = (plan: Pick<ScenePlan, 'pressures'>): LiveRecord[] => plan.pressures.map((p) => ({ who: p.who, kind: p.kind, ref: p.ref }))
+export const liveRecords = (plan: Pick<ScenePlan, 'pressures'>): LiveRecord[] =>
+  plan.pressures.map((p) => ({ who: p.who, kind: p.kind, ref: p.ref }))
 
 /**
  * The scene plan in the shape the rest of the turn reads (`BeatPlan`; Milestone 5 plan, task 3), so everything after the writer reads it as before:
@@ -370,7 +438,10 @@ export function sceneFallback(state: GameState, gathered: Gathered): ScenePlan {
   const scene = state.scene!
   const last = scene.turns.at(-1)?.speakers ?? []
   const present = Object.keys(gathered.options)
-  const focus = (last.filter((id) => present.includes(id)).length > 0 ? last.filter((id) => present.includes(id)) : present).slice(0, MAX_SPEAKERS)
+  const focus = (last.filter((id) => present.includes(id)).length > 0 ? last.filter((id) => present.includes(id)) : present).slice(
+    0,
+    MAX_SPEAKERS
+  )
   return {
     pipeline: 'scene',
     player_action: { doing: '', uncertain: false },
@@ -395,11 +466,21 @@ export function sceneFallback(state: GameState, gathered: Gathered): ScenePlan {
 export function scenePlanLines(plan: ScenePlan, nameOf: (id: string) => string): string[] {
   const named = (id: string) => (id === 'player' ? 'the player' : nameOf(id))
   const pressure = (p: LivePressure) =>
-    p.kind === 'secret' ? `secret \`${p.ref}\`${p.approach ? ` (${p.approach})` : ''}${p.touched ? `, touched by “${p.touched}”` : ''}` : p.kind === 'tie' ? `tie with ${named(p.ref)}` : `aim${p.strength ? ` (${p.strength})` : ''}: ${p.text}`
+    p.kind === 'secret'
+      ? `secret \`${p.ref}\`${p.approach ? ` (${p.approach})` : ''}${p.touched ? `, touched by “${p.touched}”` : ''}`
+      : p.kind === 'tie'
+        ? `tie with ${named(p.ref)}`
+        : `aim${p.strength ? ` (${p.strength})` : ''}: ${p.text}`
   return [
-    ...plan.moments.map((m) => `${nameOf(m.who)}: ${m.lands}; wants ${m.wants}${m.feels ? ` (feels ${m.feels.shade} ${m.feels.intensity})` : ''}${plan.strengths[m.who] ? `; aim ${plan.strengths[m.who]}` : ''}`),
+    ...plan.moments.map(
+      (m) =>
+        `${nameOf(m.who)}: ${m.lands}; wants ${m.wants}${m.feels ? ` (feels ${m.feels.shade} ${m.feels.intensity})` : ''}${plan.strengths[m.who] ? `; aim ${plan.strengths[m.who]}` : ''}`
+    ),
     ...plan.pressures.map((p) => `Underneath, ${nameOf(p.who)}: ${pressure(p)}`),
-    ...Object.entries(plan.pools).map(([who, pool]) => `${nameOf(who)} may draw on: ${pool.map((f) => (f.source === 'plan' ? `“${f.text}” (detail)` : `\`${f.id}\``)).join(', ')}`),
+    ...Object.entries(plan.pools).map(
+      ([who, pool]) =>
+        `${nameOf(who)} may draw on: ${pool.map((f) => (f.source === 'plan' ? `“${f.text}” (detail)` : `\`${f.id}\``)).join(', ')}`
+    ),
     plan.stakes && `Stakes: ${plan.stakes}`,
     plan.leaves.length > 0 && `Leaving: ${plan.leaves.map(nameOf).join(', ')}`,
     plan.end_scene && 'Ends the scene'

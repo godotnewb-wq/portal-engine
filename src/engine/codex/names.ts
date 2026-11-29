@@ -19,7 +19,8 @@ export interface NameIndex {
 export type NameFinding = { kind: 'wrong-name'; name: string; canon: string[] } | { kind: 'invented-name'; name: string }
 
 const WORD = /[\p{L}\p{N}][\p{L}\p{N}'’-]*/gu
-const lowerWords = (s: string) => (s.toLowerCase().replace(/’/g, "'").match(WORD) ?? []).filter((w, i) => !(i === 0 && /^(the|a|an)$/.test(w)))
+const lowerWords = (s: string) =>
+  (s.toLowerCase().replace(/’/g, "'").match(WORD) ?? []).filter((w, i) => !(i === 0 && /^(the|a|an)$/.test(w)))
 /** The same word, allowing a simple plural either way ("Weavers", "Weaver"). */
 /** The forms a plural may come from: "houses" from "house", "offices" from "office", "elves" from "elf". */
 const singulars = (w: string) => [w, w.replace(/s$/, ''), w.replace(/es$/, ''), w.replace(/ves$/, 'f')]
@@ -131,17 +132,20 @@ function distance(a: string, b: string): number {
   const d = Array.from({ length: a.length + 1 }, (_, i) => [i, ...Array(b.length).fill(0)] as number[])
   for (let j = 1; j <= b.length; j++) d[0]![j] = j
   for (let i = 1; i <= a.length; i++)
-    for (let j = 1; j <= b.length; j++) d[i]![j] = Math.min(d[i - 1]![j]! + 1, d[i]![j - 1]! + 1, d[i - 1]![j - 1]! + (a[i - 1] === b[j - 1] ? 0 : 1))
+    for (let j = 1; j <= b.length; j++)
+      d[i]![j] = Math.min(d[i - 1]![j]! + 1, d[i]![j - 1]! + 1, d[i - 1]![j - 1]! + (a[i - 1] === b[j - 1] ? 0 : 1))
   return d[a.length]![b.length]!
 }
 
 /** Whether `part` appears in `whole` as consecutive words. */
-const within = (part: string[], whole: string[]) => whole.some((_, i) => part.every((w, j) => whole[i + j] !== undefined && same(whole[i + j]!, w)))
+const within = (part: string[], whole: string[]) =>
+  whole.some((_, i) => part.every((w, j) => whole[i + j] !== undefined && same(whole[i + j]!, w)))
 /**
  * A distinctive word is close to a canon one: a typo ("Bellmore", "Belmore"). Short words allow one letter, since two
  * turn ordinary words into near misses ("later", "lower").
  */
-const close = (a: string, b: string) => a.length >= 5 && b.length >= 5 && a !== b && !same(a, b) && distance(a, b) <= (Math.min(a.length, b.length) >= 7 ? 2 : 1)
+const close = (a: string, b: string) =>
+  a.length >= 5 && b.length >= 5 && a !== b && !same(a, b) && distance(a, b) <= (Math.min(a.length, b.length) >= 7 ? 2 : 1)
 
 /** Whether a run is a person or part of a canon name. */
 function isCanon(candidate: string, index: NameIndex): boolean {
@@ -160,11 +164,14 @@ export function checkName(candidate: string, index: NameIndex): NameFinding | un
   const distinctive = words.filter((w) => !index.generic.has(w) && w.length >= 3 && !/^\d+$/.test(w))
   const sharing = index.canon.flatMap((c, i) => (distinctive.some((w) => c.some((cw) => same(cw, w))) ? [index.written[i]!] : []))
   if (words.length > 1 && sharing.length > 0) return { kind: 'wrong-name', name: candidate, canon: [...new Set(sharing)].slice(0, 3) }
-  const near = index.canon.flatMap((c, i) => (distinctive.some((w) => c.some((cw) => !index.generic.has(cw) && close(cw, w))) ? [index.written[i]!] : []))
+  const near = index.canon.flatMap((c, i) =>
+    distinctive.some((w) => c.some((cw) => !index.generic.has(cw) && close(cw, w))) ? [index.written[i]!] : []
+  )
   if (near.length > 0) return { kind: 'wrong-name', name: candidate, canon: [...new Set(near)].slice(0, 3) }
   // A new name for a group or place carries a generic word ("the Ada Gang"); other new capitalized runs are people
   // or ordinary words.
-  if (words.length > 1 && distinctive.length > 0 && words.some((w) => index.generic.has(w))) return { kind: 'invented-name', name: candidate }
+  if (words.length > 1 && distinctive.length > 0 && words.some((w) => index.generic.has(w)))
+    return { kind: 'invented-name', name: candidate }
   return undefined
 }
 
@@ -188,7 +195,8 @@ export function checkNames(text: string, index: NameIndex): NameFinding[] {
     if (f?.kind === 'wrong-name' && c.sentenceStart && ordinary && after) f = checkName(after, index)
     // Two canon names side by side ("the Ada Line Ward Office") pass; a canon word beside a new one doesn't.
     const parts = c.name.split(' ')
-    if (f && parts.some((_, i) => i > 0 && isCanon(parts.slice(0, i).join(' '), index) && isCanon(parts.slice(i).join(' '), index))) f = undefined
+    if (f && parts.some((_, i) => i > 0 && isCanon(parts.slice(0, i).join(' '), index) && isCanon(parts.slice(i).join(' '), index)))
+      f = undefined
     // One capitalized word opening a sentence is most likely an ordinary word, so a near miss there isn't one.
     if (f?.kind === 'wrong-name' && c.sentenceStart && !rest && ordinary) f = undefined
     if (!f || seen.has(f.name)) return []

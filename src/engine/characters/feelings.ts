@@ -25,19 +25,42 @@ const normalize = (s: string) => s.trim().toLowerCase().replace(/\s+/g, ' ')
  * (named when it has more than one; npc design §7), an intensity of 1–5. The intensity wins over the shade's typical
  * range: an intensity outside it is kept and marked `atypical`, never rewritten. A problem says why it was refused.
  */
-export function readFeeling(r: Ruleset, raw: { shade?: unknown; family?: unknown; intensity?: unknown; reason?: unknown }): { feeling: Feeling } | { problem: string } {
+export function readFeeling(
+  r: Ruleset,
+  raw: { shade?: unknown; family?: unknown; intensity?: unknown; reason?: unknown }
+): { feeling: Feeling } | { problem: string } {
   const written = typeof raw.shade === 'string' ? raw.shade : ''
   const pool = r.people.emotions
   const shade = pool.shades.find((s) => normalize(s.word) === normalize(written))
   if (!shade) return { problem: written.trim() ? `"${written.trim()}" isn't a shade` : 'no shade' }
   const named = typeof raw.family === 'string' && raw.family.trim() ? normalize(raw.family) : undefined
-  const family = named !== undefined ? shade.families.find((f) => normalize(f) === named || normalize(pool.families.find((x) => x.id === f)?.name ?? '') === named) : shade.families.length === 1 ? shade.families[0] : undefined
-  if (!family) return { problem: named !== undefined ? `"${shade.word}" isn't listed under "${String(raw.family).trim()}"` : `"${shade.word}" needs its family: ${shade.families.join(' or ')}` }
-  const intensity = typeof raw.intensity === 'number' ? raw.intensity : typeof raw.intensity === 'string' ? Number(raw.intensity.trim()) : NaN
+  const family =
+    named !== undefined
+      ? shade.families.find((f) => normalize(f) === named || normalize(pool.families.find((x) => x.id === f)?.name ?? '') === named)
+      : shade.families.length === 1
+        ? shade.families[0]
+        : undefined
+  if (!family)
+    return {
+      problem:
+        named !== undefined
+          ? `"${shade.word}" isn't listed under "${String(raw.family).trim()}"`
+          : `"${shade.word}" needs its family: ${shade.families.join(' or ')}`
+    }
+  const intensity =
+    typeof raw.intensity === 'number' ? raw.intensity : typeof raw.intensity === 'string' ? Number(raw.intensity.trim()) : NaN
   if (!Number.isInteger(intensity) || intensity < 1 || intensity > 5) return { problem: `"${shade.word}" needs an intensity from 1 to 5` }
   const [lo, hi] = shade.intensity
   const reason = typeof raw.reason === 'string' && raw.reason.trim() ? raw.reason.trim() : undefined
-  return { feeling: { shade: shade.word, family, intensity, ...(reason && { reason }), ...((intensity < lo || intensity > hi) && { atypical: true }) } }
+  return {
+    feeling: {
+      shade: shade.word,
+      family,
+      intensity,
+      ...(reason && { reason }),
+      ...((intensity < lo || intensity > hi) && { atypical: true })
+    }
+  }
 }
 
 /** A card's default mood as a feeling. The card check has already held it to the ruleset; one that fails reads as nothing felt. */
@@ -70,7 +93,13 @@ export function feelingLabel(f: Feeling | undefined): string {
 export function shadeList(r: Ruleset): string {
   const range = ([lo, hi]: [number, number]) => (lo === hi ? `${lo}` : `${lo}–${hi}`)
   return r.people.emotions.families
-    .map((f) => `${f.name.toLowerCase()}${f.moodOnly ? ' (in the moment only)' : ''}: ${r.people.emotions.shades.filter((s) => s.families.includes(f.id)).map((s) => `${s.word} ${range(s.intensity)}`).join(', ')}`)
+    .map(
+      (f) =>
+        `${f.name.toLowerCase()}${f.moodOnly ? ' (in the moment only)' : ''}: ${r.people.emotions.shades
+          .filter((s) => s.families.includes(f.id))
+          .map((s) => `${s.word} ${range(s.intensity)}`)
+          .join(', ')}`
+    )
     .join('; ')
 }
 

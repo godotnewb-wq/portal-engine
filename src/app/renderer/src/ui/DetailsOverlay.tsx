@@ -17,7 +17,21 @@ export interface DetailsTab {
  * A full-screen overlay with tabs by category (milestone 4d, decided 2026-11-19, user: a full overlay, tabs by
  * meaning). Used for a turn's details and for a scene's end. Escape closes it; the header keeps its own actions.
  */
-export function DetailsOverlay({ title, actions, tabs, tab, onTab, onClose }: { title: ReactNode; actions?: ReactNode; tabs: DetailsTab[]; tab: string; onTab: (id: string) => void; onClose: () => void }) {
+export function DetailsOverlay({
+  title,
+  actions,
+  tabs,
+  tab,
+  onTab,
+  onClose
+}: {
+  title: ReactNode
+  actions?: ReactNode
+  tabs: DetailsTab[]
+  tab: string
+  onTab: (id: string) => void
+  onClose: () => void
+}) {
   useEffect(() => {
     const key = (e: KeyboardEvent) => {
       if (e.key === 'Escape') onClose()
@@ -39,7 +53,13 @@ export function DetailsOverlay({ title, actions, tabs, tab, onTab, onClose }: { 
         </header>
         <nav className="details-tabs" role="tablist">
           {tabs.map((t) => (
-            <button key={t.id} role="tab" aria-selected={t.id === open?.id} className={t.id === open?.id ? 'on' : ''} onClick={() => onTab(t.id)}>
+            <button
+              key={t.id}
+              role="tab"
+              aria-selected={t.id === open?.id}
+              className={t.id === open?.id ? 'on' : ''}
+              onClick={() => onTab(t.id)}
+            >
               {t.label}
               {t.count !== undefined && t.count > 0 && <span className={`count${t.warn ? ' warn' : ''}`}>{t.count}</span>}
             </button>
@@ -77,7 +97,9 @@ export function CallList({ calls, session, about }: { calls: CallSummary[]; sess
       {calls.map((c) => (
         <li key={c.id}>
           <button className="call-row mono" onClick={() => toggle(c.id)} aria-expanded={open === c.id}>
-            {open === c.id ? '▾' : '▸'} {c.role}{about?.has(c.id) && ` · ${about.get(c.id)}`}: {c.model ?? '?'} · {c.ms} ms{c.firstTextMs !== undefined && ` (first text ${c.firstTextMs} ms)`}
+            {open === c.id ? '▾' : '▸'} {c.role}
+            {about?.has(c.id) && ` · ${about.get(c.id)}`}: {c.model ?? '?'} · {c.ms} ms
+            {c.firstTextMs !== undefined && ` (first text ${c.firstTextMs} ms)`}
             {c.tokens && ` · ${c.tokens.input ?? '?'}→${c.tokens.output ?? '?'} tok`}
             {c.restarted && ' · restarted on fallback profile'}
             {c.jsonRetried && ' · retried without JSON mode'}

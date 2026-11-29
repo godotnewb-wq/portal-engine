@@ -34,7 +34,11 @@ describe('reading the scene plan', () => {
   })
 
   it('keeps the good entries of a list and drops malformed ones', () => {
-    expect(parseScenePlan(JSON.stringify({ focus: ['vex'], moments: [{ who: 'vex', lands: 'x', wants: 'y' }, 'nonsense', { lands: 'no one' }] }))!.moments).toHaveLength(1)
+    expect(
+      parseScenePlan(
+        JSON.stringify({ focus: ['vex'], moments: [{ who: 'vex', lands: 'x', wants: 'y' }, 'nonsense', { lands: 'no one' }] })
+      )!.moments
+    ).toHaveLength(1)
   })
 })
 
@@ -68,7 +72,14 @@ describe('validating it against the bar', () => {
   })
 
   it('only keeps walk-ons who are here, by id, label or name', () => {
-    expect(plan({ walk_ons: [{ id: 'Hollis', line: 'slaps down a hand' }, { id: 'the bouncer', line: 'x' }] }).plan.walk_ons).toEqual([{ id: 'card-player', line: 'slaps down a hand' }])
+    expect(
+      plan({
+        walk_ons: [
+          { id: 'Hollis', line: 'slaps down a hand' },
+          { id: 'the bouncer', line: 'x' }
+        ]
+      }).plan.walk_ons
+    ).toEqual([{ id: 'card-player', line: 'slaps down a hand' }])
   })
 })
 
@@ -106,7 +117,16 @@ describe('silence and the fallback', () => {
 
   it('keeps whoever spoke last in focus', () => {
     const state = barScene()
-    state.scene!.turns = [{ id: 't1', player: 'Go on.', beats: [{ kind: 'dialogue', speaker: 'vex', text: 'Fine.' }], speakers: ['vex'], texture: [], checks: [] }]
+    state.scene!.turns = [
+      {
+        id: 't1',
+        player: 'Go on.',
+        beats: [{ kind: 'dialogue', speaker: 'vex', text: 'Fine.' }],
+        speakers: ['vex'],
+        texture: [],
+        checks: []
+      }
+    ]
     expect(sceneFallback(state, gatherScene(content, state, 'And?')).focus).toEqual(['vex'])
   })
 })
@@ -124,9 +144,17 @@ describe('the scene director’s prompt', () => {
   // Session 2026-11-06_1757_9630: Oria and Vex spoke every turn; Brask never did.
   it('says how long each person has been silent', () => {
     const state = barScene()
-    const turn = { id: 't', player: 'Go on.', beats: [{ kind: 'dialogue' as const, speaker: 'vex', text: 'Fine.' }], speakers: ['vex'], texture: [], checks: [] }
+    const turn = {
+      id: 't',
+      player: 'Go on.',
+      beats: [{ kind: 'dialogue' as const, speaker: 'vex', text: 'Fine.' }],
+      speakers: ['vex'],
+      texture: [],
+      checks: []
+    }
     state.scene!.turns = [structuredClone(turn), structuredClone(turn)]
-    expect(buildSceneDirectorPrompt(content, state, 'Why are we here?').user).toContain('# Turns since each last spoke\nvex: 0, brask: 2, oria-senn: 2')
+    expect(buildSceneDirectorPrompt(content, state, 'Why are we here?').user).toContain(
+      '# Turns since each last spoke\nvex: 0, brask: 2, oria-senn: 2'
+    )
   })
 })
-

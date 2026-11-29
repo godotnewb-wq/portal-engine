@@ -9,7 +9,8 @@ import { content } from './support'
  * fewer director tokens, keep the facts needed to answer the player, and give a quiet character a relevant opening
  * (director writer §7). Carrying detail through a follow-up was retired with `situation` (Milestone 5 task 9).
  */
-const crowded = (): GameState => startScene(content, createInitialState(content, 1), 'sump-lantern', ['vex', 'brask', 'oria-senn', 'dunmar'])
+const crowded = (): GameState =>
+  startScene(content, createInitialState(content, 1), 'sump-lantern', ['vex', 'brask', 'oria-senn', 'dunmar'])
 
 describe('selected briefs on a crowded scene', () => {
   const question = 'Oria, who is the client, really?'

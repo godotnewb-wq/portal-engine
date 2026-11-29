@@ -13,7 +13,18 @@ import { content, PACK_DIR } from './support'
  */
 const siblings = loadScenarios(join(PACK_DIR, 'bench')).find((s) => s.id === 'siblings-on-the-car')!
 const onTheCar = () => startScene(content, createInitialState(content, siblings.seed), siblings.location, siblings.cast)
-const speaking = (ids: string[]) => ({ speakers: ids.map((id) => ({ id, intent: 'answer', mood: 'as before' })), exchange: [], reactions: [], checks: [], walk_ons: [], texture: [], avoid: [], leaves: [], end_scene: false }) as unknown as BeatPlan
+const speaking = (ids: string[]) =>
+  ({
+    speakers: ids.map((id) => ({ id, intent: 'answer', mood: 'as before' })),
+    exchange: [],
+    reactions: [],
+    checks: [],
+    walk_ons: [],
+    texture: [],
+    avoid: [],
+    leaves: [],
+    end_scene: false
+  }) as unknown as BeatPlan
 
 describe('the Dace siblings see each other differently', () => {
   it('in the cards: Tam counts Ilse a rival, she doesn’t count him one, and their feelings point opposite ways', () => {
@@ -37,7 +48,10 @@ describe('the Dace siblings see each other differently', () => {
     expect(ties.find((l) => l.startsWith('- Tam → Ilse:'))).toMatch(/^- Tam → Ilse: older sister, rival; /)
     expect(ties.find((l) => l.startsWith('- Ilse → Tam:'))).toMatch(/^- Ilse → Tam: younger brother; /)
     const input = siblings.turns[0]!
-    const plan = scenePlan(content, onTheCar(), input, { focus: ['tam-dace', 'ilse-dace'], moments: ['tam-dace', 'ilse-dace'].map((who) => ({ who, lands: 'the question', wants: 'to answer' })) }).plan
+    const plan = scenePlan(content, onTheCar(), input, {
+      focus: ['tam-dace', 'ilse-dace'],
+      moments: ['tam-dace', 'ilse-dace'].map((who) => ({ who, lands: 'the question', wants: 'to answer' }))
+    }).plan
     const user = buildSceneWriterPrompt(content, onTheCar(), plan, input).user
     expect(user).toMatch(/- Tam → Ilse: older sister, rival; /)
     for (const m of content.ruleset.meters.list) expect(user).not.toContain(`${m.id}:`)
@@ -59,7 +73,8 @@ describe('no two of the cast read alike', () => {
     distinct('portrait', (c) => c.portrait.trim().split(/(?<=[.!?])\s/)[0]!)
     distinct('role', (c) => c.role)
     distinct('rhythm', (c) => c.voice.rhythm)
-    for (const line of new Set(cast.flatMap((c) => c.voice.sampleLines))) expect(cast.filter((c) => c.voice.sampleLines.includes(line)).length, line).toBe(1)
+    for (const line of new Set(cast.flatMap((c) => c.voice.sampleLines)))
+      expect(cast.filter((c) => c.voice.sampleLines.includes(line)).length, line).toBe(1)
   })
 
   it('characters sharing a nature line still differ in everything else the director gets', () => {

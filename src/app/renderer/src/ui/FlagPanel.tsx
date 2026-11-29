@@ -72,19 +72,35 @@ export function FlagPanel({ title, existing, onSave, onCancel }: Props) {
       </div>
       <div className="flag-ratings">
         {RATINGS.map((r, i) => (
-          <button key={r} type="button" className={['flag-rating', r, rating === r && 'on'].filter(Boolean).join(' ')} onClick={() => (setRating(r), setHint(''))}>
+          <button
+            key={r}
+            type="button"
+            className={['flag-rating', r, rating === r && 'on'].filter(Boolean).join(' ')}
+            onClick={() => (setRating(r), setHint(''))}
+          >
             <kbd>{i + 1}</kbd> {r}
           </button>
         ))}
       </div>
       <div className="flag-reasons">
         {FLAG_REASONS.map((r) => (
-          <button key={r} type="button" className={['flag-reason', reasons.includes(r) && 'on'].filter(Boolean).join(' ')} onClick={() => toggle(r)}>
+          <button
+            key={r}
+            type="button"
+            className={['flag-reason', reasons.includes(r) && 'on'].filter(Boolean).join(' ')}
+            onClick={() => toggle(r)}
+          >
             {r}
           </button>
         ))}
       </div>
-      <input ref={noteRef} className="flag-note" value={note} placeholder="Note: just start typing" onChange={(e) => setNote(e.target.value)} />
+      <input
+        ref={noteRef}
+        className="flag-note"
+        value={note}
+        placeholder="Note: just start typing"
+        onChange={(e) => setNote(e.target.value)}
+      />
       <div className="row">
         <Button size="sm" variant="primary" onClick={save}>
           Save

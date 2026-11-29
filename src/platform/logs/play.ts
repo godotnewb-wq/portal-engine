@@ -58,7 +58,10 @@ export interface SceneEndDetails {
 }
 
 /** A trace with its calls summarized, for the screen. */
-export const summarized = <T extends { calls: CallTrace[] }>(trace: T): Omit<T, 'calls'> & { calls: CallSummary[] } => ({ ...trace, calls: trace.calls.map(summarizeCall) })
+export const summarized = <T extends { calls: CallTrace[] }>(trace: T): Omit<T, 'calls'> & { calls: CallSummary[] } => ({
+  ...trace,
+  calls: trace.calls.map(summarizeCall)
+})
 
 /** What the flag panel sends: what is flagged, and the flag (null clears it). */
 export interface FlagInput {
@@ -122,7 +125,19 @@ export class PlayLogs {
     this.end(now)
     if (!this.enabled()) return null
     const { engine, models, pipeline } = this.info()
-    this.session = LogSession.open(this.root, { kind: 'play', pack: { id: this.pack.manifest.id, version: this.pack.manifest.version }, engine, prompts: promptVersion(promptSources(this.pack)), ...(pipeline && { pipeline }), models, from }, now)
+    this.session = LogSession.open(
+      this.root,
+      {
+        kind: 'play',
+        pack: { id: this.pack.manifest.id, version: this.pack.manifest.version },
+        engine,
+        prompts: promptVersion(promptSources(this.pack)),
+        ...(pipeline && { pipeline }),
+        models,
+        from
+      },
+      now
+    )
     this.scenes.clear()
     return this.session.id
   }
@@ -189,7 +204,11 @@ export class PlayLogs {
     this.open()?.consolidation(trace)
   }
 
-  error(where: 'turn' | 'scene-end' | 'app', message: string, context: { turnId?: string; sceneId?: string; calls?: CallTrace[] } = {}): void {
+  error(
+    where: 'turn' | 'scene-end' | 'app',
+    message: string,
+    context: { turnId?: string; sceneId?: string; calls?: CallTrace[] } = {}
+  ): void {
     this.open()?.error({ where, message, ...context })
   }
 
@@ -245,7 +264,16 @@ export class PlayLogs {
     const dir = join(this.root, session)
     if (!/^[\w.-]+$/.test(session) || !existsSync(dir)) return null
     const call = callTrace(readSession(dir), callId)
-    return call ? { id: call.id, role: call.role, system: call.prompt.system, user: call.prompt.user, ...(call.reply && { reply: call.reply }), ...(call.error && { error: call.error }) } : null
+    return call
+      ? {
+          id: call.id,
+          role: call.role,
+          system: call.prompt.system,
+          user: call.prompt.user,
+          ...(call.reply && { reply: call.reply }),
+          ...(call.error && { error: call.error })
+        }
+      : null
   }
 
   private sessionDirs(): string[] {

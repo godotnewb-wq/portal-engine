@@ -135,7 +135,9 @@ export function settleTies(content: Pack, state: GameState, stated: StatedTie[])
       continue
     }
     // A tag by its id or one of its words, or by the word this witness's own tie to them already uses (a card's "rival").
-    const named = (written?: string) => tagNamed(content, written) ?? (written ? tagsToward(state, by, to).find((x) => x.word && norm(x.word) === norm(written))?.tag : undefined)
+    const named = (written?: string) =>
+      tagNamed(content, written) ??
+      (written ? tagsToward(state, by, to).find((x) => x.word && norm(x.word) === norm(written))?.tag : undefined)
     const add = named(t.now)
     const end = named(t.no_longer)
     if (t.now && !add) {
@@ -154,7 +156,9 @@ export function settleTies(content: Pack, state: GameState, stated: StatedTie[])
     if (add && r.ties.lasting?.tags.includes(add)) {
       const said = r.ties.lasting.words.find((w) => norm(w.word) === norm(t.lasting ?? ''))
       if (!said?.lasting) {
-        refused.push(`${about}: a new ${words(add)} tie needs work that goes on, and it says ${t.lasting ? `"${t.lasting}"` : 'nothing about that'}`)
+        refused.push(
+          `${about}: a new ${words(add)} tie needs work that goes on, and it says ${t.lasting ? `"${t.lasting}"` : 'nothing about that'}`
+        )
         continue
       }
     }
@@ -162,7 +166,11 @@ export function settleTies(content: Pack, state: GameState, stated: StatedTie[])
     const at = findLine(state, t.line, { playerWords: !unasked })
     if (at === undefined) {
       const theirs = unasked && findLine(state, t.line) !== undefined
-      refused.push(theirs ? `${about}: a new ${words(add)} tie toward the player needs the scene to show it, not the player's own words ("${t.line.trim()}")` : `${about}: the line isn't in the scene (${t.line.trim() ? `"${t.line.trim()}"` : 'none given'})`)
+      refused.push(
+        theirs
+          ? `${about}: a new ${words(add)} tie toward the player needs the scene to show it, not the player's own words ("${t.line.trim()}")`
+          : `${about}: the line isn't in the scene (${t.line.trim() ? `"${t.line.trim()}"` : 'none given'})`
+      )
       continue
     }
     const word = add && t.now ? wordOf(add, t.now) : undefined
@@ -187,14 +195,24 @@ export function settleTies(content: Pack, state: GameState, stated: StatedTie[])
     if (!c.add || c.used) continue
     c.used = true
     const tag = def(c.add)!
-    const change: TieChange = { from: c.by, to: c.to, add: c.add, ...(c.word && { word: c.word }), ...(c.end && { end: c.end }), reason: '', line: c.line }
+    const change: TieChange = {
+      from: c.by,
+      to: c.to,
+      add: c.add,
+      ...(c.word && { word: c.word }),
+      ...(c.end && { end: c.end }),
+      reason: '',
+      line: c.line
+    }
     if (c.to === 'player' || tag.oneSided) {
       apply(c, change)
       continue
     }
     const other = claims.find((x) => !x.used && x.by === c.to && x.to === c.by && x.add === tag.counterpart)
     if (!other) {
-      alone.push(`${name(c.by)} says ${name(c.to)} is now ${name(c.by)}'s ${words(c.add, c.word)}; ${name(c.to)} doesn't say ${name(c.by)} is now ${name(c.to)}'s ${words(tag.counterpart)}`)
+      alone.push(
+        `${name(c.by)} says ${name(c.to)} is now ${name(c.by)}'s ${words(c.add, c.word)}; ${name(c.to)} doesn't say ${name(c.by)} is now ${name(c.to)}'s ${words(tag.counterpart)}`
+      )
       continue
     }
     other.used = true
@@ -207,7 +225,11 @@ export function settleTies(content: Pack, state: GameState, stated: StatedTie[])
   for (const c of claims) {
     if (c.add || !c.end) continue
     const back = def(c.end)!.oneSided ? undefined : def(c.end)!.counterpart
-    const done = applied.some((e) => (e.from === c.by && e.to === c.to && e.ended.includes(c.end!)) || (!!back && e.from === c.to && e.to === c.by && e.ended.includes(back)))
+    const done = applied.some(
+      (e) =>
+        (e.from === c.by && e.to === c.to && e.ended.includes(c.end!)) ||
+        (!!back && e.from === c.to && e.to === c.by && e.ended.includes(back))
+    )
     if (done && !tagsToward(next, c.by, c.to).some((t) => t.tag === c.end)) continue
     apply(c, { from: c.by, to: c.to, end: c.end, reason: '', line: c.line })
   }
@@ -224,5 +246,11 @@ export function settleTies(content: Pack, state: GameState, stated: StatedTie[])
     }
   })
   const s = next.scene!
-  return { state: { ...next, scene: { ...s, tieEvents: [...s.tieEvents, ...applied], pendingTies: [...s.pendingTies, ...pending] } }, applied, pending, refused, alone }
+  return {
+    state: { ...next, scene: { ...s, tieEvents: [...s.tieEvents, ...applied], pendingTies: [...s.pendingTies, ...pending] } },
+    applied,
+    pending,
+    refused,
+    alone
+  }
 }

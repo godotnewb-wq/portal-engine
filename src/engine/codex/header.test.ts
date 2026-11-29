@@ -3,8 +3,25 @@ import { parseEntryFile } from './header'
 
 describe('parseEntryFile (the YAML subset)', () => {
   it('reads plain values, quoted strings, one-line lists and booleans, and keeps the body as the full text', () => {
-    const r = parseEntryFile(['---', 'name: Ada’s Rest', 'keywords: [rest, "Ada, the inn", \'old inn\']', 'source: "Places > Ada: the inn"', 'belief: true', '# a comment', '', '---', '', 'The inn by the bridge.', ''].join('\n'))
-    expect(r.ok && r.file).toEqual({ fields: { name: 'Ada’s Rest', keywords: ['rest', 'Ada, the inn', 'old inn'], source: 'Places > Ada: the inn', belief: true }, body: 'The inn by the bridge.' })
+    const r = parseEntryFile(
+      [
+        '---',
+        'name: Ada’s Rest',
+        'keywords: [rest, "Ada, the inn", \'old inn\']',
+        'source: "Places > Ada: the inn"',
+        'belief: true',
+        '# a comment',
+        '',
+        '---',
+        '',
+        'The inn by the bridge.',
+        ''
+      ].join('\n')
+    )
+    expect(r.ok && r.file).toEqual({
+      fields: { name: 'Ada’s Rest', keywords: ['rest', 'Ada, the inn', 'old inn'], source: 'Places > Ada: the inn', belief: true },
+      body: 'The inn by the bridge.'
+    })
   })
 
   it('reads an empty list', () => {
@@ -13,7 +30,21 @@ describe('parseEntryFile (the YAML subset)', () => {
   })
 
   it('names the line of anything outside the subset', () => {
-    const r = parseEntryFile(['---', 'name: Ada', 'keywords:', '  - nested', 'list: [a, [b]]', 'name: again', 'tags: {a: b}', 'just words', 'summary: "never closed', '---', 'Body'].join('\n'))
+    const r = parseEntryFile(
+      [
+        '---',
+        'name: Ada',
+        'keywords:',
+        '  - nested',
+        'list: [a, [b]]',
+        'name: again',
+        'tags: {a: b}',
+        'just words',
+        'summary: "never closed',
+        '---',
+        'Body'
+      ].join('\n')
+    )
     expect(r.ok).toBe(false)
     if (r.ok) return
     expect(r.problems).toEqual([

@@ -16,8 +16,18 @@ export const TURNS: ScriptedTurn[] = [
       checks: [{ id: 'read-tobin', who: 'mara', skill: 'notice', target: 'tobin', stakes: 'Mara sees that Tobin is dodging' }],
       focus: ['tobin', 'mara'],
       moments: [
-        { who: 'tobin', feels: { shade: 'sore', family: 'mad', intensity: 3, reason: 'Mara is pressing him' }, lands: 'the question he hoped nobody would ask', wants: 'to change the subject' },
-        { who: 'mara', feels: { shade: 'livid', intensity: 4, reason: 'someone is skimming the tallies' }, lands: 'a question she has been asking herself', wants: 'to find out what Tobin knows' }
+        {
+          who: 'tobin',
+          feels: { shade: 'sore', family: 'mad', intensity: 3, reason: 'Mara is pressing him' },
+          lands: 'the question he hoped nobody would ask',
+          wants: 'to change the subject'
+        },
+        {
+          who: 'mara',
+          feels: { shade: 'livid', intensity: 4, reason: 'someone is skimming the tallies' },
+          lands: 'a question she has been asking herself',
+          wants: 'to find out what Tobin knows'
+        }
       ],
       draws_on: [{ who: 'mara', facts: ['mara.k9'] }],
       details: [{ who: 'tobin', text: 'a gate creaking' }],
@@ -37,7 +47,14 @@ Mara: "You were here after closing, Tobin. I saw the lamp."
       player_action: { doing: 'persuades Tobin to name who he let in', uncertain: true },
       checks: [{ id: 'persuade-tobin', who: 'player', skill: 'talk', difficulty: 'tough', stakes: 'Tobin says who he let in' }],
       focus: ['tobin'],
-      moments: [{ who: 'tobin', feels: { shade: 'glum', intensity: 3, reason: 'he wants to trust Kit' }, lands: 'an offer he wants to believe', wants: 'to decide whether to trust Kit' }],
+      moments: [
+        {
+          who: 'tobin',
+          feels: { shade: 'glum', intensity: 3, reason: 'he wants to trust Kit' },
+          lands: 'an offer he wants to believe',
+          wants: 'to decide whether to trust Kit'
+        }
+      ],
       stakes: 'whether Tobin says who he let in'
     },
     writes: [
@@ -86,6 +103,31 @@ NARRATION: Tobin looks at the ground.
 ]
 
 export const SUMMARIES = {
-  mara: { heard: [{ id: 'tobin.after-closing', memory: 'Tobin admitted he let someone into the yard after closing.' }], memories: [{ text: 'Tobin let someone with a Guild seal into the yard after closing; Kit got it out of him.', level: 'normal', about: ['tobin'], topics: ['tobin.after-closing', 'faction.navy'] }, { text: 'Tobin is my apprentice now.', level: 'core', why: 'she took him on' }], reason: 'Kit kept it quiet', warmth: 'warmer', bond: 'same', ties: [{ with: 'tobin', now: 'apprentice', line: 'Check the seal log at dawn. Quietly, before the clerks come in.' }], others: [{ with: 'tobin', warmth: 'colder', bond: 'same', reason: 'he lied to her' }], toward: [{ who: 'tobin', shade: 'sore', family: 'mad', intensity: 3, reason: 'he lied to her' }] },
-  tobin: { feels: { shade: 'glum', intensity: 4, reason: 'he gave the seal away' }, memories: [{ text: 'I told Kit about the seal. Mara heard.', level: 'core', why: 'his secret came out' }], reason: 'Kit let him leave', warmth: 'warmer', bond: 'warmer', ties: [{ with: 'Mara', now: 'master', line: 'Tobin: "Yes. The horses need water anyway."' }], others: [] }
+  mara: {
+    heard: [{ id: 'tobin.after-closing', memory: 'Tobin admitted he let someone into the yard after closing.' }],
+    memories: [
+      {
+        text: 'Tobin let someone with a Guild seal into the yard after closing; Kit got it out of him.',
+        level: 'normal',
+        about: ['tobin'],
+        topics: ['tobin.after-closing', 'faction.navy']
+      },
+      { text: 'Tobin is my apprentice now.', level: 'core', why: 'she took him on' }
+    ],
+    reason: 'Kit kept it quiet',
+    warmth: 'warmer',
+    bond: 'same',
+    ties: [{ with: 'tobin', now: 'apprentice', line: 'Check the seal log at dawn. Quietly, before the clerks come in.' }],
+    others: [{ with: 'tobin', warmth: 'colder', bond: 'same', reason: 'he lied to her' }],
+    toward: [{ who: 'tobin', shade: 'sore', family: 'mad', intensity: 3, reason: 'he lied to her' }]
+  },
+  tobin: {
+    feels: { shade: 'glum', intensity: 4, reason: 'he gave the seal away' },
+    memories: [{ text: 'I told Kit about the seal. Mara heard.', level: 'core', why: 'his secret came out' }],
+    reason: 'Kit let him leave',
+    warmth: 'warmer',
+    bond: 'warmer',
+    ties: [{ with: 'Mara', now: 'master', line: 'Tobin: "Yes. The horses need water anyway."' }],
+    others: []
+  }
 }

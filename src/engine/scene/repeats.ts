@@ -76,20 +76,32 @@ export const gestureKey = (g: string) => {
  * Recently used slang and gestures that come back in a draft. One repeat is let through (a word can come back for a
  * reason); from `REPEAT_REWRITE` on, the draft is sent back.
  */
-export function repeatProblems(content: Pack, parsed: ParsedReply, recent: Record<string, RecentUse>, rewriteAt = REPEAT_REWRITE): Problem[] {
+export function repeatProblems(
+  content: Pack,
+  parsed: ParsedReply,
+  recent: Record<string, RecentUse>,
+  rewriteAt = REPEAT_REWRITE
+): Problem[] {
   const hits: { beat: number; text: string }[] = []
   parsed.beats.forEach((b, i) => {
     for (const [id, used] of Object.entries(recent)) {
       const c = characterById(content, id)!
-      if (b.kind === 'dialogue' && b.speaker === id) for (const t of slangIn(c, b.text).filter((t) => used.slang.includes(t))) hits.push({ beat: i + 1, text: t })
+      if (b.kind === 'dialogue' && b.speaker === id)
+        for (const t of slangIn(c, b.text).filter((t) => used.slang.includes(t))) hits.push({ beat: i + 1, text: t })
       if (b.kind === 'narration') {
         const old = new Set(used.gestures.map(gestureKey))
-        for (const g of gesturesIn(c, b.text).filter((g) => old.has(gestureKey(g)))) hits.push({ beat: i + 1, text: `${firstName(c.name)} ${g}` })
+        for (const g of gesturesIn(c, b.text).filter((g) => old.has(gestureKey(g))))
+          hits.push({ beat: i + 1, text: `${firstName(c.name)} ${g}` })
       }
     }
   })
   if (hits.length < rewriteAt) return []
-  return hits.map((h) => ({ kind: 'repeated' as const, beat: h.beat, text: h.text, fix: `Beat ${h.beat} repeats "${h.text}", used in the last turns. Say or show it another way, or leave it out.` }))
+  return hits.map((h) => ({
+    kind: 'repeated' as const,
+    beat: h.beat,
+    text: h.text,
+    fix: `Beat ${h.beat} repeats "${h.text}", used in the last turns. Say or show it another way, or leave it out.`
+  }))
 }
 
 /** What a turn's lines used, for the metrics: slang per dialogue beat, lines that talk about the speaker's aim, gestures. */

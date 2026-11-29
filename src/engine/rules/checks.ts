@@ -4,7 +4,8 @@ import { difficultyDc, skillById } from './ruleset'
 import type { StatBlock } from './schema'
 
 /** An attribute's modifier, as the ruleset defines it (e.g. (score − 10) / 2, rounded down). */
-export const modifier = (r: Ruleset, score: number): number => Math.floor((score - r.attributes.modifier.base) / r.attributes.modifier.divisor)
+export const modifier = (r: Ruleset, score: number): number =>
+  Math.floor((score - r.attributes.modifier.base) / r.attributes.modifier.divisor)
 
 export const rankOf = (stats: StatBlock, skill: string): number => stats.skills[skill] ?? 0
 
@@ -90,7 +91,21 @@ export function rollCheck(r: Ruleset, stats: StatBlock, request: CheckRequest, r
   const total = natural + mod + rank + bonus
   const critical = natural === r.criticals.hit ? 'hit' : natural === r.criticals.miss ? 'miss' : null
   const degree = step(degreeOf(r, total, dc), critical === 'hit' ? 1 : critical === 'miss' ? -1 : 0)
-  return { skill: request.skill, attribute, difficulty: request.difficulty, dc, rolls, natural, edge, modifier: mod, rank, bonus, total, degree, critical }
+  return {
+    skill: request.skill,
+    attribute,
+    difficulty: request.difficulty,
+    dc,
+    rolls,
+    natural,
+    edge,
+    modifier: mod,
+    rank,
+    bonus,
+    total,
+    degree,
+    critical
+  }
 }
 
 const DEGREE_LABEL: Record<Degree, string> = { strong: 'strong success', success: 'success', cost: 'success at a cost', failure: 'failure' }

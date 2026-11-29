@@ -90,7 +90,13 @@ export function writerChecks(content: Pack, state: GameState, plan: BeatPlan, in
   return (reply) => {
     const owned = ownedProblems(content, state, reply)
     const recited = recitedProblems(content, state, plan, reply, new Set(owned.flatMap((p) => (p.beat ? [p.beat] : []))))
-    return [...checkReply(reply, plan, speakers, input, content.phrases, { alsoSpeaking: presentCast(scene) }), ...repeatProblems(content, reply, recent, SCENE_REPEAT_REWRITE), ...loreProblems(content, state, reply), ...owned, ...recited]
+    return [
+      ...checkReply(reply, plan, speakers, input, content.phrases, { alsoSpeaking: presentCast(scene) }),
+      ...repeatProblems(content, reply, recent, SCENE_REPEAT_REWRITE),
+      ...loreProblems(content, state, reply),
+      ...owned,
+      ...recited
+    ]
   }
 }
 
@@ -125,15 +131,25 @@ export async function runTurn(
     const gathered = gatherScene(content, state, input, lore, briefs)
     const directorPrompt = buildSceneDirectorPrompt(content, state, input, lore, briefs, gathered)
     const raw = parseScenePlan(await call('director', directorPrompt, () => llm.direct(directorPrompt)))
-    const checked = raw ? validateScenePlan(content, state, raw, gathered, input) : { plan: sceneFallback(state, gathered), corrections: [] }
+    const checked = raw
+      ? validateScenePlan(content, state, raw, gathered, input)
+      : { plan: sceneFallback(state, gathered), corrections: [] }
     const directed = !!raw
     const validated: { plan: BeatPlan; corrections: string[] } = { plan: sceneView(checked.plan), corrections: checked.corrections }
     const resolved = resolvePlan(content, state, validated.plan, options)
     const dice = resolved.dice
     const settled = settlePlan(content, state, resolved.plan)
     // The scene plan rides along; it takes the rolled checks and the reads the view settled.
-    const plan: BeatPlan = settled.scene ? { ...settled, scene: { ...settled.scene, checks: settled.checks, ...(settled.reads && { reads: settled.reads }) } } : settled
-    emit({ type: 'planned', speakers: plan.speakers.map((s) => s.id), checks: plan.checks.flatMap((c) => (c.line ? [c.line] : [])), corrections: validated.corrections, fallback: !directed })
+    const plan: BeatPlan = settled.scene
+      ? { ...settled, scene: { ...settled.scene, checks: settled.checks, ...(settled.reads && { reads: settled.reads }) } }
+      : settled
+    emit({
+      type: 'planned',
+      speakers: plan.speakers.map((s) => s.id),
+      checks: plan.checks.flatMap((c) => (c.line ? [c.line] : [])),
+      corrections: validated.corrections,
+      fallback: !directed
+    })
 
     // Call 2: the writer, streamed.
     const speakers = sceneSpeakers(content, state)
@@ -162,7 +178,14 @@ export async function runTurn(
     // Call 3, only if a check failed: one rewrite told exactly what to fix.
     if (problems.length > 0) {
       emit({ type: 'restart', reason: 'rewrite', problems: problems.map((p) => p.fix) })
-      const rewrite = await stream('rewrite', buildRewritePrompt(writerPrompt, draft, problems.map((p) => p.fix)))
+      const rewrite = await stream(
+        'rewrite',
+        buildRewritePrompt(
+          writerPrompt,
+          draft,
+          problems.map((p) => p.fix)
+        )
+      )
       parsed = parseReply(rewrite, speakers)
       remaining = check(parsed)
       kept = remaining.length > 0 ? salvaged(parsed.beats.length, remaining) : parsed.beats.map((_, i) => i)
@@ -172,11 +195,33 @@ export async function runTurn(
         kept = kept.filter((i) => /\p{L}/u.test(parsed.beats[i]!.text))
       }
     }
-    const accepted = acceptTags(content, plan, parsed.tags, parsed.beats, kept.map((i) => parsed.beats[i]!))
-    const departures = showDepartures(content, plan, kept.map((i) => parsed.beats[i]!))
+    const accepted = acceptTags(
+      content,
+      plan,
+      parsed.tags,
+      parsed.beats,
+      kept.map((i) => parsed.beats[i]!)
+    )
+    const departures = showDepartures(
+      content,
+      plan,
+      kept.map((i) => parsed.beats[i]!)
+    )
     const beats = departures.beats
 
-    const written: TurnWritten = { id: turnId, ...(options.log && { log: options.log }), input, plan, beats, tags: accepted.tags, dice, memories: briefs.details.filter((d) => d.kind === 'memory').map((d) => d.id), secrets: activeSecrets(lore.secrets), topics: lore.layers.triggered.entries.map((e) => e.id), ...(plan.scene && { live: liveRecords(plan.scene) }) }
+    const written: TurnWritten = {
+      id: turnId,
+      ...(options.log && { log: options.log }),
+      input,
+      plan,
+      beats,
+      tags: accepted.tags,
+      dice,
+      memories: briefs.details.filter((d) => d.kind === 'memory').map((d) => d.id),
+      secrets: activeSecrets(lore.secrets),
+      topics: lore.layers.triggered.entries.map((e) => e.id),
+      ...(plan.scene && { live: liveRecords(plan.scene) })
+    }
     const next = applyTurn(content, state, written)
     const rewritten = problems.length > 0
     const salvage = rewritten && remaining.length > 0
@@ -189,7 +234,8 @@ export async function runTurn(
       salvaged: salvage,
       plan: planItems(plan, parsed.beats[i]!)
     }))
-    for (const { id, beat } of departures.added) beatTraces.push({ index: beatTraces.length + 1, beat, source: 'game', line: 0, salvaged: false, plan: [`leaves:${id}`] })
+    for (const { id, beat } of departures.added)
+      beatTraces.push({ index: beatTraces.length + 1, beat, source: 'game', line: 0, salvaged: false, plan: [`leaves:${id}`] })
     const directorCall = calls.find((c) => c.role === 'director')!
     const usage = calls.flatMap((c) => (c.meta?.usage ? [c.meta.usage] : []))
     const trace: TurnTrace = {
@@ -199,7 +245,13 @@ export async function runTurn(
       at: new Date(started).toISOString(),
       input,
       cast: { before: castSnapshot(state), after: castSnapshot(next) },
-      director: { callId: directorCall.id, read: !directed ? 'unreadable' : directorCall.meta?.jsonRetried ? 'json-retried' : 'json', plan, corrections: validated.corrections, pipeline: PIPELINE },
+      director: {
+        callId: directorCall.id,
+        read: !directed ? 'unreadable' : directorCall.meta?.jsonRetried ? 'json-retried' : 'json',
+        plan,
+        corrections: validated.corrections,
+        pipeline: PIPELINE
+      },
       dice: { before: state.dice, after: dice },
       checks: checkTraces(plan),
       lore: loreTrace(lore),
@@ -221,11 +273,24 @@ export async function runTurn(
       cost: {
         calls: calls.length,
         ms: now() - started,
-        ...(usage.length > 0 && { tokens: { input: usage.reduce((n, u) => n + (u.input ?? 0), 0), output: usage.reduce((n, u) => n + (u.output ?? 0), 0) } })
+        ...(usage.length > 0 && {
+          tokens: { input: usage.reduce((n, u) => n + (u.input ?? 0), 0), output: usage.reduce((n, u) => n + (u.output ?? 0), 0) }
+        })
       },
       calls
     }
-    return { state: next, beats, plan, calls: calls.length, corrections: validated.corrections, problems, remaining, fallback: !directed, trace, written }
+    return {
+      state: next,
+      beats,
+      plan,
+      calls: calls.length,
+      corrections: validated.corrections,
+      problems,
+      remaining,
+      fallback: !directed,
+      trace,
+      written
+    }
   } catch (error) {
     if (error instanceof TracedError) throw error
     throw new TracedError((error as Error).message, calls)

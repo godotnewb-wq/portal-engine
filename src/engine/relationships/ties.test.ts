@@ -13,8 +13,25 @@ const YES = "I will. I'll be at the gate before the bell."
 /** The yard after two turns: Mara takes Tobin on and he accepts; then Kit says they are done with Mara. */
 const played = (state: GameState = yardScene()): GameState => {
   state.scene!.turns.push(
-    { id: 't1', player: 'Tobin, will you work for Mara?', beats: [{ kind: 'dialogue', speaker: 'mara', text: HIRE }, { kind: 'dialogue', speaker: 'tobin', text: YES }], checks: [], speakers: ['mara', 'tobin'], texture: [] },
-    { id: 't2', player: "Mara, I'm finished here. Find another hand.", beats: [{ kind: 'narration', text: 'Mara shuts the tally book.' }], checks: [], speakers: [], texture: [] }
+    {
+      id: 't1',
+      player: 'Tobin, will you work for Mara?',
+      beats: [
+        { kind: 'dialogue', speaker: 'mara', text: HIRE },
+        { kind: 'dialogue', speaker: 'tobin', text: YES }
+      ],
+      checks: [],
+      speakers: ['mara', 'tobin'],
+      texture: []
+    },
+    {
+      id: 't2',
+      player: "Mara, I'm finished here. Find another hand.",
+      beats: [{ kind: 'narration', text: 'Mara shuts the tally book.' }],
+      checks: [],
+      speakers: [],
+      texture: []
+    }
   )
   return state
 }
@@ -31,7 +48,9 @@ describe('the relationship call', () => {
     // The fixture asks nothing about work that lasts, so the call has no such field.
     expect(p.system).not.toContain('lasting')
     expect(p.system).toContain('an order given once, one favor or help with one task is not a tie')
-    expect(p.system).toContain('- What someone can be to Mara: Blood: older sister/older brother, younger sister/younger brother. Trade: master, hand/apprentice, foe.')
+    expect(p.system).toContain(
+      '- What someone can be to Mara: Blood: older sister/older brother, younger sister/younger brother. Trade: master, hand/apprentice, foe.'
+    )
     expect(p.user).toContain('- What each person here is to Mara now: Tobin [tobin]: rival; Kit [player]: no tie.')
     expect(p.user).toMatch(/Kit: Tobin, will you work for Mara\?\nMara: Work for me, Tobin\. Start at dawn\./)
     // The memory call's material stays out of it.
@@ -39,14 +58,20 @@ describe('the relationship call', () => {
   })
 
   it('reads the meters, feelings and ties, and nothing from a reply that isn’t JSON', () => {
-    const r = parseRelationship(fixture, '<think>hm</think>{"reason": "he said yes", "warmth": "warmer", "bond": "nonsense", "others": [{"with": "tobin", "warmth": "colder"}], "toward": [{"who": "tobin", "shade": "sore", "intensity": 3}], "resolved": ["player"], "ties": [{"with": "tobin", "now": "apprentice", "line": "I will."}, {"with": "tobin"}, {"with": "player", "no_longer": "master"}]}')
+    const r = parseRelationship(
+      fixture,
+      '<think>hm</think>{"reason": "he said yes", "warmth": "warmer", "bond": "nonsense", "others": [{"with": "tobin", "warmth": "colder"}], "toward": [{"who": "tobin", "shade": "sore", "intensity": 3}], "resolved": ["player"], "ties": [{"with": "tobin", "now": "apprentice", "line": "I will."}, {"with": "tobin"}, {"with": "player", "no_longer": "master"}]}'
+    )
     expect(r).toEqual({
       reason: 'he said yes',
       delta: { warmth: 3, bond: 0 },
       others: [{ with: 'tobin', delta: { warmth: -3, bond: 0 }, reason: '' }],
       toward: [{ who: 'tobin', shade: 'sore', intensity: 3 }],
       resolved: ['player'],
-      ties: [{ with: 'tobin', now: 'apprentice', line: 'I will.' }, { with: 'player', no_longer: 'master', line: '' }]
+      ties: [
+        { with: 'tobin', now: 'apprentice', line: 'I will.' },
+        { with: 'player', no_longer: 'master', line: '' }
+      ]
     })
     expect(parseRelationship(fixture, 'Nothing changed.')).toBeUndefined()
   })
@@ -62,11 +87,24 @@ describe('the relationship call', () => {
       },
       () => 0
     )
-    expect(trace.calls.map((c) => [c.id, c.role])).toEqual([[`${state.scene!.id}:relationship:mara`, 'relationship'], [`${state.scene!.id}:relationship:tobin`, 'relationship']])
-    expect(trace.witnesses.map((w) => [w.id, w.error])).toEqual([['mara', undefined], ['tobin', 'the reply was not a JSON object']])
+    expect(trace.calls.map((c) => [c.id, c.role])).toEqual([
+      [`${state.scene!.id}:relationship:mara`, 'relationship'],
+      [`${state.scene!.id}:relationship:tobin`, 'relationship']
+    ])
+    expect(trace.witnesses.map((w) => [w.id, w.error])).toEqual([
+      ['mara', undefined],
+      ['tobin', 'the reply was not a JSON object']
+    ])
     // Tobin's call said nothing, so Mara's side stands alone and no tag begins.
-    expect(trace).toMatchObject({ stated: [{ by: 'mara', with: 'tobin', now: 'hand' }], applied: [], alone: ["Mara says Tobin is now Mara's hand; Tobin doesn't say Mara is now Tobin's master"] })
-    expect(next.scene!.judged).toEqual({ mara: { reason: 'he said yes', delta: { warmth: 3, bond: 0 }, others: [], toward: [], resolved: [] }, tobin: { reason: '', delta: {}, others: [], toward: [], resolved: [], error: 'the reply was not a JSON object' } })
+    expect(trace).toMatchObject({
+      stated: [{ by: 'mara', with: 'tobin', now: 'hand' }],
+      applied: [],
+      alone: ["Mara says Tobin is now Mara's hand; Tobin doesn't say Mara is now Tobin's master"]
+    })
+    expect(next.scene!.judged).toEqual({
+      mara: { reason: 'he said yes', delta: { warmth: 3, bond: 0 }, others: [], toward: [], resolved: [] },
+      tobin: { reason: '', delta: {}, others: [], toward: [], resolved: [], error: 'the reply was not a JSON object' }
+    })
   })
 })
 
@@ -93,14 +131,26 @@ describe('settling what the witnesses said', () => {
 
   it('begins a two-sided tag when both say it, each with their own word, on the turn of the line', () => {
     const state = played()
-    const { state: next, applied, refused, alone } = settleTies(fixture, state, [said('Mara', 'tobin', { now: 'apprentice' }), said('tobin', 'Mara', { now: 'master', line: YES })])
+    const {
+      state: next,
+      applied,
+      refused,
+      alone
+    } = settleTies(fixture, state, [said('Mara', 'tobin', { now: 'apprentice' }), said('tobin', 'Mara', { now: 'master', line: YES })])
     expect([refused, alone]).toEqual([[], []])
-    expect(applied).toEqual([{ from: 'mara', to: 'tobin', added: ['hand'], ended: [], word: 'apprentice', reason: '', line: HIRE, turn: 't1' }])
-    expect(tagsToward(next, 'mara', 'tobin')).toEqual([{ tag: 'foe', word: 'rival' }, { tag: 'hand', word: 'apprentice' }])
+    expect(applied).toEqual([
+      { from: 'mara', to: 'tobin', added: ['hand'], ended: [], word: 'apprentice', reason: '', line: HIRE, turn: 't1' }
+    ])
+    expect(tagsToward(next, 'mara', 'tobin')).toEqual([
+      { tag: 'foe', word: 'rival' },
+      { tag: 'hand', word: 'apprentice' }
+    ])
     expect(tagsToward(next, 'tobin', 'mara')).toEqual([{ tag: 'master', word: 'master' }])
     expect(next.scene!.tieEvents).toEqual(applied)
     // No reason is given in the first person, so the note on the relationship is left as it was.
-    expect(next.relations.find((x) => x.from === 'mara' && x.to === 'tobin')!.note).toBe(state.relations.find((x) => x.from === 'mara' && x.to === 'tobin')!.note)
+    expect(next.relations.find((x) => x.from === 'mara' && x.to === 'tobin')!.note).toBe(
+      state.relations.find((x) => x.from === 'mara' && x.to === 'tobin')!.note
+    )
   })
 
   it('changes nothing when one side says it alone, or the two sides say different things (one order makes no boss)', () => {
@@ -132,14 +182,24 @@ describe('settling what the witnesses said', () => {
 
   it('begins a one-sided tag and ends any tag on one call; an ending both report happens once', () => {
     const state = played()
-    const hired = settleTies(fixture, state, [said('mara', 'tobin', { now: 'hand' }), said('tobin', 'mara', { now: 'master', line: YES })]).state
-    const { state: next, applied, refused } = settleTies(fixture, hired, [
+    const hired = settleTies(fixture, state, [
+      said('mara', 'tobin', { now: 'hand' }),
+      said('tobin', 'mara', { now: 'master', line: YES })
+    ]).state
+    const {
+      state: next,
+      applied,
+      refused
+    } = settleTies(fixture, hired, [
       said('tobin', 'mara', { now: 'foe', line: YES }),
       said('tobin', 'mara', { no_longer: 'master', line: YES }),
       said('mara', 'tobin', { no_longer: 'apprentice' }),
       said('mara', 'tobin', { no_longer: 'older sister' })
     ])
-    expect(applied.map((e) => [e.from, e.to, e.added, e.ended])).toEqual([['tobin', 'mara', ['foe'], []], ['tobin', 'mara', [], ['master']]])
+    expect(applied.map((e) => [e.from, e.to, e.added, e.ended])).toEqual([
+      ['tobin', 'mara', ['foe'], []],
+      ['tobin', 'mara', [], ['master']]
+    ])
     expect(refused).toEqual(['Mara, about Tobin: mara doesn\'t hold "elder" toward tobin'])
     expect([tags(next, 'tobin', 'mara'), tags(next, 'mara', 'tobin')]).toEqual([['foe'], ['foe']])
   })
@@ -155,8 +215,24 @@ describe('settling what the witnesses said', () => {
           groups: [...fixture.ruleset.ties.groups, { id: 'partners', name: 'Partners', oneAtATime: true }],
           tags: [
             ...fixture.ruleset.ties.tags,
-            ...['partner', 'fiance'].map((id) => ({ id, group: 'partners', counterpart: id, words: [id], oneSided: false, family: false, endsAs: 'ex' })),
-            { id: 'spouse', group: 'partners', counterpart: 'spouse', words: ['husband', 'wife', 'spouse'], oneSided: false, family: false, endsAs: 'ex' },
+            ...['partner', 'fiance'].map((id) => ({
+              id,
+              group: 'partners',
+              counterpart: id,
+              words: [id],
+              oneSided: false,
+              family: false,
+              endsAs: 'ex'
+            })),
+            {
+              id: 'spouse',
+              group: 'partners',
+              counterpart: 'spouse',
+              words: ['husband', 'wife', 'spouse'],
+              oneSided: false,
+              family: false,
+              endsAs: 'ex'
+            },
             { id: 'ex', group: 'partners', counterpart: 'ex', words: ['ex'], oneSided: false, family: false }
           ]
         }
@@ -167,17 +243,30 @@ describe('settling what the witnesses said', () => {
       const s = played()
       const relations = s.relations.filter((x) => !(x.from === 'mara' && x.to === 'tobin') && !(x.from === 'tobin' && x.to === 'mara'))
       const rel = (from: string, to: string) => ({ from, to, meters: { ...fixture.ruleset.relations.start }, tags: [{ tag }] })
-      return { ...s, relations: [...relations, rel('mara', 'tobin'), rel('tobin', 'mara')], playerTies: { ...s.playerTies, mara: { tags: [{ tag }] } } }
+      return {
+        ...s,
+        relations: [...relations, rel('mara', 'tobin'), rel('tobin', 'mara')],
+        playerTies: { ...s.playerTies, mara: { tags: [{ tag }] } }
+      }
     }
 
     it('a wedding both state ends the engagement without anyone saying so, each with their own word', () => {
-      const { state, applied } = settleTies(partners, holding('fiance'), [said('mara', 'tobin', { now: 'husband' }), said('tobin', 'mara', { now: 'wife', line: YES })])
+      const { state, applied } = settleTies(partners, holding('fiance'), [
+        said('mara', 'tobin', { now: 'husband' }),
+        said('tobin', 'mara', { now: 'wife', line: YES })
+      ])
       expect(applied.map((e) => [e.added, e.ended])).toEqual([[['spouse'], ['fiance']]])
-      expect([tagsToward(state, 'mara', 'tobin'), tagsToward(state, 'tobin', 'mara')]).toEqual([[{ tag: 'spouse', word: 'husband' }], [{ tag: 'spouse', word: 'wife' }]])
+      expect([tagsToward(state, 'mara', 'tobin'), tagsToward(state, 'tobin', 'mara')]).toEqual([
+        [{ tag: 'spouse', word: 'husband' }],
+        [{ tag: 'spouse', word: 'wife' }]
+      ])
     })
 
     it('a wedding stated with its ending by both happens once, and one only one side states changes nothing: no exes', () => {
-      const both = settleTies(partners, holding('fiance'), [said('mara', 'tobin', { no_longer: 'fiance', now: 'husband' }), said('tobin', 'mara', { no_longer: 'fiance', now: 'wife', line: YES })])
+      const both = settleTies(partners, holding('fiance'), [
+        said('mara', 'tobin', { no_longer: 'fiance', now: 'husband' }),
+        said('tobin', 'mara', { no_longer: 'fiance', now: 'wife', line: YES })
+      ])
       expect([both.applied.map((e) => [e.added, e.ended]), both.refused]).toEqual([[[['spouse'], ['fiance']]], []])
       const one = settleTies(partners, holding('fiance'), [said('mara', 'tobin', { no_longer: 'fiance', now: 'husband' })])
       expect([one.applied, one.alone.length]).toEqual([[], 1])
@@ -192,9 +281,17 @@ describe('settling what the witnesses said', () => {
     })
 
     it('ends partner when ex is stated outright by both, and leaves an ex toward the player too', () => {
-      const exes = settleTies(partners, holding('partner'), [said('mara', 'tobin', { now: 'ex' }), said('tobin', 'mara', { now: 'ex', line: YES })])
-      expect([tagsToward(exes.state, 'mara', 'tobin'), exes.applied.map((e) => [e.added, e.ended])]).toEqual([[{ tag: 'ex', word: 'ex' }], [[['ex'], ['partner']]]])
-      const player = settleTies(partners, holding('spouse'), [said('mara', 'Kit', { no_longer: 'spouse', line: 'I’m finished here. Find another hand.' })])
+      const exes = settleTies(partners, holding('partner'), [
+        said('mara', 'tobin', { now: 'ex' }),
+        said('tobin', 'mara', { now: 'ex', line: YES })
+      ])
+      expect([tagsToward(exes.state, 'mara', 'tobin'), exes.applied.map((e) => [e.added, e.ended])]).toEqual([
+        [{ tag: 'ex', word: 'ex' }],
+        [[['ex'], ['partner']]]
+      ])
+      const player = settleTies(partners, holding('spouse'), [
+        said('mara', 'Kit', { no_longer: 'spouse', line: 'I’m finished here. Find another hand.' })
+      ])
       expect(tagsToward(player.state, 'mara', 'player')).toEqual([{ tag: 'ex' }])
       expect(player.applied[0]!.turn).toBe('t2')
     })
@@ -202,7 +299,11 @@ describe('settling what the witnesses said', () => {
 
   it('holds an arrangement with the player for their answer, lets a character make the player a foe on their own, and ends a tie with the player at once', () => {
     const state = played()
-    const { state: next, applied, pending } = settleTies(fixture, state, [
+    const {
+      state: next,
+      applied,
+      pending
+    } = settleTies(fixture, state, [
       said('mara', 'Kit', { now: 'hand' }),
       said('tobin', 'player', { now: 'foe', line: YES }),
       said('tobin', 'player', { no_longer: 'master', line: "Mara, I'm finished here. Find another hand." })
@@ -210,7 +311,10 @@ describe('settling what the witnesses said', () => {
     expect(pending).toEqual([{ from: 'mara', to: 'player', add: 'hand', word: 'hand', reason: '', line: HIRE }])
     expect(next.scene!.pendingTies).toEqual(pending)
     expect(next.playerTies['mara']).toBeUndefined()
-    expect(applied.map((e) => [e.added, e.ended])).toEqual([[['foe'], []], [[], ['master']]])
+    expect(applied.map((e) => [e.added, e.ended])).toEqual([
+      [['foe'], []],
+      [[], ['master']]
+    ])
     expect(next.playerTies['tobin']!.tags.map((t) => t.tag)).toEqual(['foe'])
     expect(tieQuestion(fixture, pending[0]!)).toBe("Become Mara's hand?")
     // A yes applies it and becomes a tie event, so the memory call is told and the Core memory is forced; a no is only recorded.
@@ -234,19 +338,33 @@ describe('work that lasts', () => {
       ...fixture.ruleset,
       ties: {
         ...fixture.ruleset.ties,
-        tags: fixture.ruleset.ties.tags.map((t) => (t.id === 'master' ? { ...t, means: 'who {me} works for' } : t.id === 'hand' ? { ...t, means: 'who works for {me}' } : t)),
-        lasting: { tags: ['master', 'hand'], words: [{ word: 'one job', lasting: false }, { word: 'for good', lasting: true }] }
+        tags: fixture.ruleset.ties.tags.map((t) =>
+          t.id === 'master' ? { ...t, means: 'who {me} works for' } : t.id === 'hand' ? { ...t, means: 'who works for {me}' } : t
+        ),
+        lasting: {
+          tags: ['master', 'hand'],
+          words: [
+            { word: 'one job', lasting: false },
+            { word: 'for good', lasting: true }
+          ]
+        }
       }
     }
   }
-  const hire = (word?: string) => settleTies(lasting, played(), [said('mara', 'tobin', { now: 'hand', ...(word && { lasting: word }) }), said('tobin', 'mara', { now: 'master', line: YES, ...(word && { lasting: word }) })])
+  const hire = (word?: string) =>
+    settleTies(lasting, played(), [
+      said('mara', 'tobin', { now: 'hand', ...(word && { lasting: word }) }),
+      said('tobin', 'mara', { now: 'master', line: YES, ...(word && { lasting: word }) })
+    ])
 
   it('asks whether the work goes on, and says which way each work tie runs', () => {
     const p = buildRelationshipPrompt(lasting, played(), 'mara')
     expect(p.system).toContain('"no_longer": "...", "lasting": "...", "line": "..."')
     expect(p.system).toContain('- lasting: only for a new master/hand tie, one of: one job, for good.')
     expect(p.system).toContain('Trade: master (who Mara works for), hand/apprentice (who works for Mara), foe.')
-    expect(parseRelationship(lasting, JSON.stringify({ ties: [{ with: 'tobin', now: 'hand', lasting: 'for good', line: HIRE }] }))!.ties).toEqual([{ with: 'tobin', now: 'hand', lasting: 'for good', line: HIRE }])
+    expect(
+      parseRelationship(lasting, JSON.stringify({ ties: [{ with: 'tobin', now: 'hand', lasting: 'for good', line: HIRE }] }))!.ties
+    ).toEqual([{ with: 'tobin', now: 'hand', lasting: 'for good', line: HIRE }])
   })
 
   it('begins a work tie only when both sides say it goes on', () => {
@@ -258,7 +376,10 @@ describe('work that lasts', () => {
   it('refuses a work tie for one job, or with nothing said about it, on each side', () => {
     expect(hire('one job')).toMatchObject({
       applied: [],
-      refused: ['Mara, about Tobin: a new hand tie needs work that goes on, and it says "one job"', 'Tobin, about Mara: a new master tie needs work that goes on, and it says "one job"']
+      refused: [
+        'Mara, about Tobin: a new hand tie needs work that goes on, and it says "one job"',
+        'Tobin, about Mara: a new master tie needs work that goes on, and it says "one job"'
+      ]
     })
     expect(hire().refused[0]).toBe('Mara, about Tobin: a new hand tie needs work that goes on, and it says nothing about that')
     expect(hire('maybe').applied).toEqual([])
@@ -280,17 +401,25 @@ describe('ties toward the player, shown by the scene', () => {
   it('refuse a new tie that rests only on the player’s words', () => {
     const r = settleTies(fixture, played(), [said('tobin', 'player', { now: 'foe', line: OWN })])
     expect(r.applied).toEqual([])
-    expect(r.refused).toEqual([`Tobin, about Kit: a new foe tie toward the player needs the scene to show it, not the player's own words ("${OWN}")`])
+    expect(r.refused).toEqual([
+      `Tobin, about Kit: a new foe tie toward the player needs the scene to show it, not the player's own words ("${OWN}")`
+    ])
   })
 
   it('begin one shown by a line in the scene', () => {
-    expect(settleTies(fixture, played(), [said('tobin', 'player', { now: 'foe', line: YES })]).applied.map((e) => e.added)).toEqual([['foe']])
+    expect(settleTies(fixture, played(), [said('tobin', 'player', { now: 'foe', line: YES })]).applied.map((e) => e.added)).toEqual([
+      ['foe']
+    ])
   })
 
   it('still end on the player’s words, and still let an arrangement wait for the player’s yes', () => {
     const state = played()
     state.playerTies['mara'] = { tags: [{ tag: 'foe' }] }
-    expect(settleTies(fixture, state, [said('mara', 'player', { no_longer: 'foe', line: "Mara, I'm finished here. Find another hand." })]).applied.map((e) => e.ended)).toEqual([['foe']])
+    expect(
+      settleTies(fixture, state, [
+        said('mara', 'player', { no_longer: 'foe', line: "Mara, I'm finished here. Find another hand." })
+      ]).applied.map((e) => e.ended)
+    ).toEqual([['foe']])
     expect(settleTies(fixture, played(), [said('mara', 'player', { now: 'hand', line: OWN })]).pending.map((p) => p.add)).toEqual(['hand'])
   })
 })

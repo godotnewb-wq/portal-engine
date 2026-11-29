@@ -14,7 +14,10 @@ import { sceneSpeakers } from './writer'
 
 // Milestone 4b, task 2: felt vs. shown (npc design §7; decided 2026-11-13).
 const R = fixture.ruleset
-const withScene = (state: GameState, over: Partial<NonNullable<GameState['scene']>>): GameState => ({ ...state, scene: { ...state.scene!, ...over } })
+const withScene = (state: GameState, over: Partial<NonNullable<GameState['scene']>>): GameState => ({
+  ...state,
+  scene: { ...state.scene!, ...over }
+})
 /** The yard with nobody but Mara, Tobin and the player: the clerk (a walk-on, so a stranger) sent home. */
 const quiet = (state = yardScene()) => withScene(state, { walkOns: [] })
 const felt = (shade: string, intensity: number, family?: string): Feeling => {
@@ -25,8 +28,12 @@ const felt = (shade: string, intensity: number, family?: string): Feeling => {
 
 describe('reading a feeling', () => {
   it('files a shade under its family and keeps the intensity, marking one outside the usual range', () => {
-    expect(readFeeling(R, { shade: 'Glum', intensity: 2, reason: 'the rain' })).toEqual({ feeling: { shade: 'glum', family: 'sad', intensity: 2, reason: 'the rain' } })
-    expect(readFeeling(R, { shade: 'livid', intensity: 2 })).toEqual({ feeling: { shade: 'livid', family: 'mad', intensity: 2, atypical: true } })
+    expect(readFeeling(R, { shade: 'Glum', intensity: 2, reason: 'the rain' })).toEqual({
+      feeling: { shade: 'glum', family: 'sad', intensity: 2, reason: 'the rain' }
+    })
+    expect(readFeeling(R, { shade: 'livid', intensity: 2 })).toEqual({
+      feeling: { shade: 'livid', family: 'mad', intensity: 2, atypical: true }
+    })
     expect(readFeeling(R, { shade: 'sore', family: 'Mad', intensity: '3' })).toMatchObject({ feeling: { family: 'mad', intensity: 3 } })
   })
 
@@ -40,7 +47,10 @@ describe('reading a feeling', () => {
 
 describe('who is watching', () => {
   it('is guarded with a stranger, a walk-on or someone they hold a guarded tag toward', () => {
-    expect(audienceOf(fixture, yardScene(), 'mara', { walk_ons: [{ id: 'clerk', line: 'Names in the book.' }] })).toEqual({ value: -1, why: 'walk-ons present; guarded toward Tobin' })
+    expect(audienceOf(fixture, yardScene(), 'mara', { walk_ons: [{ id: 'clerk', line: 'Names in the book.' }] })).toEqual({
+      value: -1,
+      why: 'walk-ons present; guarded toward Tobin'
+    })
     expect(audienceOf(fixture, quiet(), 'tobin')).toEqual({ value: -1, why: 'Mara is a stranger' })
     const tied = { ...quiet(), playerTies: { ...quiet().playerTies, tobin: { tags: [{ tag: 'foe' }] } } }
     const known = { ...tied, relations: [...tied.relations, { from: 'tobin', to: 'mara', tags: [], meters: { warmth: 0, bond: 0 } }] }
@@ -51,7 +61,19 @@ describe('who is watching', () => {
     const scene = yardScene().scene!
     expect(watchingWalkOns(scene)).toEqual([])
     expect(watchingWalkOns(scene, { walk_ons: [{ id: 'clerk', line: 'Names in the book.' }] })).toEqual(['clerk'])
-    const spoke = { ...scene, turns: [{ id: 't1', player: 'Hello.', beats: [{ kind: 'dialogue' as const, speaker: 'clerk', text: 'Name?' }], checks: [], speakers: [], texture: [] }] }
+    const spoke = {
+      ...scene,
+      turns: [
+        {
+          id: 't1',
+          player: 'Hello.',
+          beats: [{ kind: 'dialogue' as const, speaker: 'clerk', text: 'Name?' }],
+          checks: [],
+          speakers: [],
+          texture: []
+        }
+      ]
+    }
     expect(watchingWalkOns(spoke)).toEqual(['clerk'])
     // Only someone in the room counts, however the turn named them.
     expect(watchingWalkOns(scene, { walk_ons: [{ id: 'stranger', line: '' }] })).toEqual([])
@@ -67,21 +89,37 @@ describe('who is watching', () => {
   it('is trusted only when everyone present, the player included, is above the trust line', () => {
     const state = quiet()
     const close = { ...state, relations: [...state.relations, { from: 'tobin', to: 'mara', tags: [], meters: { warmth: 0, bond: 5 } }] }
-    expect(audienceOf(fixture, { ...close, meters: { ...close.meters, tobin: { warmth: 0, bond: 5 } } }, 'tobin')).toEqual({ value: 1, why: 'only people they trust' })
+    expect(audienceOf(fixture, { ...close, meters: { ...close.meters, tobin: { warmth: 0, bond: 5 } } }, 'tobin')).toEqual({
+      value: 1,
+      why: 'only people they trust'
+    })
     // At the line is not above it.
-    expect(audienceOf(fixture, { ...close, meters: { ...close.meters, tobin: { warmth: 0, bond: 4 } } }, 'tobin')).toEqual({ value: 0, why: '' })
+    expect(audienceOf(fixture, { ...close, meters: { ...close.meters, tobin: { warmth: 0, bond: 4 } } }, 'tobin')).toEqual({
+      value: 0,
+      why: ''
+    })
   })
 })
 
 describe('how much shows', () => {
   it('is intensity − masking + audience, with the shade’s display line over the family’s, and none when hidden', () => {
     // Mara: thin masking for anger on her card, guarded in the yard: 4 − 1 − 1 = 2.
-    expect(shown(fixture, yardScene(), 'mara', felt('livid', 4))).toMatchObject({ masking: 'thin', visibility: 2, band: 'plain', display: 'goes very quiet' })
+    expect(shown(fixture, yardScene(), 'mara', felt('livid', 4))).toMatchObject({
+      masking: 'thin',
+      visibility: 2,
+      band: 'plain',
+      display: 'goes very quiet'
+    })
     // Her Composure-stage default (closed: thick) for everything else: 3 − 2 − 1 = 0.
     expect(shown(fixture, yardScene(), 'mara', felt('glum', 3))).toMatchObject({ masking: 'thick', visibility: 0, band: 'hidden' })
     expect(shown(fixture, yardScene(), 'mara', felt('glum', 3))!.display).toBeUndefined()
     // Tobin's card leaves the axis out, so its middle stage (thin) applies: 3 − 1 − 1 = 1.
-    expect(shown(fixture, yardScene(), 'tobin', felt('sore', 3, 'mad'))).toMatchObject({ masking: 'thin', visibility: 1, band: 'leaking', display: 'slams the gate' })
+    expect(shown(fixture, yardScene(), 'tobin', felt('sore', 3, 'mad'))).toMatchObject({
+      masking: 'thin',
+      visibility: 1,
+      band: 'leaking',
+      display: 'slams the gate'
+    })
   })
 })
 
@@ -106,7 +144,12 @@ describe('reading through the mask', () => {
     player_action: { doing: 'asks Tobin who came by', uncertain: true },
     focus: ['tobin', 'mara'],
     moments: [
-      { who: 'tobin', feels: { shade: 'sore', family: 'mad', intensity: 4, reason: 'she keeps asking' }, lands: 'the question again', wants: 'to get it dropped' },
+      {
+        who: 'tobin',
+        feels: { shade: 'sore', family: 'mad', intensity: 4, reason: 'she keeps asking' },
+        lands: 'the question again',
+        wants: 'to get it dropped'
+      },
       { who: 'mara', feels: { shade: 'glum', intensity: 2 }, lands: 'another dodge', wants: 'to watch him' }
     ],
     checks,
@@ -115,17 +158,32 @@ describe('reading through the mask', () => {
   const planOf = (state: GameState, raw: object, input: string) => scenePlan(fixture, state, input, raw)
 
   it('names who is read, sets the difficulty, and refuses a reader reading themselves or someone not here', () => {
-    const { plan, corrections } = planOf(yardScene(), reading([
-      { id: 'look', who: 'mara', skill: 'notice', difficulty: 'routine', target: 'Tobin', stakes: 'sees what he feels' },
-      { id: 'self', who: 'tobin', skill: 'notice', difficulty: 'routine', target: 'tobin', stakes: 'x' }
-    ]), ASK)
-    expect(plan.checks.map((c) => [c.id, c.target, c.difficulty])).toEqual([['look', 'tobin', 'tough'], ['self', undefined, 'routine']])
+    const { plan, corrections } = planOf(
+      yardScene(),
+      reading([
+        { id: 'look', who: 'mara', skill: 'notice', difficulty: 'routine', target: 'Tobin', stakes: 'sees what he feels' },
+        { id: 'self', who: 'tobin', skill: 'notice', difficulty: 'routine', target: 'tobin', stakes: 'x' }
+      ]),
+      ASK
+    )
+    expect(plan.checks.map((c) => [c.id, c.target, c.difficulty])).toEqual([
+      ['look', 'tobin', 'tough'],
+      ['self', undefined, 'routine']
+    ])
     expect(corrections).toContain('check "look": reading tobin is tough, not routine, by their masking')
-    expect(corrections).toContain("check \"self\": tobin can't read themselves; it has no target")
-    const away = planOf(yardScene(), reading([{ id: 'look', who: 'mara', skill: 'notice', difficulty: 'routine', target: 'Pell', stakes: 'x' }]), ASK)
+    expect(corrections).toContain('check "self": tobin can\'t read themselves; it has no target')
+    const away = planOf(
+      yardScene(),
+      reading([{ id: 'look', who: 'mara', skill: 'notice', difficulty: 'routine', target: 'Pell', stakes: 'x' }]),
+      ASK
+    )
     expect(away.corrections).toContain('check "look": "Pell" can\'t be read here; it has no target')
     // Another skill aimed at someone keeps the director's word.
-    const fight = planOf(yardScene(), reading([{ id: 'shove', who: 'mara', skill: 'fight', difficulty: 'routine', target: 'tobin', stakes: 'x' }]), ASK)
+    const fight = planOf(
+      yardScene(),
+      reading([{ id: 'shove', who: 'mara', skill: 'fight', difficulty: 'routine', target: 'tobin', stakes: 'x' }]),
+      ASK
+    )
     expect(fight.plan.checks[0]).toMatchObject({ target: 'tobin', difficulty: 'routine' })
   })
 
@@ -147,27 +205,45 @@ describe('reading through the mask', () => {
 
   it('drops a read of someone the player isn’t trying to read: asking a question is not reading (manual run of 2026-11-19)', () => {
     const look = { id: 'look', who: 'player', skill: 'notice', difficulty: 'routine', target: 'tobin', stakes: 'sees what he feels' }
-    for (const action of [{ doing: 'asks Tobin who came by', uncertain: false }, { doing: 'persuades Tobin', uncertain: true }, { doing: 'watches Mara', uncertain: false, reading: 'mara' }]) {
+    for (const action of [
+      { doing: 'asks Tobin who came by', uncertain: false },
+      { doing: 'persuades Tobin', uncertain: true },
+      { doing: 'watches Mara', uncertain: false, reading: 'mara' }
+    ]) {
       const r = planOf(yardScene(), reading([look], { player_action: action }), ASK)
       expect(r.plan.checks).toEqual([])
       expect(r.corrections).toContain("dropped look: the player isn't trying to read tobin")
     }
     // A companion noticing without trying still reads.
-    const mara = planOf(yardScene(), reading([{ ...look, who: 'mara' }], { player_action: { doing: 'asks Tobin who came by', uncertain: false } }), ASK)
+    const mara = planOf(
+      yardScene(),
+      reading([{ ...look, who: 'mara' }], { player_action: { doing: 'asks Tobin who came by', uncertain: false } }),
+      ASK
+    )
     expect(mara.plan.checks.map((c) => c.who)).toEqual(['mara'])
   })
 
   const rolled = (degree: CheckResult['degree']) => ({ degree, natural: 10, total: 10, dc: 10 }) as CheckResult
   const settled = (who: string, degree: CheckResult['degree'], state = yardScene()) => {
-    const { plan } = planOf(state, reading([{ id: 'look', who, skill: 'notice', difficulty: 'routine', target: 'tobin', stakes: 'sees what he feels' }], { player_action: { doing: 'watches Tobin', uncertain: false, reading: 'tobin' } }), ASK)
+    const { plan } = planOf(
+      state,
+      reading([{ id: 'look', who, skill: 'notice', difficulty: 'routine', target: 'tobin', stakes: 'sees what he feels' }], {
+        player_action: { doing: 'watches Tobin', uncertain: false, reading: 'tobin' }
+      }),
+      ASK
+    )
     return settlePlan(fixture, state, { ...plan, checks: plan.checks.map((c) => ({ ...c, result: rolled(degree) })) })
   }
 
   it('lets a success see through to what the target feels: the writer is told, and the turn keeps it for the reader’s memory', () => {
     const plan = settled('mara', 'success')
-    expect(plan.reads).toEqual([{ by: 'mara', target: 'tobin', feeling: { shade: 'sore', family: 'mad', intensity: 4, reason: 'she keeps asking' } }])
+    expect(plan.reads).toEqual([
+      { by: 'mara', target: 'tobin', feeling: { shade: 'sore', family: 'mad', intensity: 4, reason: 'she keeps asking' } }
+    ])
     const brief = buildSceneWriterPrompt(fixture, yardScene(), plan, ASK).user
-    expect(brief).toMatch(/- Tobin: the question again\. Right now Tobin wants to get it dropped\. Feels sore \(mad\)[^\n]*Mara sees through to it and may say so\./)
+    expect(brief).toMatch(
+      /- Tobin: the question again\. Right now Tobin wants to get it dropped\. Feels sore \(mad\)[^\n]*Mara sees through to it and may say so\./
+    )
     expect(buildSceneWriterPrompt(fixture, yardScene(), settled('player', 'success'), ASK).user).toContain('You see through to it.')
     const next = applyTurn(fixture, yardScene(), { id: 't1', input: ASK, plan, beats: [], tags: parseReply('', []).tags, dice: 1 })
     expect(next.scene!.turns[0]!.reads).toEqual(plan.reads)
@@ -180,7 +256,14 @@ describe('reading through the mask', () => {
     const next = applyTurn(fixture, state, { id: 't1', input: ASK, plan, beats: [], tags: parseReply('', []).tags, dice: 1 })
     expect(next.scene!.moods['tobin']).toEqual({ shade: 'sore', family: 'mad', intensity: 4, reason: 'she keeps asking' })
     expect(next.scene!.moods['mara']).toEqual({ shade: 'glum', family: 'sad', intensity: 2 })
-    const silent = applyTurn(fixture, state, { id: 't1', input: ASK, plan: { ...plan, speakers: [{ id: 'tobin', intent: 'x' }] }, beats: [], tags: parseReply('', []).tags, dice: 1 })
+    const silent = applyTurn(fixture, state, {
+      id: 't1',
+      input: ASK,
+      plan: { ...plan, speakers: [{ id: 'tobin', intent: 'x' }] },
+      beats: [],
+      tags: parseReply('', []).tags,
+      dice: 1
+    })
     expect(silent.scene!.moods).toEqual(state.scene!.moods)
   })
 
@@ -189,13 +272,17 @@ describe('reading through the mask', () => {
     const plan = (feels: object) => planOf(state, reading([], { moments: [{ who: 'tobin', feels, lands: 'x', wants: 'x' }] }), ASK)
     const eased = plan({ shade: 'sore', family: 'mad', intensity: 2 })
     expect(eased.plan.speakers[0]!.feels!.intensity).toBe(4)
-    expect(eased.corrections).toContain('tobin\'s mad eases at most 1 a turn: 4, not 2')
+    expect(eased.corrections).toContain("tobin's mad eases at most 1 a turn: 4, not 2")
     expect(plan({ shade: 'sore', family: 'mad', intensity: 4 }).plan.speakers[0]!.feels!.intensity).toBe(4)
     expect(plan({ shade: 'glum', family: 'sad', intensity: 1 }).plan.speakers[0]!.feels!.intensity).toBe(1)
   })
 
   it('refuses a feeling not in the ruleset with a correction, and the one from before carries', () => {
-    const { plan, corrections } = planOf(yardScene(), reading([], { moments: [{ who: 'tobin', feels: { shade: 'livid', family: 'sad', intensity: 4 }, lands: 'x', wants: 'x' }] }), ASK)
+    const { plan, corrections } = planOf(
+      yardScene(),
+      reading([], { moments: [{ who: 'tobin', feels: { shade: 'livid', family: 'sad', intensity: 4 }, lands: 'x', wants: 'x' }] }),
+      ASK
+    )
     expect(plan.speakers[0]!.feels).toBeUndefined()
     expect(corrections).toContain('tobin\'s feeling: "livid" isn\'t listed under "sad"; their feeling from before carries')
   })

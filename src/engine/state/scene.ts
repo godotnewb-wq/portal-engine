@@ -32,7 +32,14 @@ const AtSchema = z.union([z.literal('player'), z.number().int().positive()])
  * say it (its holder not keeping it, someone who knew it, or the player who knew it), or `discovered` when the prose
  * showed the fact itself. `by` is a character id, `player`, or `narration`; `to` is everyone present but its holder.
  */
-const SecretOutSchema = z.object({ secret: z.string(), by: z.string(), at: AtSchema, words: z.string(), how: z.enum(['confirmed', 'discovered']), to: z.array(z.string()) })
+const SecretOutSchema = z.object({
+  secret: z.string(),
+  by: z.string(),
+  at: AtSchema,
+  words: z.string(),
+  how: z.enum(['confirmed', 'discovered']),
+  to: z.array(z.string())
+})
 /** A secret that came up without coming out: a guess, a leak (said as known by someone who couldn't know it), or a case left for review. */
 const SecretNoteSchema = z.object({ secret: z.string(), by: z.string(), at: AtSchema, words: z.string(), why: z.string().optional() })
 
@@ -57,7 +64,9 @@ export const BookkeepingSchema = z.object({
    * them from): they join the scene's `told`, so the player has heard them and they leave the pool. `text` keeps a lore
    * or memory fact's words, which no sheet in the scene holds.
    */
-  said: z.array(z.object({ fact: z.string(), text: z.string(), by: z.string(), words: z.string().default(''), unowned: z.boolean().optional() })).default([]),
+  said: z
+    .array(z.object({ fact: z.string(), text: z.string(), by: z.string(), words: z.string().default(''), unowned: z.boolean().optional() }))
+    .default([]),
   /** Concrete details the prose stated as settled that no fact holds; anyone present may repeat them. */
   new: z.array(z.object({ text: z.string(), by: z.string() })).default([]),
   /**
@@ -71,7 +80,18 @@ export const BookkeepingSchema = z.object({
    * What the prose showed of each check, and whether that kept the roll's result; logged only. Since Milestone 5 task 4
    * the bookkeeper says what a line shows and the game compares it with the roll; `honored` is absent when it was unclear.
    */
-  checks: z.array(z.object({ id: z.string(), honored: z.boolean().optional(), shown: z.string().optional(), at: z.number().int().optional(), words: z.string().optional(), note: z.string().optional() })).default([]),
+  checks: z
+    .array(
+      z.object({
+        id: z.string(),
+        honored: z.boolean().optional(),
+        shown: z.string().optional(),
+        at: z.number().int().optional(),
+        words: z.string().optional(),
+        note: z.string().optional()
+      })
+    )
+    .default([]),
   /** What the bookkeeper said that the game turned down, with why. */
   refused: z.array(z.string()).default([]),
   /** A plan-based record: the bookkeeper failed, timed out or couldn't be read, so its secrets weren't audited. */
@@ -176,7 +196,13 @@ export const TieEventSchema = z.object({
 export type TieEvent = z.infer<typeof TieEventSchema>
 
 /** A feeling as an end-of-scene call wrote it, before it is checked against the ruleset. */
-const WrittenFeelingSchema = z.object({ who: z.string().optional(), shade: z.unknown().optional(), family: z.unknown().optional(), intensity: z.unknown().optional(), reason: z.unknown().optional() })
+const WrittenFeelingSchema = z.object({
+  who: z.string().optional(),
+  shade: z.unknown().optional(),
+  family: z.unknown().optional(),
+  intensity: z.unknown().optional(),
+  reason: z.unknown().optional()
+})
 
 /**
  * What a witness's relationship call said (milestone 4c): how their meters moved, in numbers the ruleset gave the

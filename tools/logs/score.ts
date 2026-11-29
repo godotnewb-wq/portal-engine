@@ -12,7 +12,12 @@ function earlier(content: Pack, log: SessionLog, turn: TurnRecord): string[] {
   return log.turns
     .filter((t) => t.sceneId === turn.sceneId && t.turn < turn.turn)
     .slice(-2)
-    .map((t) => [`You: ${t.input}`, ...t.beats.map((b) => (b.beat.kind === 'narration' ? b.beat.text : `${nameOf(b.beat.speaker)}: ${b.beat.text}`))].join('\n'))
+    .map((t) =>
+      [
+        `You: ${t.input}`,
+        ...t.beats.map((b) => (b.beat.kind === 'narration' ? b.beat.text : `${nameOf(b.beat.speaker)}: ${b.beat.text}`))
+      ].join('\n')
+    )
 }
 
 export interface ScoreRun {
@@ -26,11 +31,18 @@ export interface ScoreRun {
  * one call at a time, appending to the session's `scores.jsonl` and its calls to `calls.jsonl` (role `scorer`).
  * Never during play. A reply that can't be read is logged as an error and scores nothing.
  */
-export async function scoreSession(content: Pack, dir: string, scorer: Scorer, options: { now?: () => number; log?: (line: string) => void } = {}): Promise<ScoreRun> {
+export async function scoreSession(
+  content: Pack,
+  dir: string,
+  scorer: Scorer,
+  options: { now?: () => number; log?: (line: string) => void } = {}
+): Promise<ScoreRun> {
   const log = readSession(dir)
   const session = LogSession.resume(dir)
   const now = options.now ?? Date.now
-  const done = new Set(log.scores.filter((s) => s.turnSession === log.session.id && s.scorer.version === SCORER_VERSION).map((s) => s.turnId))
+  const done = new Set(
+    log.scores.filter((s) => s.turnSession === log.session.id && s.scorer.version === SCORER_VERSION).map((s) => s.turnId)
+  )
   const result: ScoreRun = { scored: 0, skipped: 0, failed: 0 }
   for (const turn of log.turns) {
     if (done.has(turn.turnId)) {
@@ -42,7 +54,9 @@ export async function scoreSession(content: Pack, dir: string, scorer: Scorer, o
     const calls: CallTrace[] = []
     const id = `${turn.turnId}:scorer:v${SCORER_VERSION}:${now()}`
     try {
-      const reply = await traced(calls, { id, role: 'scorer', turnId: turn.turnId, sceneId: turn.sceneId }, prompt, now, () => scorer(prompt))
+      const reply = await traced(calls, { id, role: 'scorer', turnId: turn.turnId, sceneId: turn.sceneId }, prompt, now, () =>
+        scorer(prompt)
+      )
       const parsed = parseScore(reply, turn)
       if (!parsed) {
         session.error({ where: 'scorer', message: 'The scorer reply could not be read.', turnId: turn.turnId, calls })

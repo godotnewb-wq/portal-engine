@@ -20,14 +20,21 @@ import { claimLines } from './writer'
  * which marks one outside them, so the list costs less on every turn.
  */
 export const shadeNames = (r: Ruleset): string =>
-  r.people.emotions.families.map((f) => `${f.name.toLowerCase()}${f.moodOnly ? ' (in the moment only)' : ''}: ${r.people.emotions.shades.filter((x) => x.families.includes(f.id)).map((x) => x.word).join(', ')}`).join('; ')
+  r.people.emotions.families
+    .map(
+      (f) =>
+        `${f.name.toLowerCase()}${f.moodOnly ? ' (in the moment only)' : ''}: ${r.people.emotions.shades
+          .filter((x) => x.families.includes(f.id))
+          .map((x) => x.word)
+          .join(', ')}`
+    )
+    .join('; ')
 
 /** How many past turns go into prompts verbatim; older ones live in the running summary. */
 export const RECENT_TURNS = 3
 
 /** How the director's sheet names a tier. */
 const TIER_WORDS: Record<Character['tier'], string> = { recurring: 'recurring character', major: 'major character' }
-
 
 /**
  * Every present character's brief for this turn (director writer §7): the always-on part, the 3.5 secret display, and
@@ -73,7 +80,8 @@ export function directorContext(content: Pack, state: GameState, lore: TurnLore,
       ...facts.filter((f) => f.kind === 'place').map((f) => `- [${f.id}] ${f.text}`)
     ].join('\n'),
     lore.layers.scene.text && `# Lore of this place and the people here (background, not things to recite)\n${lore.layers.scene.text}`,
-    walkOns.length > 0 && `# Walk-ons\n${walkOns.map((w) => `- ${w.label}${w.name ? ` (${w.name})` : ''} [id: ${w.id}]: ${w.species}; ${w.look}; ${w.manner}; ${w.role}`).join('\n')}`,
+    walkOns.length > 0 &&
+      `# Walk-ons\n${walkOns.map((w) => `- ${w.label}${w.name ? ` (${w.name})` : ''} [id: ${w.id}]: ${w.species}; ${w.look}; ${w.manner}; ${w.role}`).join('\n')}`,
     `# The player: ${player.name} (${player.species}, ${player.pronouns})\n${player.appearance}. ${player.background}`,
     `# Characters present\n${cast.map((c) => briefs.sheets[c.id]).join('\n\n')}`,
     childGuard(content, state)
@@ -104,14 +112,17 @@ export function sceneSoFar(content: Pack, state: GameState, lore: TurnLore): { b
     scene.summary && `# Earlier in the scene\n${scene.summary}`,
     recent.length > 0 ? `# Last turns\n${recent.map((t) => turnText(content, player.name, t)).join('\n\n')}` : '# The scene opens now.',
     cutIn(content, state) && `# Cut in\n${cutIn(content, state)}`,
-    said.length > 0 ? `# Already said on screen (anyone present can use these)\n${said.map((f) => `- [${f.id}] ${f.text}`).join('\n')}` : '# Nothing has been said on screen yet.',
+    said.length > 0
+      ? `# Already said on screen (anyone present can use these)\n${said.map((f) => `- [${f.id}] ${f.text}`).join('\n')}`
+      : '# Nothing has been said on screen yet.',
     claims.length > 0 && `# Claimed but never confirmed (claims, not facts: anyone may doubt or deny them)\n${claims.join('\n')}`,
     `# Turns since each last spoke\n${present.map((id) => `${id}: ${quiet[id]}`).join(', ')}`,
     backing.length > 0 && `# Help with the player's checks\n${backing.join(' ')}`
   ].filter((x): x is string => !!x)
   const after = [
     lore.layers.triggered.text && `# Lore that has come up (background, not things to recite)\n${lore.layers.triggered.text}`,
-    lore.layers.stances.length > 0 && `# Official stances between the factions here (individuals feel as their sheets say)\n${lore.layers.stances.join('\n')}`
+    lore.layers.stances.length > 0 &&
+      `# Official stances between the factions here (individuals feel as their sheets say)\n${lore.layers.stances.join('\n')}`
   ].filter((x): x is string => !!x)
   return { before, after }
 }
@@ -131,10 +142,14 @@ export function sheet(content: Pack, state: GameState, c: Character, secrets: Se
       if (shown?.form === 'off') return []
       const base = shown?.form === 'cue' ? cueSecretLine(content, c, s, id) : fullSecretLine(c, s, id)
       // Kept only from those here who don't know it.
-      const line = shown?.knownBy ? `${base} Already known to ${shown.knownBy.map((k) => (k === 'player' ? 'the player' : firstName(characterById(content, k)?.name ?? k))).join(' and ')}.` : base
+      const line = shown?.knownBy
+        ? `${base} Already known to ${shown.knownBy.map((k) => (k === 'player' ? 'the player' : firstName(characterById(content, k)?.name ?? k))).join(' and ')}.`
+        : base
       // Its disclosure minimums in words (npc design §6), so the director doesn't plan a telling the game will refuse.
       if (!s.disclose) return [line]
-      return [`${line} ${wouldDisclose(content, state, c.id, s.id, 'player') ? 'Would tell the player now, if it fits.' : "Won't tell the player yet."}`]
+      return [
+        `${line} ${wouldDisclose(content, state, c.id, s.id, 'player') ? 'Would tell the player now, if it fits.' : "Won't tell the player yet."}`
+      ]
     }),
     `Lying tell: ${c.voice.shifts.lying}`,
     rememberedLine(content, state, c),

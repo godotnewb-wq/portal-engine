@@ -7,9 +7,15 @@ import { Button } from './Button'
 const LABEL: Record<LlmProfileId, { name: string; hint: string }> = {
   director: { name: 'Director', hint: 'Plans each turn as JSON. A fast, cheap model. Falls back to the Writer if unset.' },
   writer: { name: 'Scene writer', hint: 'Writes the beats, streamed. Your strongest creative model.' },
-  bookkeeper: { name: 'Bookkeeper', hint: 'Records what each turn did on screen, while you read. Falls back to Summaries, then the Writer, if unset; a borrowed profile keeps its own timeout, which is how long the next turn may wait.' },
+  bookkeeper: {
+    name: 'Bookkeeper',
+    hint: 'Records what each turn did on screen, while you read. Falls back to Summaries, then the Writer, if unset; a borrowed profile keeps its own timeout, which is how long the next turn may wait.'
+  },
   summary: { name: 'Summaries', hint: 'Writes memories after a scene. Falls back to the Writer if unset.' },
-  scorer: { name: 'Scorer', hint: 'Rates logged turns after play, never during a turn. Falls back to Summaries, then the Writer, if unset.' },
+  scorer: {
+    name: 'Scorer',
+    hint: 'Rates logged turns after play, never during a turn. Falls back to Summaries, then the Writer, if unset.'
+  },
   nsfw: { name: 'NSFW fallback', hint: 'Takes over any role whose model declines.' }
 }
 
@@ -22,7 +28,11 @@ function ProfileForm({ id, value, onChange }: { id: LlmProfileId; value: Draft; 
 
   const fetchModels = async () => {
     setStatus('Loading models…')
-    const result = await window.api.listModels({ profileId: id, baseUrl: value.baseUrl, ...(value.apiKey !== undefined && { apiKey: value.apiKey }) })
+    const result = await window.api.listModels({
+      profileId: id,
+      baseUrl: value.baseUrl,
+      ...(value.apiKey !== undefined && { apiKey: value.apiKey })
+    })
     setModels(result.models)
     setStatus(result.error ?? `${result.models.length} models`)
   }
@@ -60,11 +70,23 @@ function ProfileForm({ id, value, onChange }: { id: LlmProfileId; value: Draft; 
       <div className="row">
         <label>
           Temperature
-          <input type="number" step={0.05} min={0} max={2} value={value.temperature} onChange={(e) => set('temperature', Number(e.target.value))} />
+          <input
+            type="number"
+            step={0.05}
+            min={0}
+            max={2}
+            value={value.temperature}
+            onChange={(e) => set('temperature', Number(e.target.value))}
+          />
         </label>
         <label>
           Max tokens
-          <input type="number" min={1} value={value.maxTokens} onChange={(e) => set('maxTokens', Math.max(1, Math.round(Number(e.target.value))))} />
+          <input
+            type="number"
+            min={1}
+            value={value.maxTokens}
+            onChange={(e) => set('maxTokens', Math.max(1, Math.round(Number(e.target.value))))}
+          />
         </label>
         <label>
           Reasoning
@@ -150,7 +172,17 @@ function budgetProblem(field: LoreBudgetField, typed: string): string | null {
  * Lore budgets (milestone 3, task 10): the player's values over every pack's own, applied from the next turn. A blank
  * field uses the pack's, shown beside it; with no pack chosen, the engine's defaults are shown.
  */
-function LoreBudgets({ pack, draft, onChange, onReset }: { pack: Pack | null; draft: BudgetDraft; onChange: (next: BudgetDraft) => void; onReset: () => void }) {
+function LoreBudgets({
+  pack,
+  draft,
+  onChange,
+  onReset
+}: {
+  pack: Pack | null
+  draft: BudgetDraft
+  onChange: (next: BudgetDraft) => void
+  onReset: () => void
+}) {
   const defaults = pack?.ruleset.codex ?? ENGINE_CODEX
   return (
     <fieldset className="profile lore-budgets">

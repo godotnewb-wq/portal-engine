@@ -1,5 +1,16 @@
 import { describe, expect, it } from 'vitest'
-import { buildRewritePrompt, buildSceneWriterPrompt, checkReply, finishedPart, parseReply, presentCast, resolvePlan, salvage, sceneSpeakers, settlePlan } from '@engine/scene'
+import {
+  buildRewritePrompt,
+  buildSceneWriterPrompt,
+  checkReply,
+  finishedPart,
+  parseReply,
+  presentCast,
+  resolvePlan,
+  salvage,
+  sceneSpeakers,
+  settlePlan
+} from '@engine/scene'
 import { scenePlan } from '../scenePlan'
 import { barScene, content } from './support'
 
@@ -34,8 +45,17 @@ Vex: "'Darling.' She only says that when she's lying."
 describe('parseReply', () => {
   it('reads beats and hidden tags, resolving first names to ids', () => {
     const parsed = parseReply(GOOD, speakers)
-    expect(parsed.beats.map((b) => (b.kind === 'dialogue' ? b.speaker : 'narration'))).toEqual(['narration', 'oria-senn', 'narration', 'vex'])
-    expect(parsed.beats[1]).toEqual({ kind: 'dialogue', speaker: 'oria-senn', text: 'A private collector, darling. Discreet, generous, and entirely uninterested in being named.' })
+    expect(parsed.beats.map((b) => (b.kind === 'dialogue' ? b.speaker : 'narration'))).toEqual([
+      'narration',
+      'oria-senn',
+      'narration',
+      'vex'
+    ])
+    expect(parsed.beats[1]).toEqual({
+      kind: 'dialogue',
+      speaker: 'oria-senn',
+      text: 'A private collector, darling. Discreet, generous, and entirely uninterested in being named.'
+    })
     expect(parsed.tags.expressions).toEqual({ vex: 'smirk', 'oria-senn': 'polite' })
     expect(parsed.tags.comfort).toEqual({ brask: { level: 2, reason: "too loud, doesn't like her" } })
     expect(parsed.droppedTags).toEqual([])
@@ -84,7 +104,10 @@ describe('parseReply', () => {
   })
 
   it('leaves speech alone, quoted or not', () => {
-    const parsed = parseReply('Vex: "\'Darling.\' She only says that when she\'s lying."\nVex: Let\'s go.\nOria: "Thanks, darling."', speakers)
+    const parsed = parseReply(
+      'Vex: "\'Darling.\' She only says that when she\'s lying."\nVex: Let\'s go.\nOria: "Thanks, darling."',
+      speakers
+    )
     expect(parsed.beats.every((b) => b.kind === 'dialogue')).toBe(true)
     expect(parsed.reshaped).toEqual([])
   })
@@ -100,7 +123,8 @@ describe('parseReply', () => {
 })
 
 describe('checkReply', () => {
-  const kinds = (reply: string, input = INPUT) => checkReply(parseReply(reply, speakers), plan, speakers, input, [], scene).map((p) => p.kind)
+  const kinds = (reply: string, input = INPUT) =>
+    checkReply(parseReply(reply, speakers), plan, speakers, input, [], scene).map((p) => p.kind)
 
   it('passes the worked example', () => {
     expect(kinds(GOOD)).toEqual([])
@@ -108,7 +132,11 @@ describe('checkReply', () => {
 
   it('lets anyone here speak, and catches a walk-on not brought in and someone who isn’t here', () => {
     expect(kinds(`${GOOD}\nBrask: "Can we go?"`)).toEqual([])
-    expect(checkReply(parseReply(`${GOOD}\nHollis: "On the slate."`, speakers), { ...plan, walk_ons: [] }, speakers, INPUT, [], scene).map((p) => p.kind)).toEqual(['unplanned-speaker'])
+    expect(
+      checkReply(parseReply(`${GOOD}\nHollis: "On the slate."`, speakers), { ...plan, walk_ons: [] }, speakers, INPUT, [], scene).map(
+        (p) => p.kind
+      )
+    ).toEqual(['unplanned-speaker'])
     expect(kinds(`${GOOD}\nDunmar: "Last call."`)).toEqual(['unknown-speaker'])
     expect(kinds(`${GOOD}\nMarla: "Evening."`)).toEqual(['unknown-speaker'])
   })
@@ -123,12 +151,16 @@ describe('checkReply', () => {
     expect(kinds(`${GOOD}\nNARRATION: You nod slowly and reach for the case.`)).toEqual(['player-action'])
     expect(kinds(`${GOOD}\nNARRATION: You nod slowly and reach for the case.`, 'I nod. "Who is it?"')).toEqual([])
     // A character telling the player what they do is just talk.
-    expect(kinds(`${GOOD.replace('when she\'s lying', 'when she\'s lying. You laugh, but I mean it')}`)).toEqual([])
+    expect(kinds(`${GOOD.replace("when she's lying", "when she's lying. You laugh, but I mean it")}`)).toEqual([])
   })
 
   // Session 2026-11-07_0039_e46a, t2b5 (flagged bad: "Action and Dialogue in the same beat").
   it('catches spoken words in narration, but not a single word being pointed at', () => {
-    expect(kinds(`${GOOD}\nNARRATION: Brask doesn't look up from the pipe. "Flooded station means the whole lower stair's live with raw Aether."`)).toEqual(['speech-in-narration'])
+    expect(
+      kinds(
+        `${GOOD}\nNARRATION: Brask doesn't look up from the pipe. "Flooded station means the whole lower stair's live with raw Aether."`
+      )
+    ).toEqual(['speech-in-narration'])
     expect(kinds(`${GOOD}\nNARRATION: At the word "surveyors", Brask turns his cup.`)).toEqual([])
   })
 

@@ -7,10 +7,33 @@ import { barScene, content } from './support'
 /** The pack with Vex's, Brask's and Oria's Empathy set (the cast rewrite, task 6, raises the party to rank 3). */
 function ranks(r: { vex?: number; brask?: number; oria?: number }): Pack {
   const set = (id: string, rank?: number) => (c: Pack['characters'][number]) =>
-    c.id === id && rank !== undefined ? { ...c, stats: { ...(c.stats ?? { level: 3, attributes: { might: 10, agility: 10, vigor: 10, intellect: 10, insight: 10, presence: 10 }, skills: {} }), skills: { ...(c.stats?.skills ?? {}), empathy: rank } } } : c
+    c.id === id && rank !== undefined
+      ? {
+          ...c,
+          stats: {
+            ...(c.stats ?? {
+              level: 3,
+              attributes: { might: 10, agility: 10, vigor: 10, intellect: 10, insight: 10, presence: 10 },
+              skills: {}
+            }),
+            skills: { ...(c.stats?.skills ?? {}), empathy: rank }
+          }
+        }
+      : c
   return { ...content, characters: content.characters.map(set('vex', r.vex)).map(set('brask', r.brask)).map(set('oria-senn', r.oria)) }
 }
-const check = (who = 'player'): BeatPlan => ({ speakers: [], exchange: [], reactions: [], walk_ons: [], texture: [], avoid: [], leaves: [], end_scene: false, checks: [{ id: 'read', who, skill: 'empathy', difficulty: 'moderate', stakes: 'reads Oria' }] }) as BeatPlan
+const check = (who = 'player'): BeatPlan =>
+  ({
+    speakers: [],
+    exchange: [],
+    reactions: [],
+    walk_ons: [],
+    texture: [],
+    avoid: [],
+    leaves: [],
+    end_scene: false,
+    checks: [{ id: 'read', who, skill: 'empathy', difficulty: 'moderate', stakes: 'reads Oria' }]
+  }) as BeatPlan
 const roll = (pack: Pack, state: GameState, who = 'player') => resolvePlan(pack, state, check(who), { forceNatural: 10 }).plan.checks[0]!
 
 // Milestone 4a acceptance 3 (core rules §1): companions only, gate met and rank 3+, +2 / +3, never advantage.
@@ -35,7 +58,9 @@ describe('assists', () => {
   })
 
   it('as shipped, Brask backs the player on Engineering and Vex on Stealth (each rank 3, both willing)', () => {
-    const on = (skill: string) => resolvePlan(content, barScene(), { ...check(), checks: [{ ...check().checks[0]!, skill: skill as never }] }, { forceNatural: 10 }).plan.checks[0]!
+    const on = (skill: string) =>
+      resolvePlan(content, barScene(), { ...check(), checks: [{ ...check().checks[0]!, skill: skill as never }] }, { forceNatural: 10 })
+        .plan.checks[0]!
     expect(on('engineering')).toMatchObject({ helpers: ['brask'], result: expect.objectContaining({ bonus: 2 }) })
     expect(on('stealth')).toMatchObject({ helpers: ['vex'], result: expect.objectContaining({ bonus: 2 }) })
   })
@@ -68,7 +93,9 @@ describe('assists', () => {
 
   it('tells the director in words who would back the player up', () => {
     const state = barScene()
-    expect(buildSceneDirectorPrompt(content, state, 'Hello.').user).toMatch(/# Help with the player's checks\nVex would back the player up\. Brask would back the player up\./)
+    expect(buildSceneDirectorPrompt(content, state, 'Hello.').user).toMatch(
+      /# Help with the player's checks\nVex would back the player up\. Brask would back the player up\./
+    )
     state.meters['brask'] = { approval: -20, trust: 15, interest: 0 }
     expect(buildSceneDirectorPrompt(content, state, 'Hello.').user).toMatch(/Brask won't lift a finger\./)
   })

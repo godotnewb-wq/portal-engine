@@ -39,8 +39,10 @@ function related(a: CodexEntry, b: CodexEntry): boolean {
 function selectorProblems(s: Selector, ctx: CodexContext): string[] {
   if (s.by === 'faction' && !factionById(ctx.setting, s.faction)) return [`"${selectorText(s)}" names unknown faction "${s.faction}"`]
   if (s.by === 'tier' && !tierById(ctx.setting, s.tier)) return [`"${selectorText(s)}" names unknown tier "${s.tier}"`]
-  if (s.by === 'species' && !ctx.setting.species.some((x) => x.id === s.species)) return [`"${selectorText(s)}" names unknown species "${s.species}"`]
-  if (s.by === 'character' && !ctx.characterIds.includes(s.character)) return [`"${selectorText(s)}" names unknown character "${s.character}"`]
+  if (s.by === 'species' && !ctx.setting.species.some((x) => x.id === s.species))
+    return [`"${selectorText(s)}" names unknown species "${s.species}"`]
+  if (s.by === 'character' && !ctx.characterIds.includes(s.character))
+    return [`"${selectorText(s)}" names unknown character "${s.character}"`]
   return []
 }
 
@@ -61,13 +63,19 @@ export function codexProblems(entries: CodexEntry[], ctx: CodexContext): string[
   }
 
   for (const e of entries) {
-    if (words(e.summary) > SUMMARY_WORDS) at(e, `its summary is ${words(e.summary)} words; the most is ${SUMMARY_WORDS}, since it stands in for the entry where the prompts are short of room`)
+    if (words(e.summary) > SUMMARY_WORDS)
+      at(
+        e,
+        `its summary is ${words(e.summary)} words; the most is ${SUMMARY_WORDS}, since it stands in for the entry where the prompts are short of room`
+      )
     if (words(e.full) > ctx.fullWords) at(e, `its text is ${words(e.full)} words; the most is ${ctx.fullWords}`)
     if (e.knowledge === 'secret' && e.audience.includes('writer')) at(e, 'a secret entry can’t have the writer in its audience')
     if (e.stage && e.knowledge !== 'common') at(e, 'only common entries have a stage line')
     if (e.stage && e.kind === 'faction' && e.id.split('.').length !== 2) at(e, 'only a top-level faction’s main entry has a stage line')
-    if (e.knowledge !== 'circles' && (e.circle || e.also.length > 0)) at(e, '"circle" and "also" are for circles entries only (secrets use "known-by")')
-    if (e.knowledge === 'circles' && !e.circle && e.also.length === 0) at(e, 'a circles entry outside a faction needs a "circle" or "also" saying who’s inside')
+    if (e.knowledge !== 'circles' && (e.circle || e.also.length > 0))
+      at(e, '"circle" and "also" are for circles entries only (secrets use "known-by")')
+    if (e.knowledge === 'circles' && !e.circle && e.also.length === 0)
+      at(e, 'a circles entry outside a faction needs a "circle" or "also" saying who’s inside')
     if (e.knowledge !== 'secret' && (e.knownBy.length > 0 || e.cap !== undefined)) at(e, '"known-by" and "cap" are for secret entries only')
     if (e.knowledge === 'secret' && e.knownBy.length === 0) at(e, 'a secret entry needs "known-by": who may hold it')
     for (const s of [...(e.circle ? [e.circle] : []), ...e.also, ...e.knownBy]) for (const p of selectorProblems(s, ctx)) at(e, p)
@@ -86,9 +94,12 @@ export function codexProblems(entries: CodexEntry[], ctx: CodexContext): string[
     if (e.kind === 'faction' && e.faction) {
       const parts = e.id.split('.').slice(1)
       const folders = parts.at(-1) === e.faction ? parts : parts.slice(0, -1)
-      const chain = factionChain(ctx.setting, e.faction).map((f) => f.id).reverse()
+      const chain = factionChain(ctx.setting, e.faction)
+        .map((f) => f.id)
+        .reverse()
       if (chain.length === 0) at(e, `"${e.faction}" isn't one of the setting's factions`)
-      else if (chain.join('.') !== folders.join('.')) at(e, `faction folders must follow the setting's sub-groups: expected factions/${chain.join('/')}/`)
+      else if (chain.join('.') !== folders.join('.'))
+        at(e, `faction folders must follow the setting's sub-groups: expected factions/${chain.join('/')}/`)
     }
   }
 
@@ -102,7 +113,8 @@ export function codexProblems(entries: CodexEntry[], ctx: CodexContext): string[
     }
 
   const byKeyword = new Map<string, CodexEntry[]>()
-  for (const e of entries) for (const k of new Set([...e.keywords, ...names(e), e.title].map(lower))) byKeyword.set(k, [...(byKeyword.get(k) ?? []), e])
+  for (const e of entries)
+    for (const k of new Set([...e.keywords, ...names(e), e.title].map(lower))) byKeyword.set(k, [...(byKeyword.get(k) ?? []), e])
   for (const [k, list] of byKeyword) {
     for (let i = 0; i < list.length; i++)
       for (let j = i + 1; j < list.length; j++) {
@@ -120,7 +132,8 @@ export function codexProblems(entries: CodexEntry[], ctx: CodexContext): string[
     const parent = ids.get(l.parent)
     const parts = l.parent.split('.')
     if (!parent || parent.kind !== 'location') problems.push(`${where}: parent "${l.parent}" isn't a codex location`)
-    else if (parent.layer !== MAX_LOCATION_LAYER - 1) problems.push(`${where}: parent "${l.parent}" must be a region (layer ${MAX_LOCATION_LAYER - 1})`)
+    else if (parent.layer !== MAX_LOCATION_LAYER - 1)
+      problems.push(`${where}: parent "${l.parent}" must be a region (layer ${MAX_LOCATION_LAYER - 1})`)
     else if (parts[1] !== l.tier) problems.push(`${where}: parent "${l.parent}" isn't under its tier "${l.tier}"`)
   }
   return problems
@@ -131,7 +144,8 @@ export function codexWarnings(entries: CodexEntry[], ctx: Pick<CodexContext, 'st
   const warnings: string[] = []
   for (const e of entries) {
     const text = [e.summary, e.stage ?? '', e.full].join('\n')
-    for (const w of ctx.stanceWarnings) if (new RegExp(`\\b${escape(w)}\\b`, 'i').test(text)) warnings.push(`codex/${e.file}: says "${w}"; stances belong in setting data`)
+    for (const w of ctx.stanceWarnings)
+      if (new RegExp(`\\b${escape(w)}\\b`, 'i').test(text)) warnings.push(`codex/${e.file}: says "${w}"; stances belong in setting data`)
   }
   return warnings
 }

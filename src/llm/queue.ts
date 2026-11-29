@@ -18,7 +18,12 @@ const lanes = new Map<string, Lane>()
  * Runs `send` once fewer than `limit` requests to `address` are going, waiting until then if need be. With no limit it
  * runs at once. A request whose `signal` aborts while it waits leaves the line, and fails with the signal's reason.
  */
-export async function inTurn<T>(address: string, limit: number | undefined, signal: AbortSignal | undefined, send: () => Promise<T>): Promise<T> {
+export async function inTurn<T>(
+  address: string,
+  limit: number | undefined,
+  signal: AbortSignal | undefined,
+  send: () => Promise<T>
+): Promise<T> {
   if (!limit) return send()
   const lane = lanes.get(address) ?? { running: 0, waiting: [] }
   lanes.set(address, lane)

@@ -83,8 +83,18 @@ export function cutTrace<T extends Pick<TurnTrace, 'beats' | 'usage' | 'interrup
   const of = trace.beats.length
   if (trace.interrupted || after >= of) return trace
   const keep = Math.max(1, Math.floor(after))
-  const usage = trace.usage && { slang: trace.usage.slang.filter((u) => u.beat <= keep), aim: trace.usage.aim.filter((u) => u.beat <= keep), gestures: trace.usage.gestures.filter((u) => u.beat <= keep) }
-  return { ...trace, beats: trace.beats.slice(0, keep), cut: trace.beats.slice(keep), interrupted: { after: keep, of }, ...(usage && { usage }) }
+  const usage = trace.usage && {
+    slang: trace.usage.slang.filter((u) => u.beat <= keep),
+    aim: trace.usage.aim.filter((u) => u.beat <= keep),
+    gestures: trace.usage.gestures.filter((u) => u.beat <= keep)
+  }
+  return {
+    ...trace,
+    beats: trace.beats.slice(0, keep),
+    cut: trace.beats.slice(keep),
+    interrupted: { after: keep, of },
+    ...(usage && { usage })
+  }
 }
 
 /** One character's feeling as it showed in a turn: `Shown` without the writer's sentence for the band. */
@@ -175,27 +185,29 @@ export function checkTraces(plan: BeatPlan): CheckTrace[] {
   return plan.checks.flatMap((c) => {
     const r = c.result
     if (!r || !c.line) return []
-    return [{
-      id: c.id,
-      who: c.who,
-      skill: r.skill,
-      attribute: r.attribute,
-      difficulty: r.difficulty,
-      dc: r.dc,
-      rolls: r.rolls,
-      natural: r.natural,
-      ...(c.edge && { edgeAsked: c.edge }),
-      edge: r.edge,
-      modifier: r.modifier,
-      rank: r.rank,
-      bonus: r.bonus,
-      ...(c.helpers && { helpers: c.helpers }),
-      total: r.total,
-      degree: r.degree,
-      critical: r.critical,
-      line: c.line,
-      stakes: c.stakes
-    }]
+    return [
+      {
+        id: c.id,
+        who: c.who,
+        skill: r.skill,
+        attribute: r.attribute,
+        difficulty: r.difficulty,
+        dc: r.dc,
+        rolls: r.rolls,
+        natural: r.natural,
+        ...(c.edge && { edgeAsked: c.edge }),
+        edge: r.edge,
+        modifier: r.modifier,
+        rank: r.rank,
+        bonus: r.bonus,
+        ...(c.helpers && { helpers: c.helpers }),
+        total: r.total,
+        degree: r.degree,
+        critical: r.critical,
+        line: c.line,
+        stakes: c.stakes
+      }
+    ]
   })
 }
 
@@ -213,7 +225,8 @@ export function planItems(plan: BeatPlan, beat: Beat): string[] {
     if (plan.walk_ons.some((w) => w.id === beat.speaker)) return [`walk-on:${beat.speaker}`]
     return []
   }
-  const items = plan.walk_ons.filter((w) => new RegExp(`\\b${escape(w.id.replace(/-/g, ' '))}\\b`, 'i').test(beat.text.replace(/-/g, ' '))).map((w) => `walk-on:${w.id}`)
+  const items = plan.walk_ons
+    .filter((w) => new RegExp(`\\b${escape(w.id.replace(/-/g, ' '))}\\b`, 'i').test(beat.text.replace(/-/g, ' ')))
+    .map((w) => `walk-on:${w.id}`)
   return items.length > 0 ? items : ['narration']
 }
-

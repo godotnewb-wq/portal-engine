@@ -18,7 +18,11 @@ export interface RoutedReply {
 // What a model thought to itself before answering is not the answer: a refusal is looked for in what comes after it.
 const THINKING = /<think(?:ing)?>[\s\S]*?<\/think(?:ing)?>/gi
 
-export const stripThinking = (reply: string): string => reply.replace(THINKING, '').replace(/^[\s\S]*<\/think(?:ing)?>/i, '').trim()
+export const stripThinking = (reply: string): string =>
+  reply
+    .replace(THINKING, '')
+    .replace(/^[\s\S]*<\/think(?:ing)?>/i, '')
+    .trim()
 
 type Attempt = { reply: string } | { declined: string }
 

@@ -43,7 +43,10 @@ export interface ScoreRecord {
   callId?: string
 }
 
-const SYSTEM = (items: ReturnType<typeof itemsFor>, turn: ScorableTurn) => `You review one turn of a visual-novel RPG scene for writing quality. A director planned the turn as JSON; the game rolled the checks; a writer wrote the beats the player read. You did not write any of it. Judge it strictly: a 5 is rare and earned, a 3 is serviceable, a 1 is a clear failure.
+const SYSTEM = (
+  items: ReturnType<typeof itemsFor>,
+  turn: ScorableTurn
+) => `You review one turn of a visual-novel RPG scene for writing quality. A director planned the turn as JSON; the game rolled the checks; a writer wrote the beats the player read. You did not write any of it. Judge it strictly: a 5 is rare and earned, a 3 is serviceable, a 1 is a clear failure.
 
 Score each item 1–5 with a one-line reason that points at the beat or plan field it is about:
 ${items.map((i) => `${i.id}. [${i.part}] ${itemText(i, turn)}`).join('\n')}
@@ -86,7 +89,8 @@ export function buildScorerPrompt(content: Pack, turn: ScorableTurn, locationId:
   const system = [
     SYSTEM(itemsFor(turn), turn),
     content.tone && `# The pack's tone\n${content.tone}`,
-    location && `# Location: ${location.name}, ${location.district}\nSights: ${location.texture.sights.join('; ')}\nSounds: ${location.texture.sounds.join('; ')}\nSmells: ${location.texture.smells.join('; ')}`,
+    location &&
+      `# Location: ${location.name}, ${location.district}\nSights: ${location.texture.sights.join('; ')}\nSounds: ${location.texture.sounds.join('; ')}\nSmells: ${location.texture.smells.join('; ')}`,
     `# Characters\n${cards.join('\n\n')}`
   ]
     .filter(Boolean)
@@ -96,17 +100,31 @@ export function buildScorerPrompt(content: Pack, turn: ScorableTurn, locationId:
   // didn't list before version 2, as well as its speakers and reactions.
   const scene = plan.scene
   const exchange = exchangeOf(plan)
-  const secretText = (ref: string) => turn.cast.before.flatMap(({ id }) => characterById(content, id)?.secrets.filter((x) => `${id}.${x.id}` === ref || x.id === ref).map((x) => x.text) ?? [])[0]
+  const secretText = (ref: string) =>
+    turn.cast.before.flatMap(
+      ({ id }) =>
+        characterById(content, id)
+          ?.secrets.filter((x) => `${id}.${x.id}` === ref || x.id === ref)
+          .map((x) => x.text) ?? []
+    )[0]
   const planLines = scene
     ? [
-        ...scenePlanLines(scene, nameOf).filter((l) => !l.startsWith('Underneath') && !l.includes(' may draw on: ')).map((l) => `- ${l}`),
-        ...scene.pressures.map((x) => `- Underneath, ${nameOf(x.who)}: ${x.kind === 'secret' ? `keeping ${secretText(x.ref) ?? x.text} (${x.approach ?? 'deflect'})` : x.kind === 'tie' ? `the tie with ${x.ref === 'player' ? 'the player' : nameOf(x.ref)}: ${x.text}` : `the aim${x.strength ? ` (${x.strength})` : ''}: ${x.text}`}`),
+        ...scenePlanLines(scene, nameOf)
+          .filter((l) => !l.startsWith('Underneath') && !l.includes(' may draw on: '))
+          .map((l) => `- ${l}`),
+        ...scene.pressures.map(
+          (x) =>
+            `- Underneath, ${nameOf(x.who)}: ${x.kind === 'secret' ? `keeping ${secretText(x.ref) ?? x.text} (${x.approach ?? 'deflect'})` : x.kind === 'tie' ? `the tie with ${x.ref === 'player' ? 'the player' : nameOf(x.ref)}: ${x.text}` : `the aim${x.strength ? ` (${x.strength})` : ''}: ${x.text}`}`
+        ),
         ...Object.entries(scene.pools).map(([who, pool]) => `- ${nameOf(who)} may draw on: ${pool.map((f) => f.text).join('; ')}`),
         ...plan.walk_ons.map((w) => `- Walk-on ${nameOf(w.id)}: ${w.line}`)
       ]
     : [
         ...exchange.map((_, i) => `- Line ${lineText(exchange, i, nameOf)}`),
-        ...plan.speakers.map((s) => `- ${nameOf(s.id)} speaks. Intent: ${s.intent}${moodOf(s) ? `; feels: ${moodOf(s)}` : ''}${s.hiding ? `; hiding: ${s.hiding} (${s.approach ?? 'deflect'})` : ''}${s.depends_on_check ? `; depends on check ${s.depends_on_check}` : ''}`),
+        ...plan.speakers.map(
+          (s) =>
+            `- ${nameOf(s.id)} speaks. Intent: ${s.intent}${moodOf(s) ? `; feels: ${moodOf(s)}` : ''}${s.hiding ? `; hiding: ${s.hiding} (${s.approach ?? 'deflect'})` : ''}${s.depends_on_check ? `; depends on check ${s.depends_on_check}` : ''}`
+        ),
         ...plan.reactions.map((r) => `- ${nameOf(r.id)} reacts (no dialogue): ${r.beat}${r.feels ? `; feels: ${moodOf(r)}` : ''}`),
         ...plan.walk_ons.map((w) => `- Walk-on ${nameOf(w.id)}: ${w.line}`),
         plan.texture.length > 0 && `- Texture: ${plan.texture.join('; ')}`,
@@ -118,9 +136,13 @@ export function buildScorerPrompt(content: Pack, turn: ScorableTurn, locationId:
   const paragraph = new Map<number, number>()
   turn.beats.forEach((b, i) => {
     const prev = turn.beats[i - 1]
-    paragraph.set(b.index, !prev || prev.source !== b.source || prev.line !== b.line ? (paragraph.get(prev?.index ?? -1) ?? 0) + 1 : paragraph.get(prev.index)!)
+    paragraph.set(
+      b.index,
+      !prev || prev.source !== b.source || prev.line !== b.line ? (paragraph.get(prev?.index ?? -1) ?? 0) + 1 : paragraph.get(prev.index)!
+    )
   })
-  const mark = (b: ScorableTurn['beats'][number], i: number) => (scene && (i === 0 || paragraph.get(b.index) !== paragraph.get(turn.beats[i - 1]!.index)) ? `¶${paragraph.get(b.index)} ` : '')
+  const mark = (b: ScorableTurn['beats'][number], i: number) =>
+    scene && (i === 0 || paragraph.get(b.index) !== paragraph.get(turn.beats[i - 1]!.index)) ? `¶${paragraph.get(b.index)} ` : ''
   const user = [
     earlier.length > 0 && `# Earlier turns\n${earlier.join('\n\n')}`,
     `# The player says or does\n${turn.input}`,
@@ -173,7 +195,14 @@ export function parseScore(reply: string, turn: ScorableTurn): { items: ItemScor
   const beats = parsed.data.beats.flatMap((x) => {
     const mark = MarkSchema.safeParse(x)
     if (!mark.success || mark.data.beat < 1 || mark.data.beat > turn.beats.length) return []
-    return [{ beat: mark.data.beat, rating: mark.data.rating, reasons: mark.data.reasons.map((r) => r.trim().toLowerCase()).filter((r): r is FlagReason => reasons.has(r)), note: mark.data.note.trim() }]
+    return [
+      {
+        beat: mark.data.beat,
+        rating: mark.data.rating,
+        reasons: mark.data.reasons.map((r) => r.trim().toLowerCase()).filter((r): r is FlagReason => reasons.has(r)),
+        note: mark.data.note.trim()
+      }
+    ]
   })
   // The same item twice: the first answer stands.
   const seen = new Set<number>()

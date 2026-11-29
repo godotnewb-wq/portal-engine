@@ -56,7 +56,20 @@ export const SHOWN_WHEN_CUT = ['happens', 'at a cost'] as const
 export function rolledChecks(plan: BeatPlan): RolledCheck[] {
   return plan.checks.flatMap((c) =>
     c.result && c.line
-      ? [{ id: c.id, who: c.who, skill: c.skill, difficulty: c.difficulty, stakes: c.stakes, natural: c.result.natural, total: c.result.total, dc: c.result.dc, degree: c.result.degree, line: c.line }]
+      ? [
+          {
+            id: c.id,
+            who: c.who,
+            skill: c.skill,
+            difficulty: c.difficulty,
+            stakes: c.stakes,
+            natural: c.result.natural,
+            total: c.result.total,
+            dc: c.result.dc,
+            degree: c.result.degree,
+            line: c.line
+          }
+        ]
       : []
   )
 }
@@ -116,7 +129,13 @@ export function showDepartures(content: Pack, plan: BeatPlan, beats: Beat[]): { 
   const shown = appearing(content, beats)
   const added = plan.leaves
     .filter((id) => !shown.has(id))
-    .map((id) => ({ id, beat: { kind: 'narration' as const, text: content.ruleset.narration.departure.replaceAll('{name}', firstName(characterById(content, id)?.name ?? id)) } }))
+    .map((id) => ({
+      id,
+      beat: {
+        kind: 'narration' as const,
+        text: content.ruleset.narration.departure.replaceAll('{name}', firstName(characterById(content, id)?.name ?? id))
+      }
+    }))
   return { beats: [...beats, ...added.map((a) => a.beat)], added }
 }
 
@@ -145,7 +164,14 @@ export function cutTurn(content: Pack, written: TurnWritten, after: number): Tur
     end_scene: false
   }
   const tags = acceptTags(content, plan, written.tags, written.beats, beats).tags
-  return { ...written, plan, beats, tags: { ...tags, ended: false }, ...(written.live && { live: written.live.filter((l) => !gone.has(l.who)) }), cut: { after: keep, of } }
+  return {
+    ...written,
+    plan,
+    beats,
+    tags: { ...tags, ended: false },
+    ...(written.live && { live: written.live.filter((l) => !gone.has(l.who)) }),
+    cut: { after: keep, of }
+  }
 }
 
 /**
@@ -173,10 +199,22 @@ export function applyRecords(state: GameState, records: Bookkeeping): GameState 
   const topics = unique([...(turn.topics ?? []).filter((t) => !wereOut.includes(t)), ...out])
   const kept = scene.newFacts.filter((f) => f.turn !== turn.id)
   const newFacts = [...kept]
-  for (const n of records.new) if (!newFacts.some((f) => f.text === n.text)) newFacts.push({ id: `said.${newFacts.length + 1}`, text: n.text, by: n.by, turn: turn.id })
+  for (const n of records.new)
+    if (!newFacts.some((f) => f.text === n.text))
+      newFacts.push({ id: `said.${newFacts.length + 1}`, text: n.text, by: n.by, turn: turn.id })
   const { exposed: _e, topics: _t, toldSecrets: _s, toldFacts: _f, ...rest } = turn
-  const recorded = { ...rest, records, ...(exposed.length > 0 && { exposed }), ...(topics.length > 0 && { topics }), ...(toldSecrets.length > 0 && { toldSecrets }), ...(toldFacts.length > 0 && { toldFacts }) }
-  return { ...state, scene: { ...scene, turns: [...scene.turns.slice(0, -1), recorded], told: [...before, ...toldSecrets, ...toldFacts], newFacts } }
+  const recorded = {
+    ...rest,
+    records,
+    ...(exposed.length > 0 && { exposed }),
+    ...(topics.length > 0 && { topics }),
+    ...(toldSecrets.length > 0 && { toldSecrets }),
+    ...(toldFacts.length > 0 && { toldFacts })
+  }
+  return {
+    ...state,
+    scene: { ...scene, turns: [...scene.turns.slice(0, -1), recorded], told: [...before, ...toldSecrets, ...toldFacts], newFacts }
+  }
 }
 
 /**
@@ -197,7 +235,9 @@ export function applyTurn(content: Pack, state: GameState, written: TurnWritten)
   const rolled = rolledChecks(written.plan)
   const stands = (id: string) => records.checks.some((c) => c.id === id && (SHOWN_WHEN_CUT as readonly string[]).includes(c.shown ?? ''))
   const voided = new Set(written.cut ? rolled.filter((c) => !stands(c.id)).map((c) => c.id) : [])
-  const reads = (written.plan.reads ?? []).filter((r) => !written.plan.checks.some((c) => voided.has(c.id) && c.who === r.by && c.target === r.target))
+  const reads = (written.plan.reads ?? []).filter(
+    (r) => !written.plan.checks.some((c) => voided.has(c.id) && c.who === r.by && c.target === r.target)
+  )
   const turn: Turn = {
     id: written.id,
     ...(written.log && { log: written.log }),
@@ -225,7 +265,9 @@ export function applyTurn(content: Pack, state: GameState, written: TurnWritten)
   // The turn that drops out of the prompts' verbatim window goes into the running summary.
   const turns = [...scene.turns, turn]
   const dropped = turns.length > RECENT_TURNS ? turns[turns.length - RECENT_TURNS - 1] : undefined
-  const summary = dropped ? keepEnds(`${scene.summary}\n\n${turnText(content, state.player.name, dropped)}`.trim(), SUMMARY_CHARS) : scene.summary
+  const summary = dropped
+    ? keepEnds(`${scene.summary}\n\n${turnText(content, state.player.name, dropped)}`.trim(), SUMMARY_CHARS)
+    : scene.summary
 
   // What the player has heard comes from the turn's records (`applyRecords`): the facts a line stated, the secrets that
   // came out and the new details. The situation plan's moves added the facts they drew on here, until Milestone 5 task 9.
@@ -242,26 +284,32 @@ export function applyTurn(content: Pack, state: GameState, written: TurnWritten)
   // When each held secret was last active (milestone 4b: dormancy); a keep counts over being shown or brought up.
   const secretActivity = { ...state.secretActivity }
   const ORDER = ['kept', 'full', 'keyword', 'context'] as const
-  for (const s of [...(written.secrets ?? []), ...kept.map((id) => ({ id, how: 'kept' as const }))].sort((a, b) => ORDER.indexOf(b.how) - ORDER.indexOf(a.how))) secretActivity[s.id] = { at: state.time, how: s.how }
+  for (const s of [...(written.secrets ?? []), ...kept.map((id) => ({ id, how: 'kept' as const }))].sort(
+    (a, b) => ORDER.indexOf(b.how) - ORDER.indexOf(a.how)
+  ))
+    secretActivity[s.id] = { at: state.time, how: s.how }
 
-  return applyRecords({
-    ...state,
-    secretActivity,
-    time: state.time + MINUTES_PER_TURN,
-    dice: written.dice,
-    scene: {
-      ...scene,
-      peaks,
-      turns,
-      summary,
-      moods: { ...scene.moods, ...only(felt) },
-      comfort: { ...scene.comfort, ...comfort },
-      expressions: { ...scene.expressions, ...only(written.tags.expressions) },
-      departed: [...scene.departed, ...leaving],
-      ended: scene.ended || written.plan.end_scene,
-      told,
-      pressures,
-      tells
-    }
-  }, records)
+  return applyRecords(
+    {
+      ...state,
+      secretActivity,
+      time: state.time + MINUTES_PER_TURN,
+      dice: written.dice,
+      scene: {
+        ...scene,
+        peaks,
+        turns,
+        summary,
+        moods: { ...scene.moods, ...only(felt) },
+        comfort: { ...scene.comfort, ...comfort },
+        expressions: { ...scene.expressions, ...only(written.tags.expressions) },
+        departed: [...scene.departed, ...leaving],
+        ended: scene.ended || written.plan.end_scene,
+        told,
+        pressures,
+        tells
+      }
+    },
+    records
+  )
 }

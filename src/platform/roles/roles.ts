@@ -44,7 +44,13 @@ export const BOOKKEEPER_MIN_TOKENS = 1500
 async function judged(settings: Settings, role: LlmRole, prompt: Prompt, minTokens?: number) {
   const { info, onInfo } = collector()
   const maxTokens = minTokens ? Math.max(settings[role].maxTokens, minTokens) : undefined
-  const routed = await complete(settings, role, { system: prompt.system, messages: [{ role: 'user', content: prompt.user }], json: true, onInfo, ...(maxTokens && { maxTokens }) })
+  const routed = await complete(settings, role, {
+    system: prompt.system,
+    messages: [{ role: 'user', content: prompt.user }],
+    json: true,
+    onInfo,
+    ...(maxTokens && { maxTokens })
+  })
   return { text: routed.reply, meta: metaOf(settings, routed, info) }
 }
 
@@ -54,7 +60,13 @@ export function turnLlm(settings: Settings): TurnLlm {
     direct: (prompt) => judged(settings, 'director', prompt, DIRECTOR_MIN_TOKENS),
     async write(prompt, onDelta, onRestart) {
       const { info, onInfo } = collector()
-      const routed = await stream(settings, 'writer', { system: prompt.system, messages: [{ role: 'user', content: prompt.user }], onInfo }, onDelta, onRestart)
+      const routed = await stream(
+        settings,
+        'writer',
+        { system: prompt.system, messages: [{ role: 'user', content: prompt.user }], onInfo },
+        onDelta,
+        onRestart
+      )
       return { text: routed.reply, meta: metaOf(settings, routed, info) }
     }
   }
@@ -107,5 +119,15 @@ export async function bookkeepWithin(
   clearTimeout(timer)
   if (done !== 'late') return { ...done, late: false }
   const records = planBookkeeping(content, before, written)
-  return { records, trace: { turnId: written.id, at: new Date(now()).toISOString(), calls: [], records, error: `no answer within ${Math.round(waitMs / 1000)} seconds` }, late: true }
+  return {
+    records,
+    trace: {
+      turnId: written.id,
+      at: new Date(now()).toISOString(),
+      calls: [],
+      records,
+      error: `no answer within ${Math.round(waitMs / 1000)} seconds`
+    },
+    late: true
+  }
 }

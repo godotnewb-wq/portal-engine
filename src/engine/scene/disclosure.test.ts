@@ -7,8 +7,12 @@ import { buildSceneDirectorPrompt } from './sceneDirector'
 
 // Mara's ledger secret asks bond "fond" (≥ 5) and warmth "fair" (≥ 1) of her feelings toward whoever she tells.
 // She starts at warmth 2, bond 3 toward the player, and warmth 1, bond −1 toward Tobin.
-const withMeters = (state: GameState, toPlayer: Record<string, number>): GameState => ({ ...state, meters: { ...state.meters, mara: toPlayer } })
-const would = (content: Pack, state: GameState, secret: string, listener = 'player') => wouldDisclose(content, state, 'mara', secret, listener)
+const withMeters = (state: GameState, toPlayer: Record<string, number>): GameState => ({
+  ...state,
+  meters: { ...state.meters, mara: toPlayer }
+})
+const would = (content: Pack, state: GameState, secret: string, listener = 'player') =>
+  wouldDisclose(content, state, 'mara', secret, listener)
 
 // Milestone 4a, task 5: whether a holder would share a secret is checked against the secret's own minimums toward the
 // listener, and the director is told it in words (since Milestone 5 task 9 that is where it acts: the scene plan has
@@ -46,8 +50,12 @@ describe('voluntary disclosure', () => {
   })
 
   it('tells the director in words whether the holder would tell the player now', () => {
-    expect(buildSceneDirectorPrompt(fixture, yardScene(), 'Hello.').system).toMatch(/Secret \[mara\.two-books\][^\n]*Won't tell the player yet\./)
-    expect(buildSceneDirectorPrompt(fixture, withMeters(yardScene(), { warmth: 1, bond: 5 }), 'Hello.').system).toMatch(/Would tell the player now, if it fits\./)
+    expect(buildSceneDirectorPrompt(fixture, yardScene(), 'Hello.').system).toMatch(
+      /Secret \[mara\.two-books\][^\n]*Won't tell the player yet\./
+    )
+    expect(buildSceneDirectorPrompt(fixture, withMeters(yardScene(), { warmth: 1, bond: 5 }), 'Hello.').system).toMatch(
+      /Would tell the player now, if it fits\./
+    )
   })
 })
 

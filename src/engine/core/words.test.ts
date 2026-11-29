@@ -7,7 +7,14 @@ describe('key words (writing issue 2)', () => {
     expect(keyWords("I've heard your work is good.")).toEqual(['heard', 'work', 'good'])
     expect(keyWords("Mara didn't catch it until afterward")).toEqual(['mara', 'catch', 'until', 'after'])
     expect(keyWords("I didn't catch it till after", nameWords(['Mara']))).toEqual(['catch', 'until', 'after'])
-    expect(keyWords('The wheel-valves drain the lower levels; it goes dark')).toEqual(['wheelvalve', 'drain', 'lower', 'level', 'go', 'dark'])
+    expect(keyWords('The wheel-valves drain the lower levels; it goes dark')).toEqual([
+      'wheelvalve',
+      'drain',
+      'lower',
+      'level',
+      'go',
+      'dark'
+    ])
   })
 
   it('leaves names out', () => {

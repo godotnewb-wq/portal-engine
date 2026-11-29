@@ -19,11 +19,15 @@ export function sceneSpeakers(content: Pack, state: GameState): Speaker[] {
   })
   const walkOns = location.walkOns
     .filter((w) => scene.walkOns.includes(w.id))
-    .map((w): Speaker => ({ id: w.id, names: [w.id, w.label, w.label.replace(/^the\s+/i, ''), ...(w.name ? [w.name] : [])], kind: 'walk-on', display: w.name ?? w.label }))
+    .map((w): Speaker => ({
+      id: w.id,
+      names: [w.id, w.label, w.label.replace(/^the\s+/i, ''), ...(w.name ? [w.name] : [])],
+      kind: 'walk-on',
+      display: w.name ?? w.label
+    }))
   const player: Speaker = { id: 'player', names: [state.player.name, 'you', 'player'], kind: 'player' }
   return [...cast, ...walkOns, player]
 }
-
 
 /** "Ada", "Ada and Ben", "Ada, Ben and Cy". */
 const listed = (names: string[]): string => (names.length <= 1 ? (names[0] ?? '') : `${names.slice(0, -1).join(', ')} and ${names.at(-1)}`)
@@ -59,7 +63,9 @@ export function knowledgeLines(content: Pack, state: GameState, plan: BeatPlan):
 export function claimLines(content: Pack, state: GameState): string[] {
   const scene = state.scene!
   return scene.turns.flatMap((t, i) =>
-    (t.records?.leaks ?? []).filter((l) => l.by !== 'narration' && l.by !== 'player' && !scene.told.includes(l.secret)).map((l) => `- ${speakerName(content, l.by)} said, as if they knew it, "${l.words}" (turn ${i + 1}). Nobody has confirmed it.`)
+    (t.records?.leaks ?? [])
+      .filter((l) => l.by !== 'narration' && l.by !== 'player' && !scene.told.includes(l.secret))
+      .map((l) => `- ${speakerName(content, l.by)} said, as if they knew it, "${l.words}" (turn ${i + 1}). Nobody has confirmed it.`)
   )
 }
 
@@ -82,7 +88,9 @@ export function speakerTies(content: Pack, state: GameState, plan: BeatPlan): st
     return [
       ...(toPlayer ? line(name(s.id), 'you', toPlayer.tags, toPlayer.note) : []),
       // The history line only between two people speaking this turn; toward a silent bystander, what they are is enough.
-      ...state.relations.filter((x) => x.from === s.id && present.has(x.to)).flatMap((x) => line(name(s.id), name(x.to), x.tags, speaking.has(x.to) ? x.note : undefined))
+      ...state.relations
+        .filter((x) => x.from === s.id && present.has(x.to))
+        .flatMap((x) => line(name(s.id), name(x.to), x.tags, speaking.has(x.to) ? x.note : undefined))
     ]
   })
 }

@@ -12,10 +12,16 @@ import type { ScenePlan } from './scenePlan'
  */
 export const text = z.string().catch('')
 /** A list read leniently: items of the wrong shape are dropped, and anything but an array is an empty list. */
-export const list = <T extends z.ZodType>(item: T) => z.array(z.unknown()).catch([]).transform((xs) => xs.flatMap((x) => {
-  const parsed = item.safeParse(x)
-  return parsed.success ? [parsed.data as z.infer<T>] : []
-}))
+export const list = <T extends z.ZodType>(item: T) =>
+  z
+    .array(z.unknown())
+    .catch([])
+    .transform((xs) =>
+      xs.flatMap((x) => {
+        const parsed = item.safeParse(x)
+        return parsed.success ? [parsed.data as z.infer<T>] : []
+      })
+    )
 
 /**
  * A list that also takes a single item as a list of one (nothing, null or an empty string as an empty list), for the

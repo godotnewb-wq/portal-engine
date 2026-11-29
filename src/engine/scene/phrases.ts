@@ -6,13 +6,22 @@
 /** Words in a row that make a phrase another speaker could only have from the fact itself (*tune*). */
 export const OWNED_PHRASE_WORDS = 5
 
-export const plainWords = (t: string) => t.toLowerCase().replace(/[^\p{L}\p{N}' ]+/gu, ' ').split(/\s+/).filter(Boolean)
+export const plainWords = (t: string) =>
+  t
+    .toLowerCase()
+    .replace(/[^\p{L}\p{N}' ]+/gu, ' ')
+    .split(/\s+/)
+    .filter(Boolean)
 
 /**
  * Words that carry no fact: a run made mostly of these ("in the right order and") is how anyone talks, not something
  * learned. A run counts only with `OWNED_CONTENT_WORDS` words outside this list.
  */
-export const FUNCTION_WORDS = new Set('a an the and or but if then than so of in on at to for from by with without into onto off out up down over under about after before this that these those it its is are was were be been has have had do does did not no every each all some any one two his her their our your my he she they we you i me him them us who what when where which there here as just only very around near'.split(' '))
+export const FUNCTION_WORDS = new Set(
+  'a an the and or but if then than so of in on at to for from by with without into onto off out up down over under about after before this that these those it its is are was were be been has have had do does did not no every each all some any one two his her their our your my he she they we you i me him them us who what when where which there here as just only very around near'.split(
+    ' '
+  )
+)
 export const OWNED_CONTENT_WORDS = 3
 
 /**
@@ -27,7 +36,13 @@ export const statesFact = (fact: string, line: string): boolean => {
 /** A text's runs of `n` words with at least `content` content words, as plain lower-case words joined by spaces. */
 export const runs = (t: string, n: number, content = OWNED_CONTENT_WORDS): string[] => {
   const w = plainWords(t)
-  return w.length < n ? [] : w.slice(0, w.length - n + 1).map((_, i) => w.slice(i, i + n)).filter((r) => r.filter((x) => !FUNCTION_WORDS.has(x)).length >= content).map((r) => r.join(' '))
+  return w.length < n
+    ? []
+    : w
+        .slice(0, w.length - n + 1)
+        .map((_, i) => w.slice(i, i + n))
+        .filter((r) => r.filter((x) => !FUNCTION_WORDS.has(x)).length >= content)
+        .map((r) => r.join(' '))
 }
 
 /**
@@ -47,7 +62,16 @@ export const sharedBeyond = (a: string, b: string, known: string): number => {
  */
 export const wholeWords = (phrase: string): string => {
   const w = phrase.trim().split(/\s+/)
-  while (w.length > 1 && FUNCTION_WORDS.has(w.at(-1)!.toLowerCase().replace(/[^\p{L}']/gu, ''))) w.pop()
+  while (
+    w.length > 1 &&
+    FUNCTION_WORDS.has(
+      w
+        .at(-1)!
+        .toLowerCase()
+        .replace(/[^\p{L}']/gu, '')
+    )
+  )
+    w.pop()
   return w.join(' ').replace(/[,;:]+$/, '')
 }
 

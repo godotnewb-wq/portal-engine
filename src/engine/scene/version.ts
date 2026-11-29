@@ -12,5 +12,14 @@ import { OPENING_STYLE } from './opening'
  * carries on unchanged.
  */
 export function promptSources(content: Pack): string[] {
-  return [sceneDirectorRules(content.ruleset), SCENE_STYLE, SCENE_FORMAT, OPENING_STYLE, JSON.stringify(SCENE_LENGTH), OVERUSED_PHRASES.join('\n'), content.phrases.join('\n'), content.tone]
+  return [
+    sceneDirectorRules(content.ruleset),
+    SCENE_STYLE,
+    SCENE_FORMAT,
+    OPENING_STYLE,
+    JSON.stringify(SCENE_LENGTH),
+    OVERUSED_PHRASES.join('\n'),
+    content.phrases.join('\n'),
+    content.tone
+  ]
 }

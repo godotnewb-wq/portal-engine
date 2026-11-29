@@ -31,10 +31,12 @@ export function cardProblems(r: Ruleset, codex: CodexEntry[], c: Character): str
   c.haunts.forEach((h, i) => {
     if (!places.has(h.location)) problems.push(`${c.id}: haunt ${i + 1} is at "${h.location}", which isn't a codex location`)
     if (h.from === h.to) problems.push(`${c.id}: haunt ${i + 1} starts and ends at ${h.from}`)
-    if (Array.isArray(h.days)) for (const d of h.days) if (!DAYS.includes(d)) problems.push(`${c.id}: haunt ${i + 1} names unknown day "${d}"`)
+    if (Array.isArray(h.days))
+      for (const d of h.days) if (!DAYS.includes(d)) problems.push(`${c.id}: haunt ${i + 1} names unknown day "${d}"`)
   })
   for (let i = 0; i < c.haunts.length; i++) {
-    for (let j = i + 1; j < c.haunts.length; j++) if (hauntsOverlap(c.haunts[i]!, c.haunts[j]!)) problems.push(`${c.id}: haunts ${i + 1} and ${j + 1} overlap`)
+    for (let j = i + 1; j < c.haunts.length; j++)
+      if (hauntsOverlap(c.haunts[i]!, c.haunts[j]!)) problems.push(`${c.id}: haunts ${i + 1} and ${j + 1} overlap`)
   }
 
   const L = c.layers
@@ -53,9 +55,14 @@ export function cardProblems(r: Ruleset, codex: CodexEntry[], c: Character): str
       bad('value', v.value, values)
       bad(`strength of "${v.value}"`, v.strength, p.values.strengths)
     })
-    for (const v of L.values.filter((v, i) => L.values.findIndex((w) => w.value === v.value && w.personal === v.personal) !== i)) problems.push(`${c.id}: value "${v.value}" is listed twice`)
+    for (const v of L.values.filter((v, i) => L.values.findIndex((w) => w.value === v.value && w.personal === v.personal) !== i))
+      problems.push(`${c.id}: value "${v.value}" is listed twice`)
     for (const [id, s] of Object.entries(L.foundations)) {
-      bad('foundation', id, p.foundations.list.map((f) => f.id))
+      bad(
+        'foundation',
+        id,
+        p.foundations.list.map((f) => f.id)
+      )
       bad(`sensitivity for "${id}"`, s, p.foundations.sensitivities)
     }
   }
@@ -68,7 +75,12 @@ export function cardProblems(r: Ruleset, codex: CodexEntry[], c: Character): str
       bad(`masking for "${f}"`, level, p.masking.levels)
     }
     for (const f of Object.keys(E.display)) bad('display family', f, families)
-    for (const s of Object.keys(E.shades)) bad('display shade', s, p.emotions.shades.map((x) => x.word))
+    for (const s of Object.keys(E.shades))
+      bad(
+        'display shade',
+        s,
+        p.emotions.shades.map((x) => x.word)
+      )
   }
 
   for (const [action, g] of Object.entries(c.gates)) {
@@ -81,7 +93,11 @@ export function cardProblems(r: Ruleset, codex: CodexEntry[], c: Character): str
   const types = p.motives.types.map((t) => t.id)
   for (const m of c.motives) {
     bad('motive type', m.type, types)
-    bad(`strength of the ${m.type} motive`, m.strength, p.motives.strengths.map((s) => s.word))
+    bad(
+      `strength of the ${m.type} motive`,
+      m.strength,
+      p.motives.strengths.map((s) => s.word)
+    )
   }
   if (c.motives.length > p.motives.max) problems.push(`${c.id}: ${c.motives.length} motives; at most ${p.motives.max}`)
   for (const m of c.motives.filter((m, i) => c.motives.findIndex((n) => n.type === m.type && n.evidence === m.evidence) !== i)) {
@@ -115,14 +131,16 @@ export function tieProblems(r: Ruleset, characters: Character[]): string[] {
   }
   for (const c of characters) {
     if (c.playerTie) direction(`${c.id} toward the player`, c.playerTie.tags)
-    for (const to of c.relations.map((r) => r.to).filter((to, i, all) => all.indexOf(to) !== i)) problems.push(`${c.id} has two relations toward ${to}`)
+    for (const to of c.relations.map((r) => r.to).filter((to, i, all) => all.indexOf(to) !== i))
+      problems.push(`${c.id} has two relations toward ${to}`)
     for (const rel of c.relations) {
       direction(`${c.id} toward ${rel.to}`, rel.tags)
       const back = characters.find((o) => o.id === rel.to)?.relations.find((x) => x.to === c.id)
       for (const x of rel.tags) {
         const def = byId.get(x.tag)
         if (!def || def.oneSided) continue
-        if (!back?.tags.some((y) => y.tag === def.counterpart)) problems.push(`${c.id} holds "${x.tag}" toward ${rel.to}, who doesn't hold "${def.counterpart}" back`)
+        if (!back?.tags.some((y) => y.tag === def.counterpart))
+          problems.push(`${c.id} holds "${x.tag}" toward ${rel.to}, who doesn't hold "${def.counterpart}" back`)
       }
     }
   }
@@ -144,8 +162,11 @@ export function cardFormProblems(r: Ruleset, c: Character): string[] {
   range('tells', c.tells.length, form.tells)
   range('personality axes', Object.keys(c.layers?.axes ?? {}).length, form.axes)
   range('values', c.layers?.values.length ?? 0, form.values)
-  if (form.attachment) for (const a of r.people.attachment) if (!c.layers?.attachment[a.id]) out.push(`${c.id} (${c.tier}) has no ${a.name} stage`)
-  if (form.allFoundations) for (const f of r.people.foundations.list) if (!c.layers?.foundations[f.id]) out.push(`${c.id} (${c.tier}) has no ${f.name} sensitivity`)
+  if (form.attachment)
+    for (const a of r.people.attachment) if (!c.layers?.attachment[a.id]) out.push(`${c.id} (${c.tier}) has no ${a.name} stage`)
+  if (form.allFoundations)
+    for (const f of r.people.foundations.list)
+      if (!c.layers?.foundations[f.id]) out.push(`${c.id} (${c.tier}) has no ${f.name} sensitivity`)
   const families = r.people.emotions.families.filter((f) => !f.moodOnly)
   const missing = families.filter((f) => !c.expression?.display[f.id])
   if (missing.length > 0) out.push(`${c.id} has no display line for ${missing.map((f) => f.id).join(', ')}`)
@@ -178,7 +199,10 @@ export function hauntsOverlap(a: Haunt, b: Haunt): boolean {
     if (from === to) return []
     if (from < to) return days.map((d) => ({ day: d, from, to }))
     const next = (d: string) => DAYS[(DAYS.indexOf(d) + 1) % 7]!
-    return days.flatMap((d) => [{ day: d, from, to: 1440 }, { day: next(d), from: 0, to }])
+    return days.flatMap((d) => [
+      { day: d, from, to: 1440 },
+      { day: next(d), from: 0, to }
+    ])
   }
   return spans(a).some((x) => spans(b).some((y) => x.day === y.day && x.from < y.to && y.from < x.to))
 }

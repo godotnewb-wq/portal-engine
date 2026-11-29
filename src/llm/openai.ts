@@ -36,7 +36,12 @@ export interface CallInfo {
   jsonRetried?: boolean
 }
 
-type Usage = { prompt_tokens?: unknown; completion_tokens?: unknown; prompt_tokens_details?: { cached_tokens?: unknown }; prompt_cache_hit_tokens?: unknown }
+type Usage = {
+  prompt_tokens?: unknown
+  completion_tokens?: unknown
+  prompt_tokens_details?: { cached_tokens?: unknown }
+  prompt_cache_hit_tokens?: unknown
+}
 /**
  * Tokens as the provider reports them. `cached`: the input tokens served from the provider's prompt cache (Milestone 5
  * task 8b), OpenAI-style `prompt_tokens_details.cached_tokens` (NanoGPT) or DeepSeek's `prompt_cache_hit_tokens`;
@@ -74,10 +79,7 @@ function unreachable(url: string, error: unknown): Error {
 }
 
 /** Asks an OpenAI-compatible endpoint which models it offers, via `GET /models`. */
-export async function listModels(
-  connection: Pick<LlmProfile, 'baseUrl' | 'apiKey'>,
-  fetchImpl: typeof fetch = fetch
-): Promise<string[]> {
+export async function listModels(connection: Pick<LlmProfile, 'baseUrl' | 'apiKey'>, fetchImpl: typeof fetch = fetch): Promise<string[]> {
   const url = endpoint(connection.baseUrl, '/models')
   let response: Response
   try {
@@ -95,12 +97,10 @@ export async function listModels(
 
   // OpenAI answers { data: [{ id }] }; some servers answer { models: [...] } or a bare list.
   const body = (await response.json()) as unknown
-  const list = Array.isArray(body)
-    ? body
-    : ((body as { data?: unknown; models?: unknown }).data ?? (body as { models?: unknown }).models)
+  const list = Array.isArray(body) ? body : ((body as { data?: unknown; models?: unknown }).data ?? (body as { models?: unknown }).models)
   if (!Array.isArray(list)) throw new Error('The endpoint did not return a list of models.')
   const ids = list
-    .map((m) => (typeof m === 'string' ? m : (m as { id?: unknown; name?: unknown }).id ?? (m as { name?: unknown }).name))
+    .map((m) => (typeof m === 'string' ? m : ((m as { id?: unknown; name?: unknown }).id ?? (m as { name?: unknown }).name)))
     .filter((id): id is string => typeof id === 'string' && id.length > 0)
   return [...new Set(ids)].sort((a, b) => a.localeCompare(b))
 }
@@ -108,7 +108,8 @@ export async function listModels(
 // How an endpoint says it will not write what was asked. Each provider has its own way, so each is looked for by name.
 const REFUSAL_STATUSES = [403, 451]
 // ...unless what it says is that the key, the account or the region is the trouble, which no other LLM's being asked would mend.
-const NOT_A_REFUSAL = /api[ _-]?key|unauthori[sz]ed|authenticat|permission|not allowed to access|quota|billing|credit|balance|region|country|rate[ _-]?limit/i
+const NOT_A_REFUSAL =
+  /api[ _-]?key|unauthori[sz]ed|authenticat|permission|not allowed to access|quota|billing|credit|balance|region|country|rate[ _-]?limit/i
 const REFUSAL_CODES =
   /moderation|content[ _-]?(?:policy|filter|management)|policy[ _-]?violation|responsibleai|data_inspection_failed|sensitive|safety|unsafe|flagged|prohibited|blocklist|\b1301\b|敏感|不安全/i
 const REFUSAL_FINISHES = ['content_filter', 'sensitive', 'safety', 'prohibited_content', 'blocklist', 'refusal', 'recitation', 'spii']
@@ -145,7 +146,14 @@ export function reasoningStyleOf(profile: Pick<LlmProfile, 'baseUrl' | 'reasonin
 /** The profile's power-user settings, as the fields of a request. Whatever is left at its default is not sent. */
 export function extraParameters(profile: LlmProfile): Record<string, unknown> {
   const extra: Record<string, unknown> = {}
-  const samplers = { top_p: profile.topP, min_p: profile.minP, top_k: profile.topK, repetition_penalty: profile.repetitionPenalty, frequency_penalty: profile.frequencyPenalty, presence_penalty: profile.presencePenalty }
+  const samplers = {
+    top_p: profile.topP,
+    min_p: profile.minP,
+    top_k: profile.topK,
+    repetition_penalty: profile.repetitionPenalty,
+    frequency_penalty: profile.frequencyPenalty,
+    presence_penalty: profile.presencePenalty
+  }
   for (const [name, value] of Object.entries(samplers)) if (value !== undefined) extra[name] = value
   if (profile.reasoning !== 'default') {
     const off = profile.reasoning === 'off'
@@ -154,11 +162,19 @@ export function extraParameters(profile: LlmProfile): Record<string, unknown> {
     else if (style === 'template') extra['chat_template_kwargs'] = { enable_thinking: !off }
     else extra['reasoning_effort'] = off ? 'none' : profile.reasoning
   }
-  const list = (text: string) => text.split(',').map((one) => one.trim()).filter((one) => one.length > 0)
+  const list = (text: string) =>
+    text
+      .split(',')
+      .map((one) => one.trim())
+      .filter((one) => one.length > 0)
   const order = list(profile.providerOrder)
   const ignore = list(profile.providerIgnore)
   if (order.length > 0 || ignore.length > 0 || !profile.allowFallbacks) {
-    extra['provider'] = { ...(order.length > 0 && { order }), ...(ignore.length > 0 && { ignore }), ...(!profile.allowFallbacks && { allow_fallbacks: false }) }
+    extra['provider'] = {
+      ...(order.length > 0 && { order }),
+      ...(ignore.length > 0 && { ignore }),
+      ...(!profile.allowFallbacks && { allow_fallbacks: false })
+    }
   }
   return extra
 }
@@ -198,11 +214,7 @@ function fetchFailure(input: CompletionInput, url: string, error: unknown): unkn
 }
 
 /** Calls an OpenAI-compatible `/chat/completions` endpoint and returns the reply text. */
-export async function chatCompletion(
-  profile: LlmProfile,
-  input: CompletionInput,
-  fetchImpl: typeof fetch = fetch
-): Promise<string> {
+export async function chatCompletion(profile: LlmProfile, input: CompletionInput, fetchImpl: typeof fetch = fetch): Promise<string> {
   const url = endpoint(profile.baseUrl, '/chat/completions')
   // Grows as tools are called: the model's requests and their results are appended.
   const messages: unknown[] = [{ role: 'system', content: systemOf(profile, input) }, ...input.messages]
@@ -217,9 +229,19 @@ export async function chatCompletion(
       response = await fetchImpl(url, {
         method: 'POST',
         headers: headersOf(profile),
-        body: requestBody(profile, asked, messages, tools ? {
-          tools: tools.map((tool) => ({ type: 'function', function: { name: tool.name, description: tool.description, parameters: tool.parameters } }))
-        } : {}),
+        body: requestBody(
+          profile,
+          asked,
+          messages,
+          tools
+            ? {
+                tools: tools.map((tool) => ({
+                  type: 'function',
+                  function: { name: tool.name, description: tool.description, parameters: tool.parameters }
+                }))
+              }
+            : {}
+        ),
         signal: signalOf(profile, input)
       })
     } catch (error) {
@@ -241,11 +263,16 @@ export async function chatCompletion(
       throw error
     }
 
-    const data = (await response.json()) as { choices?: { finish_reason?: unknown; native_finish_reason?: unknown; message?: AssistantMessage }[]; usage?: Usage }
+    const data = (await response.json()) as {
+      choices?: { finish_reason?: unknown; native_finish_reason?: unknown; message?: AssistantMessage }[]
+      usage?: Usage
+    }
     const usage = reportedTokens(data.usage)
     if (usage) input.onInfo?.({ usage })
     const choice = data.choices?.[0]
-    const finishes = [choice?.finish_reason, choice?.native_finish_reason].filter((reason): reason is string => typeof reason === 'string').map((reason) => reason.toLowerCase())
+    const finishes = [choice?.finish_reason, choice?.native_finish_reason]
+      .filter((reason): reason is string => typeof reason === 'string')
+      .map((reason) => reason.toLowerCase())
     const stopped = finishes.find((reason) => REFUSAL_FINISHES.includes(reason))
     if (stopped) throw new RefusalError(`the reply was stopped (${stopped})`)
     if (typeof choice?.message?.refusal === 'string' && choice.message.refusal.length > 0) {

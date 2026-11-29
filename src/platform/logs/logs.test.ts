@@ -8,7 +8,10 @@ import { endScene } from '@engine/relationships'
 import { fixture, yardScene } from '@tests/fixture'
 import { FILES, findSessions, joinSections, LogSession, PlayLogs, promptOf, readSession, roleModels, sections } from '.'
 
-const PLAN = JSON.stringify({ speakers: [{ id: 'mara', intent: 'Press him.', mood: 'sharp' }], reactions: [{ id: 'tobin', beat: 'looks at his boots' }] })
+const PLAN = JSON.stringify({
+  speakers: [{ id: 'mara', intent: 'Press him.', mood: 'sharp' }],
+  reactions: [{ id: 'tobin', beat: 'looks at his boots' }]
+})
 const llm: TurnLlm = {
   direct: async () => PLAN,
   write: async (_p, onDelta) => {
@@ -19,7 +22,13 @@ const llm: TurnLlm = {
 }
 
 const root = () => mkdtempSync(join(tmpdir(), 'portal-logs-'))
-const info = { kind: 'play' as const, pack: { id: fixture.manifest.id, version: fixture.manifest.version }, engine: '0.2.0', prompts: 'abc', models: {} }
+const info = {
+  kind: 'play' as const,
+  pack: { id: fixture.manifest.id, version: fixture.manifest.version },
+  engine: '0.2.0',
+  prompts: 'abc',
+  models: {}
+}
 
 describe('prompt sections', () => {
   it('cut before headings and join back exactly', () => {
@@ -48,7 +57,10 @@ describe('LogSession (milestone 2, A2)', () => {
     expect(readdirSync(log.dir).sort()).toEqual([FILES.calls, FILES.prompts, FILES.scenes, FILES.session, FILES.turns].sort())
     const read = readSession(log.dir)
     expect(read.session).toMatchObject({ id: log.id, startedAt: expect.any(String), endedAt: expect.any(String) })
-    expect(read.turns.map((t) => t.calls)).toEqual([[`${state.scene!.id}-1:director`, `${state.scene!.id}-1:writer`], [`${state.scene!.id}-2:director`, `${state.scene!.id}-2:writer`]])
+    expect(read.turns.map((t) => t.calls)).toEqual([
+      [`${state.scene!.id}-1:director`, `${state.scene!.id}-1:writer`],
+      [`${state.scene!.id}-2:director`, `${state.scene!.id}-2:writer`]
+    ])
     expect(read.scenes.map((s) => s.type)).toEqual(['start', 'end'])
     expect(read.calls.size).toBe(4 + 2)
     // Every prompt comes back exactly as sent.
@@ -56,7 +68,10 @@ describe('LogSession (milestone 2, A2)', () => {
     expect(promptOf(read, call)).toEqual(second.trace.calls[1]!.prompt)
     // The director's rules, world and location are the same on both turns: stored once. The character sheets change
     // with the moods.
-    const ids = readFileSync(join(log.dir, FILES.prompts), 'utf8').trim().split('\n').map((l) => JSON.parse(l).id)
+    const ids = readFileSync(join(log.dir, FILES.prompts), 'utf8')
+      .trim()
+      .split('\n')
+      .map((l) => JSON.parse(l).id)
     expect(new Set(ids).size).toBe(ids.length)
     const [a, b] = [1, 2].map((n) => read.calls.get(`${state.scene!.id}-${n}:director`)!.prompt.system)
     expect(a!.slice(0, 3)).toEqual(b!.slice(0, 3))
@@ -68,7 +83,14 @@ describe('LogSession (milestone 2, A2)', () => {
     const log = LogSession.open(dir, info)
     log.error({ where: 'turn', message: 'rate limited', turnId: 't1', calls: [] })
     const resumed = LogSession.resume(log.dir)
-    resumed.flag({ session: log.id, turnSession: log.id, turnId: 't1', beat: 2, flag: { rating: 'bad', reasons: ['voice'], note: '' }, at: '2026-11-05T20:00:00Z' })
+    resumed.flag({
+      session: log.id,
+      turnSession: log.id,
+      turnId: 't1',
+      beat: 2,
+      flag: { rating: 'bad', reasons: ['voice'], note: '' },
+      at: '2026-11-05T20:00:00Z'
+    })
     const read = readSession(log.dir)
     expect(read.errors).toEqual([expect.objectContaining({ where: 'turn', message: 'rate limited', turnId: 't1' })])
     expect(read.flags).toHaveLength(1)
@@ -85,7 +107,11 @@ describe('LogSession (milestone 2, A2)', () => {
     log.bookkeeping({ ...kept.trace, turnId: 'late-turn', calls: [] }, true)
     const read = readSession(log.dir)
     expect(read.bookkeeping).toMatchObject([
-      { turnId: turn.trace.turnId, calls: [`${turn.trace.turnId}:bookkeeper`], records: { source: 'bookkeeper', changed: 'Mara presses him.' } },
+      {
+        turnId: turn.trace.turnId,
+        calls: [`${turn.trace.turnId}:bookkeeper`],
+        records: { source: 'bookkeeper', changed: 'Mara presses him.' }
+      },
       { turnId: 'late-turn', calls: [], late: true }
     ])
     expect(read.calls.get(`${turn.trace.turnId}:bookkeeper`)).toMatchObject({ role: 'bookkeeper' })
@@ -105,9 +131,17 @@ describe('LogSession (milestone 2, A2)', () => {
   })
 
   it('never writes an API key: session models carry profile, model and temperature only', () => {
-    const settings = SettingsSchema.parse({ writer: { baseUrl: 'https://x.example/v1?key=sk-secret', apiKey: 'sk-secret', model: 'strong' }, director: { baseUrl: 'https://x', apiKey: 'sk-other', model: 'fast' } })
+    const settings = SettingsSchema.parse({
+      writer: { baseUrl: 'https://x.example/v1?key=sk-secret', apiKey: 'sk-secret', model: 'strong' },
+      director: { baseUrl: 'https://x', apiKey: 'sk-other', model: 'fast' }
+    })
     const models = roleModels(settings)
-    expect(models).toEqual({ director: { profile: 'director', model: 'fast', temperature: 0.8 }, writer: { profile: 'writer', model: 'strong', temperature: 0.8 }, bookkeeper: { profile: 'writer', model: 'strong', temperature: 0.8 }, summary: { profile: 'writer', model: 'strong', temperature: 0.8 } })
+    expect(models).toEqual({
+      director: { profile: 'director', model: 'fast', temperature: 0.8 },
+      writer: { profile: 'writer', model: 'strong', temperature: 0.8 },
+      bookkeeper: { profile: 'writer', model: 'strong', temperature: 0.8 },
+      summary: { profile: 'writer', model: 'strong', temperature: 0.8 }
+    })
     const log = LogSession.open(root(), { ...info, models })
     log.close()
     expect(readFileSync(join(log.dir, FILES.session), 'utf8')).not.toMatch(/sk-|x\.example/)
@@ -115,7 +149,13 @@ describe('LogSession (milestone 2, A2)', () => {
 })
 
 describe('PlayLogs', () => {
-  const make = (on = true) => new PlayLogs(root(), fixture, () => ({ engine: '0.2.0', models: {} }), () => on)
+  const make = (on = true) =>
+    new PlayLogs(
+      root(),
+      fixture,
+      () => ({ engine: '0.2.0', models: {} }),
+      () => on
+    )
 
   it('logs turns into the open session, starting one if none was begun, and closes it on end', async () => {
     const logs = make()
@@ -144,7 +184,14 @@ describe('PlayLogs', () => {
     logs.flag({ ...target, flag: { rating: 'meh', reasons: [], note: '' } }, new Date('2026-11-05T20:00:00Z'))
     logs.flag({ ...target, flag: { rating: 'bad', reasons: ['voice'], note: 'too polite' } }, new Date('2026-11-05T20:01:00Z'))
     const flags = logs.flagsFor([{ session: first, turnId: outcome.trace.turnId }])
-    expect(flags).toEqual([expect.objectContaining({ session: second, turnSession: first, beat: 2, flag: { rating: 'bad', reasons: ['voice'], note: 'too polite' } })])
+    expect(flags).toEqual([
+      expect.objectContaining({
+        session: second,
+        turnSession: first,
+        beat: 2,
+        flag: { rating: 'bad', reasons: ['voice'], note: 'too polite' }
+      })
+    ])
     logs.flag({ ...target, flag: null }, new Date('2026-11-05T20:02:00Z'))
     expect(logs.flagsFor([{ session: first, turnId: outcome.trace.turnId }])).toEqual([])
   })

@@ -109,7 +109,11 @@ export function justSaid(state: GameState, input: string): { texts: string[]; wr
 /** Everyone's names, which the codex scan leaves out (a person is not a topic), as the lore layers do. */
 function peopleNames(content: Pack, state: GameState): string[] {
   const location = locationById(content, state.scene!.locationId)
-  const people = [...content.characters.map((c) => c.name), state.player.name, ...(location?.walkOns.flatMap((w) => (w.name ? [w.name] : [])) ?? [])]
+  const people = [
+    ...content.characters.map((c) => c.name),
+    state.player.name,
+    ...(location?.walkOns.flatMap((w) => (w.name ? [w.name] : [])) ?? [])
+  ]
   return [...new Set([...people, ...people.map(firstName)])]
 }
 
@@ -125,10 +129,17 @@ function secretOptions(content: Pack, state: GameState, input: string): Record<s
   const { texts } = justSaid(state, input)
   const last = state.scene!.turns.at(-1)
   const ignore = peopleNames(content, state)
-  const scanOf = (said: string[], written: string[]): SecretScan => ({ texts: [...said, ...written], mentioned: new Set(triggeredEntries(content.codex, said, ignore, written).map((e) => e.id)) })
+  const scanOf = (said: string[], written: string[]): SecretScan => ({
+    texts: [...said, ...written],
+    mentioned: new Set(triggeredEntries(content.codex, said, ignore, written).map((e) => e.id))
+  })
   // Each holder's own lines don't touch their secret: a fixer saying "my client" kept her secret, keyed on "client",
   // live the turn after, every turn (half her turns in m5-full-scene). Someone else has to bring it up (task 8).
-  const scanFor = (holder: string) => scanOf(texts, (last?.beats ?? []).filter((b) => !(b.kind === 'dialogue' && b.speaker === holder)).map((b) => b.text))
+  const scanFor = (holder: string) =>
+    scanOf(
+      texts,
+      (last?.beats ?? []).filter((b) => !(b.kind === 'dialogue' && b.speaker === holder)).map((b) => b.text)
+    )
   // A secret live last turn comes back only when the player's own words touch it: with the subject still in the air,
   // the same secret pressed turn after turn (24 of 57 live secrets in m5-full-scene-2). Others carrying on don't.
   const wasLive = new Set((last?.live ?? []).filter((l) => l.kind === 'secret').map((l) => l.ref))
@@ -143,8 +154,17 @@ function secretOptions(content: Pack, state: GameState, input: string): Record<s
       const s = c.secrets.find((x) => `${c.id}.${x.id}` === shown.id)!
       const again = wasLive.has(shown.id)
       const touch = touchOf(content, s, again ? fromPlayer : scan)
-      const person = touch ? undefined : content.characters.filter((o) => o.id !== c.id && !present.has(o.id) && mentions(s.text, firstName(o.name))).map((o) => named(again ? [input] : scan.texts, o)).find(Boolean)
-      const option: SecretOption | undefined = touch ? { id: shown.id, text: s.text, how: touch.how === 'keyword' ? 'keyword' : 'subject', by: touch.words } : person ? { id: shown.id, text: s.text, how: 'person', by: person } : undefined
+      const person = touch
+        ? undefined
+        : content.characters
+            .filter((o) => o.id !== c.id && !present.has(o.id) && mentions(s.text, firstName(o.name)))
+            .map((o) => named(again ? [input] : scan.texts, o))
+            .find(Boolean)
+      const option: SecretOption | undefined = touch
+        ? { id: shown.id, text: s.text, how: touch.how === 'keyword' ? 'keyword' : 'subject', by: touch.words }
+        : person
+          ? { id: shown.id, text: s.text, how: 'person', by: person }
+          : undefined
       if (option) (out[c.id] ??= []).push(option)
     }
   }
@@ -163,7 +183,8 @@ function tieOptions(content: Pack, state: GameState, c: Character, input: string
       .join(', ')
   const out: TieOption[] = []
   const toPlayer = state.playerTies[c.id]
-  if (toPlayer && (toPlayer.tags.length > 0 || toPlayer.note)) out.push({ with: 'player', words: words(toPlayer.tags), ...(toPlayer.note && { note: toPlayer.note }), how: 'present' })
+  if (toPlayer && (toPlayer.tags.length > 0 || toPlayer.note))
+    out.push({ with: 'player', words: words(toPlayer.tags), ...(toPlayer.note && { note: toPlayer.note }), how: 'present' })
   for (const x of state.relations.filter((x) => x.from === c.id)) {
     const o = characterById(content, x.to)
     if (!o || (x.tags.length === 0 && !x.note)) continue
@@ -190,7 +211,11 @@ export function readersOf(content: Pack, state: GameState, holder: string): Read
       const tie = state.relations.find((x) => x.from === id && x.to === holder)
       if (!c || !tie || (tie.tags.length === 0 && !tie.note)) return []
       const stats = statsOf(r, c)
-      const knows = tie.tags.filter((t) => !t.private).map((t) => tagWord(r, t)).join(', ') || tie.note!
+      const knows =
+        tie.tags
+          .filter((t) => !t.private)
+          .map((t) => tagWord(r, t))
+          .join(', ') || tie.note!
       return [{ who: id, bonus: modifier(r, stats.attributes[skill.attribute] ?? r.attributes.average) + rankOf(stats, skill.id), knows }]
     })
     .sort((a, b) => b.bonus - a.bonus || present.indexOf(a.who) - present.indexOf(b.who))
@@ -210,7 +235,10 @@ export function recentlyLive(content: Pack, state: GameState): Record<string, Li
   const turns = state.scene!.turns.slice(-content.ruleset.scene.recentTurns).reverse()
   const out: Record<string, LiveRecord[]> = {}
   for (const who of presentCast(state.scene!)) {
-    const records = turns.flatMap((t): LiveRecord[] => [...(t.live ?? []).filter((x) => x.who === who), ...(t.live ? [] : (t.kept ?? []).filter((id) => id.startsWith(`${who}.`)).map((ref) => ({ who, kind: 'secret' as const, ref })))])
+    const records = turns.flatMap((t): LiveRecord[] => [
+      ...(t.live ?? []).filter((x) => x.who === who),
+      ...(t.live ? [] : (t.kept ?? []).filter((id) => id.startsWith(`${who}.`)).map((ref) => ({ who, kind: 'secret' as const, ref })))
+    ])
     if (records.length > 0) out[who] = records
   }
   return out
@@ -242,21 +270,31 @@ function poolOf(content: Pack, state: GameState, c: Character, briefs: Briefs, b
   for (const d of briefs.details.filter((x) => x.owner === c.id)) {
     if (d.kind === 'knows') {
       const f = facts.get(d.id)
-      if (f && f.kind === 'knows' && canSay(scene, f, c.id) && (!told(f.id) || d.rank === 'answer')) add({ id: f.id, text: f.text, source: 'card', unheard: !toldPlayer(scene, f) })
+      if (f && f.kind === 'knows' && canSay(scene, f, c.id) && (!told(f.id) || d.rank === 'answer'))
+        add({ id: f.id, text: f.text, source: 'card', unheard: !toldPlayer(scene, f) })
     } else if (d.kind === 'memory') {
       const m = state.memories.find((x) => x.id === d.id)
       if (m && !told(m.id)) add({ id: m.id, text: m.text, source: 'memory', unheard: true })
     }
   }
   const knower = knowerIn(state, c)
-  for (const entry of brought) if (entry.knowledge !== 'secret' && knows(content.setting, entry, knower) && !told(`lore.${entry.id}`)) add({ id: `lore.${entry.id}`, text: entry.summary, source: 'lore', unheard: true })
+  for (const entry of brought)
+    if (entry.knowledge !== 'secret' && knows(content.setting, entry, knower) && !told(`lore.${entry.id}`))
+      add({ id: `lore.${entry.id}`, text: entry.summary, source: 'lore', unheard: true })
   for (const m of recall(content.ruleset, state, c)) if (!told(m.id)) add({ id: m.id, text: m.text, source: 'memory', unheard: true })
-  for (const f of facts.values()) if (f.kind === 'place' && !told(f.id)) add({ id: f.id, text: f.text, source: 'place', unheard: !toldPlayer(scene, f) })
+  for (const f of facts.values())
+    if (f.kind === 'place' && !told(f.id)) add({ id: f.id, text: f.text, source: 'place', unheard: !toldPlayer(scene, f) })
   return pool.slice(0, content.ruleset.scene.factPool)
 }
 
 /** Everything the `scene` pipeline's director chooses from this turn, for everyone present. */
-export function gatherScene(content: Pack, state: GameState, input: string, lore: TurnLore = turnLore(content, state, input), briefs: Briefs = buildBriefs(content, state, input, lore)): Gathered {
+export function gatherScene(
+  content: Pack,
+  state: GameState,
+  input: string,
+  lore: TurnLore = turnLore(content, state, input),
+  briefs: Briefs = buildBriefs(content, state, input, lore)
+): Gathered {
   const secrets = secretOptions(content, state, input)
   const { texts, written } = justSaid(state, input)
   const brought = triggeredEntries(content.codex, texts, peopleNames(content, state), written)
@@ -268,6 +306,10 @@ export function gatherScene(content: Pack, state: GameState, input: string, lore
     options[id] = { goal: goalOption(content, state, c), secrets: secrets[id] ?? [], ties: tieOptions(content, state, c, input) }
     pools[id] = poolOf(content, state, c, briefs, brought)
   }
-  const readers = Object.fromEntries(Object.keys(secrets).map((holder) => [holder, readersOf(content, state, holder)]).filter(([, r]) => r!.length > 0))
+  const readers = Object.fromEntries(
+    Object.keys(secrets)
+      .map((holder) => [holder, readersOf(content, state, holder)])
+      .filter(([, r]) => r!.length > 0)
+  )
   return { options, recent: recentlyLive(content, state), pools, readers }
 }

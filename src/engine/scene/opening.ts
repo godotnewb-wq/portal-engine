@@ -93,7 +93,8 @@ function openingProblems(content: Pack, state: GameState, parsed: ParsedReply): 
   narration.forEach((b, i) => {
     const lower = b.text.toLowerCase()
     for (const phrase of [...OVERUSED_PHRASES, ...content.phrases]) {
-      if (phrase.trim().length >= 4 && lower.includes(phrase.toLowerCase())) problems.push(`Line ${i + 1} uses "${phrase}". Say it another, specific way.`)
+      if (phrase.trim().length >= 4 && lower.includes(phrase.toLowerCase()))
+        problems.push(`Line ${i + 1} uses "${phrase}". Say it another, specific way.`)
     }
   })
   return [...problems, ...loreProblems(content, state, { ...parsed, beats: narration }).map((p) => p.fix)]
@@ -114,13 +115,22 @@ export async function establishScene(
   const scene = state.scene
   if (!scene) throw new Error('No scene in progress')
   const at = new Date(now()).toISOString()
-  if (scene.opening || scene.turns.length > 0) return { state, beats: scene.opening ?? [], trace: { sceneId: scene.id, at, beats: scene.opening ?? [], dropped: 0, findings: [], calls: [] } }
+  if (scene.opening || scene.turns.length > 0)
+    return {
+      state,
+      beats: scene.opening ?? [],
+      trace: { sceneId: scene.id, at, beats: scene.opening ?? [], dropped: 0, findings: [], calls: [] }
+    }
   const calls: CallTrace[] = []
   const speakers = sceneSpeakers(content, state)
   // Both calls have the role `opening`, so a turn's counts (rewrites among them) never include them.
   const call = (part: 'opening' | 'opening-rewrite', prompt: Prompt) =>
     traced(calls, { id: `${scene.id}:${part}`, role: 'opening', sceneId: scene.id }, prompt, now, (hooks) =>
-      write(prompt, (text) => (hooks.first(), emit(text)), () => hooks.restart())
+      write(
+        prompt,
+        (text) => (hooks.first(), emit(text)),
+        () => hooks.restart()
+      )
     )
   try {
     const prompt = buildOpeningPrompt(content, state)

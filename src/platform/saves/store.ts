@@ -3,7 +3,16 @@
 import { closeSync, existsSync, fsyncSync, mkdirSync, openSync, readFileSync, renameSync, rmSync, statSync, writeFileSync } from 'node:fs'
 import { join } from 'node:path'
 import type { GameState } from '@engine/state'
-import { SaveFileSchema, SAVE_VERSION, SLOT_IDS, slotLabel, type SaveFile, type SavePack, type SaveSummary, type SlotId } from '@engine/state'
+import {
+  SaveFileSchema,
+  SAVE_VERSION,
+  SLOT_IDS,
+  slotLabel,
+  type SaveFile,
+  type SavePack,
+  type SaveSummary,
+  type SlotId
+} from '@engine/state'
 
 /**
  * Stores each save slot as one JSON file in a directory: one directory per pack (architecture §9). Saves record the
@@ -24,7 +33,14 @@ export class SaveStore {
       try {
         return [summarize(slotId, this.read(path))]
       } catch (e) {
-        return [{ slotId, savedAt: statSync(path).mtime.toISOString(), unreadable: true, ...(e instanceof OutdatedSave && { outdated: true as const }) }]
+        return [
+          {
+            slotId,
+            savedAt: statSync(path).mtime.toISOString(),
+            unreadable: true,
+            ...(e instanceof OutdatedSave && { outdated: true as const })
+          }
+        ]
       }
     })
   }
@@ -55,7 +71,8 @@ export class SaveStore {
     try {
       file = this.read(path)
     } catch (e) {
-      if (e instanceof OutdatedSave) throw new Error(`${slotLabel(slotId)} was made with an earlier version of the game and can't be loaded`)
+      if (e instanceof OutdatedSave)
+        throw new Error(`${slotLabel(slotId)} was made with an earlier version of the game and can't be loaded`)
       throw new Error(`${slotLabel(slotId)} could not be read`)
     }
     if (file.pack.id !== this.pack.id) throw new Error(`${slotLabel(slotId)} belongs to the pack "${file.pack.id}"`)

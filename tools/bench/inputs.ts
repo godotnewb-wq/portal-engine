@@ -37,15 +37,24 @@ export const fingerprint = (value: unknown): string => promptVersion([JSON.strin
 export const scenarioFingerprint = (scenario: Scenario): string => {
   // `sets` only groups scenarios for choosing them (task 7); an empty `reloadAfter` plays as it did before the field.
   // Keys keep their order, which the fingerprint depends on.
-  const keep = ([key, value]: [string, unknown]) => key !== 'expectedTies' && key !== 'sets' && !((key === 'reloadAfter' || key === 'interrupts') && (value as unknown[]).length === 0)
-  const played = Object.fromEntries(Object.entries(scenario).filter(keep).map(([key, value]) => [key, key === 'later' ? (value as object[]).map((s) => Object.fromEntries(Object.entries(s).filter(keep))) : value]))
+  const keep = ([key, value]: [string, unknown]) =>
+    key !== 'expectedTies' && key !== 'sets' && !((key === 'reloadAfter' || key === 'interrupts') && (value as unknown[]).length === 0)
+  const played = Object.fromEntries(
+    Object.entries(scenario)
+      .filter(keep)
+      .map(([key, value]) => [
+        key,
+        key === 'later' ? (value as object[]).map((s) => Object.fromEntries(Object.entries(s).filter(keep))) : value
+      ])
+  )
   return fingerprint(played)
 }
 
 /** The commit checked out at `root`, and whether tracked or untracked files differ from it; undefined without git. */
 export function sourceRevision(root: string): RunInputs['source'] {
   try {
-    const git = (...args: string[]) => execFileSync('git', args, { cwd: root, encoding: 'utf8', stdio: ['ignore', 'pipe', 'ignore'] }).trim()
+    const git = (...args: string[]) =>
+      execFileSync('git', args, { cwd: root, encoding: 'utf8', stdio: ['ignore', 'pipe', 'ignore'] }).trim()
     return { commit: git('rev-parse', 'HEAD'), dirty: git('status', '--porcelain').length > 0 }
   } catch {
     return undefined
@@ -53,7 +62,10 @@ export function sourceRevision(root: string): RunInputs['source'] {
 }
 
 /** The settings each role really ran with (an unset role borrows the writer's profile), minus the key. */
-export function roleSettings(settings: Settings, roles: readonly ('director' | 'writer' | 'bookkeeper' | 'summary' | 'scorer')[]): Record<string, RoleSettings> {
+export function roleSettings(
+  settings: Settings,
+  roles: readonly ('director' | 'writer' | 'bookkeeper' | 'summary' | 'scorer')[]
+): Record<string, RoleSettings> {
   const out: Record<string, RoleSettings> = {}
   for (const role of roles) {
     const profile = profileFor(settings, role)
@@ -128,14 +140,16 @@ export function comparability(a: Side, b: Side): Comparability {
   differ('models', a.models, b.models)
   differ('repeats', a.options.repeat, b.options.repeat)
   differ('summaries', a.options.summaries, b.options.summaries)
-  const budgets = (s: Side) => (s.loreBudgets ? { scene: s.loreBudgets.sceneTokens, triggered: s.loreBudgets.triggeredTokens } : 'not recorded')
+  const budgets = (s: Side) =>
+    s.loreBudgets ? { scene: s.loreBudgets.sceneTokens, triggered: s.loreBudgets.triggeredTokens } : 'not recorded'
   differ('lore budgets', budgets(a), budgets(b))
   const unknown: Comparability['unknown'] = [...(a.inputs ? [] : (['A'] as const)), ...(b.inputs ? [] : (['B'] as const))]
   if (a.inputs && b.inputs) {
     const source = (s?: RunInputs['source']) => (s ? `${s.commit.slice(0, 7)}${s.dirty ? ' with uncommitted changes' : ''}` : 'unknown')
     differ('source', source(a.inputs.source), source(b.inputs.source))
     differ('pack content', a.inputs.pack, b.inputs.pack)
-    for (const role of new Set([...Object.keys(a.inputs.roles), ...Object.keys(b.inputs.roles)])) differ(`${role} settings`, a.inputs.roles[role] ?? 'not set', b.inputs.roles[role] ?? 'not set')
+    for (const role of new Set([...Object.keys(a.inputs.roles), ...Object.keys(b.inputs.roles)]))
+      differ(`${role} settings`, a.inputs.roles[role] ?? 'not set', b.inputs.roles[role] ?? 'not set')
   }
 
   const matched: Comparability['matched'] = []
@@ -150,13 +164,16 @@ export function comparability(a: Side, b: Side): Comparability {
     const fa = a.inputs?.scenarios[ra.id]
     const fb = b.inputs?.scenarios[rb.id]
     if (fa && fb && fa !== fb) left.push(`${play(ra)}: the scenario changed between the runs`)
-    else if (ra.error || rb.error) left.push(`${play(ra)}: stopped in ${ra.error && rb.error ? 'both runs' : ra.error ? 'A' : 'B'} (${ra.error ?? rb.error})`)
+    else if (ra.error || rb.error)
+      left.push(`${play(ra)}: stopped in ${ra.error && rb.error ? 'both runs' : ra.error ? 'A' : 'B'} (${ra.error ?? rb.error})`)
     else matched.push([ra, rb])
   }
-  for (const rb of b.scenarios) if (!a.scenarios.some((r) => r.id === rb.id && r.repeat === rb.repeat && r.seed === rb.seed)) left.push(`${play(rb)}: only in B`)
+  for (const rb of b.scenarios)
+    if (!a.scenarios.some((r) => r.id === rb.id && r.repeat === rb.repeat && r.seed === rb.seed)) left.push(`${play(rb)}: only in B`)
   const changed = new Set(left.filter((l) => l.endsWith('changed between the runs')).map((l) => l.split(' #')[0]!))
   for (const id of changed) differences.push(`scenario ${id}: its content differs`)
   return { differences, matched, left, unknown }
 }
 
-const show = (x: unknown): string => (typeof x === 'string' || typeof x === 'number' || typeof x === 'boolean' ? `\`${x}\`` : `\`${JSON.stringify(x)}\``)
+const show = (x: unknown): string =>
+  typeof x === 'string' || typeof x === 'number' || typeof x === 'boolean' ? `\`${x}\`` : `\`${JSON.stringify(x)}\``

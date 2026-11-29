@@ -18,7 +18,10 @@ import { RECENT_USE_TURNS, recentlyUsed } from './repeats'
 /** The yard with Tobin knowing Mara, so he could see through her. */
 function yard(): GameState {
   const state = yardScene(13)
-  state.relations = [...state.relations, { from: 'tobin', to: 'mara', tags: [], note: 'has worked under her a year', meters: { warmth: 0, bond: 0 } }]
+  state.relations = [
+    ...state.relations,
+    { from: 'tobin', to: 'mara', tags: [], note: 'has worked under her a year', meters: { warmth: 0, bond: 0 } }
+  ]
   return state
 }
 
@@ -26,7 +29,15 @@ const LEDGER = {
   player_action: { doing: 'asks Mara about a second ledger', uncertain: false },
   checks: [{ id: 'read-mara', who: 'tobin', skill: 'notice', target: 'mara', stakes: 'Tobin sees the lie for what it is' }],
   focus: ['mara'],
-  moments: [{ who: 'mara', feels: { shade: 'glum', intensity: 3, reason: 'the question she dreads' }, lands: 'the question she has no good answer to', wants: 'to close it down', pressure: 'keen' }],
+  moments: [
+    {
+      who: 'mara',
+      feels: { shade: 'glum', intensity: 3, reason: 'the question she dreads' },
+      lands: 'the question she has no good answer to',
+      wants: 'to close it down',
+      pressure: 'keen'
+    }
+  ],
   pressures: [{ who: 'mara', kind: 'secret', secret: 'mara.two-books', approach: 'lie' }],
   draws_on: [],
   stakes: 'whether Kit believes there is one book'
@@ -61,7 +72,10 @@ describe('a scene turn', () => {
     const llm = scripted(LEDGER, [SCENE])
     const out = await runTurn(fixture, yard(), 'Is there a second ledger, Mara?', llm, () => {}, { forceNatural: 15 })
     expect(out.trace.director.pipeline).toBe('scene')
-    expect(out.plan.scene).toMatchObject({ focus: ['mara'], pressures: [{ who: 'mara', kind: 'secret', ref: 'mara.two-books', approach: 'lie' }] })
+    expect(out.plan.scene).toMatchObject({
+      focus: ['mara'],
+      pressures: [{ who: 'mara', kind: 'secret', ref: 'mara.two-books', approach: 'lie' }]
+    })
     // The rolled check reached the scene plan too.
     expect(out.plan.scene!.checks[0]!.result).toBeDefined()
     // A paragraph mixing action and speech is cut into beats; Tobin, present but not in focus, may speak.
@@ -103,18 +117,28 @@ describe('the scene writer’s brief', () => {
     // Everyone present is portrayed; the people in the moment get their voice cards.
     expect(writer.system).toMatch(/## Mara\n[\s\S]*### Mara's voice/)
     expect(writer.system).toMatch(/## Tobin\n(?![\s\S]*### Tobin's voice)/)
-    expect(writer.user).toMatch(/# What each person brings to this exchange \(one conversation, not a turn each; draw on it when the conversation reaches it\)\n- Mara: the question she has no good answer to\. Right now Mara wants to close it down\./)
-    expect(writer.user).toMatch(/Underneath, Mara is keeping something: [^\n]*\. Mara lies about it if it comes up, and never says the truth of it\./)
+    expect(writer.user).toMatch(
+      /# What each person brings to this exchange \(one conversation, not a turn each; draw on it when the conversation reaches it\)\n- Mara: the question she has no good answer to\. Right now Mara wants to close it down\./
+    )
+    expect(writer.user).toMatch(
+      /Underneath, Mara is keeping something: [^\n]*\. Mara lies about it if it comes up, and never says the truth of it\./
+    )
     expect(writer.user).toMatch(/# Also here \(not in this conversation: [^)]*\)\n- Tobin\./)
     // The voice card is how they sound, not lines to say (2026-11-24 writer replay).
-    expect(writer.system).toContain('How they sound, not what they talk about (never use these lines; nothing in them has been said here, and nobody here has heard it): ')
+    expect(writer.system).toContain(
+      'How they sound, not what they talk about (never use these lines; nothing in them has been said here, and nobody here has heard it): '
+    )
     expect(writer.system).toContain('How they change, only when they feel it now. Angry: ')
     expect(writer.system).not.toContain('Sample lines: ')
     expect(writer.user).toContain("# What's at stake\nwhether Kit believes there is one book")
-    expect(writer.user).toContain('# What the rolls decided (this happens; honor it)\n- Tobin fails. This does not happen: Tobin sees the lie for what it is. Show the attempt not coming off.')
+    expect(writer.user).toContain(
+      '# What the rolls decided (this happens; honor it)\n- Tobin fails. This does not happen: Tobin sees the lie for what it is. Show the attempt not coming off.'
+    )
     expect(writer.user).not.toContain('# The scene ends this turn')
     // What the director read the player as doing comes with their words (2026-11-25 play: a look around went unanswered).
-    expect(writer.user).toContain('# The player says or does\nIs there a second ledger, Mara?\nWhat they\'re doing: asks Mara about a second ledger.')
+    expect(writer.user).toContain(
+      "# The player says or does\nIs there a second ledger, Mara?\nWhat they're doing: asks Mara about a second ledger."
+    )
     expect(writer.user).toMatch(/Write the scene from where it stands: it answers everything the player just said and did/)
   })
 
@@ -125,13 +149,20 @@ describe('the scene writer’s brief', () => {
   })
 
   it('writes each roll as what happens', () => {
-    const check = (degree: 'strong' | 'success' | 'cost' | 'failure') => checkEvent(fixture, { id: 'c', who: 'player', skill: 'notice', difficulty: 'routine', stakes: 'you spot the loose board.', result: { degree } as never })
+    const check = (degree: 'strong' | 'success' | 'cost' | 'failure') =>
+      checkEvent(fixture, {
+        id: 'c',
+        who: 'player',
+        skill: 'notice',
+        difficulty: 'routine',
+        stakes: 'you spot the loose board.',
+        result: { degree } as never
+      })
     expect(check('success')).toBe('- You succeed: you spot the loose board.')
     expect(check('cost')).toBe('- You succeed, at a cost: you spot the loose board, and something goes wrong with it.')
     expect(check('failure')).toBe('- You fail. This does not happen: you spot the loose board. Show the attempt not coming off.')
   })
 })
-
 
 describe('the scene writer’s checks (fixes from the first scored run)', () => {
   const state = yard()
@@ -140,9 +171,18 @@ describe('the scene writer’s checks (fixes from the first scored run)', () => 
   it('spells out a contraction or a possessive when an action cut from a line takes the speaker’s name', () => {
     const narration = (line: string) => parseReply(line, speakers).beats.find((b) => b.kind === 'narration')
     // From play (2026-11-24): "She's" became "Mara's at the near end", and "He's got" "Tobin's got".
-    expect(narration('Mara: She\'s at the near end with a coin. "He says that to everyone."')).toEqual({ kind: 'narration', text: 'Mara is at the near end with a coin.' })
-    expect(narration('Tobin: He\'s got a washer going in his pocket. "That joint\'s weeping."')).toEqual({ kind: 'narration', text: 'Tobin has got a washer going in his pocket.' })
-    expect(narration('Tobin: He’d been watching the door. "Late."')).toEqual({ kind: 'narration', text: 'Tobin had been watching the door.' })
+    expect(narration('Mara: She\'s at the near end with a coin. "He says that to everyone."')).toEqual({
+      kind: 'narration',
+      text: 'Mara is at the near end with a coin.'
+    })
+    expect(narration('Tobin: He\'s got a washer going in his pocket. "That joint\'s weeping."')).toEqual({
+      kind: 'narration',
+      text: 'Tobin has got a washer going in his pocket.'
+    })
+    expect(narration('Tobin: He’d been watching the door. "Late."')).toEqual({
+      kind: 'narration',
+      text: 'Tobin had been watching the door.'
+    })
     expect(narration('Mara: She\'d rather not. "No."')).toEqual({ kind: 'narration', text: 'Mara would rather not.' })
     expect(narration('Mara: She\'ll wait. "Fine."')).toEqual({ kind: 'narration', text: 'Mara will wait.' })
     expect(narration('Mara: Her coin walks a slow lap. "Go on."')).toEqual({ kind: 'narration', text: "Mara's coin walks a slow lap." })
@@ -153,14 +193,25 @@ describe('the scene writer’s checks (fixes from the first scored run)', () => 
     const beats = (line: string) => parseReply(line, speakers).beats
     // From the writer replay (2026-11-24): "<name> he says, mostly to himself.", "From her booth, without turning her head."
     expect(beats('Tobin: "Running warm," he says, mostly to himself. "It\'ll hold."')).toEqual([
-      { kind: 'dialogue', speaker: 'tobin', text: 'Running warm. It\'ll hold.' }
+      { kind: 'dialogue', speaker: 'tobin', text: "Running warm. It'll hold." }
     ])
-    expect(beats('Mara: From her booth, without turning her head. "He won\'t."')[0]).toEqual({ kind: 'narration', text: 'Mara speaks from her booth, without turning her head.' })
-    expect(beats('Mara: From the back booth, she lifts her glass an inch. "It grows on you."')[0]).toEqual({ kind: 'narration', text: 'From the back booth, Mara lifts her glass an inch.' })
-    expect(beats('Tobin: "That\'s not a complaint." A beat. "It\'s a warning."')).toEqual([{ kind: 'dialogue', speaker: 'tobin', text: 'That\'s not a complaint. It\'s a warning.' }])
+    expect(beats('Mara: From her booth, without turning her head. "He won\'t."')[0]).toEqual({
+      kind: 'narration',
+      text: 'Mara speaks from her booth, without turning her head.'
+    })
+    expect(beats('Mara: From the back booth, she lifts her glass an inch. "It grows on you."')[0]).toEqual({
+      kind: 'narration',
+      text: 'From the back booth, Mara lifts her glass an inch.'
+    })
+    expect(beats('Tobin: "That\'s not a complaint." A beat. "It\'s a warning."')).toEqual([
+      { kind: 'dialogue', speaker: 'tobin', text: "That's not a complaint. It's a warning." }
+    ])
     expect(beats('NARRATION: A beat.\nNARRATION: The lamp hisses.')).toEqual([{ kind: 'narration', text: 'The lamp hisses.' }])
     // A clause with someone else in it isn't stage direction, and "says nothing" is something done.
-    expect(beats('Mara: From the yard, a cart rattles past. "Late."')[0]).toEqual({ kind: 'narration', text: 'From the yard, a cart rattles past.' })
+    expect(beats('Mara: From the yard, a cart rattles past. "Late."')[0]).toEqual({
+      kind: 'narration',
+      text: 'From the yard, a cart rattles past.'
+    })
     expect(beats('Mara: "Fine." She says nothing more.')[1]).toEqual({ kind: 'narration', text: 'Mara says nothing more.' })
   })
 
@@ -185,16 +236,24 @@ describe('the scene writer’s checks (fixes from the first scored run)', () => 
     const short = Array.from({ length: 8 }, (_, i) => `Mara: "Count ${i}." She ticks it.`).join('\n')
     const parsedShort = parseReply(short, speakers)
     expect(parsedShort.beats).toHaveLength(16)
-    expect(checkReply(parsedShort, plan, speakers, 'Evening.', [], { alsoSpeaking: ['mara', 'tobin'] }).map((p) => p.kind)).not.toContain('beat-count')
+    expect(checkReply(parsedShort, plan, speakers, 'Evening.', [], { alsoSpeaking: ['mara', 'tobin'] }).map((p) => p.kind)).not.toContain(
+      'beat-count'
+    )
     const long = Array.from({ length: 8 }, () => `Mara: "${'count it again and again '.repeat(6).trim()}."`).join('\n')
-    const kinds = checkReply(parseReply(long, speakers), plan, speakers, 'Evening.', [], { alsoSpeaking: ['mara', 'tobin'] }).map((p) => p.kind)
+    const kinds = checkReply(parseReply(long, speakers), plan, speakers, 'Evening.', [], { alsoSpeaking: ['mara', 'tobin'] }).map(
+      (p) => p.kind
+    )
     expect(kinds).toContain('scene-length')
     expect(salvaged(16, [])).toHaveLength(16)
   })
 
   it('lets someone say what they know from lore, and passes over runs of everyday words', () => {
-    const extra = (knowledge: string[]) => ({ ...fixture, characters: fixture.characters.map((c) => (c.id === 'mara' ? { ...c, knowledge: [...c.knowledge, ...knowledge] } : c)) })
-    const said = (content: typeof fixture, line: string) => ownedProblems(content, state, parseReply(line, sceneSpeakers(content, state))).map((p) => p.kind)
+    const extra = (knowledge: string[]) => ({
+      ...fixture,
+      characters: fixture.characters.map((c) => (c.id === 'mara' ? { ...c, knowledge: [...c.knowledge, ...knowledge] } : c))
+    })
+    const said = (content: typeof fixture, line: string) =>
+      ownedProblems(content, state, parseReply(line, sceneSpeakers(content, state))).map((p) => p.kind)
     // Tobin is a porter, and porters know how the tallies are rounded.
     const tallies = extra(['Every tally is rounded up a crate or two at the gate'])
     expect(said(tallies, 'Tobin: "Every tally is rounded up a crate or two."')).toEqual([])
@@ -211,8 +270,15 @@ describe('the place’s details for the scene writer', () => {
     const llm = scripted(LEDGER, [SCENE])
     await runTurn(fixture, state, 'Is there a second ledger, Mara?', llm)
     expect(llm.prompts[1]!.user).toMatch(/# The place's details \(about one each turn, worked into what happens\)\n- /)
-    const texture = { sights: ['a lamp swinging over the scales', 'crates stacked to the rafters'], sounds: ['gulls over the water'], smells: ['tar'] }
-    const scene = { ...state.scene!, turns: [{ ...state.scene!.turns[0]!, beats: [{ kind: 'narration' as const, text: 'The lamp over the scales swings once.' }] }] }
+    const texture = {
+      sights: ['a lamp swinging over the scales', 'crates stacked to the rafters'],
+      sounds: ['gulls over the water'],
+      smells: ['tar']
+    }
+    const scene = {
+      ...state.scene!,
+      turns: [{ ...state.scene!.turns[0]!, beats: [{ kind: 'narration' as const, text: 'The lamp over the scales swings once.' }] }]
+    }
     expect(placeDetails(texture, scene)).toEqual(['crates stacked to the rafters', 'gulls over the water', 'tar'])
   })
 })
@@ -232,7 +298,9 @@ describe('what the player has heard, on the scene pipeline (task 4, Q12)', () =>
     const scene = out.state.scene!
     expect(scene.told).toContain('lore.faction.guild.tallies')
     expect(scene.turns.at(-1)!.toldFacts).toEqual(['lore.faction.guild.tallies'])
-    expect((gatherScene(fixture, out.state, 'How do the tallies work?').pools['tobin'] ?? []).map((f) => f.id)).not.toContain('lore.faction.guild.tallies')
+    expect((gatherScene(fixture, out.state, 'How do the tallies work?').pools['tobin'] ?? []).map((f) => f.id)).not.toContain(
+      'lore.faction.guild.tallies'
+    )
     const next = scripted({ ...TALLIES, draws_on: [] }, ['Tobin: "Same as ever."'])
     await runTurn(fixture, out.state, 'And the watch?', next)
     expect(next.prompts[1]!.user).toContain("# What the player has been told this scene\n- The tallies are rounded in the Guild's favor.")
@@ -246,7 +314,11 @@ describe('the director’s concrete details (task 4: a move’s `new`)', () => {
     player_action: { doing: 'asks what the crates cost', uncertain: false },
     focus: ['mara'],
     moments: [{ who: 'mara', lands: 'a price question', wants: 'to quote it', pressure: 'idle' }],
-    details: [{ who: 'mara', text: 'two pennies a crate' }, { who: 'tobin', text: 'the gate shuts at nine' }, { who: 'mara', text: 'Tobin let someone in after closing' }],
+    details: [
+      { who: 'mara', text: 'two pennies a crate' },
+      { who: 'tobin', text: 'the gate shuts at nine' },
+      { who: 'mara', text: 'Tobin let someone in after closing' }
+    ],
     stakes: 'whether Kit pays'
   }
 
@@ -254,7 +326,12 @@ describe('the director’s concrete details (task 4: a move’s `new`)', () => {
     const llm = scripted(PRICE, ['Mara: "Two pennies a crate, Kit. Take it or leave it."'])
     const out = await runTurn(fixture, yardScene(13), 'What do the crates cost?', llm)
     expect(out.plan.scene!.pools['mara']).toEqual([{ id: 'detail.1.1', text: 'two pennies a crate', source: 'plan', unheard: true }])
-    expect(out.trace.director.corrections).toEqual(expect.arrayContaining(['dropped the detail for "tobin": not in focus', 'dropped mara\'s detail "Tobin let someone in after closing": it says a secret']))
+    expect(out.trace.director.corrections).toEqual(
+      expect.arrayContaining([
+        'dropped the detail for "tobin": not in focus',
+        'dropped mara\'s detail "Tobin let someone in after closing": it says a secret'
+      ])
+    )
     expect(llm.prompts[1]!.user).toContain('May draw on, if a line needs it: two pennies a crate [new to the player]')
     expect(out.state.scene!.newFacts).toEqual([expect.objectContaining({ text: 'two pennies a crate', by: 'mara' })])
   })
@@ -265,10 +342,16 @@ describe('gestures over the whole scene, on the scene pipeline (task 8)', () => 
     const state = yardScene(13)
     const scene = state.scene!
     const old = (beats: { kind: 'narration'; text: string }[], n: number) => ({ ...scene.turns[0]!, id: `old-${n}`, beats })
-    const turns = [old([{ kind: 'narration', text: 'Mara straightens her ledger.' }], 1), old([{ kind: 'narration', text: 'Tobin shrugs.' }], 2), old([{ kind: 'narration', text: 'The lamp hisses.' }], 3)]
+    const turns = [
+      old([{ kind: 'narration', text: 'Mara straightens her ledger.' }], 1),
+      old([{ kind: 'narration', text: 'Tobin shrugs.' }], 2),
+      old([{ kind: 'narration', text: 'The lamp hisses.' }], 3)
+    ]
     const later = { ...scene, turns }
     expect(recentlyUsed(fixture, later)['mara']).toBeUndefined()
-    expect(recentlyUsed(fixture, later, RECENT_USE_TURNS, later.turns.length)['mara']).toEqual({ slang: [], gestures: ['straightens her ledger'] })
+    expect(recentlyUsed(fixture, later, RECENT_USE_TURNS, later.turns.length)['mara']).toEqual({
+      slang: [],
+      gestures: ['straightens her ledger']
+    })
   })
 })
-

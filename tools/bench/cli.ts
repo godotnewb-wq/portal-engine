@@ -53,7 +53,11 @@ const stamp = () => new Date().toISOString().replace(/[:.]/g, '-').slice(0, 19)
 const packDir = (idOrPath: string): string => (existsSync(join(idOrPath, 'pack.json')) ? resolve(idOrPath) : join(root, 'packs', idOrPath))
 const outRoot = join(root, 'bench-output')
 /** With --mock, a scorer that gives every item a 3: proves the scoring path, not the judgment. */
-const mockScorer: Scorer = async (prompt) => JSON.stringify({ items: [...prompt.system.matchAll(/^(\d+)\. \[/gm)].map((m) => ({ id: Number(m[1]), score: 3, reason: 'mock' })), beats: [] })
+const mockScorer: Scorer = async (prompt) =>
+  JSON.stringify({
+    items: [...prompt.system.matchAll(/^(\d+)\. \[/gm)].map((m) => ({ id: Number(m[1]), score: 3, reason: 'mock' })),
+    beats: []
+  })
 
 /** The models a run plays with: the mock, or the config's (or BENCH_* env vars') profiles. */
 interface Models {
@@ -67,10 +71,17 @@ interface Models {
 function setUp(mock: boolean, configPath: string, score: boolean): Models {
   if (mock) return { llm: mockLlm(), models: { all: 'mock' }, sessionModels: {}, scorer: mockScorer, roles: {} }
   const settings = benchSettings(configPath, process.env)
-  if (!isConfigured(settings.writer)) throw new Error('No model set up for the bench. Create bench.config.json (same shape as the app settings) or set BENCH_BASE_URL and BENCH_MODEL. Or run with --mock.')
+  if (!isConfigured(settings.writer))
+    throw new Error(
+      'No model set up for the bench. Create bench.config.json (same shape as the app settings) or set BENCH_BASE_URL and BENCH_MODEL. Or run with --mock.'
+    )
   const played = ['director', 'writer', 'bookkeeper', 'summary', ...(score ? (['scorer'] as const) : [])] as const
   return {
-    llm: { turn: turnLlm(settings), summarize: summaryLlm(settings), bookkeeper: { call: bookkeeperLlm(settings), waitMs: bookkeeperWaitMs(settings) } },
+    llm: {
+      turn: turnLlm(settings),
+      summarize: summaryLlm(settings),
+      bookkeeper: { call: bookkeeperLlm(settings), waitMs: bookkeeperWaitMs(settings) }
+    },
     models: modelsOf(settings),
     sessionModels: roleModels(settings, [...played]),
     scorer: scorerLlm(settings),
@@ -79,7 +90,10 @@ function setUp(mock: boolean, configPath: string, score: boolean): Models {
 }
 
 /** The pack's scenarios, and any given by path, as `main` and `fill` both read them. */
-const scenariosIn = (dir: string) => [...loadScenarios(join(dir, 'bench')), ...args.flatMap((arg, i) => (args[i - 1] === '--scenario' ? [scenarioFile(resolve(arg))] : []))]
+const scenariosIn = (dir: string) => [
+  ...loadScenarios(join(dir, 'bench')),
+  ...args.flatMap((arg, i) => (args[i - 1] === '--scenario' ? [scenarioFile(resolve(arg))] : []))
+]
 
 /** Scores a run's plays in the given sessions, then rewrites its report. */
 async function finish(content: Pack, out: string, scorer: Scorer | undefined, sessions: string[]): Promise<void> {
@@ -117,24 +131,34 @@ async function fill(out: string): Promise<void> {
     inputs: runInputs(content, scenarios, { ...(source && { source }), roles: m.roles }),
     loreBudgets: loreBudgets(content.ruleset, lore.budgets)
   })
-  if (problems.length > 0) throw new Error(`Can't fill ${out}: ${problems.join('; ')}. Fill a run only on the inputs it was made with, or make a new run.`)
+  if (problems.length > 0)
+    throw new Error(`Can't fill ${out}: ${problems.join('; ')}. Fill a run only on the inputs it was made with, or make a new run.`)
   const stopped = bench.scenarios.filter((s) => s.error).length
   if (stopped === 0) {
     console.log(`Nothing to fill: every play in ${out} ran to the end.`)
     return
   }
   console.log(`Filling ${stopped} stopped ${stopped === 1 ? 'play' : 'plays'} in ${out}`)
-  const result = await fillRun(content, bench, scenarios, m.llm, { out, roleModels: m.sessionModels, loreBudgets: lore.budgets, log: (line) => console.log(line) })
+  const result = await fillRun(content, bench, scenarios, m.llm, {
+    out,
+    roleModels: m.sessionModels,
+    loreBudgets: lore.budgets,
+    log: (line) => console.log(line)
+  })
   writeRun(out, result.bench)
   console.log(`\nFilled: ${result.filled.length > 0 ? result.filled.join(', ') : 'none'}.`)
-  if (result.still.length > 0) console.log(`Still stopped, left out of comparisons on both sides:\n${result.still.map((s) => `  ${s}`).join('\n')}`)
+  if (result.still.length > 0)
+    console.log(`Still stopped, left out of comparisons on both sides:\n${result.still.map((s) => `  ${s}`).join('\n')}`)
   const replayed = result.bench.scenarios.filter((s, i) => s.session !== bench.scenarios[i]!.session).map((s) => s.session)
   await finish(content, out, bench.options.score ? m.scorer : undefined, replayed)
 }
 
 async function main(): Promise<void> {
   const swallowed = npmSwallowed(process.env)
-  if (swallowed.length > 0) throw new Error(`npm took ${swallowed.join(', ')} for itself, so the bench never saw ${swallowed.length > 1 ? 'them' : 'it'}. Put -- before the bench's options: npm run bench -- ${swallowed.join(' ')} …`)
+  if (swallowed.length > 0)
+    throw new Error(
+      `npm took ${swallowed.join(', ')} for itself, so the bench never saw ${swallowed.length > 1 ? 'them' : 'it'}. Put -- before the bench's options: npm run bench -- ${swallowed.join(' ')} …`
+    )
   const compare = args.indexOf('--compare')
   if (compare >= 0) {
     const [a, b] = args.slice(compare + 1, compare + 3)
@@ -163,7 +187,8 @@ async function main(): Promise<void> {
   if (!Number.isInteger(repeat) || repeat < 1) throw new Error('--repeat needs a whole number of 1 or more')
   // `scene` is the only pipeline since Milestone 5 task 9; the flag is refused rather than ignored, so an old command line
   // doesn't run something other than it says.
-  if (option('--pipeline') !== undefined) throw new Error('--pipeline was removed in Milestone 5 task 9: every run plays the scene pipeline')
+  if (option('--pipeline') !== undefined)
+    throw new Error('--pipeline was removed in Milestone 5 task 9: every run plays the scene pipeline')
 
   const configPath = option('--config') ?? join(root, 'bench.config.json')
   const { llm, models, sessionModels, scorer, roles } = setUp(flag('--mock'), configPath, flag('--score'))
@@ -176,12 +201,27 @@ async function main(): Promise<void> {
   const engine = (JSON.parse(readFileSync(join(root, 'package.json'), 'utf8')) as { version: string }).version
   const source = sourceRevision(root)
   if (source?.dirty) console.log('Note: the checkout has uncommitted changes; the run records that.')
-  const bench = await runBench(content, scenarios, llm, label, models, { repeat, out, engine, roleModels: sessionModels, log: (line) => console.log(line), loreBudgets: lore.budgets, ...(source && { source }), roles })
+  const bench = await runBench(content, scenarios, llm, label, models, {
+    repeat,
+    out,
+    engine,
+    roleModels: sessionModels,
+    log: (line) => console.log(line),
+    loreBudgets: lore.budgets,
+    ...(source && { source }),
+    roles
+  })
   bench.options.score = flag('--score')
   writeRun(out, bench)
-  await finish(content, out, flag('--score') ? scorer : undefined, bench.scenarios.map((s) => s.session))
+  await finish(
+    content,
+    out,
+    flag('--score') ? scorer : undefined,
+    bench.scenarios.map((s) => s.session)
+  )
   const stopped = bench.scenarios.filter((s) => s.error).length
-  if (stopped > 0) console.log(`${stopped} ${stopped === 1 ? 'play' : 'plays'} stopped; re-play them before comparing: npm run bench -- --fill ${out}`)
+  if (stopped > 0)
+    console.log(`${stopped} ${stopped === 1 ? 'play' : 'plays'} stopped; re-play them before comparing: npm run bench -- --fill ${out}`)
 }
 
 main().catch((error) => {

@@ -15,7 +15,14 @@ const tempDir = () => join(mkdtempSync(join(tmpdir(), 'npn-saves-')), 'saves')
 /** A game with a finished scene behind it: memories, moved meters, a new relation, a learned secret. */
 function playedGame() {
   const state = barScene(4)
-  state.scene!.turns.push({ id: 't1', player: 'Hi.', beats: [{ kind: 'narration', text: 'The pipe drips.' }], checks: [], speakers: [], texture: [] })
+  state.scene!.turns.push({
+    id: 't1',
+    player: 'Hi.',
+    beats: [{ kind: 'narration', text: 'The pipe drips.' }],
+    checks: [],
+    speakers: [],
+    texture: []
+  })
   state.scene!.told.push('oria-senn.client-is-grid-corporation')
   return applySummaries(content, state, [
     {
@@ -65,7 +72,14 @@ describe('SaveStore', () => {
   it('round-trips a scene still in progress, dice included, so play resumes mid-scene', () => {
     const store = new SaveStore(tempDir(), PACK)
     const state = barScene(77)
-    state.scene!.turns.push({ id: 't1', player: 'Hi.', beats: [{ kind: 'dialogue', speaker: 'vex', text: 'Hey.' }], checks: [], speakers: ['vex'], texture: [] })
+    state.scene!.turns.push({
+      id: 't1',
+      player: 'Hi.',
+      beats: [{ kind: 'dialogue', speaker: 'vex', text: 'Hey.' }],
+      checks: [],
+      speakers: ['vex'],
+      texture: []
+    })
     state.scene!.comfort['brask'] = 2
     store.save('auto', state)
     expect(store.load('auto')).toEqual(state)
@@ -77,8 +91,29 @@ describe('SaveStore', () => {
     store.save('slot1', playedGame(), new Date('2026-01-01T10:00:00Z'), 'After the bar')
     store.save('auto', barScene(), new Date('2026-01-02T10:00:00Z'))
     expect(store.list()).toEqual([
-      { slotId: 'auto', savedAt: '2026-01-02T10:00:00.000Z', unreadable: false, packVersion: '0.1.0', playerName: 'Rook', time: 1200, inScene: true, turns: 0, memories: 0 },
-      { slotId: 'slot1', savedAt: '2026-01-01T10:00:00.000Z', unreadable: false, name: 'After the bar', packVersion: '0.1.0', playerName: 'Rook', time: 1200, inScene: false, turns: 0, memories: 1 }
+      {
+        slotId: 'auto',
+        savedAt: '2026-01-02T10:00:00.000Z',
+        unreadable: false,
+        packVersion: '0.1.0',
+        playerName: 'Rook',
+        time: 1200,
+        inScene: true,
+        turns: 0,
+        memories: 0
+      },
+      {
+        slotId: 'slot1',
+        savedAt: '2026-01-01T10:00:00.000Z',
+        unreadable: false,
+        name: 'After the bar',
+        packVersion: '0.1.0',
+        playerName: 'Rook',
+        time: 1200,
+        inScene: false,
+        turns: 0,
+        memories: 1
+      }
     ])
     expect(latestSave(store.list())?.slotId).toBe('auto')
     expect(readdirSync(dir).sort()).toEqual(['auto.json', 'slot1.json'])
@@ -109,7 +144,12 @@ describe('SaveStore', () => {
   it('refuses a save made with an earlier save format, and says so', () => {
     const dir = tempDir()
     const store = new SaveStore(dir, PACK)
-    const old = { version: 3, pack: PACK, savedAt: '2026-11-12T10:00:00.000Z', state: { ...barScene(), meters: { vex: { approval: 55, trust: 60, attraction: 35 } } } }
+    const old = {
+      version: 3,
+      pack: PACK,
+      savedAt: '2026-11-12T10:00:00.000Z',
+      state: { ...barScene(), meters: { vex: { approval: 55, trust: 60, attraction: 35 } } }
+    }
     mkdirSync(dir, { recursive: true })
     writeFileSync(join(dir, 'slot4.json'), JSON.stringify(old))
     expect(store.list()).toEqual([{ slotId: 'slot4', savedAt: expect.any(String), unreadable: true, outdated: true }])

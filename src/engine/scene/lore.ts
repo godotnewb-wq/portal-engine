@@ -1,4 +1,13 @@
-import { directorStage, loreLayers, triggeredEntries, writerStage, type Knower, type LayerEntry, type LoreLayers, type Stage } from '@engine/codex'
+import {
+  directorStage,
+  loreLayers,
+  triggeredEntries,
+  writerStage,
+  type Knower,
+  type LayerEntry,
+  type LoreLayers,
+  type Stage
+} from '@engine/codex'
 import type { Character } from '@engine/characters'
 import { learnedEntries } from '@engine/memory'
 import { firstName } from '@engine/core'
@@ -49,7 +58,11 @@ export function turnLore(content: Pack, state: GameState, input: string, overrid
     const c = characterById(content, id)
     return c ? [knowerIn(state, c)] : []
   })
-  const people = [...content.characters.map((c) => c.name), state.player.name, ...(location?.walkOns.flatMap((w) => (w.name ? [w.name] : [])) ?? [])]
+  const people = [
+    ...content.characters.map((c) => c.name),
+    state.player.name,
+    ...(location?.walkOns.flatMap((w) => (w.name ? [w.name] : [])) ?? [])
+  ]
   const ignore = [...new Set([...people, ...people.map(firstName)])]
   const recent = scene.turns.slice(-RECENT_TURNS)
   // What the player typed matches in any case; what the model wrote is stricter about capitalized names (codex layers).
@@ -59,7 +72,13 @@ export function turnLore(content: Pack, state: GameState, input: string, overrid
   const layers = loreLayers(
     content.codex,
     content.setting,
-    { ...(location && { location: { id: location.id, ...(location.parent && { parent: location.parent }) } }), present, texts, written, ignore },
+    {
+      ...(location && { location: { id: location.id, ...(location.parent && { parent: location.parent }) } }),
+      present,
+      texts,
+      written,
+      ignore
+    },
     { sceneTokens: budgets.sceneTokens, triggeredTokens: budgets.triggeredTokens, stanceWords: content.vocabulary.stanceWords }
   )
   return {
@@ -68,7 +87,10 @@ export function turnLore(content: Pack, state: GameState, input: string, overrid
     writerStage: writerStage(content.tone, content.codex),
     layers,
     // Secrets read the same scan as the triggered layer, so a keyword or a name just said counts the same way.
-    secrets: secretDisplay(content, state, { texts: [...texts, ...written], mentioned: new Set(triggeredEntries(content.codex, texts, ignore, written).map((e) => e.id)) })
+    secrets: secretDisplay(content, state, {
+      texts: [...texts, ...written],
+      mentioned: new Set(triggeredEntries(content.codex, texts, ignore, written).map((e) => e.id))
+    })
   }
 }
 
@@ -77,7 +99,12 @@ export const loreTrace = (lore: TurnLore): LoreTrace => ({
   scene: lore.layers.scene.entries,
   triggered: lore.layers.triggered.entries,
   stances: lore.layers.stances,
-  tokens: { stage: lore.stage.tokens, writerStage: lore.writerStage.tokens, scene: lore.layers.scene.tokens, triggered: lore.layers.triggered.tokens },
+  tokens: {
+    stage: lore.stage.tokens,
+    writerStage: lore.writerStage.tokens,
+    scene: lore.layers.scene.tokens,
+    triggered: lore.layers.triggered.tokens
+  },
   budgets: lore.budgets,
   budgetCuts: {
     scene: { shortened: lore.layers.scene.shortened, dropped: lore.layers.scene.dropped },

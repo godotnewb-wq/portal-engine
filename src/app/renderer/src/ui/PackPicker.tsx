@@ -52,7 +52,9 @@ export function PackPicker({ onChosen, onSettings }: { onChosen: (pack: Pack) =>
                       {l.duplicate && <p className="pack-duplicate">Another folder has a pack with the same id. This one is in {l.key}</p>}
                       {!l.ok && (
                         <details className="pack-problems" open>
-                          <summary>Can't be played: {l.problems.length} problem{l.problems.length === 1 ? '' : 's'}</summary>
+                          <summary>
+                            Can't be played: {l.problems.length} problem{l.problems.length === 1 ? '' : 's'}
+                          </summary>
                           <ul>
                             {l.problems.map((p) => (
                               <li key={p}>{p}</li>

@@ -56,7 +56,9 @@ describe('buildPack', () => {
 
   it('checks content against the ruleset’s skills, attributes and meters, and the setting’s tiers, species and factions', () => {
     const f = files()
-    const mara = f.characters.find((c) => c.file === 'mara.json')!.data as Record<string, unknown> & { stats: { skills: object; attributes: object } }
+    const mara = f.characters.find((c) => c.file === 'mara.json')!.data as Record<string, unknown> & {
+      stats: { skills: object; attributes: object }
+    }
     mara['species'] = 'dragon'
     mara['faction'] = 'navy'
     mara['meters'] = { warmth: 10, bond: 8, lust: 1 }
@@ -70,7 +72,7 @@ describe('buildPack', () => {
         'mara has unknown meter "lust"',
         'mara has unknown skill "empathy"',
         'mara has no "nerve" attribute',
-        'mara\'s wits 11 is outside 1–10',
+        "mara's wits 11 is outside 1–10",
         'the-yard is in unknown tier "middle"'
       ])
     )
@@ -79,25 +81,31 @@ describe('buildPack', () => {
   it('holds ranks to the ruleset’s cap for the level', () => {
     const f = files()
     ;(f.player as { stats: { skills: Record<string, number> } }).stats.skills = { talk: 2 }
-    expect(problemsOf(f)).toContain('the player\'s talk rank 2 is above the cap for level 1')
+    expect(problemsOf(f)).toContain("the player's talk rank 2 is above the cap for level 1")
   })
 
   it('refuses a pack for another engine, an opening scene that can’t start, and a missing primer', () => {
     const f = files()
     f.manifest = { ...(f.manifest as object), engine: '^5.0.0', start: { location: 'nowhere', cast: ['ghost'] } }
     f.primer = ''
-    expect(problemsOf(f)).toEqual(expect.arrayContaining([`pack.json: needs engine ^5.0.0; this is ${ENGINE_VERSION}`, 'setting/primer.md: missing or empty']))
+    expect(problemsOf(f)).toEqual(
+      expect.arrayContaining([`pack.json: needs engine ^5.0.0; this is ${ENGINE_VERSION}`, 'setting/primer.md: missing or empty'])
+    )
     const g = files()
     g.manifest = { ...(g.manifest as object), start: { location: 'nowhere', cast: ['ghost'] } }
     expect(problemsOf(g)).toEqual(
-      expect.arrayContaining(['pack.json: the opening scene is at unknown location "nowhere"', 'pack.json: the opening cast names unknown character "ghost"'])
+      expect.arrayContaining([
+        'pack.json: the opening scene is at unknown location "nowhere"',
+        'pack.json: the opening cast names unknown character "ghost"'
+      ])
     )
   })
 
   // Milestone 4a, task 3: the party is its own list, of Major Characters with stat blocks who open the game present.
   it('checks the starting party: Major Characters with stat blocks, in the opening cast, within the ruleset’s size', () => {
     const start = fixture.manifest.start
-    const withStart = (s: Partial<typeof start>, ruleset = fixture.ruleset) => packProblems({ ...fixture, ruleset, manifest: { ...fixture.manifest, start: { ...start, ...s } } })
+    const withStart = (s: Partial<typeof start>, ruleset = fixture.ruleset) =>
+      packProblems({ ...fixture, ruleset, manifest: { ...fixture.manifest, start: { ...start, ...s } } })
     expect(withStart({})).toEqual([])
     expect(withStart({ party: ['tobin', 'ghost'] })).toEqual(
       expect.arrayContaining([
@@ -107,7 +115,9 @@ describe('buildPack', () => {
       ])
     )
     expect(withStart({ cast: ['tobin'] })).toEqual(expect.arrayContaining(['pack.json: party member "mara" must be in the opening cast']))
-    expect(withStart({}, { ...fixture.ruleset, party: { max: 0 } })).toEqual(expect.arrayContaining(['pack.json: the starting party has 1 members; the ruleset allows 0']))
+    expect(withStart({}, { ...fixture.ruleset, party: { max: 0 } })).toEqual(
+      expect.arrayContaining(['pack.json: the starting party has 1 members; the ruleset allows 0'])
+    )
   })
 
   it('finds problems inside a ruleset: references between its own lists', () => {
@@ -125,27 +135,48 @@ describe('buildPack', () => {
 
   it('reports duplicate ids and relations to nobody across files', () => {
     const mara = fixture.characters[0]!
-    expect(packProblems({ ...fixture, characters: [...fixture.characters, mara, { ...mara, id: 'ghost', relations: [{ to: 'nobody', tags: [], note: 'x', meters: mara.meters }] }] })).toEqual(
-      expect.arrayContaining(['character id "mara" is used twice', 'ghost has a relation to unknown character "nobody"'])
-    )
+    expect(
+      packProblems({
+        ...fixture,
+        characters: [
+          ...fixture.characters,
+          mara,
+          { ...mara, id: 'ghost', relations: [{ to: 'nobody', tags: [], note: 'x', meters: mara.meters }] }
+        ]
+      })
+    ).toEqual(expect.arrayContaining(['character id "mara" is used twice', 'ghost has a relation to unknown character "nobody"']))
   })
 
   it('holds faction levels and rank titles to a faction, and stances to the pack’s stance words', () => {
     const tobin = fixture.characters.find((c) => c.id === 'tobin')!
     const setting = { ...fixture.setting, stances: [...fixture.setting.stances, { from: 'guild', toward: 'watch', stance: 'fond' }] }
-    expect(packProblems({ ...fixture, setting, characters: [...fixture.characters.filter((c) => c !== tobin), { ...tobin, level: 'member', rank: undefined }, { ...tobin, id: 'tam', faction: 'guild', level: undefined, rank: 'boss' }] })).toEqual(
+    expect(
+      packProblems({
+        ...fixture,
+        setting,
+        characters: [
+          ...fixture.characters.filter((c) => c !== tobin),
+          { ...tobin, level: 'member', rank: undefined },
+          { ...tobin, id: 'tam', faction: 'guild', level: undefined, rank: 'boss' }
+        ]
+      })
+    ).toEqual(
       expect.arrayContaining([
         'tobin has a faction level but no faction',
         'tam has a rank title but no faction level',
         'setting/setting.json: the stance from "guild" toward "watch" is "fond", which isn\'t a stance word'
       ])
     )
-    expect(packProblems({ ...fixture, vocabulary: { ...fixture.vocabulary, stanceWords: ['warm', 'cold'] } })).toContain('setting/phrases.json: stanceWords needs exactly 5 words, warmest first, for the setting\'s stances')
+    expect(packProblems({ ...fixture, vocabulary: { ...fixture.vocabulary, stanceWords: ['warm', 'cold'] } })).toContain(
+      "setting/phrases.json: stanceWords needs exactly 5 words, warmest first, for the setting's stances"
+    )
   })
 
   it('resolves a linked secret’s text from the codex, with the holder’s part and feelings', () => {
     const mara = characterById(fixture, 'mara')!
-    expect(mara.secrets[0]!.text).toBe("Mara's part: she keeps the second ledger. A second ledger records what the yard really takes in. It is kept in the tally office, under the floor. How Mara feels about it: would rather lose her post than see it found.")
+    expect(mara.secrets[0]!.text).toBe(
+      "Mara's part: she keeps the second ledger. A second ledger records what the yard really takes in. It is kept in the tally office, under the floor. How Mara feels about it: would rather lose her post than see it found."
+    )
   })
 
   it('checks secret pointers: the entry exists and is a secret, the holder may know it, and the cap holds', () => {

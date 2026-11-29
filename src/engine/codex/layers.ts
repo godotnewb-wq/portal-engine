@@ -17,7 +17,17 @@ export const tokensOf = (text: string) => Math.ceil(text.length / 4)
  * Kinds in the order the scene and triggered layers list them, and (reversed) the order they give way under budget
  * pressure: background before history, history before what's going on now (lore injection.md §5).
  */
-const KIND_ORDER: CodexKind[] = ['location', 'faction', 'species-culture', 'philosophy', 'current', 'concept', 'history', 'background', 'species-drawable']
+const KIND_ORDER: CodexKind[] = [
+  'location',
+  'faction',
+  'species-culture',
+  'philosophy',
+  'current',
+  'concept',
+  'history',
+  'background',
+  'species-drawable'
+]
 /** Kinds in the order the stage lists them: how things are and what happened first, what's going on now last. */
 const STAGE_ORDER: CodexKind[] = ['background', 'history', 'location', 'species-culture', 'philosophy', 'faction', 'concept', 'current']
 
@@ -30,7 +40,8 @@ function byKind(order: CodexKind[], setting: Setting) {
     if (k !== 0) return k
     // Locations deepest first (place, region, tier); the setting's own order where it has one; then ids.
     if (a.kind === 'location') return (b.layer ?? 0) - (a.layer ?? 0) || tierIndex(a) - tierIndex(b) || a.id.localeCompare(b.id)
-    if (a.kind === 'faction') return factionIndex(a) - factionIndex(b) || a.id.split('.').length - b.id.split('.').length || a.id.localeCompare(b.id)
+    if (a.kind === 'faction')
+      return factionIndex(a) - factionIndex(b) || a.id.split('.').length - b.id.split('.').length || a.id.localeCompare(b.id)
     if (a.kind === 'species-culture') return speciesIndex(a) - speciesIndex(b) || a.id.localeCompare(b.id)
     return a.id.localeCompare(b.id)
   }
@@ -136,7 +147,11 @@ function sceneEntries(codex: CodexEntry[], setting: Setting, scene: LoreScene): 
   }
   // Insider entries someone's trade opens come with them (an "occupation" selector that fits).
   for (const e of codex)
-    if (e.knowledge === 'circles' && [...(e.circle ? [e.circle] : []), ...e.also].some((s) => s.by === 'occupation' && scene.present.some((p) => fits(setting, s, p)))) full.add(e.id)
+    if (
+      e.knowledge === 'circles' &&
+      [...(e.circle ? [e.circle] : []), ...e.also].some((s) => s.by === 'occupation' && scene.present.some((p) => fits(setting, s, p)))
+    )
+      full.add(e.id)
   const summary = new Set<string>()
   for (const id of full) for (const r of codex.find((e) => e.id === id)?.related ?? []) if (!full.has(r)) summary.add(r)
   return { full, summary }
@@ -144,7 +159,12 @@ function sceneEntries(codex: CodexEntry[], setting: Setting, scene: LoreScene): 
 
 /** A faction's codex id follows its sub-group chain: a sub-group's folder sits inside its parent's. */
 export const codexFactionId = (setting: Setting, faction: string) =>
-  ['faction', ...factionChain(setting, faction).map((f) => f.id).reverse()].join('.')
+  [
+    'faction',
+    ...factionChain(setting, faction)
+      .map((f) => f.id)
+      .reverse()
+  ].join('.')
 
 const normalize = (s: string) => s.toLowerCase().replace(/[’‘]/g, "'").replace(/\s+/g, ' ')
 const escape = (s: string) => s.replace(/[.*+?^${}()|[\]\\]/g, '\\$&')
@@ -154,7 +174,9 @@ const namesOf = (e: CodexEntry) => [...(e.label ? [e.label] : []), ...e.aliases]
  * An entry's own words: its keywords, title, label and aliases, without a leading "the" so "the Order" and "Order"
  * both match.
  */
-const termsOf = (e: CodexEntry) => [...new Set([...e.keywords, e.title, ...namesOf(e)].map((t) => normalize(t).replace(/^the /, '')).filter((t) => t.length > 1))]
+const termsOf = (e: CodexEntry) => [
+  ...new Set([...e.keywords, e.title, ...namesOf(e)].map((t) => normalize(t).replace(/^the /, '')).filter((t) => t.length > 1))
+]
 /** Whole words, any case, with simple plurals. */
 /** Whether a term (keyword or name) is in a text: whole words, any case, simple plurals, a leading "the" ignored. */
 export const mentions = (text: string, term: string): boolean => {
@@ -166,7 +188,8 @@ const matches = (text: string, term: string) => new RegExp(`(?<![\\w-])${escape(
 /** Removes character names, so a keyword inside a name never triggers an entry. Case is kept for the strict match. */
 function withoutNames(texts: string[], ignore: string[]): string {
   let text = texts.join('\n').replace(/[’‘]/g, "'").replace(/\s+/g, ' ')
-  for (const name of [...ignore].sort((a, b) => b.length - a.length)) text = text.replace(new RegExp(`(?<![\\w-])${escape(normalize(name))}(?![\\w-])`, 'gi'), ' ')
+  for (const name of [...ignore].sort((a, b) => b.length - a.length))
+    text = text.replace(new RegExp(`(?<![\\w-])${escape(normalize(name))}(?![\\w-])`, 'gi'), ' ')
   return text
 }
 
@@ -176,7 +199,12 @@ function withoutNames(texts: string[], ignore: string[]): string {
  * when it is the label too; keywords and other titles stay any case.
  */
 const strictTermsOf = (e: CodexEntry) =>
-  new Set(namesOf(e).map((t) => t.trim().replace(/^the /i, '')).filter((t) => !/\s/.test(t) && /^\p{Lu}/u.test(t)).map(normalize))
+  new Set(
+    namesOf(e)
+      .map((t) => t.trim().replace(/^the /i, ''))
+      .filter((t) => !/\s/.test(t) && /^\p{Lu}/u.test(t))
+      .map(normalize)
+  )
 
 const matchesAsWritten = (text: string, term: string) =>
   new RegExp(`(?<![\\w-])${escape(term[0]!.toUpperCase() + term.slice(1))}(?:s|es)?(?![\\w-])`).test(text)
@@ -205,12 +233,25 @@ function specificity(e: CodexEntry): number {
 type Knowers = Map<string, string[]>
 
 function render(entries: CodexEntry[], forms: Map<string, 'full' | 'summary'>, knowers: Knowers): string {
-  const note = (e: CodexEntry) => (knowers.has(e.id) ? ` (insider knowledge: only ${knowers.get(e.id)!.join(', ')} here know${knowers.get(e.id)!.length === 1 ? 's' : ''} this)` : '')
-  return entries.map((e) => (forms.get(e.id) === 'full' ? `## ${e.title} [${e.id}]${note(e)}\n${e.full}` : `- ${e.title} [${e.id}]${note(e)}: ${e.summary}`)).join('\n')
+  const note = (e: CodexEntry) =>
+    knowers.has(e.id)
+      ? ` (insider knowledge: only ${knowers.get(e.id)!.join(', ')} here know${knowers.get(e.id)!.length === 1 ? 's' : ''} this)`
+      : ''
+  return entries
+    .map((e) =>
+      forms.get(e.id) === 'full' ? `## ${e.title} [${e.id}]${note(e)}\n${e.full}` : `- ${e.title} [${e.id}]${note(e)}: ${e.summary}`
+    )
+    .join('\n')
 }
 
 /** Fits a layer to its budget: least specific entries drop to their summaries first, then drop out. */
-function fit(entries: CodexEntry[], forms: Map<string, 'full' | 'summary'>, budget: number, order: (a: CodexEntry, b: CodexEntry) => number, knowers: Knowers): Layer {
+function fit(
+  entries: CodexEntry[],
+  forms: Map<string, 'full' | 'summary'>,
+  budget: number,
+  order: (a: CodexEntry, b: CodexEntry) => number,
+  knowers: Knowers
+): Layer {
   const kept = [...entries].sort(order)
   const giveWay = [...kept].sort((a, b) => specificity(a) - specificity(b) || a.id.localeCompare(b.id))
   const shortened = new Set<string>()
@@ -230,7 +271,13 @@ function fit(entries: CodexEntry[], forms: Map<string, 'full' | 'summary'>, budg
     shortened.delete(e.id)
   }
   const text = render(kept, forms, knowers)
-  return { text, entries: kept.map((e) => ({ id: e.id, title: e.title, form: forms.get(e.id)! })), shortened: [...shortened], dropped, tokens: tokensOf(text) }
+  return {
+    text,
+    entries: kept.map((e) => ({ id: e.id, title: e.title, form: forms.get(e.id)! })),
+    shortened: [...shortened],
+    dropped,
+    tokens: tokensOf(text)
+  }
 }
 
 /**
@@ -271,12 +318,20 @@ export function loreLayers(codex: CodexEntry[], setting: Setting, scene: LoreSce
   const sceneForms = new Map<string, 'full' | 'summary'>()
   for (const id of full) if (byId.has(id)) sceneForms.set(id, 'full')
   for (const id of summary) if (byId.has(id) && !sceneForms.has(id)) sceneForms.set(id, 'summary')
-  const sceneLayer = fit([...sceneForms.keys()].map((id) => byId.get(id)!), sceneForms, budget.sceneTokens, order, knowers)
+  const sceneLayer = fit(
+    [...sceneForms.keys()].map((id) => byId.get(id)!),
+    sceneForms,
+    budget.sceneTokens,
+    order,
+    knowers
+  )
 
   const inScene = new Set(sceneLayer.entries.filter((e) => e.form === 'full').map((e) => e.id))
   const hits = triggeredEntries([...byId.values()], scene.texts, scene.ignore, scene.written).filter((e) => !inScene.has(e.id))
   const triggeredForms = new Map(hits.map((e) => [e.id, 'full' as const]))
   const triggered = fit(hits, triggeredForms as Map<string, 'full' | 'summary'>, budget.triggeredTokens, order, knowers)
-  const factions = [...sceneLayer.entries, ...triggered.entries].flatMap((l) => codex.find((e) => e.id === l.id)?.faction ?? []).concat(scene.present.flatMap((p) => p.faction ?? []))
+  const factions = [...sceneLayer.entries, ...triggered.entries]
+    .flatMap((l) => codex.find((e) => e.id === l.id)?.faction ?? [])
+    .concat(scene.present.flatMap((p) => p.faction ?? []))
   return { scene: sceneLayer, triggered, stances: stanceLines(setting, budget.stanceWords ?? [], factions) }
 }

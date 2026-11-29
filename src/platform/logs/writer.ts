@@ -5,7 +5,18 @@ import type { CallTrace } from '@engine/core'
 import type { ConsolidationTrace, SceneEndTrace, RelationshipTrace } from '@engine/relationships'
 import type { BookkeeperTrace, OpeningTrace, TurnTrace } from '@engine/scene'
 import type { FlagRecord, ScoreRecord } from '@engine/review'
-import { FILES, sessionName, splitPrompt, type BookkeepingRecord, type CallRecord, type ErrorRecord, type PromptRecord, type SceneRecord, type SessionRecord, type TurnRecord } from './records'
+import {
+  FILES,
+  sessionName,
+  splitPrompt,
+  type BookkeepingRecord,
+  type CallRecord,
+  type ErrorRecord,
+  type PromptRecord,
+  type SceneRecord,
+  type SessionRecord,
+  type TurnRecord
+} from './records'
 
 /**
  * Writes one session's folder (milestone 2, A2). Every `.jsonl` line is appended as soon as it happens, so a crash
@@ -36,7 +47,12 @@ export class LogSession {
   }
 
   /** Starts a session in a new folder under `root` (one per pack: `logs/<pack-id>/`). */
-  static open(root: string, info: Omit<SessionRecord, 'id' | 'startedAt'>, now = new Date(), name = sessionName(now, randomBytes(2).toString('hex'))): LogSession {
+  static open(
+    root: string,
+    info: Omit<SessionRecord, 'id' | 'startedAt'>,
+    now = new Date(),
+    name = sessionName(now, randomBytes(2).toString('hex'))
+  ): LogSession {
     let dir = join(root, name)
     for (let n = 2; existsSync(dir); n++) dir = join(root, `${name}-${n}`)
     mkdirSync(dir, { recursive: true })

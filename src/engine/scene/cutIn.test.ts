@@ -13,7 +13,10 @@ import { cutTrace } from './trace'
 
 function yard(): GameState {
   const state = yardScene(13)
-  state.relations = [...state.relations, { from: 'tobin', to: 'mara', tags: [], note: 'has worked under her a year', meters: { warmth: 0, bond: 0 } }]
+  state.relations = [
+    ...state.relations,
+    { from: 'tobin', to: 'mara', tags: [], note: 'has worked under her a year', meters: { warmth: 0, bond: 0 } }
+  ]
   return state
 }
 
@@ -22,8 +25,19 @@ const PLAN = {
   checks: [{ id: 'read-mara', who: 'tobin', skill: 'notice', target: 'mara', stakes: 'Tobin sees the lie for what it is' }],
   focus: ['mara', 'tobin'],
   moments: [
-    { who: 'mara', feels: { shade: 'glum', intensity: 3, reason: 'the question she dreads' }, lands: 'the question she has no good answer to', wants: 'to close it down', pressure: 'keen' },
-    { who: 'tobin', feels: { shade: 'wary', intensity: 2, reason: 'he has seen the books' }, lands: 'a question he could answer', wants: 'to stay out of it' }
+    {
+      who: 'mara',
+      feels: { shade: 'glum', intensity: 3, reason: 'the question she dreads' },
+      lands: 'the question she has no good answer to',
+      wants: 'to close it down',
+      pressure: 'keen'
+    },
+    {
+      who: 'tobin',
+      feels: { shade: 'wary', intensity: 2, reason: 'he has seen the books' },
+      lands: 'a question he could answer',
+      wants: 'to stay out of it'
+    }
   ],
   pressures: [{ who: 'mara', kind: 'secret', secret: 'mara.two-books', approach: 'lie' }],
   draws_on: [],
@@ -89,7 +103,10 @@ describe('cutting in on a turn', () => {
   it('keeps a check whose result the kept beats show', async () => {
     const { before, out } = await played()
     const cut = cutTurn(fixture, out.written, 2)
-    const records = { ...planBookkeeping(fixture, before, cut), checks: [{ id: 'read-mara', honored: true, shown: 'happens', at: 2, words: 'One book' }] }
+    const records = {
+      ...planBookkeeping(fixture, before, cut),
+      checks: [{ id: 'read-mara', honored: true, shown: 'happens', at: 2, words: 'One book' }]
+    }
     const turn = applyTurn(fixture, before, { ...cut, records }).scene!.turns.at(-1)!
     expect(turn.checks.map((c) => c.id)).toEqual(['read-mara'])
   })

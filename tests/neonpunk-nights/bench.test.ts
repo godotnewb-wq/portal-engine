@@ -65,7 +65,12 @@ describe('the shipped scenarios', () => {
     const warm = scenarios.find((s) => s.id === 'warmth-gone-wrong')!
     const state = scenarioState(content, warm)
     expect(state.meters['vex']).toEqual({ approval: 12, trust: 15, interest: 8 })
-    expect(state.scene!.moods['vex']).toMatchObject({ shade: 'delight', family: 'joy', intensity: 2, text: expect.stringMatching(/a drink in/) })
+    expect(state.scene!.moods['vex']).toMatchObject({
+      shade: 'delight',
+      family: 'joy',
+      intensity: 2,
+      text: expect.stringMatching(/a drink in/)
+    })
     expect(state.scene!.cast).toEqual(['vex', 'brask', 'dunmar'])
   })
 })
@@ -96,12 +101,34 @@ describe('runBench (acceptance 9: the bench runs its scenarios)', () => {
 
   it('writes the play-log layout, one session folder per scenario and repeat, and reads back to the same report', async () => {
     const out = mkdtempSync(join(tmpdir(), 'bench-'))
-    const bench = await runBench(content, byId('deception-caught', 'deception-uncaught'), mockLlm(), 'test', { all: 'mock' }, { out, repeat: 2 })
+    const bench = await runBench(
+      content,
+      byId('deception-caught', 'deception-uncaught'),
+      mockLlm(),
+      'test',
+      { all: 'mock' },
+      { out, repeat: 2 }
+    )
     writeRun(out, bench)
-    expect(readdirSync(out).sort()).toEqual(['deception-caught-1', 'deception-caught-2', 'deception-uncaught-1', 'deception-uncaught-2', 'run.json'])
-    expect(bench.scenarios.map((s) => [s.id, s.repeat, s.seed])).toEqual([['deception-caught', 1, 11], ['deception-caught', 2, 12], ['deception-uncaught', 1, 11], ['deception-uncaught', 2, 12]])
+    expect(readdirSync(out).sort()).toEqual([
+      'deception-caught-1',
+      'deception-caught-2',
+      'deception-uncaught-1',
+      'deception-uncaught-2',
+      'run.json'
+    ])
+    expect(bench.scenarios.map((s) => [s.id, s.repeat, s.seed])).toEqual([
+      ['deception-caught', 1, 11],
+      ['deception-caught', 2, 12],
+      ['deception-uncaught', 1, 11],
+      ['deception-uncaught', 2, 12]
+    ])
     const log = readSession(join(out, 'deception-caught-1'))
-    expect(log.session).toMatchObject({ kind: 'bench', bench: { scenario: 'deception-caught', repeat: 1, forceNatural: 18 }, endedAt: expect.any(String) })
+    expect(log.session).toMatchObject({
+      kind: 'bench',
+      bench: { scenario: 'deception-caught', repeat: 1, forceNatural: 18 },
+      endedAt: expect.any(String)
+    })
     expect(log.turns.map((t) => t.turnId)).toEqual(['deception-caught-1', 'deception-caught-2', 'deception-caught-3'])
     // The scene opens as in play (Milestone 5 task 8): its opening before its first turn.
     expect(log.scenes.map((s) => s.type)).toEqual(['start', 'opening', 'ties', 'end'])
@@ -154,13 +181,17 @@ describe('runScenario', () => {
     expect(calls[1]!.prompt.user).toMatch(/who's the client/)
     expect(calls[2]!.reply).toMatch(/Ghost: "Can we go\?"/)
     expect(calls[2]!.firstTextMs).toBeDefined()
-    expect(run.turns[0]!.findings.map((p) => p.fix)).toEqual(['Beat 3 is spoken by "Ghost", who is not in the scene. Use narration instead.'])
+    expect(run.turns[0]!.findings.map((p) => p.fix)).toEqual([
+      'Beat 3 is spoken by "Ghost", who is not in the scene. Use narration instead.'
+    ])
   })
 
   it('forces the scenario’s rolls', async () => {
     const run = await runScenario(content, { ...caught, turns: [caught.turns[0]!], summaries: false }, scripted())
     expect(run.turns[0]!.checks.map((c) => c.line)).toEqual(['Vex — Empathy 22 vs 20: success'])
-    const bench = await runBench(content, [{ ...caught, turns: [caught.turns[0]!], summaries: false }], scripted(), 'test', { all: 'scripted' })
+    const bench = await runBench(content, [{ ...caught, turns: [caught.turns[0]!], summaries: false }], scripted(), 'test', {
+      all: 'scripted'
+    })
     expect(renderReport(content, bench)).not.toContain('Expected check not exercised')
     const missed = await runScenario(content, { ...caught, forceNatural: 3, turns: [caught.turns[0]!], summaries: false }, scripted())
     expect(missed.turns[0]!.checks[0]!.line).toMatch(/: failure$/)
@@ -175,7 +206,10 @@ describe('runScenario', () => {
 
   it('records a failure mid-run and keeps what came before', async () => {
     let n = 0
-    const failing: BenchLlm = { ...mockLlm(), turn: { ...mockLlm().turn, direct: async () => (++n === 2 ? Promise.reject(new Error('rate limited')) : '{}') } }
+    const failing: BenchLlm = {
+      ...mockLlm(),
+      turn: { ...mockLlm().turn, direct: async () => (++n === 2 ? Promise.reject(new Error('rate limited')) : '{}') }
+    }
     const run = await runScenario(content, caught, failing)
     expect(run.turns).toHaveLength(1)
     expect(run.error).toBe('rate limited')
@@ -199,7 +233,12 @@ describe('compareRuns', () => {
 
 describe('benchSettings', () => {
   it('reads one endpoint from the environment; unset roles borrow the writer', () => {
-    const settings = benchSettings(undefined, { BENCH_BASE_URL: 'http://x/v1', BENCH_API_KEY: 'k', BENCH_MODEL: 'strong', BENCH_DIRECTOR_MODEL: 'fast' })
+    const settings = benchSettings(undefined, {
+      BENCH_BASE_URL: 'http://x/v1',
+      BENCH_API_KEY: 'k',
+      BENCH_MODEL: 'strong',
+      BENCH_DIRECTOR_MODEL: 'fast'
+    })
     expect(settings.writer).toMatchObject({ baseUrl: 'http://x/v1', apiKey: 'k', model: 'strong' })
     expect(modelsOf(settings)).toEqual({ director: 'fast', writer: 'strong', bookkeeper: 'strong', summary: 'strong' })
     expect(modelsOf(SettingsSchema.parse({}))).toEqual({ director: '(none)', writer: '(none)', bookkeeper: '(none)', summary: '(none)' })
@@ -209,20 +248,27 @@ describe('benchSettings', () => {
 // Milestone 3.6, task 7 (code review P2): a run records what it was given, and a comparison matches inputs.
 describe('run inputs and comparability', () => {
   const two = byId('deception-caught', 'deception-uncaught')
-  const run = (label: string, over: Parameters<typeof runBench>[5] = {}, list = two) => runBench(content, list, mockLlm(), label, { all: 'mock' }, over)
+  const run = (label: string, over: Parameters<typeof runBench>[5] = {}, list = two) =>
+    runBench(content, list, mockLlm(), label, { all: 'mock' }, over)
 
   it('records the pack and scenario fingerprints, the names as the pack had them, and the source when given', async () => {
     const bench = await run('A', { source: { commit: 'abc1234def', dirty: true } })
     expect(bench.inputs).toMatchObject({ source: { commit: 'abc1234def', dirty: true }, pack: fingerprint(content), roles: {} })
     expect(Object.keys(bench.inputs!.scenarios)).toEqual(['deception-caught', 'deception-uncaught'])
     expect(bench.inputs!.names).toMatchObject({ vex: 'Vex', 'oria-senn': 'Oria', dunmar: 'Dunmar', 'card-player': 'Hollis' })
-    expect(renderReport(content, bench)).toContain('Inputs: source `abc1234` with uncommitted changes, pack content `' + fingerprint(content) + '`.')
+    expect(renderReport(content, bench)).toContain(
+      'Inputs: source `abc1234` with uncommitted changes, pack content `' + fingerprint(content) + '`.'
+    )
     // Line ends don't change a fingerprint.
     expect(fingerprint({ text: 'a\r\nb' })).toBe(fingerprint({ text: 'a\nb' }))
   })
 
   it('keeps role settings without the key, and with only the endpoint’s host', () => {
-    const settings = benchSettings(undefined, { BENCH_BASE_URL: 'https://api.example.com/v1', BENCH_API_KEY: 'secret', BENCH_MODEL: 'strong' })
+    const settings = benchSettings(undefined, {
+      BENCH_BASE_URL: 'https://api.example.com/v1',
+      BENCH_API_KEY: 'secret',
+      BENCH_MODEL: 'strong'
+    })
     const roles = roleSettings(settings, ['director', 'writer'])
     expect(roles['writer']).toMatchObject({ profile: 'writer', host: 'api.example.com', model: 'strong' })
     expect(JSON.stringify(roles)).not.toMatch(/secret|baseUrl|apiKey/)
@@ -231,7 +277,10 @@ describe('run inputs and comparability', () => {
   it('matches every play of two runs with the same inputs, and reports no differences', async () => {
     const c = comparability(await run('A'), await run('B'))
     expect(c).toMatchObject({ differences: [], left: [], unknown: [] })
-    expect(c.matched.map(([a, b]) => [a.id, b.id])).toEqual([['deception-caught', 'deception-caught'], ['deception-uncaught', 'deception-uncaught']])
+    expect(c.matched.map(([a, b]) => [a.id, b.id])).toEqual([
+      ['deception-caught', 'deception-caught'],
+      ['deception-uncaught', 'deception-uncaught']
+    ])
   })
 
   it('leaves out a scenario whose content changed, a play only one run has, and says what differs', async () => {
@@ -240,8 +289,18 @@ describe('run inputs and comparability', () => {
     const b = await run('B', { repeat: 2, loreBudgets: { triggeredTokens: 600 } }, changed)
     const c = comparability(a, b)
     expect(c.matched.map(([x]) => x.id)).toEqual(['deception-caught'])
-    expect(c.left).toEqual(['deception-uncaught #1 (seed 11): the scenario changed between the runs', 'deception-caught #2 (seed 12): only in B', 'deception-uncaught #2 (seed 12): only in B'])
-    expect(c.differences).toEqual(expect.arrayContaining(['repeats: A `1`, B `2`', 'lore budgets: A `{"scene":1200,"triggered":800}`, B `{"scene":1200,"triggered":600}`', 'scenario deception-uncaught: its content differs']))
+    expect(c.left).toEqual([
+      'deception-uncaught #1 (seed 11): the scenario changed between the runs',
+      'deception-caught #2 (seed 12): only in B',
+      'deception-uncaught #2 (seed 12): only in B'
+    ])
+    expect(c.differences).toEqual(
+      expect.arrayContaining([
+        'repeats: A `1`, B `2`',
+        'lore budgets: A `{"scene":1200,"triggered":800}`, B `{"scene":1200,"triggered":600}`',
+        'scenario deception-uncaught: its content differs'
+      ])
+    )
     const md = compareRuns(content, a, b)
     expect(md).toMatch(/## What differs between the runs\n\n- /)
     expect(md).toContain('Compared: 1 matching scenario plays. Left out of the shared metrics (3 of 6 plays):')
@@ -262,7 +321,10 @@ describe('run inputs and comparability', () => {
     b.inputs!.names['oria-senn'] = 'Oriana'
     const md = compareRuns(content, a, b)
     const turn = md.split('### Turn 1')[1]!.split('\n\n### ')[0]!
-    const [colA, colB] = turn.split('\n').find((l) => l.startsWith('| ') && !l.startsWith('| A |'))!.split(' | ')
+    const [colA, colB] = turn
+      .split('\n')
+      .find((l) => l.startsWith('| ') && !l.startsWith('| A |'))!
+      .split(' | ')
     expect(colA).toContain('**Oria:**')
     expect(colB).toContain('**Oriana:**')
   })
@@ -287,7 +349,13 @@ describe('the bookkeeper in the report (milestone 4c task 4)', () => {
         changed: 'Everyone knows.'
       }
     }
-    records[1] = { ...records[1]!, turnId: second.turnId, late: true, error: 'no answer within 30 seconds', records: { ...records[1]!.records, source: 'plan', unaudited: true } }
+    records[1] = {
+      ...records[1]!,
+      turnId: second.turnId,
+      late: true,
+      error: 'no answer within 30 seconds',
+      records: { ...records[1]!.records, source: 'plan', unaudited: true }
+    }
     const report = renderReport(content, bench)
     expect(report).toContain('## Bookkeeper')
     expect(report).toMatch(/\| deception-caught \| 3 \| 0 \| 1 \| 0 \| 1 \| 0 \| 0 \| 0 \| 0 \| \d \| 1 \| 1 \| 0 \|/)
@@ -310,7 +378,10 @@ describe('pipelines, stopped plays and --fill', () => {
     let n = 0
     return { ...mockLlm(), turn: { ...mockLlm().turn, direct: async () => (++n === 2 ? Promise.reject(new Error(message)) : '{}') } }
   }
-  const alwaysFailing: BenchLlm = { ...mockLlm(), turn: { ...mockLlm().turn, direct: async () => Promise.reject(new Error('provider down')) } }
+  const alwaysFailing: BenchLlm = {
+    ...mockLlm(),
+    turn: { ...mockLlm().turn, direct: async () => Promise.reject(new Error('provider down')) }
+  }
 
   it('records the pipeline on the run, its report and every turn', async () => {
     const bench = await runBench(content, two, mockLlm(), 'A', { all: 'mock' })
@@ -346,7 +417,11 @@ describe('pipelines, stopped plays and --fill', () => {
     expect(result.filled).toEqual(['deception-caught #1'])
     expect(result.still).toEqual([])
     const play = result.bench.scenarios[0]!
-    expect(play).toMatchObject({ session: 'deception-caught-1-fill1', seed: 11, stopped: [{ session: 'deception-caught-1', error: 'connection timed out' }] })
+    expect(play).toMatchObject({
+      session: 'deception-caught-1-fill1',
+      seed: 11,
+      stopped: [{ session: 'deception-caught-1', error: 'connection timed out' }]
+    })
     expect(play.error).toBeUndefined()
     expect(play.turns).toHaveLength(3)
     // The other play is untouched, and the stopped one's folder stays.
@@ -355,7 +430,9 @@ describe('pipelines, stopped plays and --fill', () => {
     writeRun(out, result.bench)
     const back = readRun(out)
     expect(back.scenarios[0]!.stopped).toEqual(play.stopped)
-    expect(renderReport(content, back)).toContain('**Re-played** with `--fill` after a play that stopped: `deception-caught-1` (connection timed out).')
+    expect(renderReport(content, back)).toContain(
+      '**Re-played** with `--fill` after a play that stopped: `deception-caught-1` (connection timed out).'
+    )
     // Filled, it compares whole against a run that never stopped.
     const c = comparability(back, await runBench(content, two, mockLlm(), 'B', { all: 'mock' }))
     expect(c).toMatchObject({ left: [], differences: [] })
@@ -411,13 +488,21 @@ describe('expected ties', () => {
 
   it('are read against the state the play ended on, after the player’s answers', async () => {
     // The mock states no tie changes, so the wedding doesn't happen and the hire makes no tie.
-    const [wedding, hire] = await Promise.all([runScenario(content, byId('tie-wedding'), mockLlm()), runScenario(content, byId('one-job-hire'), mockLlm())])
-    expect(wedding.tieResults!.map((t) => [t.expected.from, t.met, t.held])).toEqual([['kesh', false, ['fiance']], ['teo-varrin', false, ['fiance']]])
+    const [wedding, hire] = await Promise.all([
+      runScenario(content, byId('tie-wedding'), mockLlm()),
+      runScenario(content, byId('one-job-hire'), mockLlm())
+    ])
+    expect(wedding.tieResults!.map((t) => [t.expected.from, t.met, t.held])).toEqual([
+      ['kesh', false, ['fiance']],
+      ['teo-varrin', false, ['fiance']]
+    ])
     expect(hire.tieResults!.every((t) => t.met)).toBe(true)
     const bench = await runBench(content, [byId('tie-wedding'), byId('one-job-hire')], mockLlm(), 'ties', { all: 'mock' })
     const report = renderReport(content, bench)
     expect(report).toMatch(/\| tie-wedding ⚠ Expected tie missed \|/)
-    expect(report).toContain("**Expected tie missed: kesh toward teo-varrin should have spouse and shouldn't have fiance; it holds fiance.**")
+    expect(report).toContain(
+      "**Expected tie missed: kesh toward teo-varrin should have spouse and shouldn't have fiance; it holds fiance.**"
+    )
     expect(report).toContain('Expected ties met (3).')
   })
 
@@ -442,8 +527,18 @@ describe('expected ties', () => {
   })
 
   it('name only known people and tags, and expect something', () => {
-    const bad = ScenarioSchema.parse({ ...byId('one-job-hire'), expectedTies: [{ from: 'ghost', to: 'player', lacks: ['patron'] }, { from: 'vex', to: 'oria-senn' }] })
-    expect(scenarioProblems(content, bad)).toEqual(['an expected tie names unknown character "ghost"', 'an expected tie uses unknown tag "patron"', 'an expected tie from vex to oria-senn expects nothing'])
+    const bad = ScenarioSchema.parse({
+      ...byId('one-job-hire'),
+      expectedTies: [
+        { from: 'ghost', to: 'player', lacks: ['patron'] },
+        { from: 'vex', to: 'oria-senn' }
+      ]
+    })
+    expect(scenarioProblems(content, bad)).toEqual([
+      'an expected tie names unknown character "ghost"',
+      'an expected tie uses unknown tag "patron"',
+      'an expected tie from vex to oria-senn expects nothing'
+    ])
   })
 })
 
@@ -501,7 +596,9 @@ describe('the scenarios of Milestone 5 task 7', () => {
     expect(run.turns[1]!.calls.map((c) => c.prompt.user).join('\n')).toContain('# Cut in')
     writeRun(out, bench)
     expect(readRun(out).scenarios[0]!.turns[0]!.beats).toEqual(first.beats)
-    expect(scenarioProblems(content, ScenarioSchema.parse({ ...cutIn, interrupts: [{ turn: 9, after: 1 }] }))).toEqual(['a cut-in is outside the scripted turns (turn 9)'])
+    expect(scenarioProblems(content, ScenarioSchema.parse({ ...cutIn, interrupts: [{ turn: 9, after: 1 }] }))).toEqual([
+      'a cut-in is outside the scripted turns (turn 9)'
+    ])
   })
 
   it('a failed check, forced, for the player to fail', () => {

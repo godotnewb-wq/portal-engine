@@ -211,10 +211,22 @@ export function App() {
   }
   if (screen === 'summary' && content && state) {
     const again = locationById(content, content.manifest.start.location)?.name ?? ''
-    return <SummaryView content={content} reports={reports} {...(endDetails && { details: endDetails })} againLabel={`Back to ${again}`} onAgain={() => enterScene(state)} onNextDay={() => void sleepOn(nextDay(content, state))} onTitle={() => setScreen('title')} />
+    return (
+      <SummaryView
+        content={content}
+        reports={reports}
+        {...(endDetails && { details: endDetails })}
+        againLabel={`Back to ${again}`}
+        onAgain={() => enterScene(state)}
+        onNextDay={() => void sleepOn(nextDay(content, state))}
+        onTitle={() => setScreen('title')}
+      />
+    )
   }
   if (screen === 'scene' && content && state?.scene) {
-    return <SceneView content={content} state={state} onState={setState} onEnd={endScene} onSave={() => openSaves('save')} endError={error} />
+    return (
+      <SceneView content={content} state={state} onState={setState} onEnd={endScene} onSave={() => openSaves('save')} endError={error} />
+    )
   }
 
   const latest = latestSave(saves)

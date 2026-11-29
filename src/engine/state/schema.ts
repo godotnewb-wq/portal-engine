@@ -83,12 +83,24 @@ export const AftermathSchema = z.object({
 export type Aftermath = z.infer<typeof AftermathSchema>
 
 /** A feeling toward someone that ended (faded, resolved in a scene, or replaced), kept to count repeats (npc design §7). */
-export const EndedFeelingSchema = z.object({ owner: IdSchema, toward: z.string(), family: z.string(), at: z.number().int(), how: z.enum(['faded', 'resolved', 'replaced']) })
+export const EndedFeelingSchema = z.object({
+  owner: IdSchema,
+  toward: z.string(),
+  family: z.string(),
+  at: z.number().int(),
+  how: z.enum(['faded', 'resolved', 'replaced'])
+})
 export type EndedFeeling = z.infer<typeof EndedFeelingSchema>
 
 /** One direction of a relationship between two characters (A's feelings for B need not match B's for A). */
 /** `tags`: what they are to each other; `note`: the line of history between them, if any (relationships §3). */
-export const RelationSchema = z.object({ from: IdSchema, to: IdSchema, tags: z.array(TieTagSchema).default([]), note: z.string().optional(), meters: MetersSchema })
+export const RelationSchema = z.object({
+  from: IdSchema,
+  to: IdSchema,
+  tags: z.array(TieTagSchema).default([]),
+  note: z.string().optional(),
+  meters: MetersSchema
+})
 export type Relation = z.infer<typeof RelationSchema>
 
 export const GameStateSchema = z.object({

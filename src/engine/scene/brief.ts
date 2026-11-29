@@ -71,8 +71,9 @@ export interface Briefs {
 
 /** Words that say nothing about what a line is about. */
 const STOP = new Set(
-  'about above across after again against also always another anyone anything around because been before being better between both cannot could does doing down during each either else enough even ever every from going gone have having here hers herself himself into just know knows like little long make many maybe might mine more most much must myself need never next nobody none nothing often once only other others ours over own quite rather really right said same says should since some someone something still such sure take tell than that thats their theirs them then there these they thing things think this those though through tonight under until upon very want wants were what when where whether which while whom whose will with without would your yours yourself yeah okay well tell asks asked onto into upon toward towards keep kept gets got make made'
-    .split(' ')
+  'about above across after again against also always another anyone anything around because been before being better between both cannot could does doing down during each either else enough even ever every from going gone have having here hers herself himself into just know knows like little long make many maybe might mine more most much must myself need never next nobody none nothing often once only other others ours over own quite rather really right said same says should since some someone something still such sure take tell than that thats their theirs them then there these they thing things think this those though through tonight under until upon very want wants were what when where whether which while whom whose will with without would your yours yourself yeah okay well tell asks asked onto into upon toward towards keep kept gets got make made'.split(
+    ' '
+  )
 )
 
 /**
@@ -81,7 +82,9 @@ const STOP = new Set(
  * stopped carrying it, and the writer made a job up (bench `2026-11-26T00-02-46-run`, three different jobs in three plays).
  */
 const SHORT_STOP = new Set(
-  "the and you are was for not but his her its our who why how can did had has may now off one out own say see she too two use way yes yet any all get got let lot put saw set sit try ask big bit few new old far ago per via hey him nor nah huh aye i'm i'd i'll we'd he's yep".split(' ')
+  "the and you are was for not but his her its our who why how can did had has may now off one out own say see she too two use way yes yet any all get got let lot put saw set sit try ask big bit few new old far ago per via hey him nor nah huh aye i'm i'd i'll we'd he's yep".split(
+    ' '
+  )
 )
 
 const stem = (w: string) => w.replace(/'s$/, '').replace(/(?<=.{4})(?:ing|ed|es|s)$/, '')
@@ -91,8 +94,14 @@ const stem = (w: string) => w.replace(/'s$/, '').replace(/(?<=.{4})(?:ing|ed|es|
  * left out (`skip`): a named person is matched as a name, so a name never counts twice.
  */
 export function contentWords(text: string, skip: Set<string> = new Set()): Set<string> {
-  const words = text.toLowerCase().replace(/[’‘]/g, "'").match(/[a-z][a-z'-]{2,}/g) ?? []
-  return new Set(words.map((w) => stem(w.replace(/['-]+$/, ''))).filter((w) => w.length >= 3 && !STOP.has(w) && !SHORT_STOP.has(w) && !skip.has(w)))
+  const words =
+    text
+      .toLowerCase()
+      .replace(/[’‘]/g, "'")
+      .match(/[a-z][a-z'-]{2,}/g) ?? []
+  return new Set(
+    words.map((w) => stem(w.replace(/['-]+$/, ''))).filter((w) => w.length >= 3 && !STOP.has(w) && !SHORT_STOP.has(w) && !skip.has(w))
+  )
 }
 
 /** Every name word in the pack's cast and the player's, lower case, for `contentWords` to skip. */
@@ -132,7 +141,15 @@ function signals(content: Pack, state: GameState, input: string): Signals {
   const inputWords = contentWords(input, skip)
   const recentWords = contentWords(recent, skip)
   const addressed = new Set(presentCast(scene).filter((id) => namesOf(characterById(content, id)!).some((n) => mentions(input, n))))
-  return { input, inputWords, recent, recentWords, summaryWords: contentWords(scene.summary, skip), addressed, spokeLast: new Set(last?.speakers ?? []) }
+  return {
+    input,
+    inputWords,
+    recent,
+    recentWords,
+    summaryWords: contentWords(scene.summary, skip),
+    addressed,
+    spokeLast: new Set(last?.speakers ?? [])
+  }
 }
 
 /** Tags in words, for the director: a private one says so. */
@@ -160,7 +177,14 @@ function candidates(content: Pack, state: GameState): Candidate[] {
   const words = (text: string) => contentWords(text, skip)
   const named = (text: string) => content.characters.filter((c) => namesOf(c).some((n) => mentions(text, n))).map((c) => firstName(c.name))
   // Matched on the line's own words, never its fact id: "[ada.k2]" would name Ada.
-  const of = (owner: string, id: string, kind: DetailKind, text: string, about = text): Candidate => ({ id, owner, kind, text, words: words(about), names: named(about) })
+  const of = (owner: string, id: string, kind: DetailKind, text: string, about = text): Candidate => ({
+    id,
+    owner,
+    kind,
+    text,
+    words: words(about),
+    names: named(about)
+  })
   return present.flatMap((who) => {
     const c = characterById(content, who)
     if (!c) return []
@@ -175,44 +199,82 @@ function candidates(content: Pack, state: GameState): Candidate[] {
       ...c.knowledge.map((k, i) => of(c.id, `${c.id}.k${i + 1}`, 'knows', `[${c.id}.k${i + 1}] ${k}`, k)),
       ...c.agenda.longTerm.map((g, i) => of(c.id, `${c.id}.goal${i + 1}`, 'goal', `Wants: ${g}`)),
       ...c.contradictions.map((x, i) => of(c.id, `${c.id}.torn${i + 1}`, 'contradiction', `Torn: ${x}`)),
-      ...c.motives.map((m, i) => of(c.id, `${c.id}.motive${i + 1}`, 'motive', `Bound to the player (${m.type}, ${m.strength}): ${m.reason}`)),
+      ...c.motives.map((m, i) =>
+        of(c.id, `${c.id}.motive${i + 1}`, 'motive', `Bound to the player (${m.type}, ${m.strength}): ${m.reason}`)
+      ),
       // Secrets they learned in play (milestone 4b): by the secret's fact id, so a move can use it when it comes up.
       ...learnedSecrets(state, c.id).flatMap(({ secret }) => {
         const holder = characterById(content, secret.slice(0, secret.indexOf('.')))
         const s = holder?.secrets.find((x) => `${holder.id}.${x.id}` === secret)
-        return holder && s ? [of(c.id, `${c.id}:${secret}`, 'knows', `[${secret}] Learned ${firstName(holder.name)}'s secret: ${s.text}`, `${s.text} ${(s.keywords ?? []).join(' ')}`)] : []
+        return holder && s
+          ? [
+              of(
+                c.id,
+                `${c.id}:${secret}`,
+                'knows',
+                `[${secret}] Learned ${firstName(holder.name)}'s secret: ${s.text}`,
+                `${s.text} ${(s.keywords ?? []).join(' ')}`
+              )
+            ]
+          : []
       }),
       // Memories not recalled for the scene, faded ones included, come in when the conversation reaches them (memory §6).
       // One merged by consolidation doesn't: the memory it was merged into stands for it (found by task 6's long run).
       ...(() => {
         const recalled = new Set(recall(r, state, c).map((m) => m.id))
-        return state.memories.filter((m) => m.owner === c.id && !recalled.has(m.id) && !m.mergedInto).map((m) => of(c.id, m.id, 'memory', `Remembers (${m.level}): ${m.text}`, m.text))
+        return state.memories
+          .filter((m) => m.owner === c.id && !recalled.has(m.id) && !m.mergedInto)
+          .map((m) => of(c.id, m.id, 'memory', `Remembers (${m.level}): ${m.text}`, m.text))
       })(),
       ...ties.flatMap((x) => {
         const t = tie(x)
         if (!t || !x.note) return []
         // Matched on the person's name and the history, not the tag word: "the client" isn't about any one client.
         if (present.includes(x.to)) {
-          return [{ ...of(c.id, `note.${c.id}.${x.to}`, 'note', `With ${firstName(t.o.name)}: ${x.note}`), names: [firstName(t.o.name)], other: x.to, words: words(x.note) }]
+          return [
+            {
+              ...of(c.id, `note.${c.id}.${x.to}`, 'note', `With ${firstName(t.o.name)}: ${x.note}`),
+              names: [firstName(t.o.name)],
+              other: x.to,
+              words: words(x.note)
+            }
+          ]
         }
         const tags = tagsForDirector(r, x.tags)
-        return [{ ...of(c.id, `tie.${c.id}.${x.to}`, 'absent', `Not here: ${t.o.name}${tags ? ` (${tags})` : ''}: ${x.note}`), names: [firstName(t.o.name)], other: x.to, words: words(x.note) }]
+        return [
+          {
+            ...of(c.id, `tie.${c.id}.${x.to}`, 'absent', `Not here: ${t.o.name}${tags ? ` (${tags})` : ''}: ${x.note}`),
+            names: [firstName(t.o.name)],
+            other: x.to,
+            words: words(x.note)
+          }
+        ]
       })
     ]
   })
 }
 
 /** Ranks one candidate for this turn, or leaves it out. */
-function rankOf(content: Pack, state: GameState, s: Signals, x: Candidate): { rank: DetailRank; trigger: string; score: number } | undefined {
+function rankOf(
+  content: Pack,
+  state: GameState,
+  s: Signals,
+  x: Candidate
+): { rank: DetailRank; trigger: string; score: number } | undefined {
   const inInput = shared(x.words, s.inputWords)
   const namedNow = x.names.filter((n) => mentions(s.input, n))
   const roleWord = x.kind === 'absent' || x.kind === 'note' ? tieWordsSaid(content, state, x, s.input) : []
   if (inInput.length > 0 || namedNow.length > 0 || roleWord.length > 0) {
-    const why = [...namedNow.map((n) => `named: ${n}`), ...roleWord.map((w) => `said: ${w}`), ...(inInput.length > 0 ? [`player's words: ${inInput.join(', ')}`] : [])]
+    const why = [
+      ...namedNow.map((n) => `named: ${n}`),
+      ...roleWord.map((w) => `said: ${w}`),
+      ...(inInput.length > 0 ? [`player's words: ${inInput.join(', ')}`] : [])
+    ]
     return { rank: 'answer', trigger: why.join('; '), score: inInput.length + 2 * namedNow.length + 2 * roleWord.length }
   }
   // A pair speaking to each other, or both in last turn's exchange: their history shapes what they say next.
-  if (x.kind === 'note' && x.other && s.spokeLast.has(x.owner) && s.spokeLast.has(x.other)) return { rank: 'choice', trigger: 'the pair spoke last turn', score: 1 }
+  if (x.kind === 'note' && x.other && s.spokeLast.has(x.owner) && s.spokeLast.has(x.other))
+    return { rank: 'choice', trigger: 'the pair spoke last turn', score: 1 }
   if (x.kind === 'motive' && s.addressed.has(x.owner)) return { rank: 'choice', trigger: 'addressed', score: 1 }
   // A memory comes back on the player's words or last turn's, not on the summary or a haunt.
   if (x.kind === 'memory') {
@@ -222,11 +284,17 @@ function rankOf(content: Pack, state: GameState, s: Signals, x: Candidate): { ra
   const inRecent = shared(x.words, s.recentWords, true)
   const namedRecent = x.names.filter((n) => mentions(s.recent, n))
   if (x.kind !== 'note' && (inRecent.length > 0 || (x.kind === 'absent' && namedRecent.length > 0))) {
-    return { rank: 'choice', trigger: inRecent.length > 0 ? `last turn: ${inRecent.join(', ')}` : `named last turn: ${namedRecent.join(', ')}`, score: inRecent.length + namedRecent.length }
+    return {
+      rank: 'choice',
+      trigger: inRecent.length > 0 ? `last turn: ${inRecent.join(', ')}` : `named last turn: ${namedRecent.join(', ')}`,
+      score: inRecent.length + namedRecent.length
+    }
   }
-  if (x.kind === 'absent' && x.other && hauntsHere(content, state, x.other)) return { rank: 'texture', trigger: 'a haunt of theirs', score: 0 }
+  if (x.kind === 'absent' && x.other && hauntsHere(content, state, x.other))
+    return { rank: 'texture', trigger: 'a haunt of theirs', score: 0 }
   const inSummary = shared(x.words, s.summaryWords, true)
-  if (inSummary.length > 0 && x.kind !== 'note') return { rank: 'texture', trigger: `earlier in the scene: ${inSummary.join(', ')}`, score: inSummary.length }
+  if (inSummary.length > 0 && x.kind !== 'note')
+    return { rank: 'texture', trigger: `earlier in the scene: ${inSummary.join(', ')}`, score: inSummary.length }
   return undefined
 }
 
@@ -254,7 +322,11 @@ function hauntsHere(content: Pack, state: GameState, id: string): boolean {
 const RANK = { answer: 0, choice: 1, texture: 2 } as const
 
 /** Chooses this turn's optional detail for everyone present, within the shared budget. */
-export function selectDetails(content: Pack, state: GameState, input: string): { details: BriefDetail[]; trace: Omit<BriefTrace, 'recurring'> } {
+export function selectDetails(
+  content: Pack,
+  state: GameState,
+  input: string
+): { details: BriefDetail[]; trace: Omit<BriefTrace, 'recurring'> } {
   const r = content.ruleset
   const s = signals(content, state, input)
   const ranked = candidates(content, state).flatMap((x) => {
@@ -275,7 +347,15 @@ export function selectDetails(content: Pack, state: GameState, input: string): {
   const details: BriefDetail[] = []
   const cut: BriefTrace['cut'] = []
   for (const x of ranked) {
-    const detail: BriefDetail = { id: x.id, owner: x.owner, kind: x.kind, text: x.text, rank: x.rank, trigger: x.trigger, tokens: tokensOf(x.text) }
+    const detail: BriefDetail = {
+      id: x.id,
+      owner: x.owner,
+      kind: x.kind,
+      text: x.text,
+      rank: x.rank,
+      trigger: x.trigger,
+      tokens: tokensOf(x.text)
+    }
     const { text: _text, ...traced } = detail
     if (x.kind === 'absent' && ((absentBy.get(x.owner) ?? 0) >= r.briefs.absentPerCharacter || absentAll >= r.briefs.absentPerScene)) {
       cut.push({ ...traced, why: 'absent cap' })
@@ -308,7 +388,15 @@ export function selectDetails(content: Pack, state: GameState, input: string): {
  * scene (milestone 4a acceptance 9) and for the bench. Not used in play.
  */
 export function fullDetails(content: Pack, state: GameState): BriefDetail[] {
-  return candidates(content, state).map((x) => ({ id: x.id, owner: x.owner, kind: x.kind, text: x.text, rank: 'texture', trigger: 'full card', tokens: tokensOf(x.text) }))
+  return candidates(content, state).map((x) => ({
+    id: x.id,
+    owner: x.owner,
+    kind: x.kind,
+    text: x.text,
+    rank: 'texture',
+    trigger: 'full card',
+    tokens: tokensOf(x.text)
+  }))
 }
 
 /** The close-ties line (relationships §3, Major Characters only): up to the ruleset's count of people not here, family first. */
@@ -322,7 +410,13 @@ export function closeTies(content: Pack, state: GameState, c: Character): string
     .map((x, i) => ({ x, i, family: x.tags.some((t) => family.has(t.tag)) }))
     .sort((a, b) => Number(b.family) - Number(a.family) || a.i - b.i)
     .slice(0, r.briefs.closeTies)
-    .map(({ x }) => `${x.tags.filter((t) => !t.private).map((t) => tagWord(r, t)).join(', ')}: ${firstName(characterById(content, x.to)?.name ?? x.to)}`)
+    .map(
+      ({ x }) =>
+        `${x.tags
+          .filter((t) => !t.private)
+          .map((t) => tagWord(r, t))
+          .join(', ')}: ${firstName(characterById(content, x.to)?.name ?? x.to)}`
+    )
     .join(' · ')
 }
 
@@ -360,7 +454,10 @@ export function recurringLines(content: Pack, state: GameState, c: Character, ti
   const playerTie = state.playerTies[c.id]
   const others = state.relations
     .filter((x) => x.from === c.id && present.includes(x.to))
-    .map((x) => `${firstName(characterById(content, x.to)?.name ?? x.to)}: ${[x.tags.length > 0 && tagsForDirector(r, x.tags), meterWords(r, x.meters)].filter(Boolean).join(' · ')}`)
+    .map(
+      (x) =>
+        `${firstName(characterById(content, x.to)?.name ?? x.to)}: ${[x.tags.length > 0 && tagsForDirector(r, x.tags), meterWords(r, x.meters)].filter(Boolean).join(' · ')}`
+    )
   const ties = closeTies(content, state, c)
   const natureLine = nature(r, c)
   const cares = caresAbout(r, c)
@@ -373,7 +470,8 @@ export function recurringLines(content: Pack, state: GameState, c: Character, ti
     `Tonight: ${c.agenda.current}`,
     moodLine(content, state, c.id),
     ...carriedLines(content, state, c.id, present),
-    meters && `Toward the player: ${meterWords(r, meters)}${playerTie ? ` · ${[tagsForDirector(r, playerTie.tags), playerTie.note].filter(Boolean).join(': ')}` : ''}`,
+    meters &&
+      `Toward the player: ${meterWords(r, meters)}${playerTie ? ` · ${[tagsForDirector(r, playerTie.tags), playerTie.note].filter(Boolean).join(': ')}` : ''}`,
     others.length > 0 && `Toward others here: ${others.join('; ')}`,
     ties && `Close ties, not here: ${ties}`
   ].filter((x): x is string => !!x)

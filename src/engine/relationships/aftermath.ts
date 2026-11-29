@@ -52,7 +52,8 @@ export function fade(r: Ruleset, state: GameState): Pick<GameState, 'aftermath' 
   return { aftermath, endedFeelings: recent(r, state.time, [...state.endedFeelings, ...ended]) }
 }
 
-const recent = (r: Ruleset, now: number, ended: EndedFeeling[]) => ended.filter((e) => now - e.at <= r.people.aftermath.historyDays * 24 * 60)
+const recent = (r: Ruleset, now: number, ended: EndedFeeling[]) =>
+  ended.filter((e) => now - e.at <= r.people.aftermath.historyDays * 24 * 60)
 
 /**
  * The daily upkeep (decided 2026-11-13): at each morning rollover, aftermath and feelings toward a person fade. Fading
@@ -80,7 +81,15 @@ export interface CarriedReport {
 }
 
 /** Moves one meter toward someone: the player's meters, or a relation (made at the ruleset's start if there is none). */
-function nudge(r: Ruleset, meters: GameState['meters'], relations: Relation[], from: string, to: string, meter: string, change: number): { meters: GameState['meters']; relations: Relation[] } {
+function nudge(
+  r: Ruleset,
+  meters: GameState['meters'],
+  relations: Relation[],
+  from: string,
+  to: string,
+  meter: string,
+  change: number
+): { meters: GameState['meters']; relations: Relation[] } {
   const clamp = (n: number) => Math.max(r.meters.min, Math.min(r.meters.max, n))
   if (to === 'player') {
     const m = meters[from]!
@@ -122,7 +131,17 @@ export function applyCarried(
     aftermath = aftermath.filter((x) => x !== a)
     if (a.toward) endedFeelings = [...endedFeelings, { owner, toward: a.toward, family: a.family, at: now, how }]
   }
-  const entry = (f: Feeling, toward?: string): Aftermath => ({ owner, ...(toward && { toward }), shade: f.shade, family: f.family, intensity: f.intensity, reason: f.reason ?? '', since: now, scene: sceneId, fadedOn: day })
+  const entry = (f: Feeling, toward?: string): Aftermath => ({
+    owner,
+    ...(toward && { toward }),
+    shade: f.shade,
+    family: f.family,
+    intensity: f.intensity,
+    reason: f.reason ?? '',
+    since: now,
+    scene: sceneId,
+    fadedOn: day
+  })
 
   for (const written of summary.resolved) {
     const who = whoIs(content, state, owner, written)
@@ -158,7 +177,9 @@ export function applyCarried(
     }
     // A repeat: the same family came back toward the same person after an earlier one faded or was resolved (npc design
     // §7). One pushed out by a newer feeling didn't end on its own, so it doesn't count (tuned 2026-11-15).
-    const count = endedFeelings.filter((e) => e.owner === owner && e.toward === who && e.family === f.family && e.how !== 'replaced' && now - e.at <= A.historyDays * 24 * 60).length
+    const count = endedFeelings.filter(
+      (e) => e.owner === owner && e.toward === who && e.family === f.family && e.how !== 'replaced' && now - e.at <= A.historyDays * 24 * 60
+    ).length
     const map = A.meters[f.family]
     let repeat: CarriedReport['toward'][number]['repeat']
     if (count > 0 && map) {
@@ -175,7 +196,12 @@ export function applyCarried(
   const written = carried(r, summary.feels)
   if (typeof written === 'string') report.dropped.push(`feels: ${written}`)
   const mood = state.scene?.moods[owner]
-  const felt = written && typeof written !== 'string' ? written : mood && !moodOnly(r, mood.family) ? { shade: mood.shade, family: mood.family, intensity: mood.intensity, ...(mood.reason && { reason: mood.reason }) } : undefined
+  const felt =
+    written && typeof written !== 'string'
+      ? written
+      : mood && !moodOnly(r, mood.family)
+        ? { shade: mood.shade, family: mood.family, intensity: mood.intensity, ...(mood.reason && { reason: mood.reason }) }
+        : undefined
   if (felt && (felt.intensity >= A.minIntensity || summary.level === 'core')) {
     const same = aftermath.find((a) => a.owner === owner && !a.toward && a.family === felt.family)
     aftermath = same ? aftermath.map((a) => (a === same ? entry(felt) : a)) : [...aftermath, entry(felt)]

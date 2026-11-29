@@ -24,7 +24,9 @@ describe('the scene opening (Milestone 5 task 8)', () => {
   })
 
   it('puts the narration on the scene, and both calls read it every turn', async () => {
-    const write = writer(['NARRATION: Mara is at the tally desk with the ledger open.\nNARRATION: Tobin leans on the gate by the horses, out of earshot.'])
+    const write = writer([
+      'NARRATION: Mara is at the tally desk with the ledger open.\nNARRATION: Tobin leans on the gate by the horses, out of earshot.'
+    ])
     const opened = await establishScene(fixture, yardScene(), write)
     expect(opened.state.scene!.opening).toEqual([
       { kind: 'narration', text: 'Mara is at the tally desk with the ledger open.' },
@@ -33,17 +35,32 @@ describe('the scene opening (Milestone 5 task 8)', () => {
     expect(opened.trace.calls.map((c) => c.role)).toEqual(['opening'])
 
     const prompts: Prompt[] = []
-    const plan = { player_action: { doing: 'greets her', uncertain: false }, focus: ['mara'], moments: [{ who: 'mara', lands: 'a greeting', wants: 'to finish', pressure: 'idle' }], stakes: 'none' }
-    const llm: TurnLlm = { direct: async (p) => (prompts.push(p), JSON.stringify(plan)), write: async (p) => (prompts.push(p), 'Mara: "Evening."') }
+    const plan = {
+      player_action: { doing: 'greets her', uncertain: false },
+      focus: ['mara'],
+      moments: [{ who: 'mara', lands: 'a greeting', wants: 'to finish', pressure: 'idle' }],
+      stakes: 'none'
+    }
+    const llm: TurnLlm = {
+      direct: async (p) => (prompts.push(p), JSON.stringify(plan)),
+      write: async (p) => (prompts.push(p), 'Mara: "Evening."')
+    }
     await runTurn(fixture, opened.state, 'Evening.', llm)
-    for (const p of prompts) expect(p.user).toContain('# How the scene opened\nMara is at the tally desk with the ledger open.\nTobin leans on the gate')
+    for (const p of prompts)
+      expect(p.user).toContain('# How the scene opened\nMara is at the tally desk with the ledger open.\nTobin leans on the gate')
   })
 
   it('sends speech back once, keeps only narration, and leaves a scene with turns or an opening as it is', async () => {
-    const write = writer(['Mara: "Busy."\nNARRATION: Mara is at the desk.', 'NARRATION: Mara is at the desk.\nNARRATION: Tobin is by the gate.'])
+    const write = writer([
+      'Mara: "Busy."\nNARRATION: Mara is at the desk.',
+      'NARRATION: Mara is at the desk.\nNARRATION: Tobin is by the gate.'
+    ])
     const opened = await establishScene(fixture, yardScene(), write)
     expect(opened.trace.findings).toEqual(['Nobody speaks in the opening: narration only.'])
-    expect(opened.trace.calls.map((c) => [c.role, c.id.split(':')[1]])).toEqual([['opening', 'opening'], ['opening', 'opening-rewrite']])
+    expect(opened.trace.calls.map((c) => [c.role, c.id.split(':')[1]])).toEqual([
+      ['opening', 'opening'],
+      ['opening', 'opening-rewrite']
+    ])
     expect(opened.beats.every((b) => b.kind === 'narration')).toBe(true)
 
     const again = writer(['NARRATION: Something else.'])

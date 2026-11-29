@@ -9,7 +9,13 @@ const PLAN = JSON.stringify({
   checks: [{ id: 'vex_empathy', who: 'vex', skill: 'empathy', target: 'oria-senn', stakes: 'Vex notices Oria is lying' }],
   focus: ['oria-senn', 'vex'],
   moments: [
-    { who: 'oria-senn', feels: { shade: 'dread', intensity: 3, reason: 'the client could come out' }, lands: 'the question she came to dodge', wants: 'to keep the client hidden', pressure: 'keen' },
+    {
+      who: 'oria-senn',
+      feels: { shade: 'dread', intensity: 3, reason: 'the client could come out' },
+      lands: 'the question she came to dodge',
+      wants: 'to keep the client hidden',
+      pressure: 'keen'
+    },
     { who: 'vex', lands: 'a story that sounds rehearsed', wants: 'to catch the lie' }
   ],
   pressures: [{ who: 'oria-senn', kind: 'secret', secret: 'oria-senn.client-is-grid-corporation', approach: 'lie' }],
@@ -97,7 +103,12 @@ describe('runTurn', () => {
   })
 
   it('lets someone leave and only lets the plan end the scene', async () => {
-    const plan = JSON.stringify({ player_action: { doing: 'tells Brask to go', uncertain: false }, focus: ['brask'], moments: [{ who: 'brask', lands: 'a way out', wants: 'to get back to the workshop' }], leaves: ['brask'] })
+    const plan = JSON.stringify({
+      player_action: { doing: 'tells Brask to go', uncertain: false },
+      focus: ['brask'],
+      moments: [{ who: 'brask', lands: 'a way out', wants: 'to get back to the workshop' }],
+      leaves: ['brask']
+    })
     const llm = scripted(plan, 'Brask: "I— sorry. Workshop."\nNARRATION: He slips out the back.\n[LEAVES: Brask]\n[END SCENE]')
     const outcome = await runTurn(content, barScene(9), 'Go on, Brask.', llm)
     expect(outcome.state.scene!.departed).toEqual(['brask'])

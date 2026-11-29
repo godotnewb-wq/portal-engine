@@ -108,5 +108,14 @@ export function parseEntryFile(text: string): HeaderResult {
     else fields[key] = v
   }
   if (problems.length > 0) return { ok: false, problems }
-  return { ok: true, file: { fields, body: lines.slice(end + 1).join('\n').trim() } }
+  return {
+    ok: true,
+    file: {
+      fields,
+      body: lines
+        .slice(end + 1)
+        .join('\n')
+        .trim()
+    }
+  }
 }

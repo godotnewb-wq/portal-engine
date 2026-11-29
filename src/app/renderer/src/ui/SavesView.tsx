@@ -67,7 +67,12 @@ export function SavesView({ mode, state, onLoaded, onClose }: Props) {
       {mode === 'save' && (
         <label className="save-name">
           Name (optional)
-          <input value={name} maxLength={SAVE_NAME_CHARS} onChange={(e) => setName(e.target.value)} placeholder="e.g. Before the pump station" />
+          <input
+            value={name}
+            maxLength={SAVE_NAME_CHARS}
+            onChange={(e) => setName(e.target.value)}
+            placeholder="e.g. Before the pump station"
+          />
         </label>
       )}
       <div className="slots">
@@ -84,11 +89,17 @@ export function SavesView({ mode, state, onLoaded, onClose }: Props) {
                       {title}
                       {title !== slotLabel(slotId) && <small>{slotLabel(slotId)}</small>}
                     </span>
-                    <span className="slot-detail">{summary ? `${describe(summary)} · saved ${new Date(summary.savedAt).toLocaleString()}` : 'Empty'}</span>
+                    <span className="slot-detail">
+                      {summary ? `${describe(summary)} · saved ${new Date(summary.savedAt).toLocaleString()}` : 'Empty'}
+                    </span>
                   </div>
                   <div className="slot-actions">
                     {mode === 'save' && (
-                      <Button size="sm" variant={arming === `save:${slotId}` ? 'primary' : 'secondary'} onClick={empty ? () => save(slotId) : twice(`save:${slotId}`, () => save(slotId))}>
+                      <Button
+                        size="sm"
+                        variant={arming === `save:${slotId}` ? 'primary' : 'secondary'}
+                        onClick={empty ? () => save(slotId) : twice(`save:${slotId}`, () => save(slotId))}
+                      >
                         {arming === `save:${slotId}` ? 'Overwrite?' : 'Save here'}
                       </Button>
                     )}

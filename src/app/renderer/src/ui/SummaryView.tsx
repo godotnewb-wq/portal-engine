@@ -26,7 +26,10 @@ function Meter({ ruleset, id, label, before, after }: { ruleset: Ruleset; id: st
       <span className="meter-label">{label}</span>
       <div className="meter-track">
         <div className="meter-neutral" style={{ left: `${at(neutral)}%` }} />
-        <div className={after < neutral ? 'meter-fill below' : 'meter-fill'} style={{ left: `${from}%`, width: `${Math.abs(at(after) - at(neutral))}%` }} />
+        <div
+          className={after < neutral ? 'meter-fill below' : 'meter-fill'}
+          style={{ left: `${from}%`, width: `${Math.abs(at(after) - at(neutral))}%` }}
+        />
         <div className="meter-was" style={{ left: `${at(before)}%` }} title={`Was: ${bandWord(ruleset, id, before)}`} />
       </div>
       <span className="meter-value">{bandWord(ruleset, id, after)}</span>
@@ -36,7 +39,23 @@ function Meter({ ruleset, id, label, before, after }: { ruleset: Ruleset; id: st
 }
 
 /** After a scene: what each witness remembers, and how their feelings moved (milestone-1 acceptance 7). */
-export function SummaryView({ content, reports, details, againLabel, onAgain, onNextDay, onTitle }: { content: Pack; reports: WitnessReport[]; details?: SceneEndDetails; againLabel: string; onAgain: () => void; onNextDay: () => void; onTitle: () => void }) {
+export function SummaryView({
+  content,
+  reports,
+  details,
+  againLabel,
+  onAgain,
+  onNextDay,
+  onTitle
+}: {
+  content: Pack
+  reports: WitnessReport[]
+  details?: SceneEndDetails
+  againLabel: string
+  onAgain: () => void
+  onNextDay: () => void
+  onTitle: () => void
+}) {
   const name = (id: string) => firstName(characterById(content, id)?.name ?? id)
   const [open, setOpen] = useState(false)
   // The pack's relationship meters, in its order.
@@ -60,19 +79,28 @@ export function SummaryView({ content, reports, details, againLabel, onAgain, on
             <div className="meters">
               <div className="meters-title">Toward you</div>
               {meters.map((m) => (
-                <Meter key={m.id} ruleset={content.ruleset} id={m.id} label={m.name} before={r.before[m.id] ?? content.ruleset.meters.neutral} after={r.after[m.id] ?? content.ruleset.meters.neutral} />
+                <Meter
+                  key={m.id}
+                  ruleset={content.ruleset}
+                  id={m.id}
+                  label={m.name}
+                  before={r.before[m.id] ?? content.ruleset.meters.neutral}
+                  after={r.after[m.id] ?? content.ruleset.meters.neutral}
+                />
               ))}
             </div>
             {r.others.length > 0 && (
               <div className="others">
                 {r.others.map((o) => (
                   <div key={o.with} className="other" title={o.reason || undefined}>
-                    <span>
-                      Toward {name(o.with)}
-                    </span>
+                    <span>Toward {name(o.with)}</span>
                     {meters.map((m) => (
                       <span key={m.id} className="other-meter">
-                        {m.name}: {bandWord(content.ruleset, m.id, o.after[m.id] ?? content.ruleset.meters.neutral)} <Delta before={o.before[m.id] ?? content.ruleset.meters.neutral} after={o.after[m.id] ?? content.ruleset.meters.neutral} />
+                        {m.name}: {bandWord(content.ruleset, m.id, o.after[m.id] ?? content.ruleset.meters.neutral)}{' '}
+                        <Delta
+                          before={o.before[m.id] ?? content.ruleset.meters.neutral}
+                          after={o.after[m.id] ?? content.ruleset.meters.neutral}
+                        />
                       </span>
                     ))}
                   </div>
@@ -101,7 +129,12 @@ export function SummaryView({ content, reports, details, againLabel, onAgain, on
           Title
         </Button>
         {/* The scene's end in detail (milestone 4d): the calls, the ties and why, for checking the game, not for play. */}
-        <Button variant="ghost" onClick={() => setOpen(true)} disabled={!details} title="The scene's end in detail: each witness's calls, the ties, memories, and the prompts">
+        <Button
+          variant="ghost"
+          onClick={() => setOpen(true)}
+          disabled={!details}
+          title="The scene's end in detail: each witness's calls, the ties, memories, and the prompts"
+        >
           Details
         </Button>
       </div>

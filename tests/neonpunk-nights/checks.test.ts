@@ -54,7 +54,11 @@ describe('rollCheck', () => {
   })
 
   it('uses another attribute when asked, and counts an untrained skill as rank 0', () => {
-    expect(rollCheck(R, vex, { skill: 'athletics', difficulty: 'easy', attribute: 'agility' }, loaded(10))).toMatchObject({ modifier: 3, rank: 0, total: 13 })
+    expect(rollCheck(R, vex, { skill: 'athletics', difficulty: 'easy', attribute: 'agility' }, loaded(10))).toMatchObject({
+      modifier: 3,
+      rank: 0,
+      total: 13
+    })
   })
 })
 

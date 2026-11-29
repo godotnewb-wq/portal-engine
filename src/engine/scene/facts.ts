@@ -37,17 +37,21 @@ export function sceneFacts(content: Pack, state: GameState): Fact[] {
   // Secrets learned in play (milestone 4b): a learner present can say it too, holder here or not. The fact keeps the
   // holder's id, so it is still introduced the first time and its holder's disclosure gate doesn't apply to the learner.
   const learned = new Map<string, string[]>()
-  for (const who of presentCast(scene)) for (const p of learnedSecrets(state, who)) learned.set(p.secret, [...(learned.get(p.secret) ?? []), who])
-  const absent = [...learned.keys()].filter((id) => !cast.some((f) => f.id === id)).flatMap((id): Fact[] => {
-    const holder = characterById(content, id.slice(0, id.indexOf('.')))
-    const s = holder?.secrets.find((x) => `${holder.id}.${x.id}` === id)
-    return holder && s ? [{ id, text: s.text, owner: holder.id, kind: 'secret' }] : []
-  })
+  for (const who of presentCast(scene))
+    for (const p of learnedSecrets(state, who)) learned.set(p.secret, [...(learned.get(p.secret) ?? []), who])
+  const absent = [...learned.keys()]
+    .filter((id) => !cast.some((f) => f.id === id))
+    .flatMap((id): Fact[] => {
+      const holder = characterById(content, id.slice(0, id.indexOf('.')))
+      const s = holder?.secrets.find((x) => `${holder.id}.${x.id}` === id)
+      return holder && s ? [{ id, text: s.text, owner: holder.id, kind: 'secret' }] : []
+    })
   return [...cast, ...absent, ...place, ...said].map((f) => (learned.has(f.id) ? { ...f, knownBy: learned.get(f.id)! } : f))
 }
 
 /** Whether `who` can say this fact: their own, the place's, a secret they learned, or anything already said in front of them. */
-export const canSay = (scene: Scene, fact: Fact, who: string): boolean => fact.owner === who || fact.owner === 'scene' || !!fact.knownBy?.includes(who) || scene.told.includes(fact.id)
+export const canSay = (scene: Scene, fact: Fact, who: string): boolean =>
+  fact.owner === who || fact.owner === 'scene' || !!fact.knownBy?.includes(who) || scene.told.includes(fact.id)
 
 /** Whether the player has heard this fact on screen this scene; a fact they haven't is introduced when it comes up. */
 export const toldPlayer = (scene: Scene, fact: Fact): boolean => fact.kind === 'said' || scene.told.includes(fact.id)

@@ -121,6 +121,9 @@ export class SettingsStore {
       stored[id] = { ...profile, apiKey: encrypt ? this.cipher!.encrypt(profile.apiKey) : profile.apiKey, apiKeyEncrypted: encrypt }
     }
     mkdirSync(dirname(this.path), { recursive: true })
-    writeFileSync(this.path, JSON.stringify({ ...stored, packFolders: this.packFolders, logging: this.logging, loreBudgets: this.loreBudgets }, null, 2))
+    writeFileSync(
+      this.path,
+      JSON.stringify({ ...stored, packFolders: this.packFolders, logging: this.logging, loreBudgets: this.loreBudgets }, null, 2)
+    )
   }
 }

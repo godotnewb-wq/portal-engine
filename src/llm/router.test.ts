@@ -43,11 +43,18 @@ describe('stream', () => {
   it('tells the caller to clear what was shown before the fallback streams', async () => {
     const settings = SettingsSchema.parse({ writer: at('strong'), nsfw: at('open') })
     let shown = ''
-    const result = await stream(settings, 'writer', { system: '', messages: [] }, (t) => (shown += t), () => (shown = ''), async (profile, _input, onDelta) => {
-      onDelta(profile.model)
-      if (profile.model === 'strong') throw new RefusalError('safety')
-      return 'open'
-    })
+    const result = await stream(
+      settings,
+      'writer',
+      { system: '', messages: [] },
+      (t) => (shown += t),
+      () => (shown = ''),
+      async (profile, _input, onDelta) => {
+        onDelta(profile.model)
+        if (profile.model === 'strong') throw new RefusalError('safety')
+        return 'open'
+      }
+    )
     expect(result.profileId).toBe('nsfw')
     expect(shown).toBe('open')
   })

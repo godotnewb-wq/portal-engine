@@ -43,7 +43,9 @@ export const LinkSchema = z
     meter: id,
     shift: z.number().int()
   })
-  .refine((l) => (l.axis ? !!l.stage && !l.value : !!l.value && !!l.strength), { message: 'a link names an axis and a stage, or a value and a strength' })
+  .refine((l) => (l.axis ? !!l.stage && !l.value : !!l.value && !!l.strength), {
+    message: 'a link names an axis and a stage, or a value and a strength'
+  })
 export type Link = z.infer<typeof LinkSchema>
 
 export const PeopleRulesSchema = z.object({
@@ -149,7 +151,9 @@ export const PeopleRulesSchema = z.object({
    * What a full card holds by tier (§3, *tune*): ranges for haunts, listed axes, values and tells, and whether
    * attachment and every foundation are expected. A card outside its tier's form gets an authoring warning.
    */
-  forms: z.record(id, z.object({ haunts: Range, axes: Range, values: Range, tells: Range, attachment: z.boolean(), allFoundations: z.boolean() })).default({})
+  forms: z
+    .record(id, z.object({ haunts: Range, axes: Range, values: Range, tells: Range, attachment: z.boolean(), allFoundations: z.boolean() }))
+    .default({})
 })
 export type PeopleRules = z.infer<typeof PeopleRulesSchema>
 
@@ -212,14 +216,38 @@ export function peopleProblems(p: PeopleRules, t: TiesRules, meters: string[], c
     for (const x of ids.filter((x, i) => ids.indexOf(x) !== i)) problems.push(`${what} "${x}" is defined twice`)
   }
   const axes = [...p.axes, ...p.attachment]
-  unique('axis', axes.map((a) => a.id))
-  unique('value', p.values.list.map((v) => v.id))
-  unique('foundation', p.foundations.list.map((f) => f.id))
-  unique('emotion family', p.emotions.families.map((f) => f.id))
-  unique('shade', p.emotions.shades.map((s) => s.word))
-  unique('ladder word', p.ladder.map((r) => r.word))
-  unique('motive type', p.motives.types.map((m) => m.id))
-  unique('tag', t.tags.map((x) => x.id))
+  unique(
+    'axis',
+    axes.map((a) => a.id)
+  )
+  unique(
+    'value',
+    p.values.list.map((v) => v.id)
+  )
+  unique(
+    'foundation',
+    p.foundations.list.map((f) => f.id)
+  )
+  unique(
+    'emotion family',
+    p.emotions.families.map((f) => f.id)
+  )
+  unique(
+    'shade',
+    p.emotions.shades.map((s) => s.word)
+  )
+  unique(
+    'ladder word',
+    p.ladder.map((r) => r.word)
+  )
+  unique(
+    'motive type',
+    p.motives.types.map((m) => m.id)
+  )
+  unique(
+    'tag',
+    t.tags.map((x) => x.id)
+  )
   for (const m of p.ages.minors) if (!p.ages.stages.includes(m)) problems.push(`ages.minors names unknown age stage "${m}"`)
   for (const a of axes) unique(`stage of axis "${a.id}"`, a.stages)
 
@@ -248,7 +276,8 @@ export function peopleProblems(p: PeopleRules, t: TiesRules, meters: string[], c
     if (last && b.max !== undefined) problems.push(`the last visibility band "${b.word}" covers everything above; it takes no max`)
     if (!last && b.max === undefined) problems.push(`visibility band "${b.word}" needs a max`)
     const before = v.bands[i - 1]?.max
-    if (!last && b.max !== undefined && before !== undefined && b.max <= before) problems.push(`visibility band "${b.word}" must reach higher than the one before`)
+    if (!last && b.max !== undefined && before !== undefined && b.max <= before)
+      problems.push(`visibility band "${b.word}" must reach higher than the one before`)
   })
   for (const [f, m] of Object.entries(p.aftermath.meters)) {
     if (!families.includes(f)) problems.push(`aftermath.meters names unknown family "${f}"`)
@@ -256,9 +285,13 @@ export function peopleProblems(p: PeopleRules, t: TiesRules, meters: string[], c
     if (m.sign !== -1) problems.push(`aftermath.meters raises "${m.meter}" for "${f}"; repeats only lower a meter`)
   }
   for (const g of p.absence.tags) if (!t.tags.some((x) => x.id === g)) problems.push(`absence.tags names unknown tag "${g}"`)
-  for (const level of p.masking.levels) if (!(level in p.reading.difficulty)) problems.push(`reading.difficulty has no word for masking "${level}"`)
-  for (const level of Object.keys(p.reading.difficulty)) if (!p.masking.levels.includes(level)) problems.push(`reading.difficulty names "${level}", not a masking level`)
-  if (axis) for (const s of p.reading.harder) if (!axis.stages.includes(s)) problems.push(`reading.harder names "${s}", not a stage of "${composure}"`)
+  for (const level of p.masking.levels)
+    if (!(level in p.reading.difficulty)) problems.push(`reading.difficulty has no word for masking "${level}"`)
+  for (const level of Object.keys(p.reading.difficulty))
+    if (!p.masking.levels.includes(level)) problems.push(`reading.difficulty names "${level}", not a masking level`)
+  if (axis)
+    for (const s of p.reading.harder)
+      if (!axis.stages.includes(s)) problems.push(`reading.harder names "${s}", not a stage of "${composure}"`)
 
   const ladder = p.ladder
   if (ladder[0]!.min !== undefined || ladder[0]!.blocked) problems.push('the ladder must start with a rung that has no requirement')
@@ -266,7 +299,8 @@ export function peopleProblems(p: PeopleRules, t: TiesRules, meters: string[], c
   const mids = ladder.slice(1, -1)
   mids.forEach((r, i) => {
     if (r.min === undefined || r.blocked) problems.push(`ladder rung "${r.word}" needs a min`)
-    else if (i > 0 && mids[i - 1]!.min !== undefined && r.min <= mids[i - 1]!.min!) problems.push(`ladder rung "${r.word}" must ask more than the one before`)
+    else if (i > 0 && mids[i - 1]!.min !== undefined && r.min <= mids[i - 1]!.min!)
+      problems.push(`ladder rung "${r.word}" must ask more than the one before`)
   })
   const rungs = ladder.map((r) => r.word)
   const meterWords = (where: string, m: Record<string, string>) => {
@@ -304,14 +338,19 @@ export function peopleProblems(p: PeopleRules, t: TiesRules, meters: string[], c
     const c = t.tags.find((y) => y.id === x.counterpart)
     if (!tags.includes(x.counterpart)) problems.push(`tag "${x.id}" has unknown counterpart "${x.counterpart}"`)
     else if (c!.counterpart !== x.id) problems.push(`tag "${x.id}"'s counterpart "${x.counterpart}" doesn't point back to it`)
-    else if (c!.oneSided !== x.oneSided || c!.family !== x.family) problems.push(`tag "${x.id}" and its counterpart "${x.counterpart}" disagree on oneSided or family`)
+    else if (c!.oneSided !== x.oneSided || c!.family !== x.family)
+      problems.push(`tag "${x.id}" and its counterpart "${x.counterpart}" disagree on oneSided or family`)
     if (x.endsAs && !tags.includes(x.endsAs)) problems.push(`tag "${x.id}" ends as unknown tag "${x.endsAs}"`)
     else if (x.endsAs === x.id) problems.push(`tag "${x.id}" ends as itself`)
   }
   if (t.lasting) {
     for (const x of t.lasting.tags) if (!tags.includes(x)) problems.push(`ties.lasting names unknown tag "${x}"`)
-    unique('ties.lasting word', t.lasting.words.map((w) => w.word))
-    if (!t.lasting.words.some((w) => w.lasting) || t.lasting.words.every((w) => w.lasting)) problems.push('ties.lasting needs a word that lets a tie begin and one that refuses it')
+    unique(
+      'ties.lasting word',
+      t.lasting.words.map((w) => w.word)
+    )
+    if (!t.lasting.words.some((w) => w.lasting) || t.lasting.words.every((w) => w.lasting))
+      problems.push('ties.lasting needs a word that lets a tie begin and one that refuses it')
   }
   return problems
 }

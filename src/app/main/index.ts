@@ -8,7 +8,16 @@ import { applyRecords, applyTurn, cutTurn, establishScene, PIPELINE, runTurn, ty
 import { FlagSchema } from '@engine/review'
 import { detailsOf, PlayLogs, roleModels, summarized, type FlagInput } from '@platform/logs'
 import { AUTO_SLOT_ID, GameStateSchema, SaveRequestSchema, SlotIdSchema, stateProblems, type GameState } from '@engine/state'
-import { chatCompletion, isConfigured, listModels, ListModelsRequestSchema, LLM_PROFILE_IDS, SettingsUpdateSchema, toView, type LlmProfileId } from '@llm'
+import {
+  chatCompletion,
+  isConfigured,
+  listModels,
+  ListModelsRequestSchema,
+  LLM_PROFILE_IDS,
+  SettingsUpdateSchema,
+  toView,
+  type LlmProfileId
+} from '@llm'
 import { discoverPacks, type PackListing, type PackSource } from '@platform/packs'
 import { bookkeeperLlm, bookkeeperWaitMs, bookkeepWithin, summaryLlm, turnLlm } from '@platform/roles'
 import { SaveStore } from '@platform/saves'
@@ -95,7 +104,12 @@ app.whenReady().then(() => {
       return { ok: false, error: listing ? `This pack can't be played: ${listing.problems.join('; ')}` : 'That pack is no longer there.' }
     }
     playing?.logs.end()
-    const logs = new PlayLogs(join(logsRoot(), pack.manifest.id), pack, () => ({ engine: app.getVersion(), models: roleModels(settings.get()), pipeline: PIPELINE }), () => settings.getLogging())
+    const logs = new PlayLogs(
+      join(logsRoot(), pack.manifest.id),
+      pack,
+      () => ({ engine: app.getVersion(), models: roleModels(settings.get()), pipeline: PIPELINE }),
+      () => settings.getLogging()
+    )
     playing = { pack, saves: new SaveStore(savesDir(pack.manifest.id), { id: pack.manifest.id, version: pack.manifest.version }), logs }
     return { ok: true, pack }
   })
@@ -178,7 +192,13 @@ app.whenReady().then(() => {
     const { pack, logs } = current()
     const { before, written } = pending
     const now = settings.get()
-    const done = bookkeepWithin(pack, before, { id: written.id, input: written.input, beats: written.beats, plan: written.plan }, bookkeeperLlm(now), bookkeeperWaitMs(now))
+    const done = bookkeepWithin(
+      pack,
+      before,
+      { id: written.id, input: written.input, beats: written.beats, plan: written.plan },
+      bookkeeperLlm(now),
+      bookkeeperWaitMs(now)
+    )
     void done.then((kept) => logs.bookkeeping(kept.trace, kept.late))
     record(written.id, done)
   }
@@ -192,7 +212,8 @@ app.whenReady().then(() => {
   const cutIn = async (cut: unknown, notify: (event: SceneEvent) => void): Promise<GameState | undefined> => {
     const held = pending
     const asked = cut as { turnId?: unknown; after?: unknown } | undefined
-    if (!held || !asked || asked.turnId !== held.turnId || typeof asked.after !== 'number' || !Number.isInteger(asked.after)) return undefined
+    if (!held || !asked || asked.turnId !== held.turnId || typeof asked.after !== 'number' || !Number.isInteger(asked.after))
+      return undefined
     const { pack, logs } = current()
     const written = cutTurn(pack, held.written, asked.after)
     if (!written.cut) return undefined
@@ -202,7 +223,13 @@ app.whenReady().then(() => {
     const now = settings.get()
     notify({ type: 'catching-up' })
     try {
-      const kept = await bookkeepWithin(pack, held.before, { id: written.id, input: written.input, beats: written.beats, plan: written.plan }, bookkeeperLlm(now), bookkeeperWaitMs(now))
+      const kept = await bookkeepWithin(
+        pack,
+        held.before,
+        { id: written.id, input: written.input, beats: written.beats, plan: written.plan },
+        bookkeeperLlm(now),
+        bookkeeperWaitMs(now)
+      )
       logs.bookkeeping(kept.trace, kept.late)
       return applyTurn(pack, held.before, { ...written, records: kept.records })
     } finally {
@@ -231,7 +258,11 @@ app.whenReady().then(() => {
       // Scene ids are random and unique; the number makes the turn id read in order.
       const turnId = scene ? `${scene.id}-${scene.turns.length + 1}` : undefined
       try {
-        const outcome = await runTurn(pack, state, input.trim(), turnLlm(settings.get()), send, { ...(turnId && { turnId }), ...(session && { log: session }), loreBudgets: settings.getLoreBudgets() })
+        const outcome = await runTurn(pack, state, input.trim(), turnLlm(settings.get()), send, {
+          ...(turnId && { turnId }),
+          ...(session && { log: session }),
+          loreBudgets: settings.getLoreBudgets()
+        })
         const details = logs.turn(outcome.trace, { location: scene!.locationId, cast: scene!.cast }) ?? detailsOf('', outcome.trace)
         // The turn is shown now and stays provisional until the player moves past it; its bookkeeper starts when it settles.
         pending = { turnId: outcome.written.id, before: state, written: outcome.written, settled: false }
@@ -246,7 +277,11 @@ app.whenReady().then(() => {
           details
         }
       } catch (error) {
-        logs.error('turn', (error as Error).message, { ...(turnId && { turnId }), ...(scene && { sceneId: scene.id }), ...(error instanceof TracedError && { calls: error.calls }) })
+        logs.error('turn', (error as Error).message, {
+          ...(turnId && { turnId }),
+          ...(scene && { sceneId: scene.id }),
+          ...(error instanceof TracedError && { calls: error.calls })
+        })
         throw error
       }
     } catch (error) {
@@ -276,7 +311,10 @@ app.whenReady().then(() => {
         pending = null
         return { ok: true, state: next, reports, details }
       } catch (error) {
-        logs.error('scene-end', (error as Error).message, { ...(state.scene && { sceneId: state.scene.id }), ...(error instanceof TracedError && { calls: error.calls }) })
+        logs.error('scene-end', (error as Error).message, {
+          ...(state.scene && { sceneId: state.scene.id }),
+          ...(error instanceof TracedError && { calls: error.calls })
+        })
         throw error
       }
     } catch (error) {
@@ -377,7 +415,8 @@ app.whenReady().then(() => {
       const state = saves.load(SlotIdSchema.parse(slotId))
       // A save from another version of the pack loads only if it still fits the pack's content.
       const problems = stateProblems(pack, state)
-      if (problems.length > 0) return { ok: false, error: `This save doesn't fit ${pack.manifest.name} ${pack.manifest.version}: ${problems.join('; ')}` }
+      if (problems.length > 0)
+        return { ok: false, error: `This save doesn't fit ${pack.manifest.name} ${pack.manifest.version}: ${problems.join('; ')}` }
       return { ok: true, state }
     } catch (error) {
       return { ok: false, error: (error as Error).message }
@@ -415,7 +454,11 @@ app.whenReady().then(() => {
     })
   })
   ipcMain.handle(IPC.flagsFor, (_event, turns: unknown) =>
-    current().logs.flagsFor(Array.isArray(turns) ? turns.filter((t): t is { session: string; turnId: string } => typeof t?.session === 'string' && typeof t?.turnId === 'string') : [])
+    current().logs.flagsFor(
+      Array.isArray(turns)
+        ? turns.filter((t): t is { session: string; turnId: string } => typeof t?.session === 'string' && typeof t?.turnId === 'string')
+        : []
+    )
   )
   ipcMain.handle(IPC.turnDetails, (_event, session: unknown, turnId: unknown) =>
     typeof session === 'string' && typeof turnId === 'string' ? current().logs.details(session, turnId) : null

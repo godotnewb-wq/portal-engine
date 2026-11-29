@@ -69,7 +69,9 @@ export function promptDrift(rebuilt: Prompt, logged: Prompt): Replay['drift'] {
 }
 
 const STOP = new Set(
-  'that this with from they them their there then than have been were what when where which while your yours into onto over just only some more most very much also even back down still about after before again other each such like will would could should does done here know says said tell told make made take took look looks away round around without'.split(' ')
+  'that this with from they them their there then than have been were what when where which while your yours into onto over just only some more most very much also even back down still about after before again other each such like will would could should does done here know says said tell told make made take took look looks away round around without'.split(
+    ' '
+  )
 )
 /** Content words, roughly stemmed, so "walking" meets "walks" and "knuckles" meets "knuckle". */
 const stems = (text: string): Map<string, string> => {
@@ -114,15 +116,33 @@ export function echoesOf(beats: Beat[], prompt: Prompt, leaveOut: string[]): Ech
  * Replays one logged turn's writer `samples` times: on the prompt rebuilt from the current code and pack, or with
  * `asLogged` on the logged prompt itself, so a change's "before" needs no older checkout.
  */
-export async function replayTurn(content: Pack, log: SessionLog, n: number, write: Write, samples: number, flags: FlagRecord[] = log.flags, asLogged = false): Promise<Replay> {
+export async function replayTurn(
+  content: Pack,
+  log: SessionLog,
+  n: number,
+  write: Write,
+  samples: number,
+  flags: FlagRecord[] = log.flags,
+  asLogged = false
+): Promise<Replay> {
   const turn = log.turns[n - 1]
   if (!turn) throw new Error(`${log.session.id} has ${log.turns.length} turns; there is no turn ${n}.`)
   const own = [...currentFlags(flags.filter((f) => f.turnSession === log.session.id && f.turnId === turn.turnId)).values()]
   const byBeat = new Map<number, string[]>()
-  for (const f of own) byBeat.set(f.beat ?? 0, [...(byBeat.get(f.beat ?? 0) ?? []), `${f.flag.rating}${f.flag.note ? `: ${f.flag.note}` : ''}`])
-  const base: Replay = { session: log.session.id, turn: n, input: turn.input, drift: { changed: [], gone: [] }, played: turn.beats.map((b) => b.beat), flags: byBeat, samples: [] }
+  for (const f of own)
+    byBeat.set(f.beat ?? 0, [...(byBeat.get(f.beat ?? 0) ?? []), `${f.flag.rating}${f.flag.note ? `: ${f.flag.note}` : ''}`])
+  const base: Replay = {
+    session: log.session.id,
+    turn: n,
+    input: turn.input,
+    drift: { changed: [], gone: [] },
+    played: turn.beats.map((b) => b.beat),
+    flags: byBeat,
+    samples: []
+  }
   const plan = turn.director.plan
-  if (!plan.scene) return { ...base, skipped: `played on the ${turn.director.pipeline ?? 'situation'} pipeline; only scene turns can be replayed` }
+  if (!plan.scene)
+    return { ...base, skipped: `played on the ${turn.director.pipeline ?? 'situation'} pipeline; only scene turns can be replayed` }
 
   const scenario = toScenario(log, n, flags)
   const played = scenarioContent(content, scenario)
@@ -139,7 +159,11 @@ export async function replayTurn(content: Pack, log: SessionLog, n: number, writ
   const one = async (): Promise<Sample> => {
     const started = Date.now()
     try {
-      const reply = await write(prompt, () => {}, () => {})
+      const reply = await write(
+        prompt,
+        () => {},
+        () => {}
+      )
       const parsed = parseReply(replyText(reply), speakers)
       return {
         beats: parsed.beats,
@@ -163,7 +187,7 @@ export async function replayTurn(content: Pack, log: SessionLog, n: number, writ
  */
 export function sampleTurns(logs: SessionLog[], count: number, seed = 1): Array<{ log: SessionLog; turn: number }> {
   let state = seed >>> 0 || 1
-  const next = () => ((state = (state * 1664525 + 1013904223) >>> 0) / 2 ** 32)
+  const next = () => (state = (state * 1664525 + 1013904223) >>> 0) / 2 ** 32
   const shuffle = <T>(xs: T[]): T[] => {
     const out = [...xs]
     for (let i = out.length - 1; i > 0; i--) {
@@ -172,7 +196,11 @@ export function sampleTurns(logs: SessionLog[], count: number, seed = 1): Array<
     }
     return out
   }
-  const shuffled = shuffle(logs.map((log) => ({ log, turns: shuffle(log.turns.filter((t) => t.director.plan.scene).map((t) => t.turn)) })).filter((p) => p.turns.length > 0))
+  const shuffled = shuffle(
+    logs
+      .map((log) => ({ log, turns: shuffle(log.turns.filter((t) => t.director.plan.scene).map((t) => t.turn)) }))
+      .filter((p) => p.turns.length > 0)
+  )
   const placeOf = (p: (typeof shuffled)[number]) => sceneLocation(p.log, p.log.turns.find((t) => t.turn === p.turns[0])!.sceneId) ?? ''
   const byPlace = new Map<string, typeof shuffled>()
   for (const p of shuffled) byPlace.set(placeOf(p), [...(byPlace.get(placeOf(p)) ?? []), p])
@@ -195,7 +223,12 @@ export function flaggedTurns(log: SessionLog, flags: FlagRecord[] = log.flags): 
 export function renderReplays(content: Pack, replays: Replay[], header: { label?: string; model: string }): string {
   const nameOf = namer(content)
   const line = (b: Beat) => (b.kind === 'dialogue' ? `${nameOf(b.speaker)}: "${b.text}"` : `*${b.text}*`)
-  const out = [`# Writer replay${header.label ? `: ${header.label}` : ''}`, '', `Writer: ${header.model}. Each sample is the writer's draft for the logged plan, before any rewrite.`, '']
+  const out = [
+    `# Writer replay${header.label ? `: ${header.label}` : ''}`,
+    '',
+    `Writer: ${header.model}. Each sample is the writer's draft for the logged plan, before any rewrite.`,
+    ''
+  ]
   const done = replays.filter((r) => !r.skipped)
   if (done.length > 0) {
     out.push('| Turn | Sample | Beats | Narration | Gestures | Echoes | Would rewrite | Time |', '|---|---|---|---|---|---|---|---|')
@@ -203,7 +236,11 @@ export function renderReplays(content: Pack, replays: Replay[], header: { label?
       const narr = r.played.filter((b) => b.kind === 'narration').length
       out.push(`| ${r.session} t${r.turn} | as played | ${r.played.length} | ${narr} | | | | |`)
       r.samples.forEach((s, i) =>
-        out.push(s.error ? `| | ${i + 1} | failed | | | | | ${(s.ms / 1000).toFixed(1)} s |` : `| | ${i + 1} | ${s.beats.length} | ${s.beats.filter((b) => b.kind === 'narration').length} | ${s.gestures} | ${s.echoes.length} | ${s.problems.length} | ${(s.ms / 1000).toFixed(1)} s |`)
+        out.push(
+          s.error
+            ? `| | ${i + 1} | failed | | | | | ${(s.ms / 1000).toFixed(1)} s |`
+            : `| | ${i + 1} | ${s.beats.length} | ${s.beats.filter((b) => b.kind === 'narration').length} | ${s.gestures} | ${s.echoes.length} | ${s.problems.length} | ${(s.ms / 1000).toFixed(1)} s |`
+        )
       )
     }
     out.push('')
@@ -215,13 +252,18 @@ export function renderReplays(content: Pack, replays: Replay[], header: { label?
       continue
     }
     const { changed, gone } = r.drift
-    if (r.asLogged) out.push(`Prompt: sent as logged.${changed.length + gone.length > 0 ? ` The current code and pack would change: ${[...new Set([...changed, ...gone])].join(', ')}.` : ''}`, '')
-    else out.push(
-      changed.length + gone.length === 0
-        ? 'Prompt: the same as the one logged.'
-        : `Prompt: rebuilt from the current code and pack; ${[changed.length > 0 && `changed or new: ${changed.join(', ')}`, gone.length > 0 && `gone: ${gone.join(', ')}`].filter(Boolean).join('; ')}.`,
-      ''
-    )
+    if (r.asLogged)
+      out.push(
+        `Prompt: sent as logged.${changed.length + gone.length > 0 ? ` The current code and pack would change: ${[...new Set([...changed, ...gone])].join(', ')}.` : ''}`,
+        ''
+      )
+    else
+      out.push(
+        changed.length + gone.length === 0
+          ? 'Prompt: the same as the one logged.'
+          : `Prompt: rebuilt from the current code and pack; ${[changed.length > 0 && `changed or new: ${changed.join(', ')}`, gone.length > 0 && `gone: ${gone.join(', ')}`].filter(Boolean).join('; ')}.`,
+        ''
+      )
     out.push('### As played', '')
     for (const note of r.flags.get(0) ?? []) out.push(`⚑ the turn: ${note}`)
     r.played.forEach((b, i) => out.push(`${i + 1}. ${line(b)}${(r.flags.get(i + 1) ?? []).map((n) => `  ⚑ ${n}`).join('')}`))

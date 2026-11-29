@@ -49,7 +49,10 @@ function who(written: string, speakers: Speaker[]): Speaker | undefined {
 
 /** Removes quote marks and stray emphasis wrapping a whole line. */
 function clean(text: string): string {
-  let t = text.trim().replace(/^[*_]+|[*_]+$/g, '').trim()
+  let t = text
+    .trim()
+    .replace(/^[*_]+|[*_]+$/g, '')
+    .trim()
   if (/^["“].*["”]$/.test(t) && !/["”].*["“]/.test(t.slice(1, -1))) t = t.slice(1, -1).trim()
   return t
 }
@@ -103,10 +106,55 @@ export const PAUSE_ONLY = /^(?:a|another|one)\s+(?:long\s+|short\s+)?(?:beat|pau
 /** An unquoted line that opens like this is about the speaker, not said by them ("Ada: She sets three cups down"). */
 const ACTION_START = /^(?:He|She|They|His|Her|Their)\b/
 /** "she says," between two quoted parts is attribution, not an action worth its own beat. */
-const SPEECH_TAG = /^(?:\S+\s+){0,2}(?:says|said|adds|asks|replies|mutters|murmurs|whispers|continues|goes on)\b(?!\s+nothing)[^.!?]*[.!?]?$/i
+const SPEECH_TAG =
+  /^(?:\S+\s+){0,2}(?:says|said|adds|asks|replies|mutters|murmurs|whispers|continues|goes on)\b(?!\s+nothing)[^.!?]*[.!?]?$/i
 /** A capitalized word ending in -s followed by one of these is a verb missing its subject ("Wipes the slate"). */
-const OBJECT_WORDS = new Set(['the', 'a', 'an', 'his', 'her', 'their', 'its', 'my', 'your', 'at', 'to', 'toward', 'towards', 'into', 'onto', 'up', 'down', 'out', 'off', 'over', 'back', 'away', 'through', 'across', 'without'])
-const NOT_VERBS = new Set(['his', 'its', 'this', 'thus', 'yes', 'as', 'us', 'was', 'is', 'perhaps', 'always', 'sometimes', 'besides', 'unless', 'plus', 'towards', 'across'])
+const OBJECT_WORDS = new Set([
+  'the',
+  'a',
+  'an',
+  'his',
+  'her',
+  'their',
+  'its',
+  'my',
+  'your',
+  'at',
+  'to',
+  'toward',
+  'towards',
+  'into',
+  'onto',
+  'up',
+  'down',
+  'out',
+  'off',
+  'over',
+  'back',
+  'away',
+  'through',
+  'across',
+  'without'
+])
+const NOT_VERBS = new Set([
+  'his',
+  'its',
+  'this',
+  'thus',
+  'yes',
+  'as',
+  'us',
+  'was',
+  'is',
+  'perhaps',
+  'always',
+  'sometimes',
+  'besides',
+  'unless',
+  'plus',
+  'towards',
+  'across'
+])
 
 const displayName = (s: Speaker) => s.display ?? s.names[1] ?? s.id
 
@@ -130,7 +178,8 @@ function withSubject(action: string, s: Speaker): string {
   if (!named && LATER_PRONOUN.test(action)) return action.replace(LATER_PRONOUN, (m) => m.replace(/(?:she|he)$/i, capital))
   // Stage direction with no one in it ("From her booth, without turning her head") says how the speaker speaks.
   const pieces = action.replace(/[.!…]+$/, '').split(/\s*,\s*/)
-  if (!named && STAGING_OPENING.test(pieces[0]!) && pieces.every((x) => STAGING_PIECE.test(x))) return `${capital} speaks ${action.charAt(0).toLowerCase()}${action.slice(1)}`
+  if (!named && STAGING_OPENING.test(pieces[0]!) && pieces.every((x) => STAGING_PIECE.test(x)))
+    return `${capital} speaks ${action.charAt(0).toLowerCase()}${action.slice(1)}`
   if (/^\p{Ll}/u.test(action)) return `${capital} ${action}`
   const [first = '', second = ''] = action.split(/\s+/)
   const lower = first.toLowerCase()
@@ -159,7 +208,11 @@ function dialogueBeats(raw: string, s: Speaker): Beat[] {
   const parts: Array<{ said: boolean; text: string }> = []
   let at = 0
   const between = (t: string) => {
-    const action = t.replace(/[*_]+/g, '').trim().replace(/^[,;:—–-]+\s*|\s*[,;:—–-]+$/g, '').trim()
+    const action = t
+      .replace(/[*_]+/g, '')
+      .trim()
+      .replace(/^[,;:—–-]+\s*|\s*[,;:—–-]+$/g, '')
+      .trim()
     if (!/\p{L}/u.test(action) || PAUSE_ONLY.test(action)) return
     if (SPEECH_TAG.test(action) && action.split(/\s+/).length <= 6) return
     parts.push({ said: false, text: withSubject(action, s) })
@@ -183,7 +236,9 @@ const MID_LABEL = /(?<=[.!?…"”*)]\s+)([\p{Lu}][\p{L}'-]*(?:\s[\p{Lu}][\p{L}'
 
 /** A line split where someone here starts speaking partway through it; a label that names no one here stays put. */
 function speakerTurns(line: string, speakers: Speaker[]): string[] {
-  const cuts = [...line.matchAll(MID_LABEL)].filter((m) => who(m[1]!, speakers) || NARRATOR_NAMES.includes(plainName(m[1]!))).map((m) => m.index!)
+  const cuts = [...line.matchAll(MID_LABEL)]
+    .filter((m) => who(m[1]!, speakers) || NARRATOR_NAMES.includes(plainName(m[1]!)))
+    .map((m) => m.index!)
   if (cuts.length === 0) return [line]
   return [0, ...cuts].map((at, k) => line.slice(at, cuts[k] ?? line.length).trim()).filter(Boolean)
 }
@@ -208,7 +263,10 @@ export function parseReply(reply: string, speakers: Speaker[]): ParsedReply {
     beats.push(beat)
     lines.push(n)
   }
-  const rows = withoutThinking.replace(TAG, '').split(/\r?\n/).flatMap((line, i) => speakerTurns(line, speakers).map((part) => [i, part] as const))
+  const rows = withoutThinking
+    .replace(TAG, '')
+    .split(/\r?\n/)
+    .flatMap((line, i) => speakerTurns(line, speakers).map((part) => [i, part] as const))
   for (const [i, line] of rows) {
     const n = i + 1
     if (line.trim().length === 0 || /^\s*(?:```|---+)\s*$/.test(line)) continue

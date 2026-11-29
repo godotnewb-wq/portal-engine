@@ -38,7 +38,9 @@ export function sceneHistory(content: Pack, state: GameState): ShownBeat[] {
   const opening = openingBeats(content, state)
   return [
     ...opening.map((beat, i) => ({ beat, turn: -1, n: i + 1, of: opening.length })),
-    ...scene.turns.flatMap((t, turn) => t.beats.map((beat, i) => ({ beat, turn, n: i + 1, of: t.beats.length, ...(i === 0 && { said: t.player }) })))
+    ...scene.turns.flatMap((t, turn) =>
+      t.beats.map((beat, i) => ({ beat, turn, n: i + 1, of: t.beats.length, ...(i === 0 && { said: t.player }) }))
+    )
   ]
 }
 

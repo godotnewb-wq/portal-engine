@@ -22,7 +22,10 @@ describe('requirement', () => {
 
   it('shifts by links from the card’s layers, never onto the blocked rung', () => {
     // The fixture links Reach "aloof" to recruit bond +1.
-    const aloof = who({ layers: { axes: {}, attachment: { reach: 'aloof' }, values: [], foundations: {} }, gates: { recruit: { base: { bond: 'fair' } } } })
+    const aloof = who({
+      layers: { axes: {}, attachment: { reach: 'aloof' }, values: [], foundations: {} },
+      gates: { recruit: { base: { bond: 'fair' } } }
+    })
     expect(word(R, aloof, 'recruit')).toBe('fond')
     const strict = { ...aloof, gates: { recruit: { base: { bond: 'fond' } } } }
     expect(word(R, strict, 'recruit')).toBe('fond')
@@ -42,14 +45,20 @@ describe('requirement', () => {
 
   it('never shifts "never", and a motive that doesn’t shift the assist gate leaves it alone', () => {
     expect(word(R, who({ motives: [motive('threat', 'firm')], gates: { recruit: { base: { bond: 'nope' } } } }), 'recruit')).toBe('nope')
-    const threatened = who({ motives: [motive('threat', 'firm')], gates: { recruit: { base: { bond: 'fond' } }, assist: { base: { bond: 'fond' } } } })
+    const threatened = who({
+      motives: [motive('threat', 'firm')],
+      gates: { recruit: { base: { bond: 'fond' } }, assist: { base: { bond: 'fond' } } }
+    })
     expect(word(R, threatened, 'recruit')).toBe('cool')
     expect(word(R, threatened, 'assist')).toBe('fond')
   })
 
   it('lets the card fix a requirement outright, and blockers close the action', () => {
     expect(word(R, who({ gates: { assist: { fixed: { bond: 'cool' } } }, motives: [motive('coin', 'firm')] }), 'assist')).toBe('cool')
-    expect(requirement(R, who({ blockers: [{ action: 'assist', reason: 'oath-bound' }] }), 'assist', 'bond')).toEqual({ word: 'nope', blocked: true })
+    expect(requirement(R, who({ blockers: [{ action: 'assist', reason: 'oath-bound' }] }), 'assist', 'bond')).toEqual({
+      word: 'nope',
+      blocked: true
+    })
   })
 })
 

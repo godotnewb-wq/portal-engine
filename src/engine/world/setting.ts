@@ -53,7 +53,10 @@ export const SettingSchema = z.object({
         /** Fixed drawable traits, for art and description. */
         drawable: z.string().default(''),
         /** A color for placeholder sprites until art exists. */
-        color: z.string().regex(/^#[0-9a-fA-F]{6}$/).optional()
+        color: z
+          .string()
+          .regex(/^#[0-9a-fA-F]{6}$/)
+          .optional()
       })
     )
     .min(1),

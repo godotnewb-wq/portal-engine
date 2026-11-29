@@ -13,7 +13,10 @@ import type { TieChange, TieEvent } from './scene'
 
 /** A tag by its id or one of its words, as the director may write it. */
 export function tagNamed(content: Pack, written: string | undefined): string | undefined {
-  const asked = (written ?? '').trim().toLowerCase().replace(/[\s_]+/g, '-')
+  const asked = (written ?? '')
+    .trim()
+    .toLowerCase()
+    .replace(/[\s_]+/g, '-')
   if (!asked) return undefined
   return content.ruleset.ties.tags.find((t) => t.id === asked || t.words.some((w) => w.toLowerCase().replace(/\s+/g, '-') === asked))?.id
 }
@@ -30,7 +33,12 @@ export function needsAgreement(content: Pack, tag: string): boolean {
 }
 
 /** One side's tags after a change: `end` removed, `add` appended (newest last), and past the limit the oldest non-family one dropped. */
-function changed(content: Pack, tags: TieTag[], add: TieTag | undefined, end: string | undefined): { tags: TieTag[]; dropped?: string } | { problem: string } {
+function changed(
+  content: Pack,
+  tags: TieTag[],
+  add: TieTag | undefined,
+  end: string | undefined
+): { tags: TieTag[]; dropped?: string } | { problem: string } {
   const r = content.ruleset.ties
   let next = tags.filter((t) => t.tag !== end)
   if (!add || next.some((t) => t.tag === add.tag)) return { tags: next }
@@ -70,7 +78,15 @@ export function tieProblem(content: Pack, state: GameState, c: TieChange): strin
   if (c.add && held.some((t) => t.tag === c.add)) return `${c.from} already holds "${c.add}" toward ${c.to}`
   const mine = changed(content, held, c.add ? { tag: c.add } : undefined, c.end)
   if ('problem' in mine) return `${c.from} toward ${c.to}: ${mine.problem}`
-  const back = c.to !== 'player' && c.add && !def(c.add)!.oneSided ? changed(content, superseded(content, tagsToward(state, c.to, c.from), def(c.add)!.counterpart).kept, { tag: def(c.add)!.counterpart }, c.end && !def(c.end)!.oneSided ? def(c.end)!.counterpart : undefined) : undefined
+  const back =
+    c.to !== 'player' && c.add && !def(c.add)!.oneSided
+      ? changed(
+          content,
+          superseded(content, tagsToward(state, c.to, c.from), def(c.add)!.counterpart).kept,
+          { tag: def(c.add)!.counterpart },
+          c.end && !def(c.end)!.oneSided ? def(c.end)!.counterpart : undefined
+        )
+      : undefined
   if (back && 'problem' in back) return `${c.to} toward ${c.from}: ${back.problem}`
   return undefined
 }
@@ -91,7 +107,11 @@ export function applyTie(content: Pack, state: GameState, c: TieChange, turn?: s
       return
     }
     const existing = relations.find((x) => x.from === from && x.to === to)
-    const next: Relation = { ...(existing ?? { from, to, meters: { ...r.relations.start } }), tags, ...((c.reason || existing?.note) && { note: c.reason || existing?.note }) }
+    const next: Relation = {
+      ...(existing ?? { from, to, meters: { ...r.relations.start } }),
+      tags,
+      ...((c.reason || existing?.note) && { note: c.reason || existing?.note })
+    }
     relations = existing ? relations.map((x) => (x === existing ? next : x)) : [...relations, next]
   }
   const view = () => ({ ...state, playerTies, relations })
@@ -119,11 +139,28 @@ export function applyTie(content: Pack, state: GameState, c: TieChange, turn?: s
       theirs = back.tags
       // A tag the other side dropped at the limit ends on this side too.
       const echo = back.dropped && mirror(back.dropped)
-      if (echo) set(c.from, c.to, tagsToward(view(), c.from, c.to).filter((t) => t.tag !== echo))
+      if (echo)
+        set(
+          c.from,
+          c.to,
+          tagsToward(view(), c.from, c.to).filter((t) => t.tag !== echo)
+        )
     }
     set(c.to, c.from, theirs)
   }
-  return { state: view(), event: { from: c.from, to: c.to, added, ended, ...(c.word && { word: c.word }), reason: c.reason, ...(c.line && { line: c.line }), ...(turn && { turn }) } }
+  return {
+    state: view(),
+    event: {
+      from: c.from,
+      to: c.to,
+      added,
+      ended,
+      ...(c.word && { word: c.word }),
+      reason: c.reason,
+      ...(c.line && { line: c.line }),
+      ...(turn && { turn })
+    }
+  }
 }
 
 /**
@@ -158,7 +195,12 @@ export function answerTie(content: Pack, state: GameState, index: number, accept
   const next = applied?.state ?? state
   return {
     ...next,
-    scene: { ...scene, pendingTies: rest, answered: [...scene.answered, { ...change, accepted: ok }], tieEvents: applied ? [...scene.tieEvents, applied.event] : scene.tieEvents }
+    scene: {
+      ...scene,
+      pendingTies: rest,
+      answered: [...scene.answered, { ...change, accepted: ok }],
+      tieEvents: applied ? [...scene.tieEvents, applied.event] : scene.tieEvents
+    }
   }
 }
 

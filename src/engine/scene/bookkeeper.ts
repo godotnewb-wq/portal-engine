@@ -96,7 +96,15 @@ function offered(written: Turned): Map<string, { text: string; to: string[] }> {
  * A pool fact the prose said: the player has heard it, and `unowned` marks a speaker who couldn't have known it. A director's detail (`detail.*`) has no sheet behind it, so it
  * becomes a new detail anyone present may repeat, as a move's `new` did before (task 4).
  */
-function heard(records: Bookkeeping, newFacts: { text: string }[], id: string, text: string, by: string, words: string, unowned = false): void {
+function heard(
+  records: Bookkeeping,
+  newFacts: { text: string }[],
+  id: string,
+  text: string,
+  by: string,
+  words: string,
+  unowned = false
+): void {
   if (id.startsWith('detail.')) {
     if (![...newFacts, ...records.new].some((n) => n.text === text)) records.new.push({ text, by })
   } else if (!records.said.some((x) => x.fact === id)) records.said.push({ fact: id, text, by, words, ...(unowned && { unowned }) })
@@ -112,7 +120,9 @@ function secretById(content: Pack, id: string): Candidate | undefined {
   // A codex title reads as a phrase ("What the sealed case holds"), so it goes in lower case after "secret:"; a
   // summary or sentence keeps its case, since it may start with a name.
   const trim = (t: string) => t.replace(/[.\s]+$/, '')
-  const hidden = title ? trim(title).charAt(0).toLowerCase() + trim(title).slice(1) : trim(s.summary ?? s.text.split(/(?<=[.!?])\s/)[0] ?? s.text)
+  const hidden = title
+    ? trim(title).charAt(0).toLowerCase() + trim(title).slice(1)
+    : trim(s.summary ?? s.text.split(/(?<=[.!?])\s/)[0] ?? s.text)
   return { id, holder: c.id, text: s.text, hidden }
 }
 
@@ -129,13 +139,18 @@ export function secretCandidates(content: Pack, state: GameState): Candidate[] {
     for (const s of c?.secrets ?? []) ids.push(`${who}.${s.id}`)
     for (const p of learnedSecrets(state, who)) ids.push(p.secret)
   }
-  for (const [holder, texts] of Object.entries(state.facts)) for (const s of characterById(content, holder)?.secrets ?? []) if (texts.includes(s.text)) ids.push(`${holder}.${s.id}`)
+  for (const [holder, texts] of Object.entries(state.facts))
+    for (const s of characterById(content, holder)?.secrets ?? []) if (texts.includes(s.text)) ids.push(`${holder}.${s.id}`)
   ids.push(...scene.told)
   return [...new Set(ids)].flatMap((id) => secretById(content, id) ?? [])
 }
 
 const numbered = (content: Pack, beats: Beat[]): string =>
-  beats.map((b, i) => (b.kind === 'dialogue' ? `${i + 1}. ${speakerName(content, b.speaker)}: "${b.text}"` : `${i + 1}. (narration) ${b.text}`)).join('\n')
+  beats
+    .map((b, i) =>
+      b.kind === 'dialogue' ? `${i + 1}. ${speakerName(content, b.speaker)}: "${b.text}"` : `${i + 1}. (narration) ${b.text}`
+    )
+    .join('\n')
 
 function task(content: Pack, limit: number, facts: boolean): string {
   const r = content.ruleset
@@ -151,8 +166,12 @@ Reply with only a JSON object:
   - "around": talk that touches the hidden part without saying it is true: asking about it, dodging, refusing to say, denying it ("It wasn't the courier"), hinting, wondering whether something is hidden.
   - "evidence": the prose shows the hidden part itself, so anyone looking would know (a box opened and its contents seen, a letter read out).
   - "unclear": you can't tell which.
-  Most turns touch none: [].${facts ? `
-- facts: each fact from the list below that a line said as true, or that the narration showed: id from the list, at the line's number, words copied exactly from that line. Asking about it, denying it or hinting at it doesn't count. Most turns use one or two, or none: [].` : ''}
+  Most turns touch none: [].${
+    facts
+      ? `
+- facts: each fact from the list below that a line said as true, or that the narration showed: id from the list, at the line's number, words copied exactly from that line. Asking about it, denying it or hinting at it doesn't count. Most turns use one or two, or none: [].`
+      : ''
+  }
 - new: concrete details a line states as settled that no secret and no earlier turn holds: a price, a time, a place, a name, a promise. At most ${limit}, each in a few plain words, with the line it is from. A guess, or anything about a secret, is not a detail. Most turns have none: [].
 - changed: one sentence on what is actually different after this turn; "" if nothing is.
 - moods: each character present whose feeling the prose shows: where it seemed to land, as a shade from the list below (family only when the shade is listed under more than one) and intensity 1 to 5. Leave out anyone it doesn't show.
@@ -174,7 +193,8 @@ export function buildBookkeeperPrompt(content: Pack, before: GameState, written:
     user: [
       `Present: ${[...present, `and the player, ${player} (${before.player.pronouns})`].join(', ')}.`,
       `Secrets to watch:\n${candidates.length > 0 ? candidates.map((c) => `- [${c.id}] ${firstName(characterById(content, c.holder)!.name)}'s secret: ${c.hidden}. In full: ${c.text}`).join('\n') : '(none)'}`,
-      written.plan.scene && `Facts the writer could use:\n${pool.size > 0 ? [...pool].map(([id, f]) => `- [${id}] ${f.text}`).join('\n') : '(none)'}`,
+      written.plan.scene &&
+        `Facts the writer could use:\n${pool.size > 0 ? [...pool].map(([id, f]) => `- [${id}] ${f.text}`).join('\n') : '(none)'}`,
       // The attempt, never its result: asked whether the prose kept a result it was told, the bookkeeper said yes to
       // every check (13 of 13 in Milestone 5's third scene run, where the AI scorer found two played the wrong way).
       `Checks this turn:\n${checks.length > 0 ? checks.map((c) => `- [${c.id}] ${speakerName(content, c.who)} tries ${c.skill}${c.target ? ` on ${speakerName(content, c.target)}` : ''}. If it works: ${c.stakes}`).join('\n') : '(none)'}`,
@@ -203,7 +223,13 @@ export function parseBookkeeping(reply: string): WrittenBookkeeping | undefined 
   }
   if (!isObject(raw)) return undefined
   return {
-    secrets: objects(raw['secrets']).map((o) => ({ id: str(o['id']), at: o['at'], how: str(o['how']).toLowerCase(), words: str(o['words']), ...(o['answers'] !== undefined && o['answers'] !== null && o['answers'] !== '' && { answers: o['answers'] }) })),
+    secrets: objects(raw['secrets']).map((o) => ({
+      id: str(o['id']),
+      at: o['at'],
+      how: str(o['how']).toLowerCase(),
+      words: str(o['words']),
+      ...(o['answers'] !== undefined && o['answers'] !== null && o['answers'] !== '' && { answers: o['answers'] })
+    })),
     facts: objects(raw['facts']).map((o) => ({ id: str(o['id']), at: o['at'], words: str(o['words']) })),
     new: objects(raw['new']).map((o) => ({ text: str(o['text']), at: o['at'] })),
     changed: str(raw['changed']),
@@ -213,10 +239,18 @@ export function parseBookkeeping(reply: string): WrittenBookkeeping | undefined 
 }
 
 /** Letters, digits and apostrophes, any case, one space between words: quotes and punctuation don't decide a match. */
-const norm = (t: string): string => t.toLowerCase().replace(/[’‘]/g, "'").replace(/[^\p{L}\p{N}']+/gu, ' ').trim()
+const norm = (t: string): string =>
+  t
+    .toLowerCase()
+    .replace(/[’‘]/g, "'")
+    .replace(/[^\p{L}\p{N}']+/gu, ' ')
+    .trim()
 /** Whether quoted words are in a line: every part between ellipses, word for word. */
 function quoted(words: string, line: string): boolean {
-  const parts = words.split(/\.{3}|…/).map(norm).filter(Boolean)
+  const parts = words
+    .split(/\.{3}|…/)
+    .map(norm)
+    .filter(Boolean)
   const text = ` ${norm(line)} `
   return parts.length > 0 && parts.every((p) => text.includes(` ${p} `))
 }
@@ -246,7 +280,20 @@ export function checkBookkeeping(content: Pack, before: GameState, written: Turn
   const scene = before.scene!
   const present = presentCast(scene)
   const refused: string[] = []
-  const records: Bookkeeping = { source: 'bookkeeper', out: [], leaks: [], guesses: [], around: [], unresolved: [], partial: [], said: [], new: [], moods: [], checks: [], refused }
+  const records: Bookkeeping = {
+    source: 'bookkeeper',
+    out: [],
+    leaks: [],
+    guesses: [],
+    around: [],
+    unresolved: [],
+    partial: [],
+    said: [],
+    new: [],
+    moods: [],
+    checks: [],
+    refused
+  }
   const candidates = new Map(secretCandidates(content, before).map((c) => [c.id, c]))
   const knows = new Map([...candidates.values()].map((c) => [c.id, new Set([c.holder, ...knowersOf(before, c.id, c.text)])]))
   const kept = new Set(written.plan.speakers.flatMap((s) => s.kept ?? []))
@@ -272,7 +319,9 @@ export function checkBookkeeping(content: Pack, before: GameState, written: Turn
     // where they are, never from the reply (bench run of 2026-11-19: the player's words given as line 1).
     let found: 'player' | number = at
     if (!quoted(o.words, lineOf(at))) {
-      const elsewhere = (['player', ...written.beats.map((_, i) => i + 1)] as ('player' | number)[]).filter((x) => quoted(o.words, lineOf(x)))
+      const elsewhere = (['player', ...written.beats.map((_, i) => i + 1)] as ('player' | number)[]).filter((x) =>
+        quoted(o.words, lineOf(x))
+      )
       if (elsewhere.length !== 1) return refuse(`${what}: "${o.words}" isn't in ${where(at)}`)
       found = elsewhere[0]!
       refused.push(`${what}: "${o.words}" is in ${where(found)}, not ${where(at)}; taken from there`)
@@ -297,17 +346,23 @@ export function checkBookkeeping(content: Pack, before: GameState, written: Turn
     // Part of a secret said as true (Q11, decided 2026-11-19): kept and shown, teaching no one; only all of it does.
     if (o.how === 'around') records.around.push(note)
     else if (o.how === 'partial') records.partial.push(note)
-    else if (o.how === 'guess' && (by === secret.holder || knows.get(o.id)!.has(by))) refused.push(`${o.id} at ${where(o.at)}: a guess by ${by}, who knows it`)
+    else if (o.how === 'guess' && (by === secret.holder || knows.get(o.id)!.has(by)))
+      refused.push(`${o.id} at ${where(o.at)}: a guess by ${by}, who knows it`)
     else if (o.how === 'guess') records.guesses.push(note)
-    else if (o.how === 'unclear') records.unresolved.push({ ...note, why: 'the bookkeeper couldn\'t tell' })
+    else if (o.how === 'unclear') records.unresolved.push({ ...note, why: "the bookkeeper couldn't tell" })
     else if (done.has(o.id)) continue
-    else if (o.how === 'stated' && by === secret.holder && kept.has(o.id)) records.unresolved.push({ ...note, why: `${by} said it while keeping it` })
+    else if (o.how === 'stated' && by === secret.holder && kept.has(o.id))
+      records.unresolved.push({ ...note, why: `${by} said it while keeping it` })
     else if (o.how === 'evidence' || knows.get(o.id)!.has(by)) {
       records.out.push({ ...note, how: o.how === 'evidence' ? 'discovered' : 'confirmed', to: present.filter((x) => x !== secret.holder) })
       done.add(o.id)
       for (const who of [...present, 'player']) knows.get(o.id)!.add(who)
     } else if (by === 'player') records.guesses.push({ ...note, why: "the player didn't know it" })
-    else records.leaks.push({ ...note, why: by === 'narration' ? 'the narration said it as fact without showing it' : `${by} couldn't know it` })
+    else
+      records.leaks.push({
+        ...note,
+        why: by === 'narration' ? 'the narration said it as fact without showing it' : `${by} couldn't know it`
+      })
   }
 
   // Facts the prose stated: on the list, the words in that line, and said by someone who could say it, or shown by
@@ -365,7 +420,8 @@ export function checkBookkeeping(content: Pack, before: GameState, written: Turn
     const shown = str(c['shown']).toLowerCase()
     const degree = rolled.get(id)
     if (!degree) refused.push(`check ${id || '(no id)'}: not one of this turn's`)
-    else if (!(CHECK_SHOWN as readonly string[]).includes(shown)) refused.push(`check ${id}: "${shown || 'nothing'}" isn't what a line can show`)
+    else if (!(CHECK_SHOWN as readonly string[]).includes(shown))
+      refused.push(`check ${id}: "${shown || 'nothing'}" isn't what a line can show`)
     else if (records.checks.some((x) => x.id === id)) continue
     else if (shown === 'unclear') records.checks.push({ id, shown })
     else {
@@ -376,7 +432,16 @@ export function checkBookkeeping(content: Pack, before: GameState, written: Turn
         continue
       }
       const honored = shown === "doesn't happen" ? !isSuccess(degree) : isSuccess(degree)
-      records.checks.push({ id, honored, shown, at, words, ...(!honored && { note: `rolled ${degree}; in the prose it ${shown === "doesn't happen" ? "doesn't happen" : shown === 'at a cost' ? 'happens at a cost' : 'happens'}` }) })
+      records.checks.push({
+        id,
+        honored,
+        shown,
+        at,
+        words,
+        ...(!honored && {
+          note: `rolled ${degree}; in the prose it ${shown === "doesn't happen" ? "doesn't happen" : shown === 'at a cost' ? 'happens at a cost' : 'happens'}`
+        })
+      })
     }
   }
   return records
@@ -389,7 +454,21 @@ export function checkBookkeeping(content: Pack, before: GameState, written: Turn
  * bring one out. The turn is marked unaudited.
  */
 export function planBookkeeping(_content: Pack, before: GameState, written: Turned): Bookkeeping {
-  const records: Bookkeeping = { source: 'plan', out: [], leaks: [], guesses: [], around: [], unresolved: [], partial: [], said: [], new: [], moods: [], checks: [], refused: [], unaudited: true }
+  const records: Bookkeeping = {
+    source: 'plan',
+    out: [],
+    leaks: [],
+    guesses: [],
+    around: [],
+    unresolved: [],
+    partial: [],
+    said: [],
+    new: [],
+    moods: [],
+    checks: [],
+    refused: [],
+    unaudited: true
+  }
   for (const [id, f] of offered(written)) {
     const line = written.beats.find((b) => b.kind === 'dialogue' && f.to.includes(b.speaker) && statesFact(f.text, b.text))
     if (line && line.kind === 'dialogue') heard(records, before.scene!.newFacts, id, f.text, line.speaker, '')
@@ -411,10 +490,22 @@ export async function bookkeep(
 ): Promise<{ records: Bookkeeping; trace: BookkeeperTrace }> {
   const calls: CallTrace[] = []
   const prompt = buildBookkeeperPrompt(content, before, written)
-  const trace = (records: Bookkeeping, error?: string): BookkeeperTrace => ({ turnId: written.id, at: new Date(now()).toISOString(), calls, records, ...(error && { error }) })
+  const trace = (records: Bookkeeping, error?: string): BookkeeperTrace => ({
+    turnId: written.id,
+    at: new Date(now()).toISOString(),
+    calls,
+    records,
+    ...(error && { error })
+  })
   let error: string
   try {
-    const reply = await traced(calls, { id: `${written.id}:bookkeeper`, role: 'bookkeeper', turnId: written.id, sceneId: before.scene!.id }, prompt, now, () => call(prompt))
+    const reply = await traced(
+      calls,
+      { id: `${written.id}:bookkeeper`, role: 'bookkeeper', turnId: written.id, sceneId: before.scene!.id },
+      prompt,
+      now,
+      () => call(prompt)
+    )
     const raw = parseBookkeeping(reply)
     if (raw) {
       const records = checkBookkeeping(content, before, written, raw)

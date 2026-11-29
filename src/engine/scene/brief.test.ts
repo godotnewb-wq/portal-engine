@@ -13,8 +13,19 @@ import type { BeatPlan } from './planShape'
 // Director briefs (director writer §7, milestone 4a task 7): what every character present carries always, and what
 // optional detail is chosen, by rule, for this turn.
 
-const withBriefs = (over: Partial<Pack['ruleset']['briefs']>): Pack => ({ ...fixture, ruleset: { ...fixture.ruleset, briefs: { ...fixture.ruleset.briefs, ...over } } })
-const turn = (over: Partial<Turn> = {}): Turn => ({ id: 't1', player: 'Evening.', beats: [], checks: [], speakers: [], texture: [], ...over })
+const withBriefs = (over: Partial<Pack['ruleset']['briefs']>): Pack => ({
+  ...fixture,
+  ruleset: { ...fixture.ruleset, briefs: { ...fixture.ruleset.briefs, ...over } }
+})
+const turn = (over: Partial<Turn> = {}): Turn => ({
+  id: 't1',
+  player: 'Evening.',
+  beats: [],
+  checks: [],
+  speakers: [],
+  texture: [],
+  ...over
+})
 const withTurns = (state: GameState, ...turns: Turn[]): GameState => ({ ...state, scene: { ...state.scene!, turns } })
 const ids = (state: GameState, input: string, content: Pack = fixture) => selectDetails(content, state, input).details.map((d) => d.id)
 
@@ -70,7 +81,11 @@ describe('the always-on brief', () => {
 describe('choosing optional detail', () => {
   it('a question about one character brings in what another knows about them, even while that one is quiet', () => {
     const chosen = selectDetails(fixture, yardScene(), 'Tobin, where were you last night?').details
-    expect(chosen.find((d) => d.id === 'mara.k1')).toMatchObject({ owner: 'mara', rank: 'answer', trigger: expect.stringContaining('named: Tobin') })
+    expect(chosen.find((d) => d.id === 'mara.k1')).toMatchObject({
+      owner: 'mara',
+      rank: 'answer',
+      trigger: expect.stringContaining('named: Tobin')
+    })
   })
 
   it('the player’s own words qualify a detail; a direct question outranks a passing mention', () => {
@@ -107,7 +122,9 @@ describe('choosing optional detail', () => {
 
   it('a tag word counts only when it belongs to someone: "your rival", not "a rival"', () => {
     const alone: GameState = { ...yardScene(), scene: { ...yardScene().scene!, cast: ['mara'] } }
-    expect(selectDetails(fixture, alone, 'How is your rival these days?').details.find((d) => d.id === 'tie.mara.tobin')?.trigger).toContain('said: rival')
+    expect(
+      selectDetails(fixture, alone, 'How is your rival these days?').details.find((d) => d.id === 'tie.mara.tobin')?.trigger
+    ).toContain('said: rival')
     expect(ids(alone, 'Everyone needs a rival.')).not.toContain('tie.mara.tobin')
   })
 
@@ -122,15 +139,27 @@ describe('choosing optional detail', () => {
     const state = yardScene()
     const alone: GameState = {
       ...state,
-      relations: [...state.relations, { from: 'tobin', to: 'mara', tags: [{ tag: 'foe' }], note: 'she counts his tallies twice', meters: { warmth: 0, bond: 0 } }],
+      relations: [
+        ...state.relations,
+        { from: 'tobin', to: 'mara', tags: [{ tag: 'foe' }], note: 'she counts his tallies twice', meters: { warmth: 0, bond: 0 } }
+      ],
       scene: { ...state.scene!, cast: ['tobin'] }
     }
-    expect(selectDetails(fixture, alone, 'Evening.').details.find((d) => d.id === 'tie.tobin.mara')).toMatchObject({ rank: 'texture', trigger: 'a haunt of theirs' })
+    expect(selectDetails(fixture, alone, 'Evening.').details.find((d) => d.id === 'tie.tobin.mara')).toMatchObject({
+      rank: 'texture',
+      trigger: 'a haunt of theirs'
+    })
   })
 
   it('brings in someone not here who was named last turn', () => {
-    const alone: GameState = withTurns({ ...yardScene(), scene: { ...yardScene().scene!, cast: ['mara'] } }, turn({ player: 'Seen Tobin?', speakers: ['mara'] }))
-    expect(selectDetails(fixture, alone, 'Go on.').details.find((d) => d.id === 'tie.mara.tobin')).toMatchObject({ rank: 'choice', trigger: 'named last turn: Tobin' })
+    const alone: GameState = withTurns(
+      { ...yardScene(), scene: { ...yardScene().scene!, cast: ['mara'] } },
+      turn({ player: 'Seen Tobin?', speakers: ['mara'] })
+    )
+    expect(selectDetails(fixture, alone, 'Go on.').details.find((d) => d.id === 'tie.mara.tobin')).toMatchObject({
+      rank: 'choice',
+      trigger: 'named last turn: Tobin'
+    })
   })
 
   it('needs no model call and gives the same answer twice', () => {
@@ -148,7 +177,12 @@ describe('the director prompt', () => {
   })
 
   it('a fact in one person’s brief can’t be drawn on by another', () => {
-    const raw = { player_action: { doing: 'asks', uncertain: false }, focus: ['tobin'], moments: [{ who: 'tobin', lands: 'a question', wants: 'to answer' }], draws_on: [{ who: 'tobin', facts: ['mara.k1'] }] }
+    const raw = {
+      player_action: { doing: 'asks', uncertain: false },
+      focus: ['tobin'],
+      moments: [{ who: 'tobin', lands: 'a question', wants: 'to answer' }],
+      draws_on: [{ who: 'tobin', facts: ['mara.k1'] }]
+    }
     expect(scenePlan(fixture, yardScene(), 'Evening.', raw).corrections).toContain('tobin can\'t draw on "mara.k1": not in their pool')
   })
 })
@@ -160,7 +194,9 @@ describe('the writer prompt', () => {
       player_action: { doing: 'waits', uncertain: false },
       focus: speakers,
       moments: speakers.map((who) => ({ who, lands: 'a long silence', wants: 'to give the player a way out without saying so' })),
-      ...(keeps && { pressures: [{ who: 'mara', kind: 'secret', secret: 'mara.two-books', touched: 'second ledger', approach: 'deflect' }] })
+      ...(keeps && {
+        pressures: [{ who: 'mara', kind: 'secret', secret: 'mara.two-books', touched: 'second ledger', approach: 'deflect' }]
+      })
     }).plan
 
   it('gets the moment, the speakers’ portrayal and their ties in words', () => {
@@ -172,16 +208,30 @@ describe('the writer prompt', () => {
   })
 
   it('gives a silent bystander’s tie without the history note', () => {
-    const one = { speakers: [{ id: 'mara', intent: '' }], exchange: [], reactions: [], checks: [], walk_ons: [], texture: [], avoid: [], leaves: [], end_scene: false } as BeatPlan
+    const one = {
+      speakers: [{ id: 'mara', intent: '' }],
+      exchange: [],
+      reactions: [],
+      checks: [],
+      walk_ons: [],
+      texture: [],
+      avoid: [],
+      leaves: [],
+      end_scene: false
+    } as BeatPlan
     expect(speakerTies(fixture, yardScene(), one)).toEqual(['- Mara → Tobin: rival'])
   })
 
   it('never gets layer labels, meter bands, the director’s cue lines or a private tag', () => {
     const state = yardScene()
-    const hidden: GameState = { ...state, relations: state.relations.map((r) => ({ ...r, tags: r.tags.map((t) => ({ ...t, private: true })) })) }
+    const hidden: GameState = {
+      ...state,
+      relations: state.relations.map((r) => ({ ...r, tags: r.tags.map((t) => ({ ...t, private: true })) }))
+    }
     const prompt = buildSceneWriterPrompt(fixture, hidden, plan(['mara', 'tobin']), 'Well?')
     const text = `${prompt.system}\n${prompt.user}`
-    for (const label of ['Nature:', 'Cares about:', 'Cue:', 'Close ties', 'Relevant now', '(private)', 'rival']) expect(text).not.toContain(label)
+    for (const label of ['Nature:', 'Cares about:', 'Cue:', 'Close ties', 'Relevant now', '(private)', 'rival'])
+      expect(text).not.toContain(label)
     for (const m of fixture.ruleset.meters.list) expect(text).not.toContain(`${m.id}:`)
   })
 
@@ -215,7 +265,13 @@ describe('two characters at the same stages', () => {
   })
 
   it('reach the writer through their own portraits and voices, never the stages', () => {
-    const plan = scenePlan(pack, yardScene(), 'Well?', { focus: ['mara', 'tobin'], moments: [{ who: 'mara', lands: 'x', wants: 'to answer' }, { who: 'tobin', lands: 'x', wants: 'to answer' }] }).plan
+    const plan = scenePlan(pack, yardScene(), 'Well?', {
+      focus: ['mara', 'tobin'],
+      moments: [
+        { who: 'mara', lands: 'x', wants: 'to answer' },
+        { who: 'tobin', lands: 'x', wants: 'to answer' }
+      ]
+    }).plan
     const system = buildSceneWriterPrompt(pack, yardScene(), plan, 'Well?').system
     const mara = fixture.characters.find((c) => c.id === 'mara')!
     expect(system).toContain(mara.portrait)

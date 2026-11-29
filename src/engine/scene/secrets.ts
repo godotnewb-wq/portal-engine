@@ -63,7 +63,8 @@ export function cueSecretLine(content: Pack, c: Character, s: Secret, id = `${c.
 }
 
 /** Every codex entry whose label or alias the text names. */
-const namedIn = (codex: CodexEntry[], text: string) => codex.filter((e) => [...(e.label ? [e.label] : []), ...e.aliases].some((n) => mentions(text, n)))
+const namedIn = (codex: CodexEntry[], text: string) =>
+  codex.filter((e) => [...(e.label ? [e.label] : []), ...e.aliases].some((n) => mentions(text, n)))
 
 /**
  * What in the scan touches a secret, and how: one of its own keywords said, or its subject brought up (a linked
@@ -77,7 +78,9 @@ export function touchOf(content: Pack, s: Secret, scan: SecretScan): { how: 'key
   const keyword = keywords.find((k) => scan.texts.some((t) => mentions(t, k)))
   if (keyword) return { how: 'keyword', words: keyword }
   // A linked secret's subject: its faction and what its entry links to. A personal one's: the canon things its text names.
-  const subjects = entry ? [...(entry.faction ? [codexFactionId(content.setting, entry.faction)] : []), ...entry.related] : namedIn(content.codex, s.text).map((e) => e.id)
+  const subjects = entry
+    ? [...(entry.faction ? [codexFactionId(content.setting, entry.faction)] : []), ...entry.related]
+    : namedIn(content.codex, s.text).map((e) => e.id)
   const hit = subjects.find((x) => scan.mentioned.has(x))
   return hit ? { how: 'context', words: entryById(content.codex, hit)?.title ?? hit } : undefined
 }
@@ -109,7 +112,13 @@ function onSheet(content: Pack, state: GameState, c: Character, shown: (SecretSh
   const ranked = shown
     .map((x, order) => ({ x, order }))
     .filter(({ x }) => x.form !== 'off')
-    .sort((a, b) => Number(!!b.x.secret.pinned) - Number(!!a.x.secret.pinned) || Number(!!b.x.priority) - Number(!!a.x.priority) || last(b.x) - last(a.x) || a.order - b.order)
+    .sort(
+      (a, b) =>
+        Number(!!b.x.secret.pinned) - Number(!!a.x.secret.pinned) ||
+        Number(!!b.x.priority) - Number(!!a.x.priority) ||
+        last(b.x) - last(a.x) ||
+        a.order - b.order
+    )
   const limit = Math.max(content.ruleset.codex.activeSecrets, ranked.filter(({ x }) => x.secret.pinned).length)
   for (const { x } of ranked.slice(limit)) {
     x.form = 'off'
@@ -119,7 +128,9 @@ function onSheet(content: Pack, state: GameState, c: Character, shown: (SecretSh
 
 /** The held secrets that were active this turn on the sheet (milestone 4b): shown in full, or brought up by keyword or subject. */
 export function activeSecrets(shown: SecretShown[]): { id: string; how: 'kept' | 'full' | 'keyword' | 'context' }[] {
-  return shown.flatMap((x): { id: string; how: 'kept' | 'full' | 'keyword' | 'context' }[] => (x.form === 'off' ? [] : x.priority ? [{ id: x.id, how: x.priority }] : x.form === 'full' ? [{ id: x.id, how: 'full' }] : []))
+  return shown.flatMap((x): { id: string; how: 'kept' | 'full' | 'keyword' | 'context' }[] =>
+    x.form === 'off' ? [] : x.priority ? [{ id: x.id, how: x.priority }] : x.form === 'full' ? [{ id: x.id, how: 'full' }] : []
+  )
 }
 
 /** How every secret held by someone present shows on the sheet this turn. */
@@ -137,14 +148,26 @@ export function secretDisplay(content: Pack, state: GameState, scan: SecretScan)
     const shown = c.secrets.map((s): SecretShown & { secret: Secret } => {
       const id = `${c.id}.${s.id}`
       const priority = priorityOf(content, s, id, keptLast, scan)
-      return { secret: s, holder: c.id, id, kind: s.codex ? 'linked' : 'personal', form: 'cue', ...(priority && { priority }), cueTokens: tokensOf(cueSecretLine(content, c, s)), expansionTokens: 0 }
+      return {
+        secret: s,
+        holder: c.id,
+        id,
+        kind: s.codex ? 'linked' : 'personal',
+        form: 'cue',
+        ...(priority && { priority }),
+        cueTokens: tokensOf(cueSecretLine(content, c, s)),
+        expansionTokens: 0
+      }
     })
     onSheet(content, state, c, shown)
     for (const kind of ['linked', 'personal'] as const) {
       let left = budgets[kind]
       const line = shown
         .filter((x) => x.kind === kind && x.priority && x.form !== 'off')
-        .sort((a, b) => RANK[a.priority!] - RANK[b.priority!] || (lastKept.get(b.id) ?? -1) - (lastKept.get(a.id) ?? -1) || a.id.localeCompare(b.id))
+        .sort(
+          (a, b) =>
+            RANK[a.priority!] - RANK[b.priority!] || (lastKept.get(b.id) ?? -1) - (lastKept.get(a.id) ?? -1) || a.id.localeCompare(b.id)
+        )
       for (const x of line) {
         const extra = Math.max(0, tokensOf(fullSecretLine(c, x.secret)) - x.cueTokens)
         if (extra > left) continue

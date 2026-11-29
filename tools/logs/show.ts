@@ -20,10 +20,22 @@ export function renderTurn(content: Pack, log: SessionLog, n: number): string {
     '',
     '## Beats',
     '',
-    ...beats.map((b) => `${b.index}. ${b.beat.kind === 'dialogue' ? `**${nameOf(b.beat.speaker)}:** ` : ''}${b.beat.text}  \n   <sub>${b.source} line ${b.line}${b.salvaged ? ', salvaged' : ''} · ${b.plan.join(', ')}</sub>`),
+    ...beats.map(
+      (b) =>
+        `${b.index}. ${b.beat.kind === 'dialogue' ? `**${nameOf(b.beat.speaker)}:** ` : ''}${b.beat.text}  \n   <sub>${b.source} line ${b.line}${b.salvaged ? ', salvaged' : ''} · ${b.plan.join(', ')}</sub>`
+    ),
     '',
     // The player cut in (Milestone 5 task 8c): the beats written after the cut, which never happened.
-    ...(turn.interrupted ? [`**Cut in** after beat ${turn.interrupted.after} of ${turn.interrupted.of}; never happened:`, '', ...(turn.cut ?? []).map((b) => `${b.index}. ~~${b.beat.kind === 'dialogue' ? `${nameOf(b.beat.speaker)}: ` : ''}${b.beat.text}~~`), ''] : []),
+    ...(turn.interrupted
+      ? [
+          `**Cut in** after beat ${turn.interrupted.after} of ${turn.interrupted.of}; never happened:`,
+          '',
+          ...(turn.cut ?? []).map(
+            (b) => `${b.index}. ~~${b.beat.kind === 'dialogue' ? `${nameOf(b.beat.speaker)}: ` : ''}${b.beat.text}~~`
+          ),
+          ''
+        ]
+      : []),
     '## Trace',
     '',
     fence(JSON.stringify(rest, null, 2))
@@ -35,8 +47,27 @@ export function renderTurn(content: Pack, log: SessionLog, n: number): string {
       continue
     }
     const prompt = promptOf(log, call)
-    const meta = call.meta ? ` · ${[call.meta.profile, call.meta.model, call.meta.temperature !== undefined && `t=${call.meta.temperature}`, call.meta.usage && `${call.meta.usage.input ?? '?'}→${call.meta.usage.output ?? '?'} tokens${call.meta.usage.cached !== undefined ? ` (${call.meta.usage.cached} cached)` : ''}`].filter(Boolean).join(' · ')}` : ''
-    lines.push('', `## ${call.role} \`${id}\``, '', `${call.ms} ms${call.firstTextMs !== undefined ? `, first text ${call.firstTextMs} ms` : ''}${meta}${call.restarted ? ' · restarted on another profile' : ''}${call.meta?.declined ? ` · declined: ${call.meta.declined}` : ''}${call.error ? ` · **error:** ${call.error}` : ''}`, '', '### System', '', fence(prompt.system), '', '### User', '', fence(prompt.user), '', '### Reply', '', fence(call.reply))
+    const meta = call.meta
+      ? ` · ${[call.meta.profile, call.meta.model, call.meta.temperature !== undefined && `t=${call.meta.temperature}`, call.meta.usage && `${call.meta.usage.input ?? '?'}→${call.meta.usage.output ?? '?'} tokens${call.meta.usage.cached !== undefined ? ` (${call.meta.usage.cached} cached)` : ''}`].filter(Boolean).join(' · ')}`
+      : ''
+    lines.push(
+      '',
+      `## ${call.role} \`${id}\``,
+      '',
+      `${call.ms} ms${call.firstTextMs !== undefined ? `, first text ${call.firstTextMs} ms` : ''}${meta}${call.restarted ? ' · restarted on another profile' : ''}${call.meta?.declined ? ` · declined: ${call.meta.declined}` : ''}${call.error ? ` · **error:** ${call.error}` : ''}`,
+      '',
+      '### System',
+      '',
+      fence(prompt.system),
+      '',
+      '### User',
+      '',
+      fence(prompt.user),
+      '',
+      '### Reply',
+      '',
+      fence(call.reply)
+    )
   }
   return lines.join('\n')
 }

@@ -7,7 +7,19 @@ import { firstName } from '@engine/core'
 import { presentCast } from '@engine/scene'
 import { speciesById } from '@engine/world'
 import { Button } from './Button'
-import { atEnd, awaitingBeat, beatCounter, canAdvance, canGoBack, cutPoint, nameplate, sceneHistory, streamingBeats, type Reading, type ShownBeat } from './reading'
+import {
+  atEnd,
+  awaitingBeat,
+  beatCounter,
+  canAdvance,
+  canGoBack,
+  cutPoint,
+  nameplate,
+  sceneHistory,
+  streamingBeats,
+  type Reading,
+  type ShownBeat
+} from './reading'
 import { FlagPanel } from './FlagPanel'
 import { SpriteStage } from './SpriteStage'
 import { TurnDetails } from './TurnDetails'
@@ -52,7 +64,11 @@ export function SceneView({ content, state, onState, onEnd, onSave, endError }: 
   const fullHistory = useMemo(() => sceneHistory(content, state), [content, state])
   // While a cut-in's turn runs, the cut beats are already gone from reading back.
   const [cutView, setCutView] = useState<{ turn: number; after: number } | null>(null)
-  const history = cutView ? fullHistory.filter((b) => b.turn !== cutView.turn || b.n <= cutView.after).map((b) => (b.turn === cutView.turn ? { ...b, of: cutView.after } : b)) : fullHistory
+  const history = cutView
+    ? fullHistory
+        .filter((b) => b.turn !== cutView.turn || b.n <= cutView.after)
+        .map((b) => (b.turn === cutView.turn ? { ...b, of: cutView.after } : b))
+    : fullHistory
 
   // A fresh scene is read from its opening; one returned to, from where it stands.
   const [index, setIndex] = useState(() => (scene.turns.length === 0 ? 0 : Math.max(0, history.length - 1)))
@@ -100,7 +116,9 @@ export function SceneView({ content, state, onState, onEnd, onSave, endError }: 
     // Only on opening the scene; flags made here are added as they're saved.
   }, [scene.id])
 
-  const live: ShownBeat[] = busy ? streamingBeats(content, state, streamed).map((beat, i) => ({ beat, turn: scene.turns.length, n: i + 1 })) : []
+  const live: ShownBeat[] = busy
+    ? streamingBeats(content, state, streamed).map((beat, i) => ({ beat, turn: scene.turns.length, n: i + 1 }))
+    : []
   const beats = [...history, ...live]
   const reading: Reading = { index, total: beats.length, streaming: busy }
   const shown = beats[Math.min(index, beats.length - 1)]
@@ -276,7 +294,12 @@ export function SceneView({ content, state, onState, onEnd, onSave, endError }: 
     return { character, expression: scene.expressions[id] ?? 'neutral', speaking: speaker === id, ...(color && { color }) }
   })
   const name = shown && !waitingFirst ? nameplate(content, state, shown.beat) : undefined
-  const checks = shown && !waitingFirst && shown.turn >= 0 ? (scene.turns[shown.turn]?.checks.map((c) => c.line) ?? planned) : waitingFirst ? planned : []
+  const checks =
+    shown && !waitingFirst && shown.turn >= 0
+      ? (scene.turns[shown.turn]?.checks.map((c) => c.line) ?? planned)
+      : waitingFirst
+        ? planned
+        : []
   const uneasy = presentCast(scene).filter((id) => (scene.comfort[id] ?? 3) <= 2)
   const reviewing = !busy && index < beats.length - 1
   // A flagged beat shows its mark when read back, so it isn't flagged twice by accident.
@@ -290,13 +313,24 @@ export function SceneView({ content, state, onState, onEnd, onSave, endError }: 
         <span className="district">{location.district}</span>
         <span className="spacer" />
         {status && <span className="status">{status}</span>}
-        <Button size="sm" variant={detailsOpen ? 'primary' : 'ghost'} onClick={() => setDetailsOpen(!detailsOpen)} title="The turn on screen: plan, rolls, checks, rewrite, timings, flags">
+        <Button
+          size="sm"
+          variant={detailsOpen ? 'primary' : 'ghost'}
+          onClick={() => setDetailsOpen(!detailsOpen)}
+          title="The turn on screen: plan, rolls, checks, rewrite, timings, flags"
+        >
           Details
         </Button>
         <Button size="sm" variant="ghost" onClick={onSave} disabled={busy}>
           Save
         </Button>
-        <Button size="sm" variant={scene.ended ? 'primary' : 'ghost'} onClick={onEnd} disabled={busy} title="End the scene; everyone writes what they take from it">
+        <Button
+          size="sm"
+          variant={scene.ended ? 'primary' : 'ghost'}
+          onClick={onEnd}
+          disabled={busy}
+          title="End the scene; everyone writes what they take from it"
+        >
           End scene
         </Button>
       </header>
@@ -358,8 +392,14 @@ export function SceneView({ content, state, onState, onEnd, onSave, endError }: 
           ) : null}
           {flagging && (
             <FlagPanel
-              title={flagging.beat !== undefined ? `beat ${flagging.beat}${shown && nameOf(shown) ? ` · ${nameOf(shown)}` : ''}` : `turn ${scene.turns.indexOf(flagging.turn) + 1}`}
-              {...(flags.get(keyOf(flagging.turn, flagging.beat))?.flag && { existing: flags.get(keyOf(flagging.turn, flagging.beat))!.flag! })}
+              title={
+                flagging.beat !== undefined
+                  ? `beat ${flagging.beat}${shown && nameOf(shown) ? ` · ${nameOf(shown)}` : ''}`
+                  : `turn ${scene.turns.indexOf(flagging.turn) + 1}`
+              }
+              {...(flags.get(keyOf(flagging.turn, flagging.beat))?.flag && {
+                existing: flags.get(keyOf(flagging.turn, flagging.beat))!.flag!
+              })}
               onSave={(flag) => saveFlag(flagging, flag)}
               onCancel={() => setFlagging(null)}
             />
@@ -392,7 +432,15 @@ export function SceneView({ content, state, onState, onEnd, onSave, endError }: 
           <input
             ref={inputRef}
             value={input}
-            placeholder={queued ? `Waiting to say: ${queued}` : scene.ended && !canCut ? 'The scene has ended.' : busy ? 'Type your next line…' : 'Say or do something…'}
+            placeholder={
+              queued
+                ? `Waiting to say: ${queued}`
+                : scene.ended && !canCut
+                  ? 'The scene has ended.'
+                  : busy
+                    ? 'Type your next line…'
+                    : 'Say or do something…'
+            }
             disabled={(scene.ended && !canCut) || !!queued}
             onChange={(e) => setInput(e.target.value)}
           />
@@ -400,7 +448,9 @@ export function SceneView({ content, state, onState, onEnd, onSave, endError }: 
             type="submit"
             variant="primary"
             disabled={!!queued || (scene.ended && !canCut) || input.trim().length === 0}
-            title={canCut ? 'Cut in now: the rest of this turn never happens' : busy ? 'Your line waits until the turn is written' : undefined}
+            title={
+              canCut ? 'Cut in now: the rest of this turn never happens' : busy ? 'Your line waits until the turn is written' : undefined
+            }
           >
             {canCut ? 'Cut in' : 'Send'}
           </Button>

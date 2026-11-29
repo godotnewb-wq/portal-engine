@@ -16,7 +16,9 @@ export function createInitialState(content: Pack, seed: number): GameState {
     dice: seed >>> 0,
     meters: Object.fromEntries(content.characters.map((c) => [c.id, c.meters])),
     relations,
-    playerTies: Object.fromEntries(content.characters.flatMap((c) => (c.playerTie ? [[c.id, { tags: c.playerTie.tags, note: c.playerTie.note }]] : []))),
+    playerTies: Object.fromEntries(
+      content.characters.flatMap((c) => (c.playerTie ? [[c.id, { tags: c.playerTie.tags, note: c.playerTie.note }]] : []))
+    ),
     party: [...content.manifest.start.party],
     memories: [],
     aftermath: [],
@@ -49,10 +51,12 @@ export function startScene(content: Pack, state: GameState, locationId: string, 
     walkOns: location.walkOns.map((w) => w.id),
     turns: [],
     summary: '',
-    moods: Object.fromEntries(characters.flatMap((c): [string, Feeling][] => {
-      const f = openingMood(content, state, c.id, cast) ?? defaultFeeling(content.ruleset, c)
-      return f ? [[c.id, f]] : []
-    })),
+    moods: Object.fromEntries(
+      characters.flatMap((c): [string, Feeling][] => {
+        const f = openingMood(content, state, c.id, cast) ?? defaultFeeling(content.ruleset, c)
+        return f ? [[c.id, f]] : []
+      })
+    ),
     comfort: Object.fromEntries(characters.map((c) => [c.id, 3])),
     expressions: Object.fromEntries(characters.map((c) => [c.id, 'neutral'])),
     departed: [],
@@ -64,10 +68,12 @@ export function startScene(content: Pack, state: GameState, locationId: string, 
     tells: [],
     pendingTies: [],
     answered: [],
-    peaks: Object.fromEntries(characters.flatMap((c): [string, number][] => {
-      const f = openingMood(content, state, c.id, cast) ?? defaultFeeling(content.ruleset, c)
-      return f ? [[c.id, f.intensity]] : []
-    })),
+    peaks: Object.fromEntries(
+      characters.flatMap((c): [string, number][] => {
+        const f = openingMood(content, state, c.id, cast) ?? defaultFeeling(content.ruleset, c)
+        return f ? [[c.id, f.intensity]] : []
+      })
+    ),
     tieEvents: []
   }
   return { ...state, scene }
@@ -85,7 +91,10 @@ export function stateProblems(content: Pack, state: GameState): string[] {
   }
   for (const id of Object.keys(state.meters)) unknown('meters', id)
   // Meters must be the ruleset's: a save from a pack version with other meters doesn't fit.
-  const meterIds = content.ruleset.meters.list.map((m) => m.id).sort().join(',')
+  const meterIds = content.ruleset.meters.list
+    .map((m) => m.id)
+    .sort()
+    .join(',')
   const fits = (m: Record<string, number>) => Object.keys(m).sort().join(',') === meterIds
   if (!Object.values(state.meters).every(fits) || !state.relations.every((r) => fits(r.meters))) {
     problems.push(`its relationship meters aren't this pack's (${meterIds.replaceAll(',', ', ')})`)
@@ -104,7 +113,9 @@ export function stateProblems(content: Pack, state: GameState): string[] {
     if (!tags.includes(t.tag)) problems.push(`a relationship uses unknown tag "${t.tag}"`)
   }
   // The same limit the pack check holds authored ties to (relationships §3), so a save can't carry more.
-  for (const r of state.relations) if (r.tags.length > content.ruleset.ties.max) problems.push(`${r.from} holds ${r.tags.length} tags toward ${r.to}; the most is ${content.ruleset.ties.max}`)
+  for (const r of state.relations)
+    if (r.tags.length > content.ruleset.ties.max)
+      problems.push(`${r.from} holds ${r.tags.length} tags toward ${r.to}; the most is ${content.ruleset.ties.max}`)
   for (const r of state.relations) {
     unknown('a relation', r.from)
     unknown('a relation', r.to)

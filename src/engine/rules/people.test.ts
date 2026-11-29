@@ -31,19 +31,38 @@ describe('peopleProblems', () => {
   })
 
   it('names only known tags for work that must last, and needs a word that lets a tie begin and one that refuses it (Milestone 5)', () => {
-    const words = [{ word: 'one job', lasting: false }, { word: 'for good', lasting: true }]
+    const words = [
+      { word: 'one job', lasting: false },
+      { word: 'for good', lasting: true }
+    ]
     expect(peopleProblems(P, { ...T, lasting: { tags: ['hand'], words } }, meters)).toEqual([])
-    expect(peopleProblems(P, { ...T, lasting: { tags: ['hand', 'boss'], words: [...words, { word: 'one job', lasting: true }] } }, meters)).toEqual(['ties.lasting names unknown tag "boss"', 'ties.lasting word "one job" is defined twice'])
-    expect(peopleProblems(P, { ...T, lasting: { tags: ['hand'], words: words.map((w) => ({ ...w, lasting: true })) } }, meters)).toEqual(['ties.lasting needs a word that lets a tie begin and one that refuses it'])
+    expect(
+      peopleProblems(P, { ...T, lasting: { tags: ['hand', 'boss'], words: [...words, { word: 'one job', lasting: true }] } }, meters)
+    ).toEqual(['ties.lasting names unknown tag "boss"', 'ties.lasting word "one job" is defined twice'])
+    expect(peopleProblems(P, { ...T, lasting: { tags: ['hand'], words: words.map((w) => ({ ...w, lasting: true })) } }, meters)).toEqual([
+      'ties.lasting needs a word that lets a tie begin and one that refuses it'
+    ])
   })
 
   it('names only a known, different tag for a tag to end as (decided 2026-11-16)', () => {
     const tags = T.tags.map((t, i) => (i === 0 ? { ...t, endsAs: 'ex' } : i === 1 ? { ...t, endsAs: t.id } : t))
-    expect(peopleProblems(P, { ...T, tags }, meters)).toEqual([`tag "${T.tags[0]!.id}" ends as unknown tag "ex"`, `tag "${T.tags[1]!.id}" ends as itself`])
+    expect(peopleProblems(P, { ...T, tags }, meters)).toEqual([
+      `tag "${T.tags[0]!.id}" ends as unknown tag "ex"`,
+      `tag "${T.tags[1]!.id}" ends as itself`
+    ])
   })
 
   it('checks how feelings show and are read against the meters, tags, masking and its axis (milestone 4b)', () => {
-    const visibility = { ...P.visibility, trustMeter: 'trust', guardedTags: ['enemy'], bands: [{ word: 'hidden', max: 1, shows: 'x' }, { word: 'some', max: 1, shows: 'y' }, { word: 'all', max: 3, shows: 'z' }] }
+    const visibility = {
+      ...P.visibility,
+      trustMeter: 'trust',
+      guardedTags: ['enemy'],
+      bands: [
+        { word: 'hidden', max: 1, shows: 'x' },
+        { word: 'some', max: 1, shows: 'y' },
+        { word: 'all', max: 3, shows: 'z' }
+      ]
+    }
     const reading = { ...P.reading, difficulty: { bare: 'routine', thin: 'tough', bulky: 'grim' }, harder: ['shut'] }
     expect(peopleProblems({ ...P, visibility, reading }, T, meters)).toEqual([
       'visibility.trustMeter names unknown meter "trust"',

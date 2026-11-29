@@ -2,12 +2,31 @@ import { existsSync, readdirSync, readFileSync } from 'node:fs'
 import { basename, join } from 'node:path'
 import { z } from 'zod'
 import { IdSchema } from '@engine/core'
-import { FeelingWordsSchema, feelingProblem, MetersSchema, readFeeling, SecretSchema, TieTagSchema, type Character, type Feeling } from '@engine/characters'
+import {
+  FeelingWordsSchema,
+  feelingProblem,
+  MetersSchema,
+  readFeeling,
+  SecretSchema,
+  TieTagSchema,
+  type Character,
+  type Feeling
+} from '@engine/characters'
 import { entryById } from '@engine/codex'
 import { memoryId } from '@engine/memory'
 import type { GameState, Memory, Relation } from '@engine/state'
 import { characterById, type Pack } from '@engine/pack'
-import { BeatSchema, createInitialState, dayOf, MemoryLevelSchema, MINUTES_PER_DAY, startScene, stateProblems, tagsToward, TurnSchema } from '@engine/state'
+import {
+  BeatSchema,
+  createInitialState,
+  dayOf,
+  MemoryLevelSchema,
+  MINUTES_PER_DAY,
+  startScene,
+  stateProblems,
+  tagsToward,
+  TurnSchema
+} from '@engine/state'
 import { applyRecords, MINUTES_PER_TURN, RECENT_TURNS, SUMMARY_CHARS, turnText } from '@engine/scene'
 
 export const ExpectedCheckSchema = z.object({ turn: z.number().int().positive(), who: IdSchema, skill: IdSchema })
@@ -18,7 +37,12 @@ export type ExpectedCheck = z.infer<typeof ExpectedCheckSchema>
  * tags it must have and tags it must not. A hire for one job lacks every work tag; a wedding has spouse and lacks
  * fiancé. Read against the state the play ended on, after the player's answers.
  */
-export const ExpectedTieSchema = z.object({ from: IdSchema, to: IdSchema, has: z.array(IdSchema).default([]), lacks: z.array(IdSchema).default([]) })
+export const ExpectedTieSchema = z.object({
+  from: IdSchema,
+  to: IdSchema,
+  has: z.array(IdSchema).default([]),
+  lacks: z.array(IdSchema).default([])
+})
 export type ExpectedTie = z.infer<typeof ExpectedTieSchema>
 
 /** An expected tie as the play left it: the tags held, and whether the expectation was met. */
@@ -42,7 +66,9 @@ export const checkTies = (state: GameState, expected: ExpectedTie[]): TieResult[
 export const InterruptSchema = z.object({ turn: z.number().int().positive(), after: z.number().int().positive() })
 
 /** Starting moods, overriding the character files: a feeling in the ruleset's words, with words for it or a reason (milestone 4b). */
-const MoodsSchema = z.record(IdSchema, FeelingWordsSchema.extend({ text: z.string().min(1).optional(), reason: z.string().min(1).optional() })).default({})
+const MoodsSchema = z
+  .record(IdSchema, FeelingWordsSchema.extend({ text: z.string().min(1).optional(), reason: z.string().min(1).optional() }))
+  .default({})
 const DaysAgoSchema = z.number().int().min(0).default(0)
 
 /**
@@ -53,11 +79,45 @@ const DaysAgoSchema = z.number().int().min(0).default(0)
 export const StartSchema = z
   .object({
     /** Tags one character holds toward another or toward the player ("player"), replacing what they held. With `mirror` (the default), the other character takes each tag's counterpart too. */
-    ties: z.array(z.object({ from: IdSchema, to: z.string().min(1), tags: z.array(TieTagSchema), note: z.string().optional(), meters: MetersSchema.optional(), mirror: z.boolean().default(true) })).default([]),
+    ties: z
+      .array(
+        z.object({
+          from: IdSchema,
+          to: z.string().min(1),
+          tags: z.array(TieTagSchema),
+          note: z.string().optional(),
+          meters: MetersSchema.optional(),
+          mirror: z.boolean().default(true)
+        })
+      )
+      .default([]),
     /** Aftermath, or with `toward` a feeling toward a person: the intensity it has now, and how long ago it began. */
-    aftermath: z.array(FeelingWordsSchema.extend({ owner: IdSchema, toward: z.string().min(1).optional(), reason: z.string().min(1), daysAgo: DaysAgoSchema })).default([]),
+    aftermath: z
+      .array(
+        FeelingWordsSchema.extend({
+          owner: IdSchema,
+          toward: z.string().min(1).optional(),
+          reason: z.string().min(1),
+          daysAgo: DaysAgoSchema
+        })
+      )
+      .default([]),
     /** Memories in the Memory Bank. `about`: who was there (default the player); `focus`: who it is really about. */
-    memories: z.array(z.object({ owner: IdSchema, text: z.string().min(1), level: MemoryLevelSchema, reason: z.string().optional(), place: z.string().optional(), about: z.array(z.string()).default(['player']), focus: z.array(z.string()).default([]), topics: z.array(z.string()).default([]), daysAgo: DaysAgoSchema })).default([]),
+    memories: z
+      .array(
+        z.object({
+          owner: IdSchema,
+          text: z.string().min(1),
+          level: MemoryLevelSchema,
+          reason: z.string().optional(),
+          place: z.string().optional(),
+          about: z.array(z.string()).default(['player']),
+          focus: z.array(z.string()).default([]),
+          topics: z.array(z.string()).default([]),
+          daysAgo: DaysAgoSchema
+        })
+      )
+      .default([]),
     /** Secrets added to a character's card for this run, after their own (e.g. to hold more than the sheet shows, for dormancy). */
     secrets: z.record(IdSchema, z.array(SecretSchema)).default({}),
     /** When each character last saw the player, in days before the first scene. */
@@ -152,22 +212,31 @@ export function pickScenarios(all: Scenario[], named: string[], set?: string, ex
   const missing = named.filter((id) => !all.some((s) => s.id === id))
   if (missing.length > 0) throw new Error(`No such scenario: ${missing.join(', ')}. Known: ${all.map((s) => s.id).join(', ')}`)
   const inSet = set ? all.filter((s) => s.sets.includes(set)).map((s) => s.id) : []
-  if (set && inSet.length === 0) throw new Error(`No scenario is in the set "${set}". Sets: ${[...new Set(all.flatMap((s) => s.sets))].join(', ') || 'none'}`)
+  if (set && inSet.length === 0)
+    throw new Error(`No scenario is in the set "${set}". Sets: ${[...new Set(all.flatMap((s) => s.sets))].join(', ') || 'none'}`)
   const ids = [...new Set([...inSet, ...named])]
-  return ids.length > 0 ? [...all.filter((s) => ids.includes(s.id)), ...extra.filter((s) => !ids.includes(s.id))] : extra.length > 0 ? extra : all
+  return ids.length > 0
+    ? [...all.filter((s) => ids.includes(s.id)), ...extra.filter((s) => !ids.includes(s.id))]
+    : extra.length > 0
+      ? extra
+      : all
 }
 
 /** One scenario file, checked. */
 export function scenarioFile(path: string): Scenario {
   const parsed = ScenarioSchema.safeParse(JSON.parse(readFileSync(path, 'utf8')))
-  if (!parsed.success) throw new Error(`${basename(path)}: ${parsed.error.issues.map((i) => `${i.path.join('.')}: ${i.message}`).join('; ')}`)
+  if (!parsed.success)
+    throw new Error(`${basename(path)}: ${parsed.error.issues.map((i) => `${i.path.join('.')}: ${i.message}`).join('; ')}`)
   return parsed.data
 }
 
 /** Every scene a scenario plays, the first included, in order. */
 export function scenesOf(scenario: Scenario): (LaterScene & { n: number })[] {
   const { location, cast, walkOns, moods, comfort, turns, reloadAfter, interrupts } = scenario
-  return [{ n: 1, days: 0, location, cast, ...(walkOns && { walkOns }), moods, comfort, turns, reloadAfter, interrupts }, ...scenario.later.map((s, i) => ({ ...s, n: i + 2 }))]
+  return [
+    { n: 1, days: 0, location, cast, ...(walkOns && { walkOns }), moods, comfort, turns, reloadAfter, interrupts },
+    ...scenario.later.map((s, i) => ({ ...s, n: i + 2 }))
+  ]
 }
 
 /** A scene's id: the scenario's for the first, so single-scene runs read as before ("deception-caught-2"); "<id>-s2" and on after. */
@@ -181,9 +250,12 @@ export function scenarioProblems(content: Pack, scenario: Scenario): string[] {
     const at = scene.n === 1 ? '' : ` (scene ${scene.n})`
     const location = content.locations.find((l) => l.id === scene.location)
     if (!location) problems.push(`unknown location "${scene.location}"${at}`)
-    for (const id of [...scene.cast, ...Object.keys(scene.moods), ...Object.keys(scene.comfort)]) if (!isCharacter(id)) problems.push(`unknown character "${id}"`)
-    for (const id of scene.walkOns ?? []) if (location && !location.walkOns.some((w) => w.id === id)) problems.push(`unknown walk-on "${id}"${at}`)
-    for (const i of scene.interrupts) if (i.turn > scene.turns.length) problems.push(`a cut-in is outside the scripted turns (turn ${i.turn})${at}`)
+    for (const id of [...scene.cast, ...Object.keys(scene.moods), ...Object.keys(scene.comfort)])
+      if (!isCharacter(id)) problems.push(`unknown character "${id}"`)
+    for (const id of scene.walkOns ?? [])
+      if (location && !location.walkOns.some((w) => w.id === id)) problems.push(`unknown walk-on "${id}"${at}`)
+    for (const i of scene.interrupts)
+      if (i.turn > scene.turns.length) problems.push(`a cut-in is outside the scripted turns (turn ${i.turn})${at}`)
     for (const [id, m] of Object.entries(scene.moods)) {
       const problem = feelingProblem(content.ruleset, m)
       if (problem) problems.push(`${id}'s mood${at}: ${problem}`)
@@ -191,17 +263,22 @@ export function scenarioProblems(content: Pack, scenario: Scenario): string[] {
   }
   for (const id of Object.keys(scenario.meters)) if (!isCharacter(id)) problems.push(`unknown character "${id}"`)
   problems.push(...startProblems(content, scenario.start))
-  if (problems.length === 0) problems.push(...stateProblems(scenarioContent(content, scenario), seededState(content, scenario)).map((p) => `starting state: ${p}`))
+  if (problems.length === 0)
+    problems.push(...stateProblems(scenarioContent(content, scenario), seededState(content, scenario)).map((p) => `starting state: ${p}`))
   const expected = scenario.expectedCheck
   if (expected) {
     if (expected.turn > scenario.turns.length) problems.push(`expected check is outside the scripted turns (${expected.turn})`)
-    if (expected.who !== 'player' && !scenario.cast.includes(expected.who)) problems.push(`expected check roller "${expected.who}" is not in the cast`)
-    if (!content.ruleset.skills.some((skill) => skill.id === expected.skill)) problems.push(`unknown expected check skill "${expected.skill}"`)
+    if (expected.who !== 'player' && !scenario.cast.includes(expected.who))
+      problems.push(`expected check roller "${expected.who}" is not in the cast`)
+    if (!content.ruleset.skills.some((skill) => skill.id === expected.skill))
+      problems.push(`unknown expected check skill "${expected.skill}"`)
   }
   for (const t of scenario.expectedTies) {
     if (!content.characters.some((c) => c.id === t.from)) problems.push(`an expected tie names unknown character "${t.from}"`)
-    if (t.to !== 'player' && !content.characters.some((c) => c.id === t.to)) problems.push(`an expected tie names unknown character "${t.to}"`)
-    for (const tag of [...t.has, ...t.lacks]) if (!content.ruleset.ties.tags.some((x) => x.id === tag)) problems.push(`an expected tie uses unknown tag "${tag}"`)
+    if (t.to !== 'player' && !content.characters.some((c) => c.id === t.to))
+      problems.push(`an expected tie names unknown character "${t.to}"`)
+    for (const tag of [...t.has, ...t.lacks])
+      if (!content.ruleset.ties.tags.some((x) => x.id === tag)) problems.push(`an expected tie uses unknown tag "${tag}"`)
     if (t.has.length + t.lacks.length === 0) problems.push(`an expected tie from ${t.from} to ${t.to} expects nothing`)
   }
   return [...new Set(problems)]
@@ -217,7 +294,8 @@ function startProblems(content: Pack, start: ScenarioStart): string[] {
     if (!known(t.from)) problems.push(`a tie names unknown character "${t.from}"`)
     person(t.to, 'a tie')
     if (t.from === t.to) problems.push(`${t.from} can't hold a tie toward themselves`)
-    for (const tag of t.tags) if (!content.ruleset.ties.tags.some((x) => x.id === tag.tag)) problems.push(`a tie uses unknown tag "${tag.tag}"`)
+    for (const tag of t.tags)
+      if (!content.ruleset.ties.tags.some((x) => x.id === tag.tag)) problems.push(`a tie uses unknown tag "${tag.tag}"`)
   }
   for (const a of start.aftermath) {
     if (!known(a.owner)) problems.push(`a feeling names unknown character "${a.owner}"`)
@@ -237,12 +315,15 @@ function startProblems(content: Pack, start: ScenarioStart): string[] {
     }
     const ids = [...c.secrets, ...secrets].map((s) => s.id)
     for (const dup of new Set(ids.filter((x, i) => ids.indexOf(x) !== i))) problems.push(`${id} would hold two secrets "${dup}"`)
-    for (const s of secrets) if (s.codex && !entryById(content.codex, s.codex)) problems.push(`${id}'s secret "${s.id}" points to unknown codex entry "${s.codex}"`)
+    for (const s of secrets)
+      if (s.codex && !entryById(content.codex, s.codex))
+        problems.push(`${id}'s secret "${s.id}" points to unknown codex entry "${s.codex}"`)
   }
   for (const id of Object.keys(start.lastSeen)) if (!known(id)) problems.push(`last seen names unknown character "${id}"`)
   for (const [id, ids] of Object.entries(start.facts)) {
     const held = [...(characterById(content, id)?.secrets ?? []), ...(start.secrets[id] ?? [])].map((s) => s.id)
-    for (const s of ids) if (!held.includes(s)) problems.push(`the player knows "${id}.${s}", which ${known(id) ? `${id} doesn't hold` : 'no one holds'}`)
+    for (const s of ids)
+      if (!held.includes(s)) problems.push(`the player knows "${id}.${s}", which ${known(id) ? `${id} doesn't hold` : 'no one holds'}`)
   }
   return problems
 }
@@ -251,7 +332,12 @@ function startProblems(content: Pack, start: ScenarioStart): string[] {
 export function scenarioContent(content: Pack, scenario: Scenario): Pack {
   const extra = scenario.start.secrets
   if (Object.keys(extra).length === 0) return content
-  return { ...content, characters: content.characters.map((c) => (extra[c.id] ? { ...c, secrets: [...c.secrets, ...(extra[c.id] as Character['secrets'])] } : c)) }
+  return {
+    ...content,
+    characters: content.characters.map((c) =>
+      extra[c.id] ? { ...c, secrets: [...c.secrets, ...(extra[c.id] as Character['secrets'])] } : c
+    )
+  }
 }
 
 /**
@@ -270,7 +356,13 @@ export function seededState(content: Pack, scenario: Scenario): GameState {
   const playerTies = { ...fresh.playerTies }
   const setTags = (from: string, to: string, tags: Relation['tags'], note?: string, meters?: Relation['meters']) => {
     const was = relations.find((x) => x.from === from && x.to === to)
-    const next: Relation = { from, to, tags, ...((note ?? was?.note) !== undefined && { note: note ?? was?.note }), meters: meters ?? was?.meters ?? { ...r.relations.start } }
+    const next: Relation = {
+      from,
+      to,
+      tags,
+      ...((note ?? was?.note) !== undefined && { note: note ?? was?.note }),
+      meters: meters ?? was?.meters ?? { ...r.relations.start }
+    }
     relations = was ? relations.map((x) => (x === was ? next : x)) : [...relations, next]
   }
   for (const t of s.ties) {
@@ -292,20 +384,48 @@ export function seededState(content: Pack, scenario: Scenario): GameState {
     const read = readFeeling(r, a)
     if (!('feeling' in read)) return []
     const f = read.feeling
-    return [{ owner: a.owner, ...(a.toward && { toward: a.toward }), shade: f.shade, family: f.family, intensity: f.intensity, reason: a.reason, since: ago(a.daysAgo), scene: 'before the scenario', fadedOn: dayOf(r, time) }]
+    return [
+      {
+        owner: a.owner,
+        ...(a.toward && { toward: a.toward }),
+        shade: f.shade,
+        family: f.family,
+        intensity: f.intensity,
+        reason: a.reason,
+        since: ago(a.daysAgo),
+        scene: 'before the scenario',
+        fadedOn: dayOf(r, time)
+      }
+    ]
   })
 
   const memories: Memory[] = []
   for (const m of s.memories) {
     const at = ago(m.daysAgo)
-    memories.push({ id: memoryId(memories, m.owner), owner: m.owner, text: m.text, level: m.level, ...(m.reason && { reason: m.reason }), ...(m.place && { place: m.place }), at, revisits: 0, fadeFrom: at, about: m.about, focus: m.focus, inRecall: true, topics: m.topics })
+    memories.push({
+      id: memoryId(memories, m.owner),
+      owner: m.owner,
+      text: m.text,
+      level: m.level,
+      ...(m.reason && { reason: m.reason }),
+      ...(m.place && { place: m.place }),
+      at,
+      revisits: 0,
+      fadeFrom: at,
+      about: m.about,
+      focus: m.focus,
+      inRecall: true,
+      topics: m.topics
+    })
   }
 
   const cards = scenarioContent(content, scenario)
-  const facts = Object.fromEntries(Object.entries(s.facts).map(([id, ids]) => {
-    const secrets = characterById(cards, id)?.secrets ?? []
-    return [id, ids.flatMap((x) => secrets.filter((y) => y.id === x).map((y) => y.text))]
-  }))
+  const facts = Object.fromEntries(
+    Object.entries(s.facts).map(([id, ids]) => {
+      const secrets = characterById(cards, id)?.secrets ?? []
+      return [id, ids.flatMap((x) => secrets.filter((y) => y.id === x).map((y) => y.text))]
+    })
+  )
   return {
     ...fresh,
     time,
@@ -322,12 +442,22 @@ export function seededState(content: Pack, scenario: Scenario): GameState {
 /** Opens one of a scenario's scenes on a state between scenes: its walk-ons, and its moods and comfort over the opening ones. */
 export function openScene(content: Pack, state: GameState, scene: Omit<LaterScene, 'days' | 'turns'>, id: string): GameState {
   const opened = startScene(content, state, scene.location, scene.cast, id)
-  const moods = Object.fromEntries(Object.entries(scene.moods).flatMap(([who, m]): [string, Feeling][] => {
-    const read = readFeeling(content.ruleset, m)
-    return 'feeling' in read ? [[who, { ...read.feeling, ...(m.text && { text: m.text }) }]] : []
-  }))
+  const moods = Object.fromEntries(
+    Object.entries(scene.moods).flatMap(([who, m]): [string, Feeling][] => {
+      const read = readFeeling(content.ruleset, m)
+      return 'feeling' in read ? [[who, { ...read.feeling, ...(m.text && { text: m.text }) }]] : []
+    })
+  )
   const s = opened.scene!
-  return { ...opened, scene: { ...s, ...(scene.walkOns && { walkOns: scene.walkOns }), moods: { ...s.moods, ...moods }, comfort: { ...s.comfort, ...scene.comfort } } }
+  return {
+    ...opened,
+    scene: {
+      ...s,
+      ...(scene.walkOns && { walkOns: scene.walkOns }),
+      moods: { ...s.moods, ...moods },
+      comfort: { ...s.comfort, ...scene.comfort }
+    }
+  }
 }
 
 /** The game state a scenario opens on: its first scene, with any history already played. */
@@ -346,7 +476,11 @@ export function scenarioState(content: Pack, scenario: Scenario): GameState {
   // A history turn that carries its records (a logged turn, from to-scenario) is recorded as it was in play, so what
   // the player had heard and the details said are the same (2026-11-24: a replayed later turn's writer was told the
   // player had heard nothing). Authored history has no records and goes in as it is.
-  let played_ = { ...state, time: state.time + turns.length * MINUTES_PER_TURN, scene: { ...state.scene!, turns: [] as typeof turns, summary, ...(scenario.opening && { opening: scenario.opening }) } }
+  let played_ = {
+    ...state,
+    time: state.time + turns.length * MINUTES_PER_TURN,
+    scene: { ...state.scene!, turns: [] as typeof turns, summary, ...(scenario.opening && { opening: scenario.opening }) }
+  }
   for (const t of turns) {
     played_ = { ...played_, scene: { ...played_.scene, turns: [...played_.scene.turns, t] } }
     if (t.records) played_ = applyRecords(played_, t.records) as typeof played_

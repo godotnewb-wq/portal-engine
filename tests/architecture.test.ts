@@ -104,7 +104,8 @@ const downwardOnly: Rule = (f, imports) =>
     return t.layer && LAYERS.indexOf(t.layer) > LAYERS.indexOf(layerOf(f)) ? [`${rel(f)} imports ${spec}`] : []
   })
 
-const allowedPackages: Rule = (f, imports) => imports.flatMap(({ spec }) => (target(f, spec).external && !ALLOWED_PACKAGES[layerOf(f)](spec) ? [`${rel(f)} imports ${spec}`] : []))
+const allowedPackages: Rule = (f, imports) =>
+  imports.flatMap(({ spec }) => (target(f, spec).external && !ALLOWED_PACKAGES[layerOf(f)](spec) ? [`${rel(f)} imports ${spec}`] : []))
 
 const throughIndex: Rule = (f, imports) =>
   imports.flatMap(({ spec }) => {
@@ -116,7 +117,9 @@ const throughIndex: Rule = (f, imports) =>
 
 /** The renderer runs in a browser: platform code may reach it only as types. */
 const rendererTypesOnly: Rule = (f, imports) =>
-  rel(f).startsWith('src/app/renderer/') ? imports.flatMap(({ spec, typeOnly }) => (target(f, spec).layer === 'platform' && !typeOnly ? [`${rel(f)} imports ${spec}`] : [])) : []
+  rel(f).startsWith('src/app/renderer/')
+    ? imports.flatMap(({ spec, typeOnly }) => (target(f, spec).layer === 'platform' && !typeOnly ? [`${rel(f)} imports ${spec}`] : []))
+    : []
 
 /** Every cycle in a graph of systems, each as "a → b → a". */
 function cyclesIn(graph: Map<string, Set<string>>): string[] {
@@ -161,7 +164,8 @@ describe('import rules (architecture §7)', () => {
       const from = systemOf(f)
       for (const { spec } of importsOf(f)) {
         const to = target(f, spec).system
-        if ((to?.startsWith('engine/') || to?.startsWith('platform/')) && to !== from) graph.set(from, new Set([...(graph.get(from) ?? []), to]))
+        if ((to?.startsWith('engine/') || to?.startsWith('platform/')) && to !== from)
+          graph.set(from, new Set([...(graph.get(from) ?? []), to]))
       }
     }
     expect(graph.size).toBeGreaterThan(5)
@@ -213,8 +217,18 @@ describe('the import reader and the rules catch what they should', () => {
 
   it('catches a package the layer may not use, and a reach past a system index', () => {
     const file = asIf('engine/sample/sample.ts')
-    expect(allowedPackages(file, [{ spec: 'node:fs', typeOnly: false }, { spec: 'zod', typeOnly: false }])).toEqual(['src/engine/sample/sample.ts imports node:fs'])
-    expect(throughIndex(file, [{ spec: '@engine/scene/plan', typeOnly: false }, { spec: '../other/thing', typeOnly: false }])).toEqual([
+    expect(
+      allowedPackages(file, [
+        { spec: 'node:fs', typeOnly: false },
+        { spec: 'zod', typeOnly: false }
+      ])
+    ).toEqual(['src/engine/sample/sample.ts imports node:fs'])
+    expect(
+      throughIndex(file, [
+        { spec: '@engine/scene/plan', typeOnly: false },
+        { spec: '../other/thing', typeOnly: false }
+      ])
+    ).toEqual([
       'src/engine/sample/sample.ts imports @engine/scene/plan instead of its index',
       'src/engine/sample/sample.ts reaches into ../other/thing'
     ])
@@ -268,6 +282,11 @@ describe('no world words in engine code (architecture §7)', () => {
   })
 
   it('and the test fixture’s names appear only in tests', () => {
-    expect(hits(properNouns(join(ROOT, 'packs', 'test-fixture')), everything.filter((f) => !isTest(f)))).toEqual([])
+    expect(
+      hits(
+        properNouns(join(ROOT, 'packs', 'test-fixture')),
+        everything.filter((f) => !isTest(f))
+      )
+    ).toEqual([])
   })
 })

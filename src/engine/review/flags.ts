@@ -51,7 +51,8 @@ export const FlagRecordSchema = z.object({
 export type FlagRecord = z.infer<typeof FlagRecordSchema>
 
 /** What a flag is on: a beat, or a whole turn. */
-export const flagKey = (r: Pick<FlagRecord, 'turnSession' | 'turnId' | 'beat'>): string => `${r.turnSession}/${r.turnId}/${r.beat ?? 'turn'}`
+export const flagKey = (r: Pick<FlagRecord, 'turnSession' | 'turnId' | 'beat'>): string =>
+  `${r.turnSession}/${r.turnId}/${r.beat ?? 'turn'}`
 
 /** The flags as they stand: a newer record on the same beat or turn replaces the older; a clear removes it. */
 export function currentFlags(records: FlagRecord[]): Map<string, FlagRecord & { flag: Flag }> {

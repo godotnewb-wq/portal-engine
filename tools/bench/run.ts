@@ -3,13 +3,47 @@ import { join } from 'node:path'
 import type { Pack } from '@engine/pack'
 import { TracedError, type CallTrace, type LlmReply, type Prompt } from '@engine/core'
 import { bookkeepWithin } from '@platform/roles'
-import { consolidate, endScene, judgeScene, nextDay, type ConsolidationTrace, type RelationshipTrace, type SceneEndTrace, type Summarize } from '@engine/relationships'
+import {
+  consolidate,
+  endScene,
+  judgeScene,
+  nextDay,
+  type ConsolidationTrace,
+  type RelationshipTrace,
+  type SceneEndTrace,
+  type Summarize
+} from '@engine/relationships'
 import { answerTie, GameStateSchema, type GameState } from '@engine/state'
-import { applyRecords, applyTurn, cutTrace, cutTurn, establishScene, PIPELINE, promptSources, runTurn, type BookkeeperTrace, type OpeningTrace, type Pipeline, type TurnLlm, type TurnTrace } from '@engine/scene'
+import {
+  applyRecords,
+  applyTurn,
+  cutTrace,
+  cutTurn,
+  establishScene,
+  PIPELINE,
+  promptSources,
+  runTurn,
+  type BookkeeperTrace,
+  type OpeningTrace,
+  type Pipeline,
+  type TurnLlm,
+  type TurnTrace
+} from '@engine/scene'
 import { callTrace, LogSession, promptVersion, readSession, type SessionRecord } from '@platform/logs'
 import type { FlagRecord, ScoreRecord } from '@engine/review'
 import { loreBudgets, type LoreBudgetOverrides, type LoreBudgets } from '@engine/rules'
-import { checkTies, openScene, sceneIdOf, scenarioContent, scenarioProblems, scenarioState, scenesOf, type ExpectedCheck, type Scenario, type TieResult } from './scenario'
+import {
+  checkTies,
+  openScene,
+  sceneIdOf,
+  scenarioContent,
+  scenarioProblems,
+  scenarioState,
+  scenesOf,
+  type ExpectedCheck,
+  type Scenario,
+  type TieResult
+} from './scenario'
 import { runInputs, type RunInputs } from './inputs'
 
 export { mockLlm } from './mock'
@@ -150,7 +184,14 @@ const reload = (state: GameState): GameState => GameStateSchema.parse(JSON.parse
  * scenes goes on as play would (milestone 4b): a save and reload, each Next day's upkeep and consolidation, then the
  * next scene opens on what the last one left.
  */
-export async function runScenario(content: Pack, scenario: Scenario, llm: BenchLlm, repeat = 1, session?: LogSession, loreBudgets?: LoreBudgetOverrides): Promise<ScenarioRun> {
+export async function runScenario(
+  content: Pack,
+  scenario: Scenario,
+  llm: BenchLlm,
+  repeat = 1,
+  session?: LogSession,
+  loreBudgets?: LoreBudgetOverrides
+): Promise<ScenarioRun> {
   const seed = repeatSeed(scenario, repeat)
   const run: ScenarioRun = {
     id: scenario.id,
@@ -170,7 +211,10 @@ export async function runScenario(content: Pack, scenario: Scenario, llm: BenchL
   const played = scenarioContent(content, scenario)
   const scenes = scenesOf(scenario)
   if (scenes.length > 1) run.scenes = []
-  const options = { ...(scenario.forceNatural !== undefined && { forceNatural: scenario.forceNatural }), ...(loreBudgets && { loreBudgets }) }
+  const options = {
+    ...(scenario.forceNatural !== undefined && { forceNatural: scenario.forceNatural }),
+    ...(loreBudgets && { loreBudgets })
+  }
   let state: GameState | undefined
   let where: 'turn' | 'scene-end' = 'turn'
   let sceneId = scenario.id
@@ -223,7 +267,13 @@ export async function runScenario(content: Pack, scenario: Scenario, llm: BenchL
         if (written.cut) session?.cut({ sceneId, turnId: written.id, ...written.cut })
         // As the app does, before the next turn: the bookkeeper reads the turn and its records replace the plan's.
         if (llm.bookkeeper) {
-          const kept = await bookkeepWithin(played, before, { id: written.id, input, beats: written.beats, plan: written.plan }, llm.bookkeeper.call, llm.bookkeeper.waitMs)
+          const kept = await bookkeepWithin(
+            played,
+            before,
+            { id: written.id, input, beats: written.beats, plan: written.plan },
+            llm.bookkeeper.call,
+            llm.bookkeeper.waitMs
+          )
           ;(run.bookkeeping ??= []).push({ ...kept.trace, ...(kept.late && { late: true }) })
           session?.bookkeeping(kept.trace, kept.late)
           state = written.cut ? applyTurn(played, before, { ...written, records: kept.records }) : applyRecords(outcome.state, kept.records)
@@ -255,7 +305,13 @@ export async function runScenario(content: Pack, scenario: Scenario, llm: BenchL
   } catch (error) {
     run.error = (error as Error).message
     if (error instanceof TracedError) run.errorCalls = error.calls
-    session?.error({ where, message: run.error, sceneId, ...(where === 'turn' && { turnId: `${sceneId}-${turnInScene + 1}` }), ...(run.errorCalls && { calls: run.errorCalls }) })
+    session?.error({
+      where,
+      message: run.error,
+      sceneId,
+      ...(where === 'turn' && { turnId: `${sceneId}-${turnInScene + 1}` }),
+      ...(run.errorCalls && { calls: run.errorCalls })
+    })
   }
   if (state) run.state = state
   if (state && !run.error && scenario.expectedTies.length > 0) run.tieResults = checkTies(state, scenario.expectedTies)
@@ -267,7 +323,15 @@ export async function runScenario(content: Pack, scenario: Scenario, llm: BenchL
  * run's pack, prompts, models, lore budgets and pipeline. `runBench` and `fillRun` both play through here, so a play
  * that fills a stopped one is made exactly as the run's others were.
  */
-async function playOne(content: Pack, bench: BenchRun, scenario: Scenario, llm: BenchLlm, n: number, sessionId: string, options: Pick<BenchOptions, 'out' | 'roleModels' | 'loreBudgets'>): Promise<ScenarioRun> {
+async function playOne(
+  content: Pack,
+  bench: BenchRun,
+  scenario: Scenario,
+  llm: BenchLlm,
+  n: number,
+  sessionId: string,
+  options: Pick<BenchOptions, 'out' | 'roleModels' | 'loreBudgets'>
+): Promise<ScenarioRun> {
   const session = options.out
     ? LogSession.open(
         options.out,
@@ -278,7 +342,16 @@ async function playOne(content: Pack, bench: BenchRun, scenario: Scenario, llm: 
           prompts: bench.prompts,
           models: options.roleModels ?? {},
           from: scenario.id,
-          bench: { run: bench.label, scenario: scenario.id, repeat: n, seed: repeatSeed(scenario, n), watchFor: scenario.watchFor, title: scenario.title, location: scenario.location, ...(scenario.forceNatural !== undefined && { forceNatural: scenario.forceNatural }) }
+          bench: {
+            run: bench.label,
+            scenario: scenario.id,
+            repeat: n,
+            seed: repeatSeed(scenario, n),
+            watchFor: scenario.watchFor,
+            title: scenario.title,
+            location: scenario.location,
+            ...(scenario.forceNatural !== undefined && { forceNatural: scenario.forceNatural })
+          }
         },
         new Date(),
         sessionId
@@ -289,7 +362,14 @@ async function playOne(content: Pack, bench: BenchRun, scenario: Scenario, llm: 
   return run
 }
 
-export async function runBench(content: Pack, scenarios: Scenario[], llm: BenchLlm, label: string, models: Record<string, string>, options: BenchOptions = {}): Promise<BenchRun> {
+export async function runBench(
+  content: Pack,
+  scenarios: Scenario[],
+  llm: BenchLlm,
+  label: string,
+  models: Record<string, string>,
+  options: BenchOptions = {}
+): Promise<BenchRun> {
   const repeat = Math.max(1, options.repeat ?? 1)
   const pipeline = PIPELINE
   const bench: BenchRun = {
@@ -311,7 +391,11 @@ export async function runBench(content: Pack, scenarios: Scenario[], llm: BenchL
     for (let n = 1; n <= repeat; n++) {
       log(`▸ ${scenario.id}${repeat > 1 ? ` #${n}` : ''}`)
       const run = await playOne(content, bench, scenario, llm, n, `${scenario.id}-${n}`, options)
-      log(run.error ? `  stopped: ${run.error}` : `  ${run.turns.length} turns, ${callsOf(run).length} calls, ${run.turns.filter((t) => t.rewrite).length} rewrites`)
+      log(
+        run.error
+          ? `  stopped: ${run.error}`
+          : `  ${run.turns.length} turns, ${callsOf(run).length} calls, ${run.turns.filter((t) => t.rewrite).length} rewrites`
+      )
       bench.scenarios.push(run)
     }
   }
@@ -335,7 +419,13 @@ export interface FillResult {
  * ones stay in the run folder, listed under `stopped`. The caller checks first that the run's inputs still hold
  * (`fillProblems`).
  */
-export async function fillRun(content: Pack, bench: BenchRun, scenarios: Scenario[], llm: BenchLlm, options: Pick<BenchOptions, 'out' | 'roleModels' | 'loreBudgets' | 'log'> & { tries?: number } = {}): Promise<FillResult> {
+export async function fillRun(
+  content: Pack,
+  bench: BenchRun,
+  scenarios: Scenario[],
+  llm: BenchLlm,
+  options: Pick<BenchOptions, 'out' | 'roleModels' | 'loreBudgets' | 'log'> & { tries?: number } = {}
+): Promise<FillResult> {
   const tries = Math.max(1, options.tries ?? 2)
   const log = options.log ?? (() => {})
   const filled: string[] = []
@@ -368,20 +458,31 @@ export async function fillRun(content: Pack, bench: BenchRun, scenarios: Scenari
 /** The run's recorded inputs that no longer hold, in words: a run is filled only on the inputs it was made with. */
 export function fillProblems(bench: BenchRun, now: { prompts: string; inputs: RunInputs; loreBudgets: LoreBudgets }): string[] {
   const problems: string[] = []
-  if (!bench.inputs) return ['the run recorded no inputs (it predates Milestone 3.6), so it can\'t be checked']
+  if (!bench.inputs) return ["the run recorded no inputs (it predates Milestone 3.6), so it can't be checked"]
   const was = bench.inputs
   if (bench.prompts !== now.prompts) problems.push(`the prompt version is \`${now.prompts}\`, not the run's \`${bench.prompts}\``)
   if (was.pack !== now.inputs.pack) problems.push("the pack's content changed")
-  if (was.source && now.inputs.source && was.source.commit !== now.inputs.source.commit) problems.push(`the code is at \`${now.inputs.source.commit.slice(0, 7)}\`, not the run's \`${was.source.commit.slice(0, 7)}\``)
-  if (now.inputs.source?.dirty && !was.source?.dirty) problems.push('the checkout has uncommitted changes the run didn\'t have')
-  for (const s of bench.scenarios.filter((x) => x.error)) if (was.scenarios[s.id] && now.inputs.scenarios[s.id] && was.scenarios[s.id] !== now.inputs.scenarios[s.id]) problems.push(`scenario ${s.id} changed`)
-  for (const role of new Set([...Object.keys(was.roles), ...Object.keys(now.inputs.roles)])) if (JSON.stringify(was.roles[role]) !== JSON.stringify(now.inputs.roles[role])) problems.push(`the ${role}'s model settings changed`)
+  if (was.source && now.inputs.source && was.source.commit !== now.inputs.source.commit)
+    problems.push(`the code is at \`${now.inputs.source.commit.slice(0, 7)}\`, not the run's \`${was.source.commit.slice(0, 7)}\``)
+  if (now.inputs.source?.dirty && !was.source?.dirty) problems.push("the checkout has uncommitted changes the run didn't have")
+  for (const s of bench.scenarios.filter((x) => x.error))
+    if (was.scenarios[s.id] && now.inputs.scenarios[s.id] && was.scenarios[s.id] !== now.inputs.scenarios[s.id])
+      problems.push(`scenario ${s.id} changed`)
+  for (const role of new Set([...Object.keys(was.roles), ...Object.keys(now.inputs.roles)]))
+    if (JSON.stringify(was.roles[role]) !== JSON.stringify(now.inputs.roles[role])) problems.push(`the ${role}'s model settings changed`)
   if (bench.loreBudgets && JSON.stringify(bench.loreBudgets) !== JSON.stringify(now.loreBudgets)) problems.push('the lore budgets changed')
   return problems
 }
 
 /** A scenario run as the metrics read it (milestone 2, B2). */
-export const metricInputOf = (run: ScenarioRun) => ({ session: run.session, turns: run.turns, calls: callsOf(run), flags: run.flags ?? [], scores: run.scores ?? [], errors: run.error ? [{ at: '', where: 'turn' as const, message: run.error }] : [] })
+export const metricInputOf = (run: ScenarioRun) => ({
+  session: run.session,
+  turns: run.turns,
+  calls: callsOf(run),
+  flags: run.flags ?? [],
+  scores: run.scores ?? [],
+  errors: run.error ? [{ at: '', where: 'turn' as const, message: run.error }] : []
+})
 
 /** A scene's turns in a scenario run with several scenes. */
 export const turnsOf = (run: ScenarioRun, scene: SceneRun): TurnTrace[] => run.turns.filter((t) => t.sceneId === scene.id)
@@ -394,7 +495,13 @@ export function callsOf(run: ScenarioRun): CallTrace[] {
   // Each turn's calls, then its bookkeeper's (milestone 4c).
   const turn = (t: TurnTrace) => [...t.calls, ...(run.bookkeeping?.find((b) => b.turnId === t.turnId)?.calls ?? [])]
   const played = run.scenes
-    ? run.scenes.flatMap((s) => [...s.consolidations.flatMap((c) => c.calls), ...(s.opening?.calls ?? []), ...turnsOf(run, s).flatMap(turn), ...(s.ties?.calls ?? []), ...(s.sceneEnd?.calls ?? [])])
+    ? run.scenes.flatMap((s) => [
+        ...s.consolidations.flatMap((c) => c.calls),
+        ...(s.opening?.calls ?? []),
+        ...turnsOf(run, s).flatMap(turn),
+        ...(s.ties?.calls ?? []),
+        ...(s.sceneEnd?.calls ?? [])
+      ])
     : [...(run.opening?.calls ?? []), ...run.turns.flatMap(turn), ...(run.ties?.calls ?? []), ...(run.sceneEnd?.calls ?? [])]
   return [...played, ...(run.errorCalls ?? [])]
 }
@@ -402,13 +509,34 @@ export function callsOf(run: ScenarioRun): CallTrace[] {
 /** `run.json`: the run's settings and where its sessions are; the traces live in the session folders. */
 interface RunFile extends Omit<BenchRun, 'scenarios'> {
   /** `days`: a scenario with several scenes, the days before each (milestone 4b). */
-  scenarios: { id: string; repeat: number; session: string; error?: string; expectedCheck?: ExpectedCheck; days?: number[]; stopped?: ScenarioRun['stopped']; tieResults?: TieResult[] }[]
+  scenarios: {
+    id: string
+    repeat: number
+    session: string
+    error?: string
+    expectedCheck?: ExpectedCheck
+    days?: number[]
+    stopped?: ScenarioRun['stopped']
+    tieResults?: TieResult[]
+  }[]
 }
 
 export function writeRun(out: string, bench: BenchRun): void {
   mkdirSync(out, { recursive: true })
   const { scenarios, ...rest } = bench
-  const file: RunFile = { ...rest, scenarios: scenarios.map((s) => ({ id: s.id, repeat: s.repeat, session: s.session, ...(s.expectedCheck && { expectedCheck: s.expectedCheck }), ...(s.scenes && { days: s.scenes.map((x) => x.days) }), ...(s.error && { error: s.error }), ...(s.stopped && { stopped: s.stopped }), ...(s.tieResults && { tieResults: s.tieResults }) })) }
+  const file: RunFile = {
+    ...rest,
+    scenarios: scenarios.map((s) => ({
+      id: s.id,
+      repeat: s.repeat,
+      session: s.session,
+      ...(s.expectedCheck && { expectedCheck: s.expectedCheck }),
+      ...(s.scenes && { days: s.scenes.map((x) => x.days) }),
+      ...(s.error && { error: s.error }),
+      ...(s.stopped && { stopped: s.stopped }),
+      ...(s.tieResults && { tieResults: s.tieResults })
+    }))
+  }
   writeFileSync(join(out, 'run.json'), JSON.stringify(file, null, 2))
 }
 
@@ -438,7 +566,14 @@ export function readRun(dir: string): BenchRun {
           const { type: _type, calls: ids, ...rest } = record
           nights.push({ ...rest, calls: calls(ids) })
         } else if (record.type === 'start') {
-          scenes.push({ n: scenes.length + 1, id: record.sceneId, location: record.location, cast: record.cast, days: entry.days[scenes.length] ?? 0, consolidations: nights })
+          scenes.push({
+            n: scenes.length + 1,
+            id: record.sceneId,
+            location: record.location,
+            cast: record.cast,
+            days: entry.days[scenes.length] ?? 0,
+            consolidations: nights
+          })
           nights = []
         } else if (record.type === 'ties') {
           const { type: _type, calls: ids, ...rest } = record
@@ -468,8 +603,16 @@ export function readRun(dir: string): BenchRun {
       seed: b.seed,
       session: entry.session,
       turns: log.turns.map((t) => ({ ...t, calls: calls(t.calls) })),
-      ...(log.bookkeeping.length > 0 && { bookkeeping: log.bookkeeping.map(({ calls: ids, ...rest }) => ({ ...rest, calls: calls(ids) })) }),
-      ...(scenes ? { scenes } : { ...(opening && { opening: { ...opening, calls: calls(opening.calls) } }), ...(ties && { ties: { ...ties, calls: calls(ties.calls) } }), ...(end && { sceneEnd: { ...end, calls: calls(end.calls) } }) }),
+      ...(log.bookkeeping.length > 0 && {
+        bookkeeping: log.bookkeeping.map(({ calls: ids, ...rest }) => ({ ...rest, calls: calls(ids) }))
+      }),
+      ...(scenes
+        ? { scenes }
+        : {
+            ...(opening && { opening: { ...opening, calls: calls(opening.calls) } }),
+            ...(ties && { ties: { ...ties, calls: calls(ties.calls) } }),
+            ...(end && { sceneEnd: { ...end, calls: calls(end.calls) } })
+          }),
       ...(entry.error && { error: entry.error }),
       ...(entry.stopped && { stopped: entry.stopped }),
       ...(entry.tieResults && { tieResults: entry.tieResults }),

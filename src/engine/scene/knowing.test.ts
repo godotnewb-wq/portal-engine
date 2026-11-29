@@ -12,17 +12,45 @@ import { claimLines, knowledgeLines } from './writer'
 // speaker's claim; the director is told a plan gives nobody knowledge; the trim.
 
 const TOBIN = 'tobin.after-closing'
-const plan = (over: Partial<BeatPlan> = {}): BeatPlan => ({ speakers: [], exchange: [], reactions: [], checks: [], walk_ons: [], texture: [], avoid: [], leaves: [], end_scene: false, ...over })
-const keeping = plan({ speakers: [{ id: 'tobin', intent: 'get through it', kept: [TOBIN], hiding: 'Tobin let someone into the yard after closing.' }] })
+const plan = (over: Partial<BeatPlan> = {}): BeatPlan => ({
+  speakers: [],
+  exchange: [],
+  reactions: [],
+  checks: [],
+  walk_ons: [],
+  texture: [],
+  avoid: [],
+  leaves: [],
+  end_scene: false,
+  ...over
+})
+const keeping = plan({
+  speakers: [{ id: 'tobin', intent: 'get through it', kept: [TOBIN], hiding: 'Tobin let someone into the yard after closing.' }]
+})
 /** The same, as a scene plan the writer reads: Tobin in focus, keeping it. */
 const keepingScene = (): BeatPlan => {
-  const p = scenePlan(fixture, yardScene(), 'Evening.', { player_action: { doing: 'greets them', uncertain: false }, focus: ['tobin'], moments: [{ who: 'tobin', lands: 'a greeting', wants: 'to get through it' }] }).plan
+  const p = scenePlan(fixture, yardScene(), 'Evening.', {
+    player_action: { doing: 'greets them', uncertain: false },
+    focus: ['tobin'],
+    moments: [{ who: 'tobin', lands: 'a greeting', wants: 'to get through it' }]
+  }).plan
   return { ...p, speakers: p.speakers.map((s) => ({ ...s, kept: [TOBIN], hiding: 'Tobin let someone into the yard after closing.' })) }
 }
 /** A scene whose first turn the bookkeeper recorded as Mara leaking Tobin's secret. */
 function leaked(state: GameState = yardScene()): GameState {
-  const records = { ...BookkeepingSchema.parse({ source: 'bookkeeper' }), leaks: [{ secret: TOBIN, by: 'mara', at: 1, words: 'You let someone in after closing', why: "mara couldn't know it" }] }
-  const turn: Turn = { id: 't1', player: 'Evening.', beats: [{ kind: 'dialogue', speaker: 'mara', text: 'You let someone in after closing.' }], checks: [], speakers: ['mara'], texture: [], records }
+  const records = {
+    ...BookkeepingSchema.parse({ source: 'bookkeeper' }),
+    leaks: [{ secret: TOBIN, by: 'mara', at: 1, words: 'You let someone in after closing', why: "mara couldn't know it" }]
+  }
+  const turn: Turn = {
+    id: 't1',
+    player: 'Evening.',
+    beats: [{ kind: 'dialogue', speaker: 'mara', text: 'You let someone in after closing.' }],
+    checks: [],
+    speakers: ['mara'],
+    texture: [],
+    records
+  }
   return { ...state, scene: { ...state.scene!, turns: [turn] } }
 }
 
@@ -39,7 +67,10 @@ describe('who knows what, for the writer', () => {
   })
 
   it('says nothing once everyone here knows it, or it was said on screen', () => {
-    const learned: GameState = { ...yardScene(), memories: [MemorySchema.parse({ id: 'mara.m1', owner: 'mara', text: 'x', level: 'normal', at: 0, fadeFrom: 0, secret: TOBIN })] }
+    const learned: GameState = {
+      ...yardScene(),
+      memories: [MemorySchema.parse({ id: 'mara.m1', owner: 'mara', text: 'x', level: 'normal', at: 0, fadeFrom: 0, secret: TOBIN })]
+    }
     expect(knowledgeLines(fixture, learned, keeping)).toEqual([])
     const told: GameState = { ...yardScene(), scene: { ...yardScene().scene!, told: [TOBIN] } }
     expect(knowledgeLines(fixture, told, keeping)).toEqual([])
@@ -49,11 +80,17 @@ describe('who knows what, for the writer', () => {
 describe('a leak carried as a claim', () => {
   it('goes to the director, the writer and the scene-end calls as a claim, until someone confirms it', () => {
     const state = leaked()
-    expect(claimLines(fixture, state)).toEqual(['- Mara said, as if they knew it, "You let someone in after closing" (turn 1). Nobody has confirmed it.'])
-    expect(buildSceneDirectorPrompt(fixture, state, 'Well?').user).toContain('# Claimed but never confirmed (claims, not facts: anyone may doubt or deny them)\n- Mara said')
+    expect(claimLines(fixture, state)).toEqual([
+      '- Mara said, as if they knew it, "You let someone in after closing" (turn 1). Nobody has confirmed it.'
+    ])
+    expect(buildSceneDirectorPrompt(fixture, state, 'Well?').user).toContain(
+      '# Claimed but never confirmed (claims, not facts: anyone may doubt or deny them)\n- Mara said'
+    )
     expect(buildSceneWriterPrompt(fixture, state, keepingScene(), 'Well?').user).toContain('# Claimed but never confirmed')
     const memory = buildMemoryPrompt(fixture, state, 'tobin')
-    expect(memory.user).toContain('- Claimed in front of Tobin this scene and never confirmed (claims, not facts):\n  - Mara said, as if they knew it, "You let someone in after closing"')
+    expect(memory.user).toContain(
+      '- Claimed in front of Tobin this scene and never confirmed (claims, not facts):\n  - Mara said, as if they knew it, "You let someone in after closing"'
+    )
     expect(memory.system).toContain('A guess, a suspicion or a claim nobody confirmed stays one in the memory')
     // Mara's own memory isn't told her own claim as something said in front of her.
     expect(buildMemoryPrompt(fixture, state, 'mara').user).not.toContain('Claimed in front of')
@@ -69,7 +106,14 @@ describe('the director (task 3)', () => {
 
   it('needs no difficulty on a reading check: the game sets it, and corrects only a word that differs', () => {
     const checks = (difficulty?: string) => {
-      const raw = { player_action: { doing: 'studies Tobin', uncertain: true, reading: 'tobin' }, focus: ['tobin'], moments: [{ who: 'tobin', lands: 'being watched', wants: 'to answer' }], checks: [{ id: 'read', who: 'player', skill: 'notice', target: 'tobin', stakes: 'sees what he feels', ...(difficulty && { difficulty }) }] }
+      const raw = {
+        player_action: { doing: 'studies Tobin', uncertain: true, reading: 'tobin' },
+        focus: ['tobin'],
+        moments: [{ who: 'tobin', lands: 'being watched', wants: 'to answer' }],
+        checks: [
+          { id: 'read', who: 'player', skill: 'notice', target: 'tobin', stakes: 'sees what he feels', ...(difficulty && { difficulty }) }
+        ]
+      }
       return scenePlan(fixture, yardScene(), 'I study Tobin.', raw)
     }
     const left = checks()

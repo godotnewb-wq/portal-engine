@@ -14,7 +14,10 @@ import { sceneSpeakers } from './writer'
 // can press is the scene plan's (scenePlan.test.ts, gather.test.ts); these are the rules every plan shares.
 const ASK = 'Mara, is there a second ledger?'
 const rolled = (degree: CheckResult['degree']) => ({ degree, natural: 10, total: 10, dc: 10 }) as CheckResult
-const withScene = (state: GameState, over: Partial<NonNullable<GameState['scene']>>): GameState => ({ ...state, scene: { ...state.scene!, ...over } })
+const withScene = (state: GameState, over: Partial<NonNullable<GameState['scene']>>): GameState => ({
+  ...state,
+  scene: { ...state.scene!, ...over }
+})
 /** Mara keeping her ledger live; `read`, Tobin's reading check on her, when given. */
 const ledger = (state: GameState, read?: CheckResult['degree']) => {
   const { plan } = scenePlan(fixture, state, ASK, {
@@ -32,11 +35,20 @@ describe('a kept secret’s tell', () => {
     const state = yardScene()
     const first = ledger(state)
     expect(first.speakers[0]).toMatchObject({ kept: ['mara.two-books'], tell: 'Gives exact numbers' })
-    const after = applyTurn(fixture, state, { id: 't1', input: ASK, plan: first, beats: [], tags: parseReply('', []).tags, dice: state.dice })
+    const after = applyTurn(fixture, state, {
+      id: 't1',
+      input: ASK,
+      plan: first,
+      beats: [],
+      tags: parseReply('', []).tags,
+      dice: state.dice
+    })
     expect(after.scene!.tells).toEqual(['mara.two-books'])
     const again = ledger(after)
     expect(again.speakers[0]!.tell).toBeUndefined()
-    expect(buildSceneWriterPrompt(fixture, after, again, ASK).user).toMatch(/Underneath, Mara is keeping something: [^\n]* It doesn't show\./)
+    expect(buildSceneWriterPrompt(fixture, after, again, ASK).user).toMatch(
+      /Underneath, Mara is keeping something: [^\n]* It doesn't show\./
+    )
     expect(ledger(after, 'success').speakers[0]!.tell).toBe('Gives exact numbers')
     expect(ledger(after, 'failure').speakers[0]!.tell).toBeUndefined()
   })
@@ -45,13 +57,29 @@ describe('a kept secret’s tell', () => {
 describe('the repetition tracker', () => {
   const turn = (beats: Turn['beats']): Turn => ({ id: 'old', player: 'Hm.', beats, checks: [], speakers: [], texture: [] })
   const lately = withScene(yardScene(), {
-    turns: [turn([{ kind: 'dialogue', speaker: 'mara', text: 'We do this by the book.' }, { kind: 'narration', text: 'Tobin polishes his plates with a rag.' }])]
+    turns: [
+      turn([
+        { kind: 'dialogue', speaker: 'mara', text: 'We do this by the book.' },
+        { kind: 'narration', text: 'Tobin polishes his plates with a rag.' }
+      ])
+    ]
   })
 
   it('lists what each character used in the last turns, and gives it to the writer', () => {
-    expect(recentlyUsed(fixture, lately.scene!)).toEqual({ mara: { slang: ['by the book'], gestures: [] }, tobin: { slang: [], gestures: ['polishes his plates with a rag'] } })
-    const { plan } = scenePlan(fixture, lately, 'Tobin, who came by?', { focus: ['tobin', 'mara'], moments: [{ who: 'tobin', lands: 'a question', wants: 'to get it dropped' }, { who: 'mara', lands: 'a dodge', wants: 'to catch him out' }] })
-    expect(buildSceneWriterPrompt(fixture, lately, plan, 'Tobin, who came by?').user).toMatch(/# Used already: [^\n]*\n- Mara: "by the book"\n- Tobin: polishes his plates with a rag/)
+    expect(recentlyUsed(fixture, lately.scene!)).toEqual({
+      mara: { slang: ['by the book'], gestures: [] },
+      tobin: { slang: [], gestures: ['polishes his plates with a rag'] }
+    })
+    const { plan } = scenePlan(fixture, lately, 'Tobin, who came by?', {
+      focus: ['tobin', 'mara'],
+      moments: [
+        { who: 'tobin', lands: 'a question', wants: 'to get it dropped' },
+        { who: 'mara', lands: 'a dodge', wants: 'to catch him out' }
+      ]
+    })
+    expect(buildSceneWriterPrompt(fixture, lately, plan, 'Tobin, who came by?').user).toMatch(
+      /# Used already: [^\n]*\n- Mara: "by the book"\n- Tobin: polishes his plates with a rag/
+    )
   })
 
   it('lets one repeat through and sends two or more back', () => {
@@ -60,7 +88,10 @@ describe('the repetition tracker', () => {
     const once = parseReply('Mara: "By the book, then."\nNARRATION: The lamp hisses.', speakers)
     expect(repeatProblems(fixture, once, recent)).toEqual([])
     const twice = parseReply('Mara: "By the book, then."\nNARRATION: Tobin polishes his plates again.', speakers)
-    expect(repeatProblems(fixture, twice, recent).map((p) => [p.kind, p.beat, p.text])).toEqual([['repeated', 1, 'by the book'], ['repeated', 2, 'Tobin polishes his plates again']])
+    expect(repeatProblems(fixture, twice, recent).map((p) => [p.kind, p.beat, p.text])).toEqual([
+      ['repeated', 1, 'by the book'],
+      ['repeated', 2, 'Tobin polishes his plates again']
+    ])
   })
 
   it('counts slang, aim words and gestures for the metrics', () => {

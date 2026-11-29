@@ -8,7 +8,8 @@ import { content } from './support'
 const R = content.ruleset
 const person = (c: Partial<Character>): Character =>
   ({ ...content.characters.find((x) => x.id === 'oria-senn')!, gates: {}, blockers: [], motives: [], layers: undefined, ...c }) as Character
-const words = (r: Ruleset, c: Character, action: 'recruit' | 'assist') => Object.fromEntries(['trust', 'approval', 'interest'].map((m) => [m, requirement(r, c, action, m).word]))
+const words = (r: Ruleset, c: Character, action: 'recruit' | 'assist') =>
+  Object.fromEntries(['trust', 'approval', 'interest'].map((m) => [m, requirement(r, c, action, m).word]))
 const layers = (closeness: string, composure: string) => ({ axes: { composure }, attachment: { closeness }, values: [], foundations: {} })
 
 // Milestone 4a acceptance 4: the gate examples in npc design §6.
@@ -27,10 +28,17 @@ describe('Lucy’s table (link shifts)', () => {
     }
   }
   const lucy = (closeness: string, composure: string) =>
-    person({ layers: layers(closeness, composure), gates: { recruit: { base: { trust: 'low', approval: 'low' }, fixed: { interest: 'not hostile' } } } })
+    person({
+      layers: layers(closeness, composure),
+      gates: { recruit: { base: { trust: 'low', approval: 'low' }, fixed: { interest: 'not hostile' } } }
+    })
 
   it('starts at very high trust when avoidant and reserved', () => {
-    expect(words(withLinks, lucy('avoidant', 'reserved'), 'recruit')).toEqual({ trust: 'very high', approval: 'low', interest: 'not hostile' })
+    expect(words(withLinks, lucy('avoidant', 'reserved'), 'recruit')).toEqual({
+      trust: 'very high',
+      approval: 'low',
+      interest: 'not hostile'
+    })
   })
   it('needs high trust once she is only distant', () => {
     expect(words(withLinks, lucy('distant', 'reserved'), 'recruit')).toEqual({ trust: 'high', approval: 'low', interest: 'not hostile' })
@@ -42,7 +50,10 @@ describe('Lucy’s table (link shifts)', () => {
 
 describe('Kade’s examples (motive shifts and floors)', () => {
   const kade = (strength = 'strong') =>
-    person({ motives: [{ type: 'cause', strength, evidence: 'bring down Vance', reason: 'we both want Vance dead' }], gates: { recruit: { base: { trust: 'moderate', approval: 'moderate' } } } })
+    person({
+      motives: [{ type: 'cause', strength, evidence: 'bring down Vance', reason: 'we both want Vance dead' }],
+      gates: { recruit: { base: { trust: 'moderate', approval: 'moderate' } } }
+    })
 
   it('a strong Cause takes his recruit gate from moderate to not hostile on both meters', () => {
     expect(words(R, kade(), 'recruit')).toMatchObject({ trust: 'not hostile', approval: 'not hostile' })
@@ -62,12 +73,18 @@ describe('Kade’s examples (motive shifts and floors)', () => {
 
 describe('what never moves', () => {
   it('"never" is never shifted', () => {
-    const c = person({ motives: [{ type: 'necessity', strength: 'desperate', evidence: 'x', reason: 'r' }], gates: { recruit: { base: { trust: 'never' } } } })
+    const c = person({
+      motives: [{ type: 'necessity', strength: 'desperate', evidence: 'x', reason: 'r' }],
+      gates: { recruit: { base: { trust: 'never' } } }
+    })
     expect(requirement(R, c, 'recruit', 'trust')).toEqual({ word: 'never', blocked: true })
   })
 
   it('Leverage never shifts the assist gate, though it shifts recruiting', () => {
-    const c = person({ motives: [{ type: 'leverage', strength: 'desperate', evidence: 'the ledger', reason: 'you know about the ledger' }], gates: { recruit: { base: { trust: 'moderate' } } } })
+    const c = person({
+      motives: [{ type: 'leverage', strength: 'desperate', evidence: 'the ledger', reason: 'you know about the ledger' }],
+      gates: { recruit: { base: { trust: 'moderate' } } }
+    })
     expect(requirement(R, c, 'assist', 'trust').word).toBe('low')
     expect(requirement(R, c, 'assist', 'approval').word).toBe('not hostile')
     // Desperate is 4 rungs: moderate → tolerates (its floor, none, is lower still).

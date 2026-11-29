@@ -36,7 +36,17 @@ describe('the plan', () => {
 
 describe('the scene so far', () => {
   it('shows past lines in quotes, under the name the writer uses', () => {
-    const turn = { id: 't', player: 'Hello.', beats: [{ kind: 'dialogue' as const, speaker: 'mara', text: 'Evening.' }, { kind: 'dialogue' as const, speaker: 'clerk', text: 'Next.' }], checks: [], speakers: [], texture: [] }
+    const turn = {
+      id: 't',
+      player: 'Hello.',
+      beats: [
+        { kind: 'dialogue' as const, speaker: 'mara', text: 'Evening.' },
+        { kind: 'dialogue' as const, speaker: 'clerk', text: 'Next.' }
+      ],
+      checks: [],
+      speakers: [],
+      texture: []
+    }
     expect(turnText(fixture, 'Ada', turn)).toMatch(/^Ada: Hello\.\nMara: "Evening\."\n.+: "Next\."$/)
     expect(turnText(fixture, 'Ada', turn)).not.toMatch(/^clerk:/m)
   })

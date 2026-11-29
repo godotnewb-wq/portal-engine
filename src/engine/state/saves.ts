@@ -51,7 +51,16 @@ export type SaveRequest = z.input<typeof SaveRequestSchema>
 
 /** What the slot list shows. Unreadable saves are listed so they aren't overwritten unknowingly. */
 export type SaveSummary = { slotId: SlotId; savedAt: string } & (
-  | { unreadable: false; name?: string; packVersion: string; playerName: string; time: number; inScene: boolean; turns: number; memories: number }
+  | {
+      unreadable: false
+      name?: string
+      packVersion: string
+      playerName: string
+      time: number
+      inScene: boolean
+      turns: number
+      memories: number
+    }
   | { unreadable: true; /** Made with an earlier save format: refused, not damaged. */ outdated?: true }
 )
 

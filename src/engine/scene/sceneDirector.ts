@@ -15,7 +15,9 @@ import { APPROACHES, MOMENT_WORDS } from './scenePlan'
  * comes from the game (`gatherScene`), so it chooses among real options; the facts each may draw on are the game's pool.
  * Short rules and one example, in place of the situation director's long list (redesign §3, "examples over rules").
  */
-export const sceneDirectorRules = (r: Ruleset): string => `You are the game master of a visual-novel RPG scene. A writer writes the scene; you set up the moment it comes out of. You don't write prose, dialogue, or the order of lines. Return JSON.
+export const sceneDirectorRules = (
+  r: Ruleset
+): string => `You are the game master of a visual-novel RPG scene. A writer writes the scene; you set up the moment it comes out of. You don't write prose, dialogue, or the order of lines. Return JSON.
 
 Return only this JSON object:
 {
@@ -61,10 +63,19 @@ function pressureLines(content: Pack, state: GameState, g: Gathered): string[] {
     const parts = [`Aim for tonight (${o.goal.strength}): ${o.goal.text.replace(/[.\s]+$/, '')}`]
     for (const s of o.secrets) parts.push(`Secret [${s.id}], touched by "${s.by}"`)
     const readers = g.readers[id] ?? []
-    if (readers.length > 0) parts.push(`Could see through ${first(id)}: ${readers.map((r) => `${first(r.who)} [${r.who}], who knows ${first(id)} (${r.knows.replace(/[.\s]+$/, '')})`).join('; then ')}`)
-    if (o.ties.length > 0) parts.push(`Ties in play: ${o.ties.map((t) => `${first(t.with)} [${t.with}]${t.words ? ` (${t.words})` : ''}${t.how === 'named' ? ', not here, just named' : ''}`).join('; ')}`)
+    if (readers.length > 0)
+      parts.push(
+        `Could see through ${first(id)}: ${readers.map((r) => `${first(r.who)} [${r.who}], who knows ${first(id)} (${r.knows.replace(/[.\s]+$/, '')})`).join('; then ')}`
+      )
+    if (o.ties.length > 0)
+      parts.push(
+        `Ties in play: ${o.ties.map((t) => `${first(t.with)} [${t.with}]${t.words ? ` (${t.words})` : ''}${t.how === 'named' ? ', not here, just named' : ''}`).join('; ')}`
+      )
     const recent = g.recent[id] ?? []
-    if (recent.length > 0) parts.push(`Live lately: ${recent.map((x) => (x.kind === 'tie' ? `tie to ${first(x.ref)}` : x.kind === 'secret' ? `secret [${x.ref}]` : 'aim')).join(', ')}`)
+    if (recent.length > 0)
+      parts.push(
+        `Live lately: ${recent.map((x) => (x.kind === 'tie' ? `tie to ${first(x.ref)}` : x.kind === 'secret' ? `secret [${x.ref}]` : 'aim')).join(', ')}`
+      )
     return [`- ${name(id)} [${id}]. ${parts.join('. ')}.`]
   })
 }
@@ -77,7 +88,9 @@ const factLine = (f: PoolFact) => `- [${f.id}] ${f.text}${f.unheard ? '' : ' (th
  */
 function poolLines(content: Pack, state: GameState, g: Gathered): string[] {
   const present = presentCast(state.scene!)
-  const place = [...new Map(present.flatMap((id) => (g.pools[id] ?? []).filter((f) => f.source === 'place')).map((f) => [f.id, f])).values()]
+  const place = [
+    ...new Map(present.flatMap((id) => (g.pools[id] ?? []).filter((f) => f.source === 'place')).map((f) => [f.id, f])).values()
+  ]
   const own = present.flatMap((id) => {
     const pool = (g.pools[id] ?? []).filter((f) => f.source !== 'place')
     if (pool.length === 0) return []
@@ -86,9 +99,15 @@ function poolLines(content: Pack, state: GameState, g: Gathered): string[] {
   return [...own, ...(place.length > 0 ? [`Anyone here (the place's news):\n${place.map(factLine).join('\n')}`] : [])]
 }
 
-
 /** The scene director's prompt, from what the game gathered this turn. */
-export function buildSceneDirectorPrompt(content: Pack, state: GameState, input: string, lore: TurnLore = turnLore(content, state, input), briefs: Briefs = buildBriefs(content, state, input, lore), gathered: Gathered = gatherScene(content, state, input, lore, briefs)): Prompt {
+export function buildSceneDirectorPrompt(
+  content: Pack,
+  state: GameState,
+  input: string,
+  lore: TurnLore = turnLore(content, state, input),
+  briefs: Briefs = buildBriefs(content, state, input, lore),
+  gathered: Gathered = gatherScene(content, state, input, lore, briefs)
+): Prompt {
   if (!state.scene) throw new Error('No scene in progress')
   const system = [sceneDirectorRules(content.ruleset), ...directorContext(content, state, lore, briefs)].join('\n\n')
   const so = sceneSoFar(content, state, lore)
@@ -100,7 +119,9 @@ export function buildSceneDirectorPrompt(content: Pack, state: GameState, input:
     stands.length > 0 && `# Where the scene stands (all of it stays true unless someone changes it on screen)\n${stands.join('\n')}`,
     ...so.after,
     `# What could press on each person this turn (at most one each; usually none)\n${pressureLines(content, state, gathered).join('\n')}`,
-    pools.length > 0 ? `# Facts they could draw on (ids for draws_on)\n${pools.join('\n\n')}` : '# Facts they could draw on: none this turn.',
+    pools.length > 0
+      ? `# Facts they could draw on (ids for draws_on)\n${pools.join('\n\n')}`
+      : '# Facts they could draw on: none this turn.',
     `# The player says or does\n${input}`,
     'Return the JSON plan.'
   ]

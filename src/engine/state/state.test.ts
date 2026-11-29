@@ -8,8 +8,18 @@ describe('game state', () => {
     const state = createInitialState(fixture, 9)
     expect(state.meters['mara']).toEqual({ warmth: 2, bond: 3 })
     expect(state.party).toEqual(['mara'])
-    expect(state.relations).toEqual([{ from: 'mara', to: 'tobin', tags: [{ tag: 'foe', word: 'rival' }], note: 'has known him since the guild took him on', meters: { warmth: 1, bond: -1 } }])
-    expect(state.playerTies).toEqual({ tobin: { tags: [{ tag: 'master', word: 'employer' }], note: 'took him on for the night shift last month' } })
+    expect(state.relations).toEqual([
+      {
+        from: 'mara',
+        to: 'tobin',
+        tags: [{ tag: 'foe', word: 'rival' }],
+        note: 'has known him since the guild took him on',
+        meters: { warmth: 1, bond: -1 }
+      }
+    ])
+    expect(state.playerTies).toEqual({
+      tobin: { tags: [{ tag: 'master', word: 'employer' }], note: 'took him on for the night shift last month' }
+    })
     expect(GameStateSchema.parse(state)).toEqual(state)
   })
 
@@ -38,7 +48,12 @@ describe('game state', () => {
   it('refuses relationship tags the ruleset doesn’t list, or more than its limit toward one person', () => {
     const state = yardScene()
     const max = fixture.ruleset.ties.max
-    state.relations = [{ ...state.relations[0]!, tags: [{ tag: 'ghost-tag' }, ...Array.from({ length: max }, () => ({ tag: fixture.ruleset.ties.tags[0]!.id }))] }]
+    state.relations = [
+      {
+        ...state.relations[0]!,
+        tags: [{ tag: 'ghost-tag' }, ...Array.from({ length: max }, () => ({ tag: fixture.ruleset.ties.tags[0]!.id }))]
+      }
+    ]
     state.playerTies = { tobin: { tags: [{ tag: 'nemesis' }] } }
     expect(stateProblems(fixture, state)).toEqual([
       'a relationship uses unknown tag "ghost-tag"',
@@ -50,6 +65,9 @@ describe('game state', () => {
   it('refuses a party that names someone unknown or not a Major Character', () => {
     const state = yardScene()
     state.party = ['tobin', 'ghost']
-    expect(stateProblems(fixture, state)).toEqual(['the party has "tobin", who isn\'t a Major Character', 'the party names unknown character "ghost"'])
+    expect(stateProblems(fixture, state)).toEqual([
+      'the party has "tobin", who isn\'t a Major Character',
+      'the party names unknown character "ghost"'
+    ])
   })
 })

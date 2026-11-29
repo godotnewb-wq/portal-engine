@@ -58,20 +58,52 @@ export function TurnDetails({ nameOf, details, loading, stateRecords, flags, fla
     </>
   )
   const actions = (
-    <Button size="sm" variant="ghost" onClick={onFlagTurn} disabled={!flaggable} title={flaggable ? 'Flag the whole turn (Shift+F)' : 'This turn was not logged'}>
+    <Button
+      size="sm"
+      variant="ghost"
+      onClick={onFlagTurn}
+      disabled={!flaggable}
+      title={flaggable ? 'Flag the whole turn (Shift+F)' : 'This turn was not logged'}
+    >
       Flag turn
     </Button>
   )
   if (!details) {
     const status = loading ? 'Reading the log…' : "No details: this turn wasn't logged, or its log is gone."
-    return <DetailsOverlay title={title} actions={actions} tab="none" onTab={() => {}} onClose={onClose} tabs={[{ id: 'none', label: 'Turn', render: () => <p className="status">{status}</p> }]} />
+    return (
+      <DetailsOverlay
+        title={title}
+        actions={actions}
+        tab="none"
+        onTab={() => {}}
+        onClose={onClose}
+        tabs={[{ id: 'none', label: 'Turn', render: () => <p className="status">{status}</p> }]}
+      />
+    )
   }
-  const record: Pick<BookkeepingRecord, 'records' | 'late' | 'error'> | undefined = details.records ?? (stateRecords && { records: stateRecords })
-  return <DetailsOverlay title={title} actions={actions} tab={tab} onTab={setTab} onClose={onClose} tabs={turnTabs(details, record, nameOf, flags, (n) => (onClose(), onBeat(n)), onRefresh)} />
+  const record: Pick<BookkeepingRecord, 'records' | 'late' | 'error'> | undefined =
+    details.records ?? (stateRecords && { records: stateRecords })
+  return (
+    <DetailsOverlay
+      title={title}
+      actions={actions}
+      tab={tab}
+      onTab={setTab}
+      onClose={onClose}
+      tabs={turnTabs(details, record, nameOf, flags, (n) => (onClose(), onBeat(n)), onRefresh)}
+    />
+  )
 }
 
 /** The overlay's tabs for one turn; exported so each tab can be tested on its own (milestone 4d task 3). */
-export function turnTabs(details: Details, record: Pick<BookkeepingRecord, 'records' | 'late' | 'error'> | undefined, nameOf: (id: string) => string, flags: FlagRecord[], onBeat: (n: number) => void, onRefresh?: () => void): DetailsTab[] {
+export function turnTabs(
+  details: Details,
+  record: Pick<BookkeepingRecord, 'records' | 'late' | 'error'> | undefined,
+  nameOf: (id: string) => string,
+  flags: FlagRecord[],
+  onBeat: (n: number) => void,
+  onRefresh?: () => void
+): DetailsTab[] {
   const t = details.turn
   const plan = t.director.plan
   const r = record?.records
@@ -79,7 +111,9 @@ export function turnTabs(details: Details, record: Pick<BookkeepingRecord, 'reco
   const fixes = t.director.corrections.length + t.findings.length + t.tags.dropped.length + (t.rewrite ? 1 : 0)
   const missing = (
     <div className="not-recorded">
-      <p className="muted">The bookkeeper's records aren't here: it may still be reading this turn, or the log is from before milestone 4c.</p>
+      <p className="muted">
+        The bookkeeper's records aren't here: it may still be reading this turn, or the log is from before milestone 4c.
+      </p>
       {onRefresh && (
         <Button size="sm" variant="ghost" onClick={onRefresh}>
           Read the log again
@@ -88,19 +122,62 @@ export function turnTabs(details: Details, record: Pick<BookkeepingRecord, 'reco
     </div>
   )
   return [
-    { id: 'turn', label: 'Turn', count: flags.length, render: () => <TurnTab details={details} nameOf={nameOf} flags={flags} onBeat={onBeat} /> },
+    {
+      id: 'turn',
+      label: 'Turn',
+      count: flags.length,
+      render: () => <TurnTab details={details} nameOf={nameOf} flags={flags} onBeat={onBeat} />
+    },
     { id: 'people', label: 'People', count: people.length, render: () => <PeopleTab details={details} people={people} nameOf={nameOf} /> },
-    { id: 'secrets', label: 'Secrets and knowledge', count: r ? r.out.length + r.leaks.length : 0, warn: !!r && r.leaks.length > 0, render: () => <SecretsTab details={details} records={r} missing={missing} nameOf={nameOf} /> },
-    { id: 'lore', label: 'Lore', count: t.lore?.triggered.length ?? 0, render: () => (t.lore ? <Lore lore={t.lore} plan={plan} nameOf={nameOf} /> : <NotRecorded what="This log is from before the codex (milestone 3)." />) },
-    { id: 'checks', label: 'Checks', count: t.checks.length, warn: !!r && r.checks.some((c) => c.honored === false), render: () => <ChecksTab checks={t.checks} records={r} nameOf={nameOf} /> },
+    {
+      id: 'secrets',
+      label: 'Secrets and knowledge',
+      count: r ? r.out.length + r.leaks.length : 0,
+      warn: !!r && r.leaks.length > 0,
+      render: () => <SecretsTab details={details} records={r} missing={missing} nameOf={nameOf} />
+    },
+    {
+      id: 'lore',
+      label: 'Lore',
+      count: t.lore?.triggered.length ?? 0,
+      render: () =>
+        t.lore ? (
+          <Lore lore={t.lore} plan={plan} nameOf={nameOf} />
+        ) : (
+          <NotRecorded what="This log is from before the codex (milestone 3)." />
+        )
+    },
+    {
+      id: 'checks',
+      label: 'Checks',
+      count: t.checks.length,
+      warn: !!r && r.checks.some((c) => c.honored === false),
+      render: () => <ChecksTab checks={t.checks} records={r} nameOf={nameOf} />
+    },
     { id: 'fixes', label: 'Fixes', count: fixes, warn: fixes > 0, render: () => <FixesTab details={details} /> },
     { id: 'calls', label: 'Calls', count: details.calls.length, render: () => <CallsTab details={details} /> },
-    { id: 'records', label: 'Records', count: r ? r.refused.length : 0, warn: !!r && (r.refused.length > 0 || !!r.unaudited), render: () => (record ? <RecordsTab record={record} plan={plan} nameOf={nameOf} /> : missing) }
+    {
+      id: 'records',
+      label: 'Records',
+      count: r ? r.refused.length : 0,
+      warn: !!r && (r.refused.length > 0 || !!r.unaudited),
+      render: () => (record ? <RecordsTab record={record} plan={plan} nameOf={nameOf} /> : missing)
+    }
   ]
 }
 
 /** What happened: the player's words, what the director meant to change, the outline, and the beats as read. */
-function TurnTab({ details, nameOf, flags, onBeat }: { details: Details; nameOf: (id: string) => string; flags: FlagRecord[]; onBeat: (n: number) => void }) {
+function TurnTab({
+  details,
+  nameOf,
+  flags,
+  onBeat
+}: {
+  details: Details
+  nameOf: (id: string) => string
+  flags: FlagRecord[]
+  onBeat: (n: number) => void
+}) {
   const t = details.turn
   const plan = t.director.plan
   const scores = details.scores.at(-1)
@@ -110,7 +187,12 @@ function TurnTab({ details, nameOf, flags, onBeat }: { details: Details; nameOf:
       <section>
         <h3>The player</h3>
         <p>{t.input}</p>
-        {plan.player_action?.doing && <p className="muted">Read as: {plan.player_action.doing}{plan.player_action.uncertain ? ' (uncertain, so it needed a check)' : ''}</p>}
+        {plan.player_action?.doing && (
+          <p className="muted">
+            Read as: {plan.player_action.doing}
+            {plan.player_action.uncertain ? ' (uncertain, so it needed a check)' : ''}
+          </p>
+        )}
       </section>
       {plan.scene ? (
         <section>
@@ -126,7 +208,12 @@ function TurnTab({ details, nameOf, flags, onBeat }: { details: Details; nameOf:
       {plan.scene && (
         // The scene plan (Milestone 5 task 4): the moment for each person in focus and what pressed live, in place of moves.
         <section>
-          <h3>The moment {t.director.read !== 'json' && <small>({t.director.read === 'unreadable' ? 'reply unreadable; the game planned it' : 'retried without JSON mode'})</small>}</h3>
+          <h3>
+            The moment{' '}
+            {t.director.read !== 'json' && (
+              <small>({t.director.read === 'unreadable' ? 'reply unreadable; the game planned it' : 'retried without JSON mode'})</small>
+            )}
+          </h3>
           <ul>
             {plan.scene.moments.map((m) => (
               <li key={m.who}>
@@ -140,43 +227,69 @@ function TurnTab({ details, nameOf, flags, onBeat }: { details: Details; nameOf:
               <ul>
                 {plan.scene.pressures.map((x, i) => (
                   <li key={i}>
-                    {nameOf(x.who)}: {x.kind === 'secret' ? <><code>{x.ref}</code>{x.approach && ` (${x.approach})`}{x.touched && <span className="muted"> · touched by “{x.touched}”</span>}</> : x.kind === 'tie' ? `the tie with ${x.ref === 'player' ? 'the player' : nameOf(x.ref)}` : `the aim${x.strength ? ` (${x.strength})` : ''}: ${x.text}`}
+                    {nameOf(x.who)}:{' '}
+                    {x.kind === 'secret' ? (
+                      <>
+                        <code>{x.ref}</code>
+                        {x.approach && ` (${x.approach})`}
+                        {x.touched && <span className="muted"> · touched by “{x.touched}”</span>}
+                      </>
+                    ) : x.kind === 'tie' ? (
+                      `the tie with ${x.ref === 'player' ? 'the player' : nameOf(x.ref)}`
+                    ) : (
+                      `the aim${x.strength ? ` (${x.strength})` : ''}: ${x.text}`
+                    )}
                   </li>
                 ))}
               </ul>
             </>
           )}
-          {plan.walk_ons.length > 0 && <p className="muted">Walk-ons: {plan.walk_ons.map((w) => `${nameOf(w.id)}: ${w.line}`).join('; ')}</p>}
+          {plan.walk_ons.length > 0 && (
+            <p className="muted">Walk-ons: {plan.walk_ons.map((w) => `${nameOf(w.id)}: ${w.line}`).join('; ')}</p>
+          )}
           {plan.leaves.length > 0 && <p className="muted">Leaves: {plan.leaves.map(nameOf).join(', ')}</p>}
           {plan.scene.end_scene && <p className="muted">Ends the scene.</p>}
         </section>
       )}
-      {!plan.scene && <section>
-        <h3>Outline {t.director.read !== 'json' && <small>({t.director.read === 'unreadable' ? 'reply unreadable; the game planned it' : 'retried without JSON mode'})</small>}</h3>
-        {plan.moves && plan.moves.length > 0 ? (
-          <ol>
-            {plan.moves.map((m, i) => (
-              <li key={i}>
-                <b>{nameOf(m.who)}</b> → {m.answers === 'player' ? 'the player' : `move ${m.answers}`}: {m.move}
-                {m.says.length > 0 && <span className="muted"> · draws on {m.says.map((s) => (s.id ? s.id : `new: “${s.text}”`)).join('; ')}</span>}
-                {m.needs && <span className="muted"> · needs {m.needs}</span>}
-              </li>
-            ))}
-          </ol>
-        ) : lines.length > 0 ? (
-          <ol>
-            {lines.map((_, i) => (
-              <li key={i}>{lineText(lines, i, nameOf).replace(/^\d+\. /, '')}</li>
-            ))}
-          </ol>
-        ) : (
-          <p className="muted">No lines planned.</p>
-        )}
-        {plan.walk_ons.length > 0 && <p className="muted">Walk-ons: {plan.walk_ons.map((w) => `${nameOf(w.id)}: ${w.line}`).join('; ')}</p>}
-        {plan.leaves.length > 0 && <p className="muted">Leaves: {plan.leaves.map(nameOf).join(', ')}</p>}
-      </section>}
+      {!plan.scene && (
+        <section>
+          <h3>
+            Outline{' '}
+            {t.director.read !== 'json' && (
+              <small>({t.director.read === 'unreadable' ? 'reply unreadable; the game planned it' : 'retried without JSON mode'})</small>
+            )}
+          </h3>
+          {plan.moves && plan.moves.length > 0 ? (
+            <ol>
+              {plan.moves.map((m, i) => (
+                <li key={i}>
+                  <b>{nameOf(m.who)}</b> → {m.answers === 'player' ? 'the player' : `move ${m.answers}`}: {m.move}
+                  {m.says.length > 0 && (
+                    <span className="muted"> · draws on {m.says.map((s) => (s.id ? s.id : `new: “${s.text}”`)).join('; ')}</span>
+                  )}
+                  {m.needs && <span className="muted"> · needs {m.needs}</span>}
+                </li>
+              ))}
+            </ol>
+          ) : lines.length > 0 ? (
+            <ol>
+              {lines.map((_, i) => (
+                <li key={i}>{lineText(lines, i, nameOf).replace(/^\d+\. /, '')}</li>
+              ))}
+            </ol>
+          ) : (
+            <p className="muted">No lines planned.</p>
+          )}
+          {plan.walk_ons.length > 0 && (
+            <p className="muted">Walk-ons: {plan.walk_ons.map((w) => `${nameOf(w.id)}: ${w.line}`).join('; ')}</p>
+          )}
+          {plan.leaves.length > 0 && <p className="muted">Leaves: {plan.leaves.map(nameOf).join(', ')}</p>}
+        </section>
+      )}
       <section>
-        <h3>Beats <small>(click one to read from it)</small></h3>
+        <h3>
+          Beats <small>(click one to read from it)</small>
+        </h3>
         <ol className="detail-beats">
           {t.beats.map((b) => {
             const flag = flags.find((f) => f.beat === b.index)
@@ -206,8 +319,14 @@ function BriefLine({ brief, id }: { brief: BriefTrace; id: string }) {
   return (
     <li>
       Brief: ≈{brief.recurring[id] ?? 0} tokens always{brief.memories?.[id] ? `, ≈${brief.memories[id]} of memories` : ''}
-      {chosen.length > 0 && <div className="muted">Detail chosen: {chosen.map((d) => `${d.id} (${d.rank}: ${d.trigger}, ≈${d.tokens})`).join('; ')}</div>}
-      {cut.length > 0 && <div className="warn">Cut: {cut.map((d) => `${d.id} (${d.why === 'budget' ? 'over the budget' : 'over the cap for people not here'})`).join('; ')}</div>}
+      {chosen.length > 0 && (
+        <div className="muted">Detail chosen: {chosen.map((d) => `${d.id} (${d.rank}: ${d.trigger}, ≈${d.tokens})`).join('; ')}</div>
+      )}
+      {cut.length > 0 && (
+        <div className="warn">
+          Cut: {cut.map((d) => `${d.id} (${d.why === 'budget' ? 'over the budget' : 'over the cap for people not here'})`).join('; ')}
+        </div>
+      )}
       {dropped.length > 0 && <div className="muted">Let go on a change of topic: {dropped.join(', ')}</div>}
     </li>
   )
@@ -239,18 +358,37 @@ function PeopleTab({ details, people, nameOf }: { details: Details; people: stri
             <ul>
               {moment ? (
                 <li>
-                  In the moment: {moment.lands} <span className="muted">· wants {moment.wants}{plan.scene!.strengths[id] && ` · aim ${plan.scene!.strengths[id]}`}</span>
+                  In the moment: {moment.lands}{' '}
+                  <span className="muted">
+                    · wants {moment.wants}
+                    {plan.scene!.strengths[id] && ` · aim ${plan.scene!.strengths[id]}`}
+                  </span>
                 </li>
               ) : plan.scene ? (
                 <li className="muted">Here, not in focus: may react or say a little.</li>
               ) : (
                 <>
-                  {speaker && <li>Speaks: {speaker.intent || <span className="muted">no aim given</span>}{speaker.pressure && <span className="muted"> · pressure {speaker.pressure}</span>}</li>}
+                  {speaker && (
+                    <li>
+                      Speaks: {speaker.intent || <span className="muted">no aim given</span>}
+                      {speaker.pressure && <span className="muted"> · pressure {speaker.pressure}</span>}
+                    </li>
+                  )}
                   {reaction && <li>Reacts: {reaction.beat}</li>}
                   {!speaker && !reaction && <li className="muted">Silent this turn.</li>}
                 </>
               )}
-              {pressing && <li>Underneath: {pressing.kind === 'secret' ? `secret ${pressing.ref}` : pressing.kind === 'tie' ? `the tie with ${pressing.ref === 'player' ? 'the player' : nameOf(pressing.ref)}` : 'the aim'}{pressing.approach && ` (${pressing.approach})`}</li>}
+              {pressing && (
+                <li>
+                  Underneath:{' '}
+                  {pressing.kind === 'secret'
+                    ? `secret ${pressing.ref}`
+                    : pressing.kind === 'tie'
+                      ? `the tie with ${pressing.ref === 'player' ? 'the player' : nameOf(pressing.ref)}`
+                      : 'the aim'}
+                  {pressing.approach && ` (${pressing.approach})`}
+                </li>
+              )}
               {pool.length > 0 && <li>May draw on: {pool.map((f) => (f.source === 'plan' ? `“${f.text}”` : f.id)).join(', ')}</li>}
               <li>
                 Felt: {feeling(speaker?.feels ?? reaction?.feels ?? after?.feeling)}
@@ -259,7 +397,12 @@ function PeopleTab({ details, people, nameOf }: { details: Details; people: stri
               {t.shown ? (
                 shown ? (
                   <li>
-                    Showed: <b>{shown.band}</b> <span className="muted">(visibility {shown.visibility}: intensity {shown.feeling.intensity}, masking {shown.masking}, audience {signed(shown.audience.value)}{shown.audience.why && `: ${shown.audience.why}`})</span>
+                    Showed: <b>{shown.band}</b>{' '}
+                    <span className="muted">
+                      (visibility {shown.visibility}: intensity {shown.feeling.intensity}, masking {shown.masking}, audience{' '}
+                      {signed(shown.audience.value)}
+                      {shown.audience.why && `: ${shown.audience.why}`})
+                    </span>
                     {shown.display && <div className="muted">Looks like: {shown.display}</div>}
                   </li>
                 ) : (
@@ -270,7 +413,11 @@ function PeopleTab({ details, people, nameOf }: { details: Details; people: stri
               )}
               {speaker?.hiding && (
                 <li>
-                  Kept: {speaker.hiding} <span className="muted">({speaker.approach ?? 'deflect'}{speaker.kept?.length ? `; ${speaker.kept.join(', ')}` : ''})</span>
+                  Kept: {speaker.hiding}{' '}
+                  <span className="muted">
+                    ({speaker.approach ?? 'deflect'}
+                    {speaker.kept?.length ? `; ${speaker.kept.join(', ')}` : ''})
+                  </span>
                   {speaker.tell && <div className="muted">Tell: {speaker.tell}</div>}
                 </li>
               )}
@@ -284,16 +431,18 @@ function PeopleTab({ details, people, nameOf }: { details: Details; people: stri
                 <li className="muted">Memories recalled: not recorded (a log from before milestone 4d).</li>
               ) : (
                 recalled.length + brought.length > 0 && (
-                  <li>
-                    Memories brought in: {[...recalled, ...brought.map((d) => `${d.id} (${d.trigger})`)].join(', ')}
-                  </li>
+                  <li>Memories brought in: {[...recalled, ...brought.map((d) => `${d.id} (${d.trigger})`)].join(', ')}</li>
                 )
               )}
               {t.brief && <BriefLine brief={t.brief} id={id} />}
               {before && after && (
                 <li className="muted">
-                  Comfort {before.comfort === after.comfort ? after.comfort : `${before.comfort} → ${after.comfort}`} · expression {after.expression}
-                  {after.meters && ` · toward the player ${Object.keys(after.meters).map((k) => `${k} ${after.meters![k]}`).join(', ')}`}
+                  Comfort {before.comfort === after.comfort ? after.comfort : `${before.comfort} → ${after.comfort}`} · expression{' '}
+                  {after.expression}
+                  {after.meters &&
+                    ` · toward the player ${Object.keys(after.meters)
+                      .map((k) => `${k} ${after.meters![k]}`)
+                      .join(', ')}`}
                 </li>
               )}
             </ul>
@@ -305,33 +454,55 @@ function PeopleTab({ details, people, nameOf }: { details: Details; people: stri
 }
 
 /** Secrets and knowledge: what came out and to whom, what was only guessed or claimed, facts used, and the secret budget. */
-function SecretsTab({ details, records, missing, nameOf }: { details: Details; records?: Bookkeeping; missing: ReactNode; nameOf: (id: string) => string }) {
+function SecretsTab({
+  details,
+  records,
+  missing,
+  nameOf
+}: {
+  details: Details
+  records?: Bookkeeping
+  missing: ReactNode
+  nameOf: (id: string) => string
+}) {
   const t = details.turn
   const who = (id: string) => (id === 'player' ? 'the player' : id === 'narration' ? 'the narration' : nameOf(id))
   const at = (x: { at: 'player' | number }) => (x.at === 'player' ? "the player's words" : `beat ${x.at}`)
   // The situation plan's facts are its moves' `says`; the scene plan's, the pools the writer was offered (task 4).
   const scenePools = t.director.plan.scene?.pools
   const facts = scenePools
-    ? Object.entries(scenePools).flatMap(([who, pool]) => pool.map((f) => ({ who, id: f.source === 'plan' ? undefined : f.id, text: f.text, unheard: f.unheard })))
+    ? Object.entries(scenePools).flatMap(([who, pool]) =>
+        pool.map((f) => ({ who, id: f.source === 'plan' ? undefined : f.id, text: f.text, unheard: f.unheard }))
+      )
     : (t.director.plan.moves ?? []).flatMap((m) => m.says.map((s) => ({ who: m.who, ...s })))
   return (
     <>
       <section>
-        <h3>On screen <small>(the bookkeeper's reading)</small></h3>
+        <h3>
+          On screen <small>(the bookkeeper's reading)</small>
+        </h3>
         {!records ? (
           missing
-        ) : records.out.length + records.guesses.length + (records.around ?? []).length + (records.partial ?? []).length + records.leaks.length + records.unresolved.length === 0 ? (
+        ) : records.out.length +
+            records.guesses.length +
+            (records.around ?? []).length +
+            (records.partial ?? []).length +
+            records.leaks.length +
+            records.unresolved.length ===
+          0 ? (
           <p className="muted">No secret came up.</p>
         ) : (
           <ul>
             {records.out.map((o, i) => (
               <li key={`o${i}`}>
-                <b>Came out</b> ({o.how}): <code>{o.secret}</code> by {who(o.by)}, {at(o)}: “{o.words}” <span className="muted">→ {o.to.map(nameOf).join(', ') || 'no one else'}, and the player</span>
+                <b>Came out</b> ({o.how}): <code>{o.secret}</code> by {who(o.by)}, {at(o)}: “{o.words}”{' '}
+                <span className="muted">→ {o.to.map(nameOf).join(', ') || 'no one else'}, and the player</span>
               </li>
             ))}
             {records.leaks.map((l, i) => (
               <li key={`l${i}`} className="warn">
-                Leak, a claim that teaches no one: <code>{l.secret}</code> by {who(l.by)}, {at(l)}: “{l.words}”{l.why && <span className="muted"> ({l.why})</span>}
+                Leak, a claim that teaches no one: <code>{l.secret}</code> by {who(l.by)}, {at(l)}: “{l.words}”
+                {l.why && <span className="muted"> ({l.why})</span>}
               </li>
             ))}
             {(records.partial ?? []).map((p, i) => (
@@ -352,12 +523,15 @@ function SecretsTab({ details, records, missing, nameOf }: { details: Details; r
             ))}
             {records.unresolved.map((u, i) => (
               <li key={`u${i}`} className="warn">
-                Left for review: <code>{u.secret}</code> by {who(u.by)}, {at(u)}: “{u.words}”{u.why && <span className="muted"> ({u.why})</span>}
+                Left for review: <code>{u.secret}</code> by {who(u.by)}, {at(u)}: “{u.words}”
+                {u.why && <span className="muted"> ({u.why})</span>}
               </li>
             ))}
           </ul>
         )}
-        {records && (records.said ?? []).length > 0 && <p>Facts the player heard: {records.said.map((f) => `${f.text} (${who(f.by)})`).join('; ')}</p>}
+        {records && (records.said ?? []).length > 0 && (
+          <p>Facts the player heard: {records.said.map((f) => `${f.text} (${who(f.by)})`).join('; ')}</p>
+        )}
         {records && records.new.length > 0 && <p>New details said: {records.new.map((n) => `${n.text} (${who(n.by)})`).join('; ')}</p>}
       </section>
       <section>
@@ -385,7 +559,10 @@ function SecretsTab({ details, records, missing, nameOf }: { details: Details; r
                   <code>{s.id}</code> <span className="muted">· {s.kind}</span>
                   <span className="muted">
                     {' '}
-                    · {s.form === 'full' ? `in full${s.priority ? ` (${SECRET_PRIORITY[s.priority]})` : ''}: cue ≈${s.cueTokens} + ≈${s.expansionTokens} tok` : `cue only${s.priority ? ` (${SECRET_PRIORITY[s.priority]}, didn't fit the budget)` : ''}: ≈${s.cueTokens} tok`}
+                    ·{' '}
+                    {s.form === 'full'
+                      ? `in full${s.priority ? ` (${SECRET_PRIORITY[s.priority]})` : ''}: cue ≈${s.cueTokens} + ≈${s.expansionTokens} tok`
+                      : `cue only${s.priority ? ` (${SECRET_PRIORITY[s.priority]}, didn't fit the budget)` : ''}: ≈${s.cueTokens} tok`}
                   </span>
                 </li>
               ))}
@@ -402,7 +579,15 @@ function SecretsTab({ details, records, missing, nameOf }: { details: Details; r
 }
 
 /** Which codex entries reached the director this turn, layer by layer (milestone 3), and, in older logs, the lore lines planned. */
-function Lore({ lore, plan, nameOf }: { lore: NonNullable<Details['turn']['lore']>; plan: Details['turn']['director']['plan']; nameOf: (id: string) => string }) {
+function Lore({
+  lore,
+  plan,
+  nameOf
+}: {
+  lore: NonNullable<Details['turn']['lore']>
+  plan: Details['turn']['director']['plan']
+  nameOf: (id: string) => string
+}) {
   const total = lore.tokens.stage + lore.tokens.scene + lore.tokens.triggered
   const b = lore.budgets
   // Older logs carry no budgets; then only the tokens used are shown.
@@ -442,7 +627,13 @@ function Lore({ lore, plan, nameOf }: { lore: NonNullable<Details['turn']['lore'
             {plan.lore.map((l) => (
               <li key={l.entry + l.line} title={l.entry}>
                 {l.title}
-                {l.who && <> for <b>{nameOf(l.who)}</b></>}: {l.line}
+                {l.who && (
+                  <>
+                    {' '}
+                    for <b>{nameOf(l.who)}</b>
+                  </>
+                )}
+                : {l.line}
               </li>
             ))}
           </ul>
@@ -478,8 +669,12 @@ function ChecksTab({ checks, records, nameOf }: { checks: CheckTrace[]; records?
             <div className="muted">Stakes: {c.stakes}</div>
             <div className={honored?.honored === false ? 'warn' : 'muted'}>
               {!honored || honored.honored === undefined
-                ? honored ? 'The prose doesn\'t show whether it worked.' : 'Whether the prose kept it: not recorded.'
-                : honored.honored ? `The prose kept the result${honored.words ? `: “${honored.words}”` : '.'}` : `The prose didn't keep the result${honored.note ? `: ${honored.note}` : ''}${honored.words ? ` (“${honored.words}”)` : '.'}`}
+                ? honored
+                  ? "The prose doesn't show whether it worked."
+                  : 'Whether the prose kept it: not recorded.'
+                : honored.honored
+                  ? `The prose kept the result${honored.words ? `: “${honored.words}”` : '.'}`
+                  : `The prose didn't keep the result${honored.note ? `: ${honored.note}` : ''}${honored.words ? ` (“${honored.words}”)` : '.'}`}
             </div>
           </li>
         )
@@ -519,10 +714,16 @@ function FixesTab({ details }: { details: Details }) {
                 {p.text && <span className="muted"> “{p.text}”</span>}
               </li>
             ))}
-            {t.rewrite && <li>↻ rewritten{t.rewrite.remaining.length > 0 ? `; still wrong: ${t.rewrite.remaining.map((p) => p.kind).join(', ')}` : '; clean'}</li>}
+            {t.rewrite && (
+              <li>
+                ↻ rewritten
+                {t.rewrite.remaining.length > 0 ? `; still wrong: ${t.rewrite.remaining.map((p) => p.kind).join(', ')}` : '; clean'}
+              </li>
+            )}
             {t.rewrite?.salvage && (
               <li className="warn">
-                Salvaged: dropped beat{t.rewrite.salvage.dropped.length === 1 ? '' : 's'} {t.rewrite.salvage.dropped.join(', ') || 'none'}, cut {t.rewrite.salvage.cut}
+                Salvaged: dropped beat{t.rewrite.salvage.dropped.length === 1 ? '' : 's'} {t.rewrite.salvage.dropped.join(', ') || 'none'},
+                cut {t.rewrite.salvage.cut}
               </li>
             )}
           </ul>
@@ -531,7 +732,9 @@ function FixesTab({ details }: { details: Details }) {
       {t.writer.reshaped && t.writer.reshaped.length > 0 && (
         <section>
           <h3>Lines reshaped</h3>
-          <p className="muted">Speech split from action on line{t.writer.reshaped.length === 1 ? '' : 's'} {t.writer.reshaped.join(', ')} of the reply.</p>
+          <p className="muted">
+            Speech split from action on line{t.writer.reshaped.length === 1 ? '' : 's'} {t.writer.reshaped.join(', ')} of the reply.
+          </p>
         </section>
       )}
       {t.tags.dropped.length > 0 && (
@@ -561,7 +764,15 @@ function CallsTab({ details }: { details: Details }) {
         <CallList calls={details.calls} {...(details.session && { session: details.session })} />
       </section>
       <section>
-        <h3>AI scores {scores && <small>(scorer v{scores.scorer.version}{scores.scorer.model ? `, ${scores.scorer.model}` : ''})</small>}</h3>
+        <h3>
+          AI scores{' '}
+          {scores && (
+            <small>
+              (scorer v{scores.scorer.version}
+              {scores.scorer.model ? `, ${scores.scorer.model}` : ''})
+            </small>
+          )}
+        </h3>
         {scores ? (
           <ul>
             {scores.items.map((s) => (
@@ -579,7 +790,15 @@ function CallsTab({ details }: { details: Details }) {
 }
 
 /** The bookkeeper's records whole (milestone 4c): where they came from, what it read, and what the game turned down. */
-function RecordsTab({ record, plan, nameOf }: { record: Pick<BookkeepingRecord, 'records' | 'late' | 'error'>; plan: Details['turn']['director']['plan']; nameOf: (id: string) => string }) {
+function RecordsTab({
+  record,
+  plan,
+  nameOf
+}: {
+  record: Pick<BookkeepingRecord, 'records' | 'late' | 'error'>
+  plan: Details['turn']['director']['plan']
+  nameOf: (id: string) => string
+}) {
   const r = record.records
   const felt = (id: string) => plan.speakers.find((s) => s.id === id)?.feels ?? plan.reactions.find((x) => x.id === id)?.feels
   return (
@@ -587,17 +806,23 @@ function RecordsTab({ record, plan, nameOf }: { record: Pick<BookkeepingRecord, 
       <section>
         <h3>Source</h3>
         <p className={r.unaudited ? 'warn' : ''}>
-          {r.source === 'bookkeeper' ? 'The bookkeeper read the turn.' : `The plan's records: ${record.late ? 'the turn stopped waiting for the bookkeeper' : 'its call failed or couldn\'t be read'}; secrets weren't audited.`}
+          {r.source === 'bookkeeper'
+            ? 'The bookkeeper read the turn.'
+            : `The plan's records: ${record.late ? 'the turn stopped waiting for the bookkeeper' : "its call failed or couldn't be read"}; secrets weren't audited.`}
           {record.error && <span className="muted"> ({record.error})</span>}
         </p>
       </section>
       <section>
         <h3>What changed</h3>
         <p>{r.changed || <span className="muted">Nothing, it says.</span>}</p>
-        <p className="muted">{plan.scene ? `The stakes: ${plan.scene.stakes || 'none given'}` : `The director meant: ${plan.change || 'none given'}`}</p>
+        <p className="muted">
+          {plan.scene ? `The stakes: ${plan.scene.stakes || 'none given'}` : `The director meant: ${plan.change || 'none given'}`}
+        </p>
       </section>
       <section>
-        <h3>Moods read <small>(logged against the director's feels, never applied)</small></h3>
+        <h3>
+          Moods read <small>(logged against the director's feels, never applied)</small>
+        </h3>
         {r.moods.length > 0 ? (
           <ul>
             {r.moods.map((m) => (

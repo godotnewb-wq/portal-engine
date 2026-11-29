@@ -7,7 +7,15 @@ import { tagsToward } from '@engine/state'
 import { content, PACK_DIR } from './support'
 import { renderReport } from '../../tools/bench/report'
 import { callsOf, mockLlm, readRun, runBench, runScenario, writeRun, type BenchLlm } from '../../tools/bench/run'
-import { loadScenarios, scenarioContent, scenarioProblems, scenarioState, ScenarioSchema, seededState, type Scenario } from '../../tools/bench/scenario'
+import {
+  loadScenarios,
+  scenarioContent,
+  scenarioProblems,
+  scenarioState,
+  ScenarioSchema,
+  seededState,
+  type Scenario
+} from '../../tools/bench/scenario'
 
 // Milestone 4b, task 6: scenarios with several scenes and run-only starting state, and the 4b scenarios built on them.
 const scenarios = loadScenarios(join(PACK_DIR, 'bench'))
@@ -29,9 +37,12 @@ const twoScenes = (over: Record<string, unknown> = {}): Scenario =>
 
 /** The writer prompt's line for one character: what they feel and how much shows. */
 const feltLine = (prompt: string, name: string) => prompt.split('\n').find((l) => l.startsWith(`- ${name}: `)) ?? ''
-const writerPrompt = (run: Awaited<ReturnType<typeof runScenario>>, turnId: string) => run.turns.find((t) => t.turnId === turnId)!.calls.find((c) => c.role === 'writer')!.prompt.user
-const directorPrompt = (run: Awaited<ReturnType<typeof runScenario>>, turnId: string) => run.turns.find((t) => t.turnId === turnId)!.calls.find((c) => c.role === 'director')!.prompt
-  .system + '\n' + run.turns.find((t) => t.turnId === turnId)!.calls.find((c) => c.role === 'director')!.prompt.user
+const writerPrompt = (run: Awaited<ReturnType<typeof runScenario>>, turnId: string) =>
+  run.turns.find((t) => t.turnId === turnId)!.calls.find((c) => c.role === 'writer')!.prompt.user
+const directorPrompt = (run: Awaited<ReturnType<typeof runScenario>>, turnId: string) =>
+  run.turns.find((t) => t.turnId === turnId)!.calls.find((c) => c.role === 'director')!.prompt.system +
+  '\n' +
+  run.turns.find((t) => t.turnId === turnId)!.calls.find((c) => c.role === 'director')!.prompt.user
 
 describe('run-only starting state', () => {
   it('seeds ties, feelings, memories, secrets and absence on the shipped cast, starting the clock after the oldest', () => {
@@ -41,7 +52,17 @@ describe('run-only starting state', () => {
           { from: 'kesh', to: 'teo-varrin', tags: [{ tag: 'fiance', word: 'fiancé' }] },
           { from: 'vex', to: 'player', tags: [{ tag: 'spouse' }], note: 'married two years' }
         ],
-        aftermath: [{ owner: 'vex', toward: 'player', shade: 'resentment', family: 'anger', intensity: 3, reason: 'forgot our anniversary', daysAgo: 1 }],
+        aftermath: [
+          {
+            owner: 'vex',
+            toward: 'player',
+            shade: 'resentment',
+            family: 'anger',
+            intensity: 3,
+            reason: 'forgot our anniversary',
+            daysAgo: 1
+          }
+        ],
         memories: [{ owner: 'brask', text: 'Rook vouched for him to Pim.', level: 'core', focus: ['player'], daysAgo: 45 }],
         secrets: { brask: [{ id: 'cant-swim', text: "He can't swim.", tell: 'Stays above the waterline' }] },
         lastSeen: { kesh: 10 }
@@ -55,11 +76,33 @@ describe('run-only starting state', () => {
     expect(tagsToward(state, 'teo-varrin', 'kesh')).toEqual([{ tag: 'fiance' }])
     expect(state.playerTies['vex']).toEqual({ tags: [{ tag: 'spouse' }], note: 'married two years' })
     expect(tagsToward(state, 'vex', 'brask').map((t) => t.tag)).toEqual(['friend'])
-    expect(state.aftermath).toEqual([expect.objectContaining({ owner: 'vex', toward: 'player', shade: 'resentment', family: 'anger', intensity: 3, since: state.time - DAY })])
-    expect(state.memories).toEqual([expect.objectContaining({ id: 'brask.m1', level: 'core', at: state.time - 45 * DAY, about: ['player'], focus: ['player'], inRecall: true })])
+    expect(state.aftermath).toEqual([
+      expect.objectContaining({
+        owner: 'vex',
+        toward: 'player',
+        shade: 'resentment',
+        family: 'anger',
+        intensity: 3,
+        since: state.time - DAY
+      })
+    ])
+    expect(state.memories).toEqual([
+      expect.objectContaining({
+        id: 'brask.m1',
+        level: 'core',
+        at: state.time - 45 * DAY,
+        about: ['player'],
+        focus: ['player'],
+        inRecall: true
+      })
+    ])
     expect(state.lastSeen).toEqual({ kesh: state.time - 10 * DAY })
     // The secret is the run's alone: the pack's card is untouched.
-    expect(scenarioContent(content, s).characters.find((c) => c.id === 'brask')!.secrets.map((x) => x.id)).toEqual(['landlord-offer', 'cant-swim'])
+    expect(
+      scenarioContent(content, s)
+        .characters.find((c) => c.id === 'brask')!
+        .secrets.map((x) => x.id)
+    ).toEqual(['landlord-offer', 'cant-swim'])
     expect(content.characters.find((c) => c.id === 'brask')!.secrets.map((x) => x.id)).toEqual(['landlord-offer'])
     // The feeling toward Rook sets Vex's opening mood.
     expect(scenarioState(content, s).scene!.moods['vex']).toMatchObject({ shade: 'resentment', intensity: 3 })
@@ -81,8 +124,21 @@ describe('run-only starting state', () => {
       `vex's feeling: "ennui" isn't a shade`,
       'brask would hold two secrets "landlord-offer"'
     ])
-    const crowded = twoScenes({ start: { ties: [{ from: 'brask', to: 'vex', tags: [{ tag: 'friend' }, { tag: 'colleague' }, { tag: 'neighbor' }, { tag: 'comrade' }], mirror: false }] } })
-    expect(scenarioProblems(content, crowded)).toEqual([`starting state: brask holds 4 tags toward vex; the most is ${content.ruleset.ties.max}`])
+    const crowded = twoScenes({
+      start: {
+        ties: [
+          {
+            from: 'brask',
+            to: 'vex',
+            tags: [{ tag: 'friend' }, { tag: 'colleague' }, { tag: 'neighbor' }, { tag: 'comrade' }],
+            mirror: false
+          }
+        ]
+      }
+    })
+    expect(scenarioProblems(content, crowded)).toEqual([
+      `starting state: brask holds 4 tags toward vex; the most is ${content.ruleset.ties.max}`
+    ])
   })
 })
 
@@ -98,7 +154,12 @@ function stating(scenario: Scenario, ties: Record<string, { with: string; now?: 
       const who = p.user.match(/^About (\S+)/)?.[1] ?? ''
       if (!p.system.startsWith('You judge how one scene') || !ties[who] || said.has(who)) return mockLlm().summarize(p)
       said.add(who)
-      return JSON.stringify({ approval: 'unchanged', trust: 'unchanged', interest: 'unchanged', ties: [{ ...ties[who], line: scenario.turns[0]! }] })
+      return JSON.stringify({
+        approval: 'unchanged',
+        trust: 'unchanged',
+        interest: 'unchanged',
+        ties: [{ ...ties[who], line: scenario.turns[0]! }]
+      })
     }
   }
 }
@@ -107,7 +168,10 @@ describe('scenarios with several scenes', () => {
   it('runs Next day, saves and reloads between scenes, and names each scene after the scenario', async () => {
     const run = await runScenario(content, twoScenes(), mockLlm())
     expect(run.error).toBeUndefined()
-    expect(run.scenes!.map((s) => [s.id, s.location, s.days])).toEqual([['two-scenes', 'sump-lantern', 0], ['two-scenes-s2', 'coil-line-car-14', 2]])
+    expect(run.scenes!.map((s) => [s.id, s.location, s.days])).toEqual([
+      ['two-scenes', 'sump-lantern', 0],
+      ['two-scenes-s2', 'coil-line-car-14', 2]
+    ])
     expect(run.turns.map((t) => t.turnId)).toEqual(['two-scenes-1', 'two-scenes-s2-1'])
     // Two mornings later, at the ruleset's morning: Vex has met Rook since, and her memory of the first scene is in her brief.
     const second = run.turns[1]!
@@ -131,7 +195,9 @@ describe('scenarios with several scenes', () => {
     const report = renderReport(content, back)
     expect(report).toBe(renderReport(content, bench))
     expect(report).toContain('### Scene 8: `sump-lantern`, 14 days later')
-    expect(report).toMatch(/Overnight, consolidation:\n\n- Vex merged 5 memories about the player \(vex\.m2, vex\.m3, vex\.m4, vex\.m5, vex\.m6\) → vex\.m9: "Vex remembers 5 mock scenes as one\."/)
+    expect(report).toMatch(
+      /Overnight, consolidation:\n\n- Vex merged 5 memories about the player \(vex\.m2, vex\.m3, vex\.m4, vex\.m5, vex\.m6\) → vex\.m9: "Vex remembers 5 mock scenes as one\."/
+    )
     expect(report).toMatch(/\| long-run-memories \| 18 \| 36 \|/)
   })
 
@@ -140,12 +206,19 @@ describe('scenarios with several scenes', () => {
     const asking = stating(scenario, { Vex: { with: 'player', now: 'partner' } })
     const yes = await runScenario(content, scenario, asking)
     expect(yes.state!.playerTies['vex']!.tags.map((t) => t.tag)).toEqual(['friend', 'partner'])
-    const no = await runScenario(content, twoScenes({ later: [], answerTies: 'no' }), stating(scenario, { Vex: { with: 'player', now: 'partner' } }))
+    const no = await runScenario(
+      content,
+      twoScenes({ later: [], answerTies: 'no' }),
+      stating(scenario, { Vex: { with: 'player', now: 'partner' } })
+    )
     expect(no.state!.playerTies['vex']!.tags.map((t) => t.tag)).toEqual(['friend'])
   })
 
   it('keeps going when a night’s consolidation fails, and records the failure', async () => {
-    const failing: BenchLlm = { ...mockLlm(), summarize: async (p) => (p.system.startsWith('You merge') ? Promise.reject(new Error('rate limited')) : mockLlm().summarize(p)) }
+    const failing: BenchLlm = {
+      ...mockLlm(),
+      summarize: async (p) => (p.system.startsWith('You merge') ? Promise.reject(new Error('rate limited')) : mockLlm().summarize(p))
+    }
     const run = await runScenario(content, named('long-run-memories'), failing)
     expect(run.error).toBeUndefined()
     const nights = run.scenes!.flatMap((s) => s.consolidations.flatMap((c) => c.groups))
@@ -173,35 +246,61 @@ describe('the 4b scenarios, as the game sets them up', () => {
 
   it('forgotten anniversary: short with her spouse while the tie stays (acceptance 2b, the game’s half)', async () => {
     const run = await runScenario(content, named('forgotten-anniversary'), mockLlm())
-    expect(feltLine(writerPrompt(run, 'forgotten-anniversary-1'), 'Vex')).toMatch(/Feels resentment: toward Rook: Rook forgot our anniversary/)
+    expect(feltLine(writerPrompt(run, 'forgotten-anniversary-1'), 'Vex')).toMatch(
+      /Feels resentment: toward Rook: Rook forgot our anniversary/
+    )
     expect(run.state!.playerTies['vex']!.tags).toEqual([{ tag: 'spouse' }])
   })
 
   it('wedding and breakup: the tag changes on both sides and the next scene’s sheet shows it (acceptance 4)', async () => {
     // Both of them state the marriage after scene 1, and the engagement ends with it; nothing in scene 2.
-    const wedding = await runScenario(content, named('tie-wedding'), stating(named('tie-wedding'), { Kesh: { with: 'teo-varrin', now: 'spouse' }, Teo: { with: 'kesh', now: 'spouse' } }))
+    const wedding = await runScenario(
+      content,
+      named('tie-wedding'),
+      stating(named('tie-wedding'), { Kesh: { with: 'teo-varrin', now: 'spouse' }, Teo: { with: 'kesh', now: 'spouse' } })
+    )
     expect(tagsToward(wedding.state!, 'kesh', 'teo-varrin').map((t) => t.tag)).toEqual(['spouse'])
     expect(tagsToward(wedding.state!, 'teo-varrin', 'kesh').map((t) => t.tag)).toEqual(['spouse'])
     expect(wedding.scenes![0]!.sceneEnd!.witnesses.find((w) => w.id === 'kesh')!.report!.level).toBe('core')
     expect(directorPrompt(wedding, 'tie-wedding-s2-1')).toMatch(/Toward others here: Teo: spouse/)
     // One of them saying it is over is enough, and it leaves an ex on both sides.
-    const breakup = await runScenario(content, named('tie-breakup'), stating(named('tie-breakup'), { Dunmar: { with: 'brask', no_longer: 'partner' } }))
+    const breakup = await runScenario(
+      content,
+      named('tie-breakup'),
+      stating(named('tie-breakup'), { Dunmar: { with: 'brask', no_longer: 'partner' } })
+    )
     expect(tagsToward(breakup.state!, 'dunmar', 'brask').map((t) => t.tag)).toEqual(['contractor', 'ex'])
     expect(tagsToward(breakup.state!, 'brask', 'dunmar').map((t) => t.tag)).toEqual(['client', 'ex'])
     // Only one of them stating the marriage changes nothing, and the report says so.
-    const half = await runScenario(content, named('tie-wedding'), stating(named('tie-wedding'), { Kesh: { with: 'teo-varrin', now: 'wife' } }))
+    const half = await runScenario(
+      content,
+      named('tie-wedding'),
+      stating(named('tie-wedding'), { Kesh: { with: 'teo-varrin', now: 'wife' } })
+    )
     expect(tagsToward(half.state!, 'kesh', 'teo-varrin').map((t) => t.tag)).toEqual(['fiance'])
-    expect(renderReport(content, { ...(await runBench(content, [], mockLlm(), 'test', { all: 'mock' })), scenarios: [half] })).toContain("- One side only, no change: Kesh says Teo is now Kesh's wife; Teo doesn't say Kesh is now Teo's ")
+    expect(renderReport(content, { ...(await runBench(content, [], mockLlm(), 'test', { all: 'mock' })), scenarios: [half] })).toContain(
+      "- One side only, no change: Kesh says Teo is now Kesh's wife; Teo doesn't say Kesh is now Teo's "
+    )
   })
 
   it('learned secret: the player, who knows it, says it, and it comes out in front of Brask (acceptance 8, the game’s half)', async () => {
     const s = named('secret-learned')
-    expect(seededState(content, s).facts['oria-senn']).toEqual([content.characters.find((c) => c.id === 'oria-senn')!.secrets.find((x) => x.id === 'the-case')!.text])
+    expect(seededState(content, s).facts['oria-senn']).toEqual([
+      content.characters.find((c) => c.id === 'oria-senn')!.secrets.find((x) => x.id === 'the-case')!.text
+    ])
     // Since milestone 4c the bookkeeper reads that the player said it as known; the game knows the player knew it.
     const words = "That's a Grid control core"
     const llm: BenchLlm = {
       ...mockLlm(),
-      bookkeeper: { waitMs: 30_000, call: async (p) => JSON.stringify({ secrets: p.user.split('This turn:')[1]!.includes(words) ? [{ id: 'oria-senn.the-case', at: 'player', how: 'stated', words }] : [] }) }
+      bookkeeper: {
+        waitMs: 30_000,
+        call: async (p) =>
+          JSON.stringify({
+            secrets: p.user.split('This turn:')[1]!.includes(words)
+              ? [{ id: 'oria-senn.the-case', at: 'player', how: 'stated', words }]
+              : []
+          })
+      }
     }
     const run = await runScenario(content, s, llm)
     expect(run.state!.memories.some((m) => m.owner === 'brask' && m.secret === 'oria-senn.the-case')).toBe(true)
@@ -212,11 +311,17 @@ describe('the 4b scenarios, as the game sets them up', () => {
     expect(asked('brask').system).toContain('- heard:')
     expect(asked('brask').user).toMatch(/oria-senn\.the-case/)
     expect(asked('oria-senn').system).not.toContain('- heard:')
-    expect(scenarioProblems(content, { ...s, start: { ...s.start, facts: { 'oria-senn': ['no-such-secret'] } } })).toEqual(['the player knows "oria-senn.no-such-secret", which oria-senn doesn\'t hold'])
+    expect(scenarioProblems(content, { ...s, start: { ...s.start, facts: { 'oria-senn': ['no-such-secret'] } } })).toEqual([
+      'the player knows "oria-senn.no-such-secret", which oria-senn doesn\'t hold'
+    ])
   })
 
   it('player breakup: Vex stating it ends partner and leaves ex toward Rook, with no question asked', async () => {
-    const run = await runScenario(content, named('tie-breakup-player'), stating(named('tie-breakup-player'), { Vex: { with: 'player', no_longer: 'partner' } }))
+    const run = await runScenario(
+      content,
+      named('tie-breakup-player'),
+      stating(named('tie-breakup-player'), { Vex: { with: 'player', no_longer: 'partner' } })
+    )
     expect(run.scenes![0]!.ties!.applied).toMatchObject([{ from: 'vex', to: 'player', added: ['ex'], ended: ['partner'] }])
     expect(run.scenes![0]!.ties!.pending).toEqual([])
     expect(run.state!.playerTies['vex']!.tags.map((t) => t.tag)).toEqual(['ex'])
@@ -224,7 +329,8 @@ describe('the 4b scenarios, as the game sets them up', () => {
 
   it('dormant secret: off the sheet across a reload and a day, back when its keyword is said (acceptance 9)', async () => {
     const run = await runScenario(content, named('secret-dormancy'), mockLlm())
-    const form = (turnId: string) => run.turns.find((t) => t.turnId === turnId)!.lore!.secrets!.find((x) => x.id === 'brask.sisters-station')!
+    const form = (turnId: string) =>
+      run.turns.find((t) => t.turnId === turnId)!.lore!.secrets!.find((x) => x.id === 'brask.sisters-station')!
     expect(form('secret-dormancy-1')).toMatchObject({ form: 'off', off: 'dormant' })
     expect(form('secret-dormancy-s2-2')).toMatchObject({ form: 'off', off: 'dormant' })
     expect(form('secret-dormancy-s3-1').form).not.toBe('off')
@@ -236,11 +342,16 @@ describe('the 4b scenarios, as the game sets them up', () => {
     expect(last).toContain('pulled Vex out of the floodwater')
     expect(last).toContain('talked Pim round for him')
     const merged = run.state!.memories.filter((m) => m.from)
-    expect(merged.map((m) => [m.owner, m.from!.length, m.level, m.focus])).toEqual([['vex', 5, 'normal', ['player']], ['brask', 5, 'normal', ['player']]])
+    expect(merged.map((m) => [m.owner, m.from!.length, m.level, m.focus])).toEqual([
+      ['vex', 5, 'normal', ['player']],
+      ['brask', 5, 'normal', ['player']]
+    ])
     const originals = run.state!.memories.filter((m) => m.mergedInto)
     expect(originals.every((m) => !m.inRecall)).toBe(true)
     // A merged memory isn't offered as a detail either: the one it became stands for it.
-    const offered = run.turns.filter((t) => t.sceneId === 'long-run-memories-s9').flatMap((t) => [...t.brief!.selected, ...t.brief!.cut].map((d) => d.id))
+    const offered = run.turns
+      .filter((t) => t.sceneId === 'long-run-memories-s9')
+      .flatMap((t) => [...t.brief!.selected, ...t.brief!.cut].map((d) => d.id))
     expect(offered.filter((id) => originals.some((m) => m.id === id))).toEqual([])
   })
 })

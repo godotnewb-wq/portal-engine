@@ -37,10 +37,12 @@ export function willingHelpers(content: Pack, state: GameState, who: string): st
   // Only the player and companions are helped; only companions help.
   if (who !== 'player' && !state.party.includes(who)) return []
   const here = state.scene ? presentCast(state.scene) : []
-  return state.party.filter((id) => id !== who && here.includes(id)).filter((id) => {
-    const c = characterById(content, id)
-    return !!c && gateMet(r, c, 'assist', feelingsToward(r, state, id, who))
-  })
+  return state.party
+    .filter((id) => id !== who && here.includes(id))
+    .filter((id) => {
+      const c = characterById(content, id)
+      return !!c && gateMet(r, c, 'assist', feelingsToward(r, state, id, who))
+    })
 }
 
 /**
@@ -64,7 +66,12 @@ export interface ResolveOptions {
  * Rolls every check in the plan with the game's dice and writes the results in, so the writer is told what happened
  * rather than deciding it. Returns the plan and the dice's new state.
  */
-export function resolvePlan(content: Pack, state: GameState, plan: BeatPlan, options: ResolveOptions = {}): { plan: BeatPlan; dice: number } {
+export function resolvePlan(
+  content: Pack,
+  state: GameState,
+  plan: BeatPlan,
+  options: ResolveOptions = {}
+): { plan: BeatPlan; dice: number } {
   const forced = options.forceNatural
   const rng: Dice = forced !== undefined ? { roll: () => forced, state: state.dice } : dice(state.dice)
   const checks = plan.checks.map((check) => {
@@ -77,7 +84,8 @@ export function resolvePlan(content: Pack, state: GameState, plan: BeatPlan, opt
     const result = rollCheck(r, stats, { skill: check.skill, difficulty: check.difficulty, edges, bonus }, rng)
     const name = check.who === 'player' ? state.player.name : roller!.name.split(' ')[0]!
     // The chip names the helpers ("+3: Ada, Ben").
-    const helped = helpers.length > 0 ? ` (+${bonus}: ${helpers.map((id) => characterById(content, id)!.name.split(' ')[0]).join(', ')})` : ''
+    const helped =
+      helpers.length > 0 ? ` (+${bonus}: ${helpers.map((id) => characterById(content, id)!.name.split(' ')[0]).join(', ')})` : ''
     return { ...check, result, line: describeCheck(r, name, result) + helped, ...(helpers.length > 0 && { helpers }) }
   })
   return { plan: { ...plan, checks }, dice: rng.state }

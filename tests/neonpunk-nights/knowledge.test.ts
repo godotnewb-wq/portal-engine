@@ -21,6 +21,8 @@ describe('what each person knows (2026-11-24 play)', () => {
   })
 
   it('gives the opening a walk-on as anyone would see them', () => {
-    expect(buildOpeningPrompt(content, bar()).user).toContain('# Also around (not by name)\n- a card player at the next table: wiry goblin woman')
+    expect(buildOpeningPrompt(content, bar()).user).toContain(
+      '# Also around (not by name)\n- a card player at the next table: wiry goblin woman'
+    )
   })
 })

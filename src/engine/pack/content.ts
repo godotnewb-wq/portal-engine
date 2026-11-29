@@ -1,8 +1,36 @@
 import { z } from 'zod'
-import { cardShapeProblems, CharacterSchema, PlayerSchema, type Character, type CharacterFile, type Meters, type Player } from '@engine/characters'
+import {
+  cardShapeProblems,
+  CharacterSchema,
+  PlayerSchema,
+  type Character,
+  type CharacterFile,
+  type Meters,
+  type Player
+} from '@engine/characters'
 import { rankCap, RulesetSchema, rulesetProblems, type Ruleset, type StatBlock } from '@engine/rules'
-import { buildCodex, canonNames, codexProblems, codexWarnings, entryById, mayHold, type CodexEntry, type CodexFile, type Knower } from '@engine/codex'
-import { LocationSchema, SettingSchema, settingProblems, speciesById, factionById, tierById, STANCE_LEVEL_COUNT, type Location, type Setting } from '@engine/world'
+import {
+  buildCodex,
+  canonNames,
+  codexProblems,
+  codexWarnings,
+  entryById,
+  mayHold,
+  type CodexEntry,
+  type CodexFile,
+  type Knower
+} from '@engine/codex'
+import {
+  LocationSchema,
+  SettingSchema,
+  settingProblems,
+  speciesById,
+  factionById,
+  tierById,
+  STANCE_LEVEL_COUNT,
+  type Location,
+  type Setting
+} from '@engine/world'
 import { firstName } from '@engine/core'
 import { ENGINE_VERSION, PackManifestSchema, satisfies, type PackManifest } from './manifest'
 import { cardProblems, cardFormProblems, tieProblems } from './cards'
@@ -87,16 +115,32 @@ export function buildPack(files: PackFiles): BuiltPack {
   const locations = files.locations.flatMap((f) => parse(LocationSchema, `locations/${f.file}`, f.data, problems) ?? [])
   const codex = buildCodex(files.codex)
   problems.push(...codex.problems)
-  if (manifest && !satisfies(ENGINE_VERSION, manifest.engine)) problems.push(`pack.json: needs engine ${manifest.engine}; this is ${ENGINE_VERSION}`)
+  if (manifest && !satisfies(ENGINE_VERSION, manifest.engine))
+    problems.push(`pack.json: needs engine ${manifest.engine}; this is ${ENGINE_VERSION}`)
   if (ruleset) problems.push(...rulesetProblems(ruleset).map((p) => `ruleset/ruleset.json: ${p}`))
   if (setting) problems.push(...settingProblems(setting).map((p) => `setting/setting.json: ${p}`))
   if (!files.primer.trim()) problems.push('setting/primer.md: missing or empty')
-  if (problems.length > 0 || !manifest || !ruleset || !setting || !player || !words) return { ok: false, problems, ...(manifest && { manifest }) }
+  if (problems.length > 0 || !manifest || !ruleset || !setting || !player || !words)
+    return { ok: false, problems, ...(manifest && { manifest }) }
 
   const { overused, ...vocabulary } = words
-  const pack: Pack = { manifest, ruleset, setting, primer: files.primer.trim(), tone: files.tone.trim(), phrases: overused, vocabulary, codex: codex.entries, characters: characters.map((c) => withSecretTexts(c, codex.entries)), locations, player }
+  const pack: Pack = {
+    manifest,
+    ruleset,
+    setting,
+    primer: files.primer.trim(),
+    tone: files.tone.trim(),
+    phrases: overused,
+    vocabulary,
+    codex: codex.entries,
+    characters: characters.map((c) => withSecretTexts(c, codex.entries)),
+    locations,
+    player
+  }
   const cross = packProblems(pack)
-  return cross.length > 0 ? { ok: false, problems: cross, manifest } : { ok: true, pack, warnings: pack.characters.flatMap((c) => cardShapeProblems(c, worldNames(pack)).map((p) => `characters: ${p}`)) }
+  return cross.length > 0
+    ? { ok: false, problems: cross, manifest }
+    : { ok: true, pack, warnings: pack.characters.flatMap((c) => cardShapeProblems(c, worldNames(pack)).map((p) => `characters: ${p}`)) }
 }
 
 /**
@@ -136,8 +180,12 @@ function meterProblems(r: Ruleset, what: string, meters: Meters): string[] {
   const ids = r.meters.list.map((m) => m.id)
   return [
     ...ids.filter((m) => !(m in meters)).map((m) => `${what} has no "${m}" meter`),
-    ...Object.keys(meters).filter((m) => !ids.includes(m)).map((m) => `${what} has unknown meter "${m}"`),
-    ...Object.entries(meters).filter(([, v]) => v < r.meters.min || v > r.meters.max).map(([m, v]) => `${what}'s ${m} ${v} is outside ${r.meters.min}–${r.meters.max}`)
+    ...Object.keys(meters)
+      .filter((m) => !ids.includes(m))
+      .map((m) => `${what} has unknown meter "${m}"`),
+    ...Object.entries(meters)
+      .filter(([, v]) => v < r.meters.min || v > r.meters.max)
+      .map(([m, v]) => `${what}'s ${m} ${v} is outside ${r.meters.min}–${r.meters.max}`)
   ]
 }
 
@@ -147,9 +195,11 @@ function statProblems(r: Ruleset, who: string, stats: StatBlock): string[] {
   for (const a of attributes) if (!(a in stats.attributes)) problems.push(`${who} has no "${a}" attribute`)
   for (const [a, v] of Object.entries(stats.attributes)) {
     if (!attributes.includes(a)) problems.push(`${who} has unknown attribute "${a}"`)
-    else if (v < r.attributes.min || v > r.attributes.max) problems.push(`${who}'s ${a} ${v} is outside ${r.attributes.min}–${r.attributes.max}`)
+    else if (v < r.attributes.min || v > r.attributes.max)
+      problems.push(`${who}'s ${a} ${v} is outside ${r.attributes.min}–${r.attributes.max}`)
   }
-  if (stats.level < r.levels.min || stats.level > r.levels.max) problems.push(`${who}'s level ${stats.level} is outside ${r.levels.min}–${r.levels.max}`)
+  if (stats.level < r.levels.min || stats.level > r.levels.max)
+    problems.push(`${who}'s level ${stats.level} is outside ${r.levels.min}–${r.levels.max}`)
   for (const [skill, rank] of Object.entries(stats.skills)) {
     if (!r.skills.some((s) => s.id === skill)) problems.push(`${who} has unknown skill "${skill}"`)
     else if (rank > rankCap(r, stats.level)) problems.push(`${who}'s ${skill} rank ${rank} is above the cap for level ${stats.level}`)
@@ -166,7 +216,9 @@ export function packWarnings(pack: Pack): string[] {
   const most = pack.ruleset.codex.startingSecrets
   return [
     ...codexWarnings(pack.codex, pack.vocabulary),
-    ...pack.characters.filter((c) => c.secrets.length > most).map((c) => `${c.id} starts with ${c.secrets.length} secrets; more than ${most} crowds the director's sheet`)
+    ...pack.characters
+      .filter((c) => c.secrets.length > most)
+      .map((c) => `${c.id} starts with ${c.secrets.length} secrets; more than ${most} crowds the director's sheet`)
   ]
 }
 
@@ -222,17 +274,30 @@ export function packProblems(pack: Pack): string[] {
   species('the player', pack.player.species)
 
   const stanceWords = pack.vocabulary.stanceWords
-  if (s.stances.length > 0 && stanceWords.length !== STANCE_LEVEL_COUNT) problems.push(`setting/phrases.json: stanceWords needs exactly ${STANCE_LEVEL_COUNT} words, warmest first, for the setting's stances`)
-  for (const st of s.stances) if (!stanceWords.includes(st.stance)) problems.push(`setting/setting.json: the stance from "${st.from}" toward "${st.toward}" is "${st.stance}", which isn't a stance word`)
+  if (s.stances.length > 0 && stanceWords.length !== STANCE_LEVEL_COUNT)
+    problems.push(`setting/phrases.json: stanceWords needs exactly ${STANCE_LEVEL_COUNT} words, warmest first, for the setting's stances`)
+  for (const st of s.stances)
+    if (!stanceWords.includes(st.stance))
+      problems.push(`setting/setting.json: the stance from "${st.from}" toward "${st.toward}" is "${st.stance}", which isn't a stance word`)
   for (const e of pack.codex.filter((e) => e.cap !== undefined)) {
     const holders = pack.characters.filter((c) => c.secrets.some((x) => x.codex === e.id))
-    if (holders.length > e.cap!) problems.push(`codex/${e.file}: ${holders.length} characters hold it (${holders.map((c) => c.id).join(', ')}); the cap is ${e.cap}`)
+    if (holders.length > e.cap!)
+      problems.push(`codex/${e.file}: ${holders.length} characters hold it (${holders.map((c) => c.id).join(', ')}); the cap is ${e.cap}`)
   }
-  problems.push(...codexProblems(pack.codex, { setting: s, characterIds: [...characters], locations: pack.locations, fullWords: r.codex.fullWords, stanceWarnings: pack.vocabulary.stanceWarnings }))
+  problems.push(
+    ...codexProblems(pack.codex, {
+      setting: s,
+      characterIds: [...characters],
+      locations: pack.locations,
+      fullWords: r.codex.fullWords,
+      stanceWarnings: pack.vocabulary.stanceWarnings
+    })
+  )
   problems.push(...statProblems(r, 'the player', pack.player.stats))
 
   const start = pack.manifest.start
-  if (!pack.locations.some((l) => l.id === start.location)) problems.push(`pack.json: the opening scene is at unknown location "${start.location}"`)
+  if (!pack.locations.some((l) => l.id === start.location))
+    problems.push(`pack.json: the opening scene is at unknown location "${start.location}"`)
   for (const id of start.cast) if (!characters.has(id)) problems.push(`pack.json: the opening cast names unknown character "${id}"`)
   const max = pack.ruleset.party.max
   if (start.party.length > max) problems.push(`pack.json: the starting party has ${start.party.length} members; the ruleset allows ${max}`)
@@ -257,5 +322,13 @@ export const locationById = (pack: Pack, id: string): Location | undefined => pa
  */
 export function worldNames(pack: Pick<Pack, 'codex' | 'locations' | 'characters' | 'player' | 'setting'>): string[] {
   const people = [...pack.characters.map((c) => c.name), pack.player.name]
-  return [...new Set([...canonNames(pack.codex), ...pack.locations.map((l) => l.name), ...pack.setting.factions.map((f) => f.name), ...people, ...people.map(firstName)])]
+  return [
+    ...new Set([
+      ...canonNames(pack.codex),
+      ...pack.locations.map((l) => l.name),
+      ...pack.setting.factions.map((f) => f.name),
+      ...people,
+      ...people.map(firstName)
+    ])
+  ]
 }

@@ -5,10 +5,14 @@ import { candidates, checkNames, nameIndex } from './names'
 
 /** The fixture's codex plus some entries written here, and its name index. */
 function indexWith(...files: [string, string][]) {
-  const codex = buildCodex([...fixtureCodex(), ...files.map(([path, header]) => ({ path, text: `---\n${header}\n---\nSome text.\n` }))]).entries
+  const codex = buildCodex([
+    ...fixtureCodex(),
+    ...files.map(([path, header]) => ({ path, text: `---\n${header}\n---\nSome text.\n` }))
+  ]).entries
   return { codex, index: nameIndex(codex, fixture.setting, ['Mara Quill'], fixture.vocabulary.genericWords) }
 }
-const found = (text: string, index: ReturnType<typeof indexWith>['index']) => checkNames(text, index).map((f) => (f.kind === 'wrong-name' ? `${f.name} → ${f.canon[0]}` : `new: ${f.name}`))
+const found = (text: string, index: ReturnType<typeof indexWith>['index']) =>
+  checkNames(text, index).map((f) => (f.kind === 'wrong-name' ? `${f.name} → ${f.canon[0]}` : `new: ${f.name}`))
 
 describe('the name index (milestone 3.5, task 2)', () => {
   const { index } = indexWith(
@@ -22,7 +26,8 @@ describe('the name index (milestone 3.5, task 2)', () => {
   })
 
   it('leaves out titles and keywords, capitalized or not', () => {
-    for (const not of ['How the fog rolls in', 'Rope work', 'the Tally Desk', 'How the tallies work', 'The second ledger']) expect(index.written).not.toContain(not)
+    for (const not of ['How the fog rolls in', 'Rope work', 'the Tally Desk', 'How the tallies work', 'The second ledger'])
+      expect(index.written).not.toContain(not)
   })
 })
 
@@ -39,7 +44,10 @@ describe('setting factions without a name (milestone 3.5, task 4)', () => {
   })
 
   it('keeps a setting faction’s name when the codex has no main entry for it', () => {
-    const setting = { ...fixture.setting, factions: [...fixture.setting.factions, { ...fixture.setting.factions[0]!, id: 'ferrymen', name: 'The Ferrymen' }] }
+    const setting = {
+      ...fixture.setting,
+      factions: [...fixture.setting.factions, { ...fixture.setting.factions[0]!, id: 'ferrymen', name: 'The Ferrymen' }]
+    }
     expect(index(fixture.codex, setting).written).toContain('The Ferrymen')
   })
 })
@@ -52,7 +60,10 @@ describe('the pronoun I (2026-11-24 play)', () => {
 })
 
 describe('possessives in names (milestone 3.5, task 2)', () => {
-  const { index } = indexWith(['locations/lower/east-gate/tanners-row.md', "title: Tanners' Row\nlabel: Tanners' Row\nkind: location\nsummary: x"])
+  const { index } = indexWith([
+    'locations/lower/east-gate/tanners-row.md',
+    "title: Tanners' Row\nlabel: Tanners' Row\nkind: location\nsummary: x"
+  ])
 
   it('passes a canon name that holds a possessive, written as it is, with either apostrophe', () => {
     expect(found("They met on Tanners' Row at dawn.", index)).toEqual([])
@@ -71,7 +82,10 @@ describe('possessives in names (milestone 3.5, task 2)', () => {
   })
 
   it('joins a possessive to a name with "of the" inside it', () => {
-    const { index: halls } = indexWith(['locations/lower/east-gate/hall.md', "title: Hall of the Tanners' Guild\nlabel: Keeper's Hall of the Lamps\nkind: location\nsummary: x"])
+    const { index: halls } = indexWith([
+      'locations/lower/east-gate/hall.md',
+      "title: Hall of the Tanners' Guild\nlabel: Keeper's Hall of the Lamps\nkind: location\nsummary: x"
+    ])
     expect(candidates("Keeper's Hall of the Lamps")[0]?.withNext).toBe("Keeper's Hall of the Lamps")
     expect(candidates('the Hall of the Lamps of the')[0]?.name).toBe('Hall of the Lamps')
     expect(found("They waited in Keeper's Hall of the Lamps.", halls)).toEqual([])

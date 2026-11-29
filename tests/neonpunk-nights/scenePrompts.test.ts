@@ -17,10 +17,23 @@ describe('prompt snapshots: the scene director, Neonpunk Nights', () => {
           checks: [{ id: 'read-oria', who: 'vex', skill: 'empathy', target: 'oria-senn', stakes: 'Vex catches the dodge for what it is' }],
           focus: ['oria-senn', 'vex'],
           moments: [
-            { who: 'oria-senn', feels: { shade: 'irritation', intensity: 3, reason: 'pressed on the client in front of everyone' }, lands: 'the question she came prepared to turn aside, asked plainly', wants: 'to answer warmly enough that it stops being asked', pressure: 'pressing' },
-            { who: 'vex', lands: 'she has run for Oria before and knows the over-formal voice', wants: 'a straight answer before Rook takes the job', pressure: 'background' }
+            {
+              who: 'oria-senn',
+              feels: { shade: 'irritation', intensity: 3, reason: 'pressed on the client in front of everyone' },
+              lands: 'the question she came prepared to turn aside, asked plainly',
+              wants: 'to answer warmly enough that it stops being asked',
+              pressure: 'pressing'
+            },
+            {
+              who: 'vex',
+              lands: 'she has run for Oria before and knows the over-formal voice',
+              wants: 'a straight answer before Rook takes the job',
+              pressure: 'background'
+            }
           ],
-          pressures: [{ who: 'oria-senn', kind: 'secret', secret: 'oria-senn.client-is-grid-corporation', touched: 'client', approach: 'deflect' }],
+          pressures: [
+            { who: 'oria-senn', kind: 'secret', secret: 'oria-senn.client-is-grid-corporation', touched: 'client', approach: 'deflect' }
+          ],
           draws_on: [{ who: 'oria-senn', facts: ['oria-senn.k3'] }],
           stakes: 'whether the player takes Oria at her word, and whether Vex sees the dodge'
         }

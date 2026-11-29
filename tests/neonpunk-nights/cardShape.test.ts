@@ -17,7 +17,9 @@ describe('a character card keeps its trade to one strand (issue 4)', () => {
   it('names the field and the words when the trade takes over how someone changes or shows a feeling', () => {
     const c = card('brask')
     c.voice.shifts = { ...c.voice.shifts, afraid: 'Gets precise: valves, pumps, how long until the seals go' }
-    expect(cardShapeProblems(c)).toEqual([expect.stringMatching(/^brask: how they change: 1 of \d are about their work \(at most 0\): afraid ".+" \[pump, valve, seal\]/)])
+    expect(cardShapeProblems(c)).toEqual([
+      expect.stringMatching(/^brask: how they change: 1 of \d are about their work \(at most 0\): afraid ".+" \[pump, valve, seal\]/)
+    ])
   })
 
   it('needs work beside an occupation', () => {
@@ -36,7 +38,11 @@ describe('a character card keeps its trade to one strand (issue 4)', () => {
 
   it('keeps an example line to the voice: no names, figures or facts of the card (writing issue 2)', () => {
     const c = card('vex')
-    c.voice.sampleLines = ['Forty cinders for a night run. Pump Station Nine isn\'t clear.', 'You eat yet? No? Brask, get them something.', 'Ran sealed packets twice. Both paid.']
+    c.voice.sampleLines = [
+      "Forty cinders for a night run. Pump Station Nine isn't clear.",
+      'You eat yet? No? Brask, get them something.',
+      'Ran sealed packets twice. Both paid.'
+    ]
     expect(cardShapeProblems(c, worldNames(content))).toEqual([
       expect.stringMatching(/^vex: example lines: 2 of 3 are about their work/),
       expect.stringMatching(/^vex: example line 1 ".+" names Cinders, gives a figure \("Forty"\)\./),
@@ -60,15 +66,21 @@ describe('a character card keeps its trade to one strand (issue 4)', () => {
 
   it('tells each fact once, in the knowledge or a note', () => {
     const c = card('dunmar')
-    c.relations = c.relations.map((r) => (r.to === 'oria-senn' ? { ...r, note: 'her booth, her tab, paid on the first of every month without fail' } : r))
-    expect(cardShapeProblems(c, worldNames(content))).toEqual([expect.stringMatching(/^dunmar: knowledge \d+ and the note on oria-senn tell the same fact \[booth, tab, first, month\]/)])
+    c.relations = c.relations.map((r) =>
+      r.to === 'oria-senn' ? { ...r, note: 'her booth, her tab, paid on the first of every month without fail' } : r
+    )
+    expect(cardShapeProblems(c, worldNames(content))).toEqual([
+      expect.stringMatching(/^dunmar: knowledge \d+ and the note on oria-senn tell the same fact \[booth, tab, first, month\]/)
+    ])
   })
 
   it('reads a hyphenated word as one word and a longer word as another', () => {
     const c = card('brask')
     // "cut-offs" isn't "off", and "careful" isn't "car"; "fixing" is "fix".
     c.voice.sampleLines = ['Careful with the cut-offs.', 'I fix things.', 'Fixing it now.']
-    expect(cardShapeProblems(c)).toEqual([expect.stringMatching(/example lines: 2 of 3 .* line 2 "I fix things\." \[fix\]; line 3 "Fixing it now\." \[fix\]/)])
+    expect(cardShapeProblems(c)).toEqual([
+      expect.stringMatching(/example lines: 2 of 3 .* line 2 "I fix things\." \[fix\]; line 3 "Fixing it now\." \[fix\]/)
+    ])
   })
 })
 
@@ -76,14 +88,24 @@ describe('a character card keeps its trade to one strand (issue 4)', () => {
 describe('a held feeling in the scene writer’s brief (issue 4)', () => {
   const plan = (intensity?: number) => ({
     focus: ['brask'],
-    moments: [{ who: 'brask', lands: 'the player asks after him', wants: 'to be left alone', ...(intensity && { feels: { shade: 'worry', intensity, reason: 'the player pushes' } }) }],
+    moments: [
+      {
+        who: 'brask',
+        lands: 'the player asks after him',
+        wants: 'to be left alone',
+        ...(intensity && { feels: { shade: 'worry', intensity, reason: 'the player pushes' } })
+      }
+    ],
     stakes: 'nothing much'
   })
   const brief = async (turns: number, intensity?: number) => {
     let state = startScene(content, createInitialState(content, 5), 'sump-lantern', ['vex', 'brask'])
     let writer = ''
     for (let i = 0; i <= turns; i++) {
-      const llm: TurnLlm = { direct: async () => JSON.stringify(plan(i === turns ? intensity : undefined)), write: async (p, d) => ((writer = p.user), d('Brask: "Fine."'), 'Brask: "Fine."') }
+      const llm: TurnLlm = {
+        direct: async () => JSON.stringify(plan(i === turns ? intensity : undefined)),
+        write: async (p, d) => ((writer = p.user), d('Brask: "Fine."'), 'Brask: "Fine."')
+      }
       state = (await runTurn(content, state, 'How are you?', llm, () => {})).state
     }
     return writer.split('\n').find((l) => l.includes('Feels'))!

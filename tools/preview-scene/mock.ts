@@ -47,14 +47,27 @@ const covers = import.meta.glob('../../packs/*/cover.png', { eager: true, import
 // The packs the preview's picker lists: every bundled pack, and a deliberately broken copy of one so the picker's
 // "can't be played" state can be looked at.
 const ids = [...new Set(Object.keys(json).map((path) => path.split('/')[3]!))].sort()
-const brokenFiles = { ...packFiles('test-fixture'), player: { name: 'Nobody' }, manifest: { ...(json['../../packs/test-fixture/pack.json'] as object), id: 'broken-example', name: 'Broken Example' } }
+const brokenFiles = {
+  ...packFiles('test-fixture'),
+  player: { name: 'Nobody' },
+  manifest: { ...(json['../../packs/test-fixture/pack.json'] as object), id: 'broken-example', name: 'Broken Example' }
+}
 const found = [
   ...ids.map((id) => ({ key: `packs/${id}`, built: buildPack(packFiles(id)), cover: covers[`../../packs/${id}/cover.png`] })),
   { key: 'packs/broken-example', built: buildPack(brokenFiles), cover: undefined }
 ]
 const listings: PackListing[] = found.map(({ key, built, cover }) => {
   const manifest = built.ok ? built.pack.manifest : built.manifest
-  return { key, source: 'bundled', ...(manifest && { manifest }), ok: built.ok, problems: built.ok ? [] : built.problems, warnings: built.ok ? built.warnings : [], duplicate: false, ...(cover && { cover }) }
+  return {
+    key,
+    source: 'bundled',
+    ...(manifest && { manifest }),
+    ok: built.ok,
+    problems: built.ok ? [] : built.problems,
+    warnings: built.ok ? built.warnings : [],
+    duplicate: false,
+    ...(cover && { cover })
+  }
 })
 let content: Pack
 
@@ -105,7 +118,13 @@ let loreBudgets: LoreBudgetOverrides = {}
 const logged = new Map<string, TurnDetails>()
 // Every call made, whole, so a Calls tab can open its prompt and reply (milestone 4d).
 const made = new Map<string, CallTrace>()
-const summary = (c: CallTrace): CallSummary => ({ id: c.id, role: c.role, ms: c.ms, ...(c.firstTextMs !== undefined && { firstTextMs: c.firstTextMs }), model: 'mock' })
+const summary = (c: CallTrace): CallSummary => ({
+  id: c.id,
+  role: c.role,
+  ms: c.ms,
+  ...(c.firstTextMs !== undefined && { firstTextMs: c.firstTextMs }),
+  model: 'mock'
+})
 const summarized = <T extends { calls: CallTrace[] }>(trace: T) => {
   for (const c of trace.calls) made.set(c.id, c)
   return { ...trace, calls: trace.calls.map(summary) }
@@ -141,12 +160,42 @@ const saved = new Map<string, { pack: string; slotId: string; savedAt: string; n
 function cannedSummarize() {
   // Keyed by the first name each summary prompt opens with ("About Vex …").
   const summaries: Record<string, object> = {
-    Vex: { memory: 'Vex caught Oria lying about the client and called it out in front of Rook, who backed her.', level: 'normal', reason: 'Rook trusted her read over Oria\'s polish.', approval: 'more', trust: 'a little more', interest: 'a little more', others: [{ with: 'oria-senn', approval: 'less', trust: 'a little less', interest: 'unchanged', reason: 'Same old Oria.' }] },
-    Brask: { memory: 'Brask sat through a loud night at the Sump Lantern while Oria lied and Vex called it; nobody asked him anything.', level: 'fleeting', reason: 'Too loud, and nobody noticed he wanted to go.', approval: 'unchanged', trust: 'unchanged', interest: 'unchanged' },
-    Oria: { memory: 'Oria was caught in her "darling" by a Courier and had to admit the client was corporate.', level: 'normal', reason: 'Rook pushed her in public.', approval: 'a little less', trust: 'unchanged', interest: 'a little more', others: [{ with: 'vex', approval: 'less', trust: 'unchanged', interest: 'unchanged', reason: 'She sees through me.' }] }
+    Vex: {
+      memory: 'Vex caught Oria lying about the client and called it out in front of Rook, who backed her.',
+      level: 'normal',
+      reason: "Rook trusted her read over Oria's polish.",
+      approval: 'more',
+      trust: 'a little more',
+      interest: 'a little more',
+      others: [{ with: 'oria-senn', approval: 'less', trust: 'a little less', interest: 'unchanged', reason: 'Same old Oria.' }]
+    },
+    Brask: {
+      memory: 'Brask sat through a loud night at the Sump Lantern while Oria lied and Vex called it; nobody asked him anything.',
+      level: 'fleeting',
+      reason: 'Too loud, and nobody noticed he wanted to go.',
+      approval: 'unchanged',
+      trust: 'unchanged',
+      interest: 'unchanged'
+    },
+    Oria: {
+      memory: 'Oria was caught in her "darling" by a Courier and had to admit the client was corporate.',
+      level: 'normal',
+      reason: 'Rook pushed her in public.',
+      approval: 'a little less',
+      trust: 'unchanged',
+      interest: 'a little more',
+      others: [{ with: 'vex', approval: 'less', trust: 'unchanged', interest: 'unchanged', reason: 'She sees through me.' }]
+    }
   }
   // Anyone the script didn't plan for (a walk-on who joined the scene) gets a quiet, unchanged reply.
-  const quiet = (name: string) => ({ memory: `${name} spent the night at the edge of things.`, level: 'fleeting', reason: 'Nothing much happened between us.', approval: 'unchanged', trust: 'unchanged', interest: 'unchanged' })
+  const quiet = (name: string) => ({
+    memory: `${name} spent the night at the edge of things.`,
+    level: 'fleeting',
+    reason: 'Nothing much happened between us.',
+    approval: 'unchanged',
+    trust: 'unchanged',
+    interest: 'unchanged'
+  })
   return content.manifest.id === 'neonpunk-nights'
     ? async (prompt: { user: string }) => {
         const name = prompt.user.match(/^About (\w+)/)![1]!
@@ -170,7 +219,10 @@ const api: RendererApi = {
     // Cutting in (Milestone 5 task 8c), as main does, with the plan's records standing in for the bookkeeper's.
     const held = pending
     pending = null
-    const trimmed = held && cut && cut.turnId === held.turnId && given.scene?.turns.at(-1)?.id === held.turnId ? cutTurn(content, held.written, cut.after) : undefined
+    const trimmed =
+      held && cut && cut.turnId === held.turnId && given.scene?.turns.at(-1)?.id === held.turnId
+        ? cutTurn(content, held.written, cut.after)
+        : undefined
     const state = trimmed?.cut ? applyTurn(content, held!.before, trimmed) : given
     const outcome = await runTurn(content, state, input, llm, emit, { loreBudgets, ...(logging && { log: SESSION }) })
     pending = { turnId: outcome.written.id, before: state, written: outcome.written }
@@ -189,10 +241,23 @@ const api: RendererApi = {
       void bookkeep(content, state, { id: last.id, input, beats: last.beats, plan: outcome.plan }, bookkeeper).then(({ trace: kept }) => {
         for (const c of kept.calls) made.set(c.id, c)
         const { calls: done, ...rest } = kept
-        logged.set(trace.turnId, { ...details, calls: [...details.calls, ...done.map(summary)], records: { ...rest, calls: done.map((c) => c.id) } })
+        logged.set(trace.turnId, {
+          ...details,
+          calls: [...details.calls, ...done.map(summary)],
+          records: { ...rest, calls: done.map((c) => c.id) }
+        })
       })
     }
-    return { ok: true, state: outcome.state, beats: outcome.beats, checks: outcome.plan.checks.flatMap((c) => (c.line ? [c.line] : [])), calls: outcome.calls, corrections: outcome.corrections, rewrite: outcome.problems.map((p) => p.fix), details }
+    return {
+      ok: true,
+      state: outcome.state,
+      beats: outcome.beats,
+      checks: outcome.plan.checks.flatMap((c) => (c.line ? [c.line] : [])),
+      calls: outcome.calls,
+      corrections: outcome.corrections,
+      rewrite: outcome.problems.map((p) => p.fix),
+      details
+    }
   },
   sceneSettle: async () => {},
   consolidate: async (state) => ({ ok: true, state, merged: 0 }),
@@ -212,7 +277,7 @@ const api: RendererApi = {
   listPacks: async () => listings,
   choosePack: async (key) => {
     const chosen = found.find((f) => f.key === key)
-    if (!chosen?.built.ok) return { ok: false, error: 'That pack can\'t be played.' }
+    if (!chosen?.built.ok) return { ok: false, error: "That pack can't be played." }
     content = chosen.built.pack
     return { ok: true, pack: content }
   },
@@ -221,9 +286,29 @@ const api: RendererApi = {
   setPackFolders: async (folders) => folders,
   chooseFolder: async () => null,
   // Saves live in memory for the preview, per pack.
-  listSaves: async () => [...saved.values()].filter((x) => x.pack === content.manifest.id).map(({ slotId, savedAt, name, state }) => ({ slotId, savedAt, unreadable: false as const, ...(name ? { name } : {}), packVersion: content.manifest.version, playerName: state.player.name, time: state.time, inScene: state.scene !== null, turns: state.scene?.turns.length ?? 0, memories: state.memories.length })),
+  listSaves: async () =>
+    [...saved.values()]
+      .filter((x) => x.pack === content.manifest.id)
+      .map(({ slotId, savedAt, name, state }) => ({
+        slotId,
+        savedAt,
+        unreadable: false as const,
+        ...(name ? { name } : {}),
+        packVersion: content.manifest.version,
+        playerName: state.player.name,
+        time: state.time,
+        inScene: state.scene !== null,
+        turns: state.scene?.turns.length ?? 0,
+        memories: state.memories.length
+      })),
   saveGame: async ({ slotId, state, name }) => {
-    saved.set(`${content.manifest.id}/${slotId}`, { pack: content.manifest.id, slotId, savedAt: new Date().toISOString(), name: name ?? saved.get(`${content.manifest.id}/${slotId}`)?.name, state: state as GameState })
+    saved.set(`${content.manifest.id}/${slotId}`, {
+      pack: content.manifest.id,
+      slotId,
+      savedAt: new Date().toISOString(),
+      name: name ?? saved.get(`${content.manifest.id}/${slotId}`)?.name,
+      state: state as GameState
+    })
     return { ok: true, summary: (await api.listSaves()).find((s) => s.slotId === slotId)! }
   },
   loadGame: async (slotId) => {
@@ -243,11 +328,21 @@ const api: RendererApi = {
     flagged.push(record)
     return record
   },
-  flagsFor: async (turns) => [...currentFlags(flagged).values()].filter((f) => turns.some((t) => t.session === f.turnSession && t.turnId === f.turnId)),
+  flagsFor: async (turns) =>
+    [...currentFlags(flagged).values()].filter((f) => turns.some((t) => t.session === f.turnSession && t.turnId === f.turnId)),
   turnDetails: async (_session, turnId) => logged.get(turnId) ?? null,
   callText: async (_session, callId) => {
     const c = made.get(callId)
-    return c ? { id: c.id, role: c.role, system: c.prompt.system, user: c.prompt.user, ...(c.reply && { reply: c.reply }), ...(c.error && { error: c.error }) } : null
+    return c
+      ? {
+          id: c.id,
+          role: c.role,
+          system: c.prompt.system,
+          user: c.prompt.user,
+          ...(c.reply && { reply: c.reply }),
+          ...(c.error && { error: c.error })
+        }
+      : null
   },
   onSceneEvent: (listener) => {
     listeners.add(listener)

@@ -68,7 +68,9 @@ export function audienceOf(content: Pack, state: GameState, id: string, plan?: P
     const theirs = characterById(content, o)?.faction
     if (!theirs || mine.length === 0 || words.length === 0) return false
     const chain = factionChain(content.setting, theirs).map((f) => f.id)
-    return content.setting.stances.some((s) => chain.includes(s.from) && mine.includes(s.toward) && words.indexOf(s.stance) >= words.length - v.hostileStances)
+    return content.setting.stances.some(
+      (s) => chain.includes(s.from) && mine.includes(s.toward) && words.indexOf(s.stance) >= words.length - v.hostileStances
+    )
   }
   const reasons: string[] = []
   if (watchingWalkOns(scene, plan).length > 0) reasons.push('walk-ons present')
@@ -133,13 +135,16 @@ export function readingDifficulty(r: Ruleset, target: Character, feeling: Feelin
   const stage = maskingStage(r, target)
   if (!stage || !r.people.reading.harder.includes(stage)) return base
   const i = r.difficulties.findIndex((d) => d.word === base)
-  const cap = r.people.reading.harderUpTo ? r.difficulties.findIndex((d) => d.word === r.people.reading.harderUpTo) : r.difficulties.length - 1
+  const cap = r.people.reading.harderUpTo
+    ? r.difficulties.findIndex((d) => d.word === r.people.reading.harderUpTo)
+    : r.difficulties.length - 1
   // A read already at the cap stays as it is; the step never lowers one past it.
   return r.difficulties[Math.max(i, Math.min(i + 1, cap))]!.word
 }
 
 /** Whether a check reads someone: the ruleset's reading skill, with a target. */
-export const isReading = (r: Ruleset, c: Pick<PlannedCheck, 'skill' | 'target'>): boolean => c.skill === r.people.reading.skill && !!c.target
+export const isReading = (r: Ruleset, c: Pick<PlannedCheck, 'skill' | 'target'>): boolean =>
+  c.skill === r.people.reading.skill && !!c.target
 
 /** A feeling as the writer reads it: the shade (with its family when it has several) and why, never a number. */
 export function feltWords(r: Ruleset, f: Feeling): string {

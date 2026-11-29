@@ -11,7 +11,7 @@ export const OVERUSED_PHRASES = [
   'narrows their eyes',
   'a shiver ran down',
   'shiver runs down',
-  'breath you didn\'t know',
+  "breath you didn't know",
   'let out a breath',
   'lets out a breath',
   'the air was thick',

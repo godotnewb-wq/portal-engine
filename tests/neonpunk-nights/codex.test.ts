@@ -12,9 +12,18 @@ describe('the Neonpunk Nights codex', () => {
   })
 
   it('files the old world and event entries as history, background and current (milestone 3.5, task 3)', () => {
-    const of = (kind: string) => content.codex.filter((e) => e.kind === kind).map((e) => e.id).sort()
+    const of = (kind: string) =>
+      content.codex
+        .filter((e) => e.kind === kind)
+        .map((e) => e.id)
+        .sort()
     expect(of('history')).toEqual(['history.the-aether-arts', 'history.the-burn', 'history.the-old-world'])
-    expect(of('background')).toEqual(['background.galactic-society', 'background.the-current-day', 'background.the-korrath', 'background.the-stillness'])
+    expect(of('background')).toEqual([
+      'background.galactic-society',
+      'background.the-current-day',
+      'background.the-korrath',
+      'background.the-stillness'
+    ])
     expect(of('current')).toHaveLength(5)
     expect(entryById(content.codex, 'background.the-stillness')?.label).toBe('The Stillness')
     expect(content.codex).toHaveLength(85)
@@ -23,7 +32,16 @@ describe('the Neonpunk Nights codex', () => {
   it('names Faeworld, and leaves topics and the two plural categories unnamed (milestone 3.5, task 4)', () => {
     const list = canonNames(content.codex)
     expect(list).toContain('Faeworld')
-    for (const not of ['Faeworld today', 'Galactic society', 'The old world', 'The refugee networks', 'The Low Turns syndicates', 'the networks', 'the syndicates']) expect(list).not.toContain(not)
+    for (const not of [
+      'Faeworld today',
+      'Galactic society',
+      'The old world',
+      'The refugee networks',
+      'The Low Turns syndicates',
+      'the networks',
+      'the syndicates'
+    ])
+      expect(list).not.toContain(not)
     // The categories still bring up their lore.
     const hit = (t: string) => triggeredEntries(content.codex, [t], []).map((e) => e.id)
     expect(hit('the syndicates own those stairs')).toContain('faction.low-turns-syndicates')
@@ -44,8 +62,20 @@ describe('the Neonpunk Nights codex', () => {
 
   it('has the eight authored factions, the two named sub-groups and the four one-way stances', () => {
     const top = content.setting.factions.filter((f) => !f.parent).map((f) => f.id)
-    expect(top).toEqual(['spire-council', 'aether-grid-corporation', 'phoenix-academy', 'garden-guard', 'off-world-houses', 'refugee-networks', 'low-turns-syndicates', 'couriers'])
-    expect(content.setting.factions.filter((f) => f.parent).map((f) => `${f.id} < ${f.parent}`)).toEqual(['house-sarrant < off-world-houses', 'drowned-saints < low-turns-syndicates'])
+    expect(top).toEqual([
+      'spire-council',
+      'aether-grid-corporation',
+      'phoenix-academy',
+      'garden-guard',
+      'off-world-houses',
+      'refugee-networks',
+      'low-turns-syndicates',
+      'couriers'
+    ])
+    expect(content.setting.factions.filter((f) => f.parent).map((f) => `${f.id} < ${f.parent}`)).toEqual([
+      'house-sarrant < off-world-houses',
+      'drowned-saints < low-turns-syndicates'
+    ])
     expect(content.setting.stances.map((s) => `${s.from} → ${s.toward}: ${s.stance}`)).toEqual([
       'garden-guard → aether-grid-corporation: enemy',
       'aether-grid-corporation → garden-guard: rival',
@@ -58,13 +88,22 @@ describe('the Neonpunk Nights codex', () => {
   it('lays the sandbox out as the map tree: four regions and twelve places, the two playable ones linked to their regions', () => {
     const at = (layer: number) => content.codex.filter((e) => e.kind === 'location' && e.layer === layer).map((e) => e.id)
     expect(at(1)).toHaveLength(5)
-    expect(at(2).sort()).toEqual(['location.bulk.kilnworks', 'location.bulk.wheel', 'location.low-turns.ninth-turn', 'location.low-turns.seep'])
+    expect(at(2).sort()).toEqual([
+      'location.bulk.kilnworks',
+      'location.bulk.wheel',
+      'location.low-turns.ninth-turn',
+      'location.low-turns.seep'
+    ])
     expect(at(3)).toHaveLength(12)
     expect(content.locations.map((l) => [l.id, l.parent])).toEqual([
       ['coil-line-car-14', 'location.bulk.kilnworks'],
       ['sump-lantern', 'location.low-turns.ninth-turn']
     ])
-    expect(locationChain(content.codex, 'location.low-turns.ninth-turn.sump-lantern').map((e) => e.title)).toEqual(['The Sump Lantern', 'The Ninth Turn', 'The Low Turns'])
+    expect(locationChain(content.codex, 'location.low-turns.ninth-turn.sump-lantern').map((e) => e.title)).toEqual([
+      'The Sump Lantern',
+      'The Ninth Turn',
+      'The Low Turns'
+    ])
   })
 
   it('keeps the reclamation and Sarrant’s money secret, and the load-shedding to Grid staff and Couriers', () => {
@@ -102,7 +141,9 @@ describe('the Neonpunk Nights lore layers (the worked example, lore injection.md
     expect(scene.slice(0, 3)).toEqual(['location.low-turns.ninth-turn.sump-lantern', 'location.low-turns.ninth-turn', 'location.low-turns'])
     expect(scene).toEqual(expect.arrayContaining(['faction.couriers', 'species.deep-elf', 'species.goblin', 'species.light-elf']))
     const triggered = lore.layers.triggered.entries.map((e) => e.id)
-    expect(triggered).toEqual(expect.arrayContaining(['faction.aether-grid-corporation', 'faction.aether-grid-corporation.apprenticeships']))
+    expect(triggered).toEqual(
+      expect.arrayContaining(['faction.aether-grid-corporation', 'faction.aether-grid-corporation.apprenticeships'])
+    )
     // Insider entries wait for the knowledge filter; the reclamation never comes this way.
     expect(triggered.filter((id) => /load-shedding|reclamation|view-of-others/.test(id))).toEqual([])
     expect(lore.stage.text).toContain('The Aether Grid Corporation pipes refined Aether up the spire')
@@ -119,13 +160,17 @@ describe('the Neonpunk Nights knowledge filter', () => {
 
   it('gives Vex the load-shedding as Courier knowledge at the Sump Lantern; Brask and Oria don’t know it', async () => {
     const l = await lore('sump-lantern', ['vex', 'brask', 'oria-senn'], 'Evening.')
-    expect(l.layers.scene.text).toContain('How the grid really runs [faction.aether-grid-corporation.load-shedding] (insider knowledge: only Vex here knows this)')
+    expect(l.layers.scene.text).toContain(
+      'How the grid really runs [faction.aether-grid-corporation.load-shedding] (insider knowledge: only Vex here knows this)'
+    )
   })
 
   it('gives Teo the Grid’s insider entries as a member when the Grid comes up on the tram, never the reclamation', async () => {
     const l = await lore('coil-line-car-14', ['kesh', 'jun-halloway', 'teo-varrin'], 'Is the Grid cutting the power on purpose?')
     const all = [...l.layers.scene.entries, ...l.layers.triggered.entries].map((e) => e.id)
-    expect(all).toEqual(expect.arrayContaining(['faction.aether-grid-corporation.load-shedding', 'faction.aether-grid-corporation.view-of-others']))
+    expect(all).toEqual(
+      expect.arrayContaining(['faction.aether-grid-corporation.load-shedding', 'faction.aether-grid-corporation.view-of-others'])
+    )
     expect(all.filter((id) => /reclamation|ninth-turn$/.test(id))).toEqual([])
     expect([l.layers.scene.text, l.layers.triggered.text].join('\n')).toContain('only Teo here knows this')
   })
@@ -142,7 +187,8 @@ describe('the Neonpunk Nights knowledge filter', () => {
 })
 
 describe('the name check on Neonpunk prose', () => {
-  const names = (text: string) => checkNames(text, packNames(content)).map((f) => (f.kind === 'wrong-name' ? `${f.name} → ${f.canon[0]}` : `new: ${f.name}`))
+  const names = (text: string) =>
+    checkNames(text, packNames(content)).map((f) => (f.kind === 'wrong-name' ? `${f.name} → ${f.canon[0]}` : `new: ${f.name}`))
 
   it('passes canon names, aliases, possessives and two names side by side', () => {
     expect(names('A Grid Corp van idled outside the Wheel Clinic while the Saints watched the Lower Stairs.')).toEqual([])
@@ -172,8 +218,14 @@ describe('the name check on Neonpunk prose', () => {
   })
 
   it('flags near misses with the right name, and new groups', () => {
-    expect(names('Agents of the Grid Authority came for House Sarant.')).toEqual(['Grid Authority → The Aether Grid Corporation', 'House Sarant → House Sarrant'])
-    expect(names('The Drowned Sinners and the Phoenix Collective both wanted it.')).toEqual(['The Drowned Sinners → The Drowned Saints', 'Phoenix Collective → The Phoenix Academy'])
+    expect(names('Agents of the Grid Authority came for House Sarant.')).toEqual([
+      'Grid Authority → The Aether Grid Corporation',
+      'House Sarant → House Sarrant'
+    ])
+    expect(names('The Drowned Sinners and the Phoenix Collective both wanted it.')).toEqual([
+      'The Drowned Sinners → The Drowned Saints',
+      'Phoenix Collective → The Phoenix Academy'
+    ])
     expect(names('A crew called the Rawdog Gang ran the stalls.')).toEqual(['new: Rawdog Gang'])
   })
 

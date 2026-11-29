@@ -5,7 +5,17 @@ import { FACTION_LEVELS, type FactionLevel } from '@engine/world'
  * What a codex entry is about. Locations form the map tree (layer 1 → 2 → 3, read from the path); the rest are
  * grouped by folder. The primer isn't an entry: it's the pack's `setting/primer.md`, part of the stage.
  */
-export const CODEX_KINDS = ['location', 'faction', 'species-culture', 'species-drawable', 'philosophy', 'concept', 'current', 'history', 'background'] as const
+export const CODEX_KINDS = [
+  'location',
+  'faction',
+  'species-culture',
+  'species-drawable',
+  'philosophy',
+  'concept',
+  'current',
+  'history',
+  'background'
+] as const
 export type CodexKind = (typeof CODEX_KINDS)[number]
 
 /** Who may know an entry: everyone, people in certain circles, or only those who hold it as a secret. */
@@ -69,14 +79,17 @@ export function parseSelector(text: string): Selector | string {
   let level: FactionLevel = 'member'
   if (rest[0]) {
     const m = rest[0].match(/^([a-z]+)\+$/)
-    if (!m || !(FACTION_LEVELS as readonly string[]).includes(m[1]!)) return `"${rest[0]}" isn't a level (${FACTION_LEVELS.map((l) => `${l}+`).join(', ')})`
+    if (!m || !(FACTION_LEVELS as readonly string[]).includes(m[1]!))
+      return `"${rest[0]}" isn't a level (${FACTION_LEVELS.map((l) => `${l}+`).join(', ')})`
     level = m[1] as FactionLevel
   }
   return { by: 'faction', faction, level }
 }
 
 export const selectorText = (s: Selector): string =>
-  s.by === 'faction' ? `${s.faction} ${s.level}+` : `${s.by} ${s.by === 'occupation' ? s.occupation : s.by === 'tier' ? s.tier : s.by === 'species' ? s.species : s.character}`
+  s.by === 'faction'
+    ? `${s.faction} ${s.level}+`
+    : `${s.by} ${s.by === 'occupation' ? s.occupation : s.by === 'tier' ? s.tier : s.by === 'species' ? s.species : s.character}`
 
 const list = z.array(z.string().min(1)).default([])
 

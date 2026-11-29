@@ -11,7 +11,17 @@ describe('reading the scene', () => {
 
   it('puts each turn’s beats after the opening, marking the line each turn answers', () => {
     const state = barScene()
-    state.scene!.turns.push({ id: 't1', player: 'Hi.', beats: [{ kind: 'dialogue', speaker: 'vex', text: 'Hey.' }, { kind: 'narration', text: 'Brask nods.' }], checks: [], speakers: ['vex'], texture: [] })
+    state.scene!.turns.push({
+      id: 't1',
+      player: 'Hi.',
+      beats: [
+        { kind: 'dialogue', speaker: 'vex', text: 'Hey.' },
+        { kind: 'narration', text: 'Brask nods.' }
+      ],
+      checks: [],
+      speakers: ['vex'],
+      texture: []
+    })
     const history = sceneHistory(content, state)
     expect(history.map((h) => h.turn)).toEqual([-1, -1, 0, 0])
     expect(history[2]).toMatchObject({ said: 'Hi.' })
@@ -20,8 +30,12 @@ describe('reading the scene', () => {
 
   it('shows streamed beats only once their line is finished, without hidden tags', () => {
     const state = barScene()
-    expect(streamingBeats(content, state, 'NARRATION: Water ticks.\nOria: "A private')).toEqual([{ kind: 'narration', text: 'Water ticks.' }])
-    expect(streamingBeats(content, state, 'Oria: "Darling."\n[Vex: EXPRESSION smirk]\n')).toEqual([{ kind: 'dialogue', speaker: 'oria-senn', text: 'Darling.' }])
+    expect(streamingBeats(content, state, 'NARRATION: Water ticks.\nOria: "A private')).toEqual([
+      { kind: 'narration', text: 'Water ticks.' }
+    ])
+    expect(streamingBeats(content, state, 'Oria: "Darling."\n[Vex: EXPRESSION smirk]\n')).toEqual([
+      { kind: 'dialogue', speaker: 'oria-senn', text: 'Darling.' }
+    ])
   })
 
   it('names a beat by first name, walk-on name, or not at all for narration', () => {

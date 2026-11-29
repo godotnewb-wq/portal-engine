@@ -11,7 +11,11 @@ const ROOT = resolve(__dirname, '../..')
 
 /** A session's pack: `--pack` (an id in packs/ or a folder), else the bundled pack the session names. */
 export function packFor(log: SessionLog, given?: string): Pack {
-  const dir = given ? (existsSync(join(given, 'pack.json')) ? resolve(given) : join(ROOT, 'packs', given)) : join(ROOT, 'packs', log.session.pack.id)
+  const dir = given
+    ? existsSync(join(given, 'pack.json'))
+      ? resolve(given)
+      : join(ROOT, 'packs', given)
+    : join(ROOT, 'packs', log.session.pack.id)
   if (!existsSync(join(dir, 'pack.json'))) throw new Error(`No pack "${log.session.pack.id}" in packs/. Pass --pack <folder>.`)
   return loadPack(dir)
 }
@@ -28,12 +32,23 @@ export function sessionsAt(paths: string[]): SessionLog[] {
  * session beside it too.
  */
 export function flagsFor(log: SessionLog, siblings?: SessionLog[]): FlagRecord[] {
-  const others = siblings ?? findSessions(dirname(log.dir), 1).filter((d) => d !== log.dir).map(readSession)
+  const others =
+    siblings ??
+    findSessions(dirname(log.dir), 1)
+      .filter((d) => d !== log.dir)
+      .map(readSession)
   return [...log.flags, ...others.flatMap((s) => s.flags)].filter((f) => f.turnSession === log.session.id)
 }
 
 export function metricInput(log: SessionLog, siblings?: SessionLog[]): MetricInput {
-  return { session: log.session.id, turns: log.turns, calls: [...log.calls.values()], flags: flagsFor(log, siblings), scores: log.scores, errors: log.errors }
+  return {
+    session: log.session.id,
+    turns: log.turns,
+    calls: [...log.calls.values()],
+    flags: flagsFor(log, siblings),
+    scores: log.scores,
+    errors: log.errors
+  }
 }
 
 /** Where a scene happened: from its start record, or the bench scenario's location. */
@@ -48,7 +63,9 @@ export function namer(content: Pack, location?: string): (id: string) => string 
     if (id === 'player') return content.player.name
     const c = characterById(content, id)
     if (c) return firstName(c.name)
-    const walkOn = (location ? [locationById(content, location)] : content.locations).flatMap((l) => l?.walkOns ?? []).find((w) => w.id === id)
+    const walkOn = (location ? [locationById(content, location)] : content.locations)
+      .flatMap((l) => l?.walkOns ?? [])
+      .find((w) => w.id === id)
     return walkOn?.name ?? walkOn?.label ?? id
   }
 }

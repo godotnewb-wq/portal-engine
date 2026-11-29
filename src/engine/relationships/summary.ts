@@ -1,6 +1,17 @@
 import { caresAbout, feelingWords, tagWord, type Character, type Meters } from '@engine/characters'
 import { meterWords, type Ruleset } from '@engine/rules'
-import { absenceWords, agoWords, carrying, daysSince, tagsToward, tieWords, towardName, type GameState, type Memory, type Relation } from '@engine/state'
+import {
+  absenceWords,
+  agoWords,
+  carrying,
+  daysSince,
+  tagsToward,
+  tieWords,
+  towardName,
+  type GameState,
+  type Memory,
+  type Relation
+} from '@engine/state'
 import { applyCarried, carried, fade, whoIs, type CarriedReport, type WrittenFeeling } from './aftermath'
 import { characterById, locationById, type Pack } from '@engine/pack'
 import { entryById } from '@engine/codex'
@@ -19,7 +30,10 @@ export const noChange = (r: Ruleset): MeterDelta => Object.fromEntries(r.meters.
  * What a witness saw through to this scene (npc design §7, milestone 4b): the reading checks they won, latest per
  * person, so their memory can hold what someone really felt rather than what showed.
  */
-function reads(state: GameState, id: string): { target: string; feeling: NonNullable<GameState['scene']>['moods'][string]; hiding?: boolean }[] {
+function reads(
+  state: GameState,
+  id: string
+): { target: string; feeling: NonNullable<GameState['scene']>['moods'][string]; hiding?: boolean }[] {
   const all = state.scene!.turns.flatMap((t) => t.reads ?? []).filter((x) => x.by === id)
   return [...new Map(all.map((x) => [x.target, x])).values()]
 }
@@ -32,7 +46,11 @@ function reads(state: GameState, id: string): { target: string; feeling: NonNull
 function claims(content: Pack, state: GameState, id: string): string[] {
   const scene = state.scene!
   const name = (who: string) => firstName(characterById(content, who)?.name ?? who)
-  return scene.turns.flatMap((t) => (t.records?.leaks ?? []).filter((l) => l.by !== id && l.by !== 'narration' && l.by !== 'player' && !scene.told.includes(l.secret)).map((l) => `${name(l.by)} said, as if they knew it, "${l.words}"`))
+  return scene.turns.flatMap((t) =>
+    (t.records?.leaks ?? [])
+      .filter((l) => l.by !== id && l.by !== 'narration' && l.by !== 'player' && !scene.told.includes(l.secret))
+      .map((l) => `${name(l.by)} said, as if they knew it, "${l.words}"`)
+  )
 }
 
 /** Everyone who saw the scene: those still here and those who left part-way. */
@@ -119,7 +137,8 @@ export function carriedLines(content: Pack, state: GameState, c: Character, othe
   return [
     general.length > 0 && `- Carrying from before: ${general.join('; ')}.`,
     toward.length > 0 && `- Feelings toward people, from before: ${toward.join('; ')}.`,
-    ended.size > 0 && `- Earlier feelings toward people here that have passed: ${[...ended].map(([k, v]) => `${k}, ${v.count === 1 ? 'once' : `${v.count} times`} (last ${agoWords(daysSince(v.last, state.time))})`).join('; ')}.`,
+    ended.size > 0 &&
+      `- Earlier feelings toward people here that have passed: ${[...ended].map(([k, v]) => `${k}, ${v.count === 1 ? 'once' : `${v.count} times`} (last ${agoWords(daysSince(v.last, state.time))})`).join('; ')}.`,
     absence && `- Before this scene, ${me} ${absence}.`
   ].filter((x): x is string => !!x)
 }
@@ -127,7 +146,11 @@ export function carriedLines(content: Pack, state: GameState, c: Character, othe
 /** Tie changes this scene that involve them (relationships §3): each is a Core memory, which the summary is told. */
 function tieLines(content: Pack, state: GameState, c: Character): string[] {
   const events = tieEventsFor(state, c.id)
-  return events.length > 0 ? [`- What changed between people this scene (a Core memory for ${firstName(c.name)}): ${events.map((e) => `${tieWords(content, state, { from: e.from, to: e.to, ...(e.added[0] && { add: e.added[0] }), ...(e.word && { word: e.word }), ...(e.ended[0] && { end: e.ended[0] }), reason: e.reason })}${e.reason ? ` (${e.reason})` : e.line ? ` (“${e.line}”)` : ''}`).join('; ')}.`] : []
+  return events.length > 0
+    ? [
+        `- What changed between people this scene (a Core memory for ${firstName(c.name)}): ${events.map((e) => `${tieWords(content, state, { from: e.from, to: e.to, ...(e.added[0] && { add: e.added[0] }), ...(e.word && { word: e.word }), ...(e.ended[0] && { end: e.ended[0] }), reason: e.reason })}${e.reason ? ` (${e.reason})` : e.line ? ` (“${e.line}”)` : ''}`).join('; ')}.`
+      ]
+    : []
 }
 
 /** Their own secrets said on screen this scene (memory §4: one of their secrets revealed forces a Core memory). */
@@ -152,7 +175,9 @@ function exposedTo(content: Pack, state: GameState, c: Character): { id: string;
   return ids.flatMap((id) => {
     const holder = characterById(content, id.slice(0, id.indexOf('.')))
     const s = holder?.secrets.find((x) => `${holder.id}.${x.id}` === id)
-    return holder && s && holder.id !== c.id && !hasLearned(state, c.id, id) ? [{ id, holder, text: s.text, ...(s.codex && { codex: s.codex }) }] : []
+    return holder && s && holder.id !== c.id && !hasLearned(state, c.id, id)
+      ? [{ id, holder, text: s.text, ...(s.codex && { codex: s.codex }) }]
+      : []
   })
 }
 
@@ -191,7 +216,9 @@ function judgedLines(content: Pack, state: GameState, c: Character): string[] {
   const toward = judged.toward.flatMap((w) => {
     const f = feeling(w)
     const who = typeof w.who === 'string' ? whoIs(content, state, c.id, w.who) : undefined
-    return f && who && f.intensity >= r.people.aftermath.towardMin ? [`toward ${towardName(content, state, who)}: ${feelingWords(r, f)}`] : []
+    return f && who && f.intensity >= r.people.aftermath.towardMin
+      ? [`toward ${towardName(content, state, who)}: ${feelingWords(r, f)}`]
+      : []
   })
   const resolved = judged.resolved.flatMap((w) => {
     const who = whoIs(content, state, c.id, w)
@@ -210,7 +237,10 @@ const sentence = (t: string) => (/[.!?]["'’”)]?$/.test(t.trim()) ? t.trim() 
 /** What each person in the scene is to a witness now, in the tags' words, for their relationship call (relationships §3). */
 function tiesNow(content: Pack, state: GameState, c: Character, others: Character[]): string {
   const held = (to: string) => tagsToward(state, c.id, to).map((t) => tagWord(content.ruleset, t))
-  const people = [...others.map((o) => ({ label: `${firstName(o.name)} [${o.id}]`, words: held(o.id) })), { label: `${state.player.name} [player]`, words: held('player') }]
+  const people = [
+    ...others.map((o) => ({ label: `${firstName(o.name)} [${o.id}]`, words: held(o.id) })),
+    { label: `${state.player.name} [player]`, words: held('player') }
+  ]
   return `- What each person here is to ${firstName(c.name)} now: ${people.map((p) => `${p.label}: ${p.words.length > 0 ? p.words.join(', ') : 'no tie'}`).join('; ')}.`
 }
 
@@ -242,22 +272,33 @@ export function about(content: Pack, state: GameState, c: Character, others: Cha
     memories.length > 0 && `- Remembers:\n${memories.map((m) => `  - [${m.id}] (${m.level}) ${m.text}`).join('\n')}`,
     ...carriedLines(content, state, c, others),
     ...(memory ? tieLines(content, state, c) : []),
-    ...revealedSecrets(state, c).map((s) => `- ${me}'s secret [${s.id}] came out on screen this scene${memory ? ` (a Core memory for ${me})` : ''}.`),
+    ...revealedSecrets(state, c).map(
+      (s) => `- ${me}'s secret [${s.id}] came out on screen this scene${memory ? ` (a Core memory for ${me})` : ''}.`
+    ),
     ...(() => {
       const topics = memory ? sceneTopics(content, state) : []
       return topics.length > 0 ? [`- Topics that came up this scene: ${topics.map((t) => `[${t.id}] ${t.title}`).join('; ')}.`] : []
     })(),
     ...(() => {
       const heard = memory ? exposedTo(content, state, c) : []
-      return heard.length > 0 ? [`- Other people's secrets that came out in front of ${me} this scene:\n${heard.map((h) => `  - [${h.id}] ${firstName(h.holder.name)}: ${h.text}`).join('\n')}`] : []
+      return heard.length > 0
+        ? [
+            `- Other people's secrets that came out in front of ${me} this scene:\n${heard.map((h) => `  - [${h.id}] ${firstName(h.holder.name)}: ${h.text}`).join('\n')}`
+          ]
+        : []
     })(),
     `- Mood at the end: ${feelingWords(r, scene.moods[c.id])}; comfort ${scene.comfort[c.id] ?? 3}/5.`,
     ...(memory ? judgedLines(content, state, c) : []),
     ...(() => {
       const said = claims(content, state, c.id)
-      return said.length > 0 ? [`- Claimed in front of ${me} this scene and never confirmed (claims, not facts):\n${said.map((x) => `  - ${x}`).join('\n')}`] : []
+      return said.length > 0
+        ? [`- Claimed in front of ${me} this scene and never confirmed (claims, not facts):\n${said.map((x) => `  - ${x}`).join('\n')}`]
+        : []
     })(),
-    ...reads(state, c.id).map((x) => `- ${me} saw through to what ${firstName(others.find((o) => o.id === x.target)?.name ?? x.target)} really felt: ${feelingWords(r, x.feeling)}${x.hiding ? `, and saw that ${firstName(others.find((o) => o.id === x.target)?.name ?? x.target)} was hiding something, though not what` : ''}.`),
+    ...reads(state, c.id).map(
+      (x) =>
+        `- ${me} saw through to what ${firstName(others.find((o) => o.id === x.target)?.name ?? x.target)} really felt: ${feelingWords(r, x.feeling)}${x.hiding ? `, and saw that ${firstName(others.find((o) => o.id === x.target)?.name ?? x.target)} was hiding something, though not what` : ''}.`
+    ),
     scene.departed.includes(c.id) && `- ${me} left before the scene was over${memory ? '; the memory ends with leaving' : ''}.`
   ]
     .filter(Boolean)
@@ -267,11 +308,17 @@ export function about(content: Pack, state: GameState, c: Character, others: Cha
 /** The prompt for one witness's memory call (outside the turn budget; one per witness, in parallel, after the player's answers). */
 export function buildMemoryPrompt(content: Pack, state: GameState, id: string): Prompt {
   const c = characterById(content, id)!
-  const others = witnesses(state).filter((x) => x !== id).map((x) => characterById(content, x)!)
+  const others = witnesses(state)
+    .filter((x) => x !== id)
+    .map((x) => characterById(content, x)!)
   const location = locationById(content, state.scene!.locationId)!
   return {
     system: task(content, state, c, others),
-    user: [about(content, state, c, others, 'memory'), `Place: ${location.name}, ${location.district}.`, `The scene:\n${transcript(content, state) || '(Nothing much was said.)'}`].join('\n\n')
+    user: [
+      about(content, state, c, others, 'memory'),
+      `Place: ${location.name}, ${location.district}.`,
+      `The scene:\n${transcript(content, state) || '(Nothing much was said.)'}`
+    ].join('\n\n')
   }
 }
 
@@ -283,7 +330,8 @@ const word = (r: Ruleset, value: unknown): number => {
   return r.wordScale.find((w) => normalize(w.word) === normalize(value))?.value ?? 0
 }
 
-export const deltaOf = (r: Ruleset, given: Record<string, unknown>): MeterDelta => Object.fromEntries(r.meters.list.map((m) => [m.id, word(r, given[m.id])]))
+export const deltaOf = (r: Ruleset, given: Record<string, unknown>): MeterDelta =>
+  Object.fromEntries(r.meters.list.map((m) => [m.id, word(r, given[m.id])]))
 
 /** A memory as the summary writes it: its text, a level, and why, for Core. */
 export interface WrittenMemory {
@@ -342,19 +390,45 @@ export function parseSummary(r: Ruleset, reply: string): Summary {
         memory = ''
       }
     }
-    return { memories: memory ? [{ text: memory, level: 'normal', why: '' }] : [], revisited: [], reason: '', delta: noChange(r), others: [], toward: [], resolved: [] }
+    return {
+      memories: memory ? [{ text: memory, level: 'normal', why: '' }] : [],
+      revisited: [],
+      reason: '',
+      delta: noChange(r),
+      others: [],
+      toward: [],
+      resolved: []
+    }
   }
   const given = raw as Record<string, unknown>
   const level = (x: unknown) => LEVELS.find((l) => l === text(x).toLowerCase()) ?? 'normal'
   // One memory in the shape before milestone 4b ("memory", "level") is read as a list of one; its reason stands in as why.
   const written: WrittenMemory[] = Array.isArray(given['memories'])
-    ? given['memories'].filter(isObject).flatMap((m) => (text(m['text']) ? [{ text: text(m['text']), level: level(m['level']), why: text(m['why']), ...(Array.isArray(m['topics']) && { topics: m['topics'].filter((x): x is string => typeof x === 'string').map((x) => x.trim()) }), ...(Array.isArray(m['about']) && { about: m['about'].filter((x): x is string => typeof x === 'string') }) }] : []))
+    ? given['memories']
+        .filter(isObject)
+        .flatMap((m) =>
+          text(m['text'])
+            ? [
+                {
+                  text: text(m['text']),
+                  level: level(m['level']),
+                  why: text(m['why']),
+                  ...(Array.isArray(m['topics']) && {
+                    topics: m['topics'].filter((x): x is string => typeof x === 'string').map((x) => x.trim())
+                  }),
+                  ...(Array.isArray(m['about']) && { about: m['about'].filter((x): x is string => typeof x === 'string') })
+                }
+              ]
+            : []
+        )
     : text(given['memory'])
       ? [{ text: text(given['memory']), level: level(given['level']), why: level(given['level']) === 'core' ? text(given['reason']) : '' }]
       : []
   return {
     memories: written,
-    revisited: Array.isArray(given['revisited']) ? given['revisited'].filter((x): x is string => typeof x === 'string').map((x) => x.trim()) : [],
+    revisited: Array.isArray(given['revisited'])
+      ? given['revisited'].filter((x): x is string => typeof x === 'string').map((x) => x.trim())
+      : [],
     reason: text(given['reason']),
     delta: deltaOf(r, given),
     others: Array.isArray(given['others'])
@@ -367,7 +441,9 @@ export function parseSummary(r: Ruleset, reply: string): Summary {
     ...(isObject(given['feels']) && { feels: given['feels'] as WrittenFeeling }),
     toward: Array.isArray(given['toward']) ? given['toward'].filter(isObject).map((x) => x as WrittenFeeling) : [],
     resolved: Array.isArray(given['resolved']) ? given['resolved'].filter((x): x is string => typeof x === 'string') : [],
-    ...(Array.isArray(given['heard']) && { heard: given['heard'].filter(isObject).flatMap((h) => (text(h['id']) ? [{ id: text(h['id']), memory: text(h['memory']) }] : [])) })
+    ...(Array.isArray(given['heard']) && {
+      heard: given['heard'].filter(isObject).flatMap((h) => (text(h['id']) ? [{ id: text(h['id']), memory: text(h['memory']) }] : []))
+    })
   }
 }
 
@@ -377,7 +453,15 @@ export const isObject = (x: unknown): x is Record<string, unknown> => typeof x =
 export function plainSummary(content: Pack, state: GameState, id: string): Summary {
   const c = characterById(content, id)!
   const location = locationById(content, state.scene!.locationId)!
-  return { memories: [{ text: `${firstName(c.name)} spent time with ${state.player.name} at ${location.name}.`, level: 'fleeting', why: '' }], revisited: [], reason: '', delta: noChange(content.ruleset), others: [], toward: [], resolved: [] }
+  return {
+    memories: [{ text: `${firstName(c.name)} spent time with ${state.player.name} at ${location.name}.`, level: 'fleeting', why: '' }],
+    revisited: [],
+    reason: '',
+    delta: noChange(content.ruleset),
+    others: [],
+    toward: [],
+    resolved: []
+  }
 }
 
 /** Moves each meter by its change, kept within the ruleset's range. */
@@ -424,7 +508,14 @@ export interface WitnessReport {
  *   Core limit has room, shared with the summary's own Core choices (tuned 2026-11-15, user). Promoted memories can
  *   still be consolidated.
  */
-function makeMemories(content: Pack, state: GameState, c: Character, summary: Summary, all: Memory[], learned: string[]): { memories: Memory[]; mine: Memory[]; revisited: WitnessReport['revisited']; notes: string[]; heard: string[] } {
+function makeMemories(
+  content: Pack,
+  state: GameState,
+  c: Character,
+  summary: Summary,
+  all: Memory[],
+  learned: string[]
+): { memories: Memory[]; mine: Memory[]; revisited: WitnessReport['revisited']; notes: string[]; heard: string[] } {
   const r = content.ruleset
   const scene = state.scene!
   const notes: string[] = []
@@ -433,7 +524,12 @@ function makeMemories(content: Pack, state: GameState, c: Character, summary: Su
     ...tieEventsFor(state, c.id).map(() => 'a relationship tag began or ended'),
     ...new Set(learned.map(() => 'a secret of theirs came out'))
   ][0]
-  const peak = Math.max(scene.peaks[c.id] ?? 0, scene.moods[c.id]?.intensity ?? 0, Number(summary.feels?.intensity) || 0, ...summary.toward.map((t) => Number(t.intensity) || 0))
+  const peak = Math.max(
+    scene.peaks[c.id] ?? 0,
+    scene.moods[c.id]?.intensity ?? 0,
+    Number(summary.feels?.intensity) || 0,
+    ...summary.toward.map((t) => Number(t.intensity) || 0)
+  )
   let written = summary.memories
   if (written.length > r.memory.perScene[c.tier]) {
     notes.push(`kept the first ${r.memory.perScene[c.tier]} of ${written.length} memories`)
@@ -443,7 +539,13 @@ function makeMemories(content: Pack, state: GameState, c: Character, summary: Su
   const graded = written.map((m, i): WrittenMemory => {
     if (forced && i === 0) return { ...m, level: 'core', why: m.why || forced }
     if (m.level !== 'core') return m
-    const down = !m.why ? 'no reason given' : peak < r.memory.guard ? 'nothing felt in the scene was strong enough' : chosen >= r.memory.core[c.tier] ? `over the limit of ${r.memory.core[c.tier]}` : ''
+    const down = !m.why
+      ? 'no reason given'
+      : peak < r.memory.guard
+        ? 'nothing felt in the scene was strong enough'
+        : chosen >= r.memory.core[c.tier]
+          ? `over the limit of ${r.memory.core[c.tier]}`
+          : ''
     if (down) {
       notes.push(`${short(m.text)}: Normal, not Core (${down})`)
       return { ...m, level: 'normal' }
@@ -462,13 +564,39 @@ function makeMemories(content: Pack, state: GameState, c: Character, summary: Su
   // finding out one of their secrets, or the player reading them. Being there isn't enough.
   const changed = new Set<string>([
     ...tieEventsFor(state, c.id).map((e) => (e.from === c.id ? e.to : e.from)),
-    ...summary.toward.flatMap((t) => (typeof t.who === 'string' ? [whoIs(content, state, c.id, t.who)] : [])).filter((x): x is string => !!x),
-    ...(Object.values(summary.delta).some((d) => d !== 0) || learned.length > 0 || scene.turns.some((t) => (t.reads ?? []).some((x) => x.by === 'player' && x.target === c.id)) ? ['player'] : [])
+    ...summary.toward
+      .flatMap((t) => (typeof t.who === 'string' ? [whoIs(content, state, c.id, t.who)] : []))
+      .filter((x): x is string => !!x),
+    ...(Object.values(summary.delta).some((d) => d !== 0) ||
+    learned.length > 0 ||
+    scene.turns.some((t) => (t.reads ?? []).some((x) => x.by === 'player' && x.target === c.id))
+      ? ['player']
+      : [])
   ])
-  const focusOf = (m: WrittenMemory) => [...new Set([...(m.about ?? []).map((w) => whoIs(content, state, c.id, w)).filter((x): x is string => !!x && about.includes(x)), ...[...changed].filter((x) => about.includes(x))])]
+  const focusOf = (m: WrittenMemory) => [
+    ...new Set([
+      ...(m.about ?? []).map((w) => whoIs(content, state, c.id, w)).filter((x): x is string => !!x && about.includes(x)),
+      ...[...changed].filter((x) => about.includes(x))
+    ])
+  ]
   const mine: Memory[] = []
   for (const m of graded) {
-    const made: Memory = { id: memoryId(memories, c.id), owner: c.id, text: m.text, level: m.level, ...(m.level === 'core' && m.why && { reason: m.why }), scene: scene.id, place, at: state.time, revisits: 0, fadeFrom: state.time, about, focus: focusOf(m), inRecall: true, topics: [...new Set((m.topics ?? []).filter((t) => allowed.has(t)))] }
+    const made: Memory = {
+      id: memoryId(memories, c.id),
+      owner: c.id,
+      text: m.text,
+      level: m.level,
+      ...(m.level === 'core' && m.why && { reason: m.why }),
+      scene: scene.id,
+      place,
+      at: state.time,
+      revisits: 0,
+      fadeFrom: state.time,
+      about,
+      focus: focusOf(m),
+      inRecall: true,
+      topics: [...new Set((m.topics ?? []).filter((t) => allowed.has(t)))]
+    }
     memories = [...memories, made]
     mine.push(made)
   }
@@ -490,7 +618,16 @@ function makeMemories(content: Pack, state: GameState, c: Character, summary: Su
         notes.push(`${short(was.text)}: Core after ${revisits} revisits`)
       } else notes.push(`${short(was.text)}: stays Normal after ${revisits} revisits (over the limit of ${r.memory.core[c.tier]})`)
     }
-    const next: Memory = { ...was, level, revisited: state.time, revisits, ...(counts && { counted: state.time }), ...(level === 'core' && was.level === 'normal' && { promoted: true }), fadeFrom: state.time, inRecall: true }
+    const next: Memory = {
+      ...was,
+      level,
+      revisited: state.time,
+      revisits,
+      ...(counts && { counted: state.time }),
+      ...(level === 'core' && was.level === 'normal' && { promoted: true }),
+      fadeFrom: state.time,
+      inRecall: true
+    }
     memories = memories.map((m) => (m === was ? next : m))
     revisited.push({ id, level })
   }
@@ -505,7 +642,23 @@ function makeMemories(content: Pack, state: GameState, c: Character, summary: Su
       continue
     }
     const text = h.memory || `${firstName(c.name)} learned ${firstName(e.holder.name)}'s secret: ${e.text}`
-    const made: Memory = { id: memoryId(memories, c.id), owner: c.id, text, level: 'normal', scene: scene.id, place, at: state.time, revisits: 0, fadeFrom: state.time, about: [e.holder.id], focus: [e.holder.id], inRecall: true, secret: e.id, ...(e.codex && { codex: e.codex }), topics: [e.id] }
+    const made: Memory = {
+      id: memoryId(memories, c.id),
+      owner: c.id,
+      text,
+      level: 'normal',
+      scene: scene.id,
+      place,
+      at: state.time,
+      revisits: 0,
+      fadeFrom: state.time,
+      about: [e.holder.id],
+      focus: [e.holder.id],
+      inRecall: true,
+      secret: e.id,
+      ...(e.codex && { codex: e.codex }),
+      topics: [e.id]
+    }
     memories = [...memories, made]
     mine.push(made)
     heard.push(e.id)
@@ -522,7 +675,22 @@ function makeMemories(content: Pack, state: GameState, c: Character, summary: Su
       memories = memories.map((m) => (m === tagged ? made : m))
       mine[mine.indexOf(tagged)] = made
     } else {
-      const made: Memory = { id: memoryId(memories, c.id), owner: c.id, text: `${firstName(c.name)} learned ${firstName(e.holder.name)}'s secret: ${e.text}`, level: 'normal', scene: scene.id, place, at: state.time, revisits: 0, fadeFrom: state.time, about: [e.holder.id], focus: [e.holder.id], inRecall: true, ...carry, topics: [e.id] }
+      const made: Memory = {
+        id: memoryId(memories, c.id),
+        owner: c.id,
+        text: `${firstName(c.name)} learned ${firstName(e.holder.name)}'s secret: ${e.text}`,
+        level: 'normal',
+        scene: scene.id,
+        place,
+        at: state.time,
+        revisits: 0,
+        fadeFrom: state.time,
+        about: [e.holder.id],
+        focus: [e.holder.id],
+        inRecall: true,
+        ...carry,
+        topics: [e.id]
+      }
       memories = [...memories, made]
       mine.push(made)
     }
@@ -539,7 +707,11 @@ function makeMemories(content: Pack, state: GameState, c: Character, summary: Su
  * witness carries out of the scene (aftermath, feelings toward a person) is applied after the meters (`applyCarried`),
  * and everyone who was there has now seen the player (`lastSeen`).
  */
-export function applySummaries(content: Pack, state: GameState, summaries: { id: string; summary: Summary; error?: string }[]): { state: GameState; reports: WitnessReport[] } {
+export function applySummaries(
+  content: Pack,
+  state: GameState,
+  summaries: { id: string; summary: Summary; error?: string }[]
+): { state: GameState; reports: WitnessReport[] } {
   const scene = state.scene
   if (!scene) throw new Error('No scene in progress')
   const present = witnesses(state)
@@ -564,13 +736,22 @@ export function applySummaries(content: Pack, state: GameState, summaries: { id:
     const learnedSecrets = revealedSecrets(state, c)
     if (learnedSecrets.length > 0) facts[id] = [...new Set([...(facts[id] ?? []), ...learnedSecrets.map((s) => s.text)])]
 
-    const made = makeMemories(content, state, c, summary, memories, learnedSecrets.map((s) => s.id))
+    const made = makeMemories(
+      content,
+      state,
+      c,
+      summary,
+      memories,
+      learnedSecrets.map((s) => s.id)
+    )
     memories.splice(0, memories.length, ...made.memories)
     const level: Memory['level'] = made.mine[0]?.level ?? 'fleeting'
 
     const others: WitnessReport['others'] = []
     for (const o of summary.others) {
-      const other = present.find((x) => x !== id && (x === o.with.toLowerCase() || characterById(content, x)?.name.toLowerCase().startsWith(o.with.toLowerCase())))
+      const other = present.find(
+        (x) => x !== id && (x === o.with.toLowerCase() || characterById(content, x)?.name.toLowerCase().startsWith(o.with.toLowerCase()))
+      )
       if (!other) continue
       const existing = relations.find((r) => r.from === id && r.to === other)
       // Relations are created where there's a reason; sharing a scene is one.
@@ -582,11 +763,33 @@ export function applySummaries(content: Pack, state: GameState, summaries: { id:
       others.push({ with: other, before: start.meters, after: moved, reason: o.reason })
     }
 
-    const applied = applyCarried(content, state, { aftermath, endedFeelings, meters, relations }, id, { ...summary, level: made.mine.some((m) => m.level === 'core') ? 'core' : level }, scene.id)
+    const applied = applyCarried(
+      content,
+      state,
+      { aftermath, endedFeelings, meters, relations },
+      id,
+      { ...summary, level: made.mine.some((m) => m.level === 'core') ? 'core' : level },
+      scene.id
+    )
     ;({ aftermath, endedFeelings, meters, relations } = applied.world)
     // A repeat moved a meter after the summary's words did: the report shows where things ended up.
     const othersAfter = others.map((o) => ({ ...o, after: relations.find((x) => x.from === id && x.to === o.with)?.meters ?? o.after }))
-    reports.push({ id, memory: made.mine[0]?.text ?? '', level, memories: made.mine.map((m) => ({ id: m.id, text: m.text, level: m.level })), revisited: made.revisited, memoryNotes: made.notes, heard: made.heard, reason: summary.reason, before, after: meters[id]!, learned: learnedSecrets.map((s) => s.text), others: othersAfter, carried: applied.report, ...(error && { error }) })
+    reports.push({
+      id,
+      memory: made.mine[0]?.text ?? '',
+      level,
+      memories: made.mine.map((m) => ({ id: m.id, text: m.text, level: m.level })),
+      revisited: made.revisited,
+      memoryNotes: made.notes,
+      heard: made.heard,
+      reason: summary.reason,
+      before,
+      after: meters[id]!,
+      learned: learnedSecrets.map((s) => s.text),
+      others: othersAfter,
+      carried: applied.report,
+      ...(error && { error })
+    })
   }
 
   const lastSeen = { ...state.lastSeen, ...Object.fromEntries(present.map((id) => [id, state.time])) }

@@ -10,7 +10,12 @@ const PLAN = JSON.stringify({
   focus: ['tobin', 'mara'],
   moments: [
     { who: 'tobin', lands: 'the question he dreads', wants: 'to avoid the question' },
-    { who: 'mara', feels: { shade: 'livid', intensity: 4, reason: 'he is hiding something' }, lands: 'a dodge she has heard before', wants: 'to catch him out' }
+    {
+      who: 'mara',
+      feels: { shade: 'livid', intensity: 4, reason: 'he is hiding something' },
+      lands: 'a dodge she has heard before',
+      wants: 'to catch him out'
+    }
   ],
   walk_ons: [{ id: 'clerk', line: 'stamps a ledger, loudly' }],
   stakes: 'whether Tobin says who came by'
@@ -18,7 +23,12 @@ const PLAN = JSON.stringify({
 
 /** A scene plan with these people in focus, each wanting what is given; `over` adds or replaces fields. */
 const focusPlan = (wants: Record<string, string>, over: object = {}) =>
-  JSON.stringify({ player_action: { doing: 'speaks', uncertain: false }, focus: Object.keys(wants), moments: Object.entries(wants).map(([who, w]) => ({ who, lands: 'what was said', wants: w })), ...over })
+  JSON.stringify({
+    player_action: { doing: 'speaks', uncertain: false },
+    focus: Object.keys(wants),
+    moments: Object.entries(wants).map(([who, w]) => ({ who, lands: 'what was said', wants: w })),
+    ...over
+  })
 
 const CLEAN = `NARRATION: The clerk stamps a ledger, loudly.
 
@@ -46,17 +56,29 @@ const clock = () => {
 describe('the turn trace (milestone 2, A1)', () => {
   it('records the turn: identity, cast before and after, plan, rolls, calls and cost', async () => {
     const state = yardScene(3)
-    const outcome = await runTurn(fixture, state, 'Tobin, who came by after closing?', scripted(PLAN, CLEAN), () => {}, { forceNatural: 11, turnId: 'abc', log: 'session-1', now: clock() })
+    const outcome = await runTurn(fixture, state, 'Tobin, who came by after closing?', scripted(PLAN, CLEAN), () => {}, {
+      forceNatural: 11,
+      turnId: 'abc',
+      log: 'session-1',
+      now: clock()
+    })
     const t = outcome.trace
     expect(t).toMatchObject({ turnId: 'abc', sceneId: state.scene!.id, turn: 1, input: 'Tobin, who came by after closing?' })
     expect(t.at).toBe(new Date(1_700_000_000_010).toISOString())
     expect(t.director).toMatchObject({ callId: 'abc:director', read: 'json', corrections: [] })
-    expect(t.calls.map((c) => [c.id, c.role, c.meta?.model])).toEqual([['abc:director', 'director', 'fast'], ['abc:writer', 'writer', 'strong']])
+    expect(t.calls.map((c) => [c.id, c.role, c.meta?.model])).toEqual([
+      ['abc:director', 'director', 'fast'],
+      ['abc:writer', 'writer', 'strong']
+    ])
     expect(t.calls[0]!.prompt.user).toMatch(/who came by after closing/)
     expect(t.calls[1]!.firstTextMs).toBeGreaterThan(0)
     expect(t.cost).toMatchObject({ calls: 2, tokens: { input: 400, output: 100 } })
     expect(t.cast.before.find((c) => c.id === 'mara')).toMatchObject({ expression: 'neutral' })
-    expect(t.cast.after.find((c) => c.id === 'mara')).toMatchObject({ expression: 'sly', mood: 'livid 4/5 (he is hiding something)', feeling: { shade: 'livid', family: 'mad', intensity: 4 } })
+    expect(t.cast.after.find((c) => c.id === 'mara')).toMatchObject({
+      expression: 'sly',
+      mood: 'livid 4/5 (he is hiding something)',
+      feeling: { shade: 'livid', family: 'mad', intensity: 4 }
+    })
     expect(t.tags.dropped).toEqual(['[Nobody: MOOD odd]'])
     // The turn keeps its id and the session that logged it, so it can be flagged after a reload.
     expect(outcome.state.scene!.turns[0]).toMatchObject({ id: 'abc', log: 'session-1' })
@@ -66,7 +88,21 @@ describe('the turn trace (milestone 2, A1)', () => {
     const state = yardScene(3)
     const { trace } = await runTurn(fixture, state, 'Tobin?', scripted(PLAN, CLEAN), () => {}, { forceNatural: 11 })
     expect(trace.checks).toEqual([
-      expect.objectContaining({ id: 'see', who: 'mara', skill: 'notice', difficulty: 'tough', dc: 13, rolls: [11, 11], natural: 11, edgeAsked: 'advantage', edge: 'advantage', modifier: 3, rank: 1, total: 15, degree: 'success' })
+      expect.objectContaining({
+        id: 'see',
+        who: 'mara',
+        skill: 'notice',
+        difficulty: 'tough',
+        dc: 13,
+        rolls: [11, 11],
+        natural: 11,
+        edgeAsked: 'advantage',
+        edge: 'advantage',
+        modifier: 3,
+        rank: 1,
+        total: 15,
+        degree: 'success'
+      })
     ])
     expect(trace.dice.before).toBe(state.dice)
   })
@@ -84,7 +120,14 @@ describe('the turn trace (milestone 2, A1)', () => {
     const unplanned = 'Tobin: "Usual hour."\nMara: "Humming."\nGhost: "Next!"'
     // Still wrong after the rewrite: a line by no one in the scene (beat 2).
     const stillWrong = ['Tobin: "Usual hour."', 'You say: "Fine."', 'Mara: "Humming."'].join('\n')
-    const { trace, beats } = await runTurn(fixture, yardScene(), 'Tobin?', scripted(focusPlan({ tobin: 'x', mara: 'y' }), unplanned, stillWrong), () => {}, { now: clock() })
+    const { trace, beats } = await runTurn(
+      fixture,
+      yardScene(),
+      'Tobin?',
+      scripted(focusPlan({ tobin: 'x', mara: 'y' }), unplanned, stillWrong),
+      () => {},
+      { now: clock() }
+    )
     expect(trace.findings).toEqual([expect.objectContaining({ kind: 'unknown-speaker', beat: 3, text: 'Ghost' })])
     expect(trace.rewrite).toMatchObject({ callId: expect.stringMatching(/:rewrite$/), salvage: { dropped: [2], cut: 0 } })
     expect(trace.rewrite!.remaining.map((p) => p.kind)).toContain('unknown-speaker')
@@ -97,7 +140,10 @@ describe('the turn trace (milestone 2, A1)', () => {
   // Session 2026-11-07_0039_e46a, t2b5: a silent reaction given words, which ended up in quotes inside narration.
   it('sends speech in narration to the rewrite, and cuts the words but keeps the action if it is still there', async () => {
     const speaking = `${CLEAN}\nNARRATION: Pell doesn't look up. "Gate's been warm all week, if anyone asked me."`
-    const { beats, trace } = await runTurn(fixture, yardScene(), 'Was the gate warm?', scripted(PLAN, speaking, speaking), () => {}, { forceNatural: 11, now: clock() })
+    const { beats, trace } = await runTurn(fixture, yardScene(), 'Was the gate warm?', scripted(PLAN, speaking, speaking), () => {}, {
+      forceNatural: 11,
+      now: clock()
+    })
     expect(trace.findings.map((p) => p.kind)).toEqual(['speech-in-narration'])
     expect(trace.findings[0]!.fix).toMatch(/^Beat 4 puts spoken words in narration \("Gate's been warm all week, if anyone asked me\."\)\./)
     expect(beats.at(-1)).toEqual({ kind: 'narration', text: "Pell doesn't look up." })
@@ -107,7 +153,10 @@ describe('the turn trace (milestone 2, A1)', () => {
   it('says when the director reply was unreadable or needed a retry without JSON mode', async () => {
     const unreadable = await runTurn(fixture, yardScene(), 'Hello', scripted('no plan', 'NARRATION: Rain.\nMara: "Hm."'))
     expect(unreadable.trace.director.read).toBe('unreadable')
-    const retried: TurnLlm = { ...scripted('', 'NARRATION: Rain.\nMara: "Hm."'), direct: async () => ({ text: PLAN, meta: { jsonRetried: true } }) }
+    const retried: TurnLlm = {
+      ...scripted('', 'NARRATION: Rain.\nMara: "Hm."'),
+      direct: async () => ({ text: PLAN, meta: { jsonRetried: true } })
+    }
     expect((await runTurn(fixture, yardScene(), 'Hello', retried)).trace.director.read).toBe('json-retried')
   })
 
@@ -116,15 +165,17 @@ describe('the turn trace (milestone 2, A1)', () => {
     const error = await runTurn(fixture, yardScene(), 'Hello', failing).catch((e: unknown) => e)
     expect(error).toBeInstanceOf(TracedError)
     expect((error as TracedError).message).toBe('rate limited')
-    expect((error as TracedError).calls.map((c) => [c.role, c.error ?? 'ok'])).toEqual([['director', 'ok'], ['writer', 'rate limited']])
+    expect((error as TracedError).calls.map((c) => [c.role, c.error ?? 'ok'])).toEqual([
+      ['director', 'ok'],
+      ['writer', 'rate limited']
+    ])
   })
 })
 
 // Milestone 3.6, task 6 (decided 2026-11-12): which of the writer's tags count.
 describe('the writer’s tags', () => {
   const ASK = 'Whose seal was it?'
-  const plan = (over: object = {}) =>
-    focusPlan({ mara: 'to narrow it down' }, over)
+  const plan = (over: object = {}) => focusPlan({ mara: 'to narrow it down' }, over)
   const TAGS = '[Tobin: MOOD rattled]\n[Tobin: COMFORT 1 he said too much]\n[Tobin: EXPRESSION wide-eyed]\n[Mara: EXPRESSION thoughtful]'
   // Tobin is only in a line that acts for the player, in the draft and again in the rewrite, so salvage cuts it.
   const cutTobin = `Mara: "Only clerks carry seals."\nNARRATION: Rain on the crates.\nNARRATION: You nod at Tobin, and he nods back.\n${TAGS}`
@@ -138,7 +189,11 @@ describe('the writer’s tags', () => {
     expect(scene.comfort['tobin']).toBe(before.scene!.comfort['tobin'])
     expect(scene.expressions['tobin']).toBe(before.scene!.expressions['tobin'])
     expect(scene.expressions['mara']).toBe('thoughtful')
-    expect(trace.tags.dropped).toEqual(['[Tobin: MOOD rattled]', '[Tobin: EXPRESSION wide-eyed] (salvage cut their lines)', '[Tobin: COMFORT 1 he said too much] (salvage cut their lines)'])
+    expect(trace.tags.dropped).toEqual([
+      '[Tobin: MOOD rattled]',
+      '[Tobin: EXPRESSION wide-eyed] (salvage cut their lines)',
+      '[Tobin: COMFORT 1 he said too much] (salvage cut their lines)'
+    ])
     // The parsed tags stay in the trace as the writer wrote them.
     expect(trace.tags.parsed.expressions['tobin']).toBe('wide-eyed')
   })
@@ -148,16 +203,31 @@ describe('the writer’s tags', () => {
     const salvaged = await runTurn(fixture, yardScene(), ASK, scripted(plan(), reacted, reacted))
     expect(salvaged.state.scene!.expressions['tobin']).toBe('wide-eyed')
     expect(salvaged.trace.tags.dropped).toEqual(['[Tobin: MOOD rattled]'])
-    const clean = await runTurn(fixture, yardScene(), ASK, scripted(plan(), `Mara: "Only clerks carry seals."\nNARRATION: Rain on the crates.\n${TAGS}`))
+    const clean = await runTurn(
+      fixture,
+      yardScene(),
+      ASK,
+      scripted(plan(), `Mara: "Only clerks carry seals."\nNARRATION: Rain on the crates.\n${TAGS}`)
+    )
     expect(clean.trace.rewrite).toBeUndefined()
     expect(clean.state.scene!.comfort['tobin']).toBe(1)
   })
 
   it('sends no one away on a LEAVES tag alone, and lets the plan send someone away without one', async () => {
-    const tagged = await runTurn(fixture, yardScene(), ASK, scripted(plan(), `Mara: "Only clerks carry seals."\nNARRATION: Tobin slips out.\n[LEAVES: Tobin]`))
+    const tagged = await runTurn(
+      fixture,
+      yardScene(),
+      ASK,
+      scripted(plan(), `Mara: "Only clerks carry seals."\nNARRATION: Tobin slips out.\n[LEAVES: Tobin]`)
+    )
     expect(tagged.state.scene!.departed).toEqual([])
     expect(tagged.trace.tags.dropped).toEqual(['[LEAVES: Tobin] (not in the plan)'])
-    const planned = await runTurn(fixture, yardScene(), ASK, scripted(plan({ leaves: ['tobin'] }), 'Mara: "Only clerks carry seals."\nNARRATION: Tobin slips out.'))
+    const planned = await runTurn(
+      fixture,
+      yardScene(),
+      ASK,
+      scripted(plan({ leaves: ['tobin'] }), 'Mara: "Only clerks carry seals."\nNARRATION: Tobin slips out.')
+    )
     expect(planned.state.scene!.departed).toEqual(['tobin'])
     expect(planned.trace.tags.dropped).toEqual([])
   })
@@ -176,7 +246,13 @@ describe('planned departures', () => {
   const recorded = (...writes: string[]) => {
     const prompts: Prompt[] = []
     const llm = scripted(LEAVE, ...writes)
-    return { prompts, llm: { direct: llm.direct, write: (p: Prompt, d: (t: string) => void, r: () => void) => (prompts.push(p), llm.write(p, d, r)) } as TurnLlm }
+    return {
+      prompts,
+      llm: {
+        direct: llm.direct,
+        write: (p: Prompt, d: (t: string) => void, r: () => void) => (prompts.push(p), llm.write(p, d, r))
+      } as TurnLlm
+    }
   }
 
   it('tells the writer who leaves, and adds nothing when the prose shows them', async () => {
@@ -189,7 +265,12 @@ describe('planned departures', () => {
   })
 
   it('narrates the departure in the pack’s words when the writer never shows the one leaving', async () => {
-    const { beats, trace, state } = await runTurn(fixture, yardScene(), ASK, recorded('NARRATION: Rain on the crates.\nMara: "Go, then."').llm)
+    const { beats, trace, state } = await runTurn(
+      fixture,
+      yardScene(),
+      ASK,
+      recorded('NARRATION: Rain on the crates.\nMara: "Go, then."').llm
+    )
     expect(beats.at(-1)).toEqual({ kind: 'narration', text: 'Tobin heads off across the yard.' })
     expect(trace.beats.at(-1)).toMatchObject({ index: beats.length, source: 'game', line: 0, plan: ['leaves:tobin'] })
     expect(state.scene!.turns[0]!.beats).toEqual(beats)
@@ -209,10 +290,19 @@ describe('how feelings showed, and the memories recalled into the briefs', () =>
   it('logs each feeling with its masking, audience, visibility and band, and the memories recalled, by id', async () => {
     const write: TurnLlm = { direct: async () => PLAN, write: async (_p: Prompt, onDelta) => (onDelta(CLEAN), CLEAN) }
     const state = yardScene()
-    const remembering = { ...state, memories: [MemorySchema.parse({ id: 'mara.m1', owner: 'mara', text: 'Tobin hums when he lies.', level: 'core', at: 0, fadeFrom: 0 })] }
+    const remembering = {
+      ...state,
+      memories: [MemorySchema.parse({ id: 'mara.m1', owner: 'mara', text: 'Tobin hums when he lies.', level: 'core', at: 0, fadeFrom: 0 })]
+    }
     const { trace } = await runTurn(fixture, remembering, 'Tobin, who came by after closing?', write, () => {})
     const mara = trace.shown?.find((s) => s.id === 'mara')
-    expect(mara).toMatchObject({ feeling: { shade: 'livid', intensity: 4 }, masking: expect.any(String), audience: { value: expect.any(Number) }, visibility: expect.any(Number), band: expect.any(String) })
+    expect(mara).toMatchObject({
+      feeling: { shade: 'livid', intensity: 4 },
+      masking: expect.any(String),
+      audience: { value: expect.any(Number) },
+      visibility: expect.any(Number),
+      band: expect.any(String)
+    })
     expect(mara).not.toHaveProperty('shows')
     expect(trace.brief?.recalled).toEqual({ mara: ['mara.m1'] })
   })

@@ -21,12 +21,33 @@ const TURNS: ScriptedTurn[] = [
       checks: [{ id: 'read-oria', who: 'vex', skill: 'empathy', target: 'oria-senn', stakes: 'Vex sees that Oria is lying' }],
       focus: ['oria-senn', 'vex', 'brask'],
       moments: [
-        { who: 'oria-senn', feels: { shade: 'dread', intensity: 3, reason: 'the client must stay hidden' }, lands: 'the one question she came to dodge', wants: 'to keep the client hidden', pressure: 'pressing' },
-        { who: 'vex', feels: { shade: 'irritation', intensity: 2, reason: 'Oria is playing them' }, lands: 'an answer too smooth to be true', wants: 'to catch the lie' },
-        { who: 'brask', feels: { shade: 'worry', intensity: 4, reason: 'the table is turning on itself' }, lands: 'the table turning sharp', wants: 'to keep the peace' }
+        {
+          who: 'oria-senn',
+          feels: { shade: 'dread', intensity: 3, reason: 'the client must stay hidden' },
+          lands: 'the one question she came to dodge',
+          wants: 'to keep the client hidden',
+          pressure: 'pressing'
+        },
+        {
+          who: 'vex',
+          feels: { shade: 'irritation', intensity: 2, reason: 'Oria is playing them' },
+          lands: 'an answer too smooth to be true',
+          wants: 'to catch the lie'
+        },
+        {
+          who: 'brask',
+          feels: { shade: 'worry', intensity: 4, reason: 'the table is turning on itself' },
+          lands: 'the table turning sharp',
+          wants: 'to keep the peace'
+        }
       ],
-      pressures: [{ who: 'oria-senn', kind: 'secret', secret: 'oria-senn.client-is-grid-corporation', touched: 'who is the client', approach: 'lie' }],
-      draws_on: [{ who: 'vex', facts: ['vex.k1'] }, { who: 'brask', facts: ['brask.k5'] }],
+      pressures: [
+        { who: 'oria-senn', kind: 'secret', secret: 'oria-senn.client-is-grid-corporation', touched: 'who is the client', approach: 'lie' }
+      ],
+      draws_on: [
+        { who: 'vex', facts: ['vex.k1'] },
+        { who: 'brask', facts: ['brask.k5'] }
+      ],
       details: [{ who: 'brask', text: 'condensation dripping from an Aether-cooled pipe overhead' }],
       stakes: 'whether the table believes Oria',
       leaves: [],
@@ -50,10 +71,18 @@ NARRATION: Kesh keeps her eyes on the door.
       checks: [],
       focus: ['oria-senn', 'vex'],
       moments: [
-        { who: 'oria-senn', feels: { shade: 'frustration', intensity: 3, reason: 'they keep asking about the case' }, lands: 'another question she won\'t answer', wants: 'to steer back to the fee', pressure: 'pressing' },
+        {
+          who: 'oria-senn',
+          feels: { shade: 'frustration', intensity: 3, reason: 'they keep asking about the case' },
+          lands: "another question she won't answer",
+          wants: 'to steer back to the fee',
+          pressure: 'pressing'
+        },
         { who: 'vex', lands: 'a dodge', wants: 'to make Oria answer' }
       ],
-      pressures: [{ who: 'oria-senn', kind: 'secret', secret: 'oria-senn.client-is-grid-corporation', touched: 'client', approach: 'deflect' }],
+      pressures: [
+        { who: 'oria-senn', kind: 'secret', secret: 'oria-senn.client-is-grid-corporation', touched: 'client', approach: 'deflect' }
+      ],
       draws_on: [{ who: 'oria-senn', facts: ['oria-senn.k1'] }],
       stakes: 'whether Oria says what the case holds',
       leaves: [],
@@ -73,11 +102,25 @@ NARRATION: Brask turns his glass in a slow circle. Kesh checks the time.
       checks: [{ id: 'read-brask', who: 'vex', skill: 'empathy', target: 'brask', stakes: 'Vex sees how scared Brask really is' }],
       focus: ['oria-senn', 'brask'],
       moments: [
-        { who: 'oria-senn', feels: { shade: 'relief', intensity: 3, reason: 'the deal is close' }, lands: 'a yes, nearly', wants: 'to close the deal', pressure: 'urgent' },
-        { who: 'brask', feels: { shade: 'panic', intensity: 5, reason: 'the lower level floods at midnight' }, lands: 'a deadline he knows is wrong', wants: 'to raise the practical problem' }
+        {
+          who: 'oria-senn',
+          feels: { shade: 'relief', intensity: 3, reason: 'the deal is close' },
+          lands: 'a yes, nearly',
+          wants: 'to close the deal',
+          pressure: 'urgent'
+        },
+        {
+          who: 'brask',
+          feels: { shade: 'panic', intensity: 5, reason: 'the lower level floods at midnight' },
+          lands: 'a deadline he knows is wrong',
+          wants: 'to raise the practical problem'
+        }
       ],
       pressures: [{ who: 'oria-senn', kind: 'goal' }],
-      draws_on: [{ who: 'oria-senn', facts: ['oria-senn.k3', 'oria-senn.k4'] }, { who: 'brask', facts: ['brask.k1'] }],
+      draws_on: [
+        { who: 'oria-senn', facts: ['oria-senn.k3', 'oria-senn.k4'] },
+        { who: 'brask', facts: ['brask.k1'] }
+      ],
       stakes: 'whether the crew takes the job before midnight',
       leaves: [],
       end_scene: false
@@ -97,9 +140,40 @@ NARRATION: Vex counts something on her fingers.
 ]
 
 const SUMMARIES = {
-  vex: { toward: [{ who: 'oria-senn', shade: 'contempt', intensity: 3, reason: 'she lied about the client again' }], memory: 'Oria lied about the client again, and Rook pushed her on it.', level: 'normal', reason: 'Rook backed her up', approval: 'a little more', trust: 'unchanged', interest: 'unchanged', others: [{ with: 'oria-senn', approval: 'less', trust: 'less', interest: 'unchanged', reason: 'she lied again' }] },
-  brask: { memories: [{ text: 'Oria offered Rook a flooded pump job with a midnight deadline.', level: 'normal' }, { text: 'The lower level floods at midnight and nobody listened.', level: 'core', why: 'he was afraid for the job' }, { text: 'Kesh left early.', level: 'fleeting' }, { text: 'One too many.', level: 'fleeting' }], reason: '', approval: 'unchanged', trust: 'unchanged', interest: 'unchanged', others: [] },
-  'oria-senn': { toward: [{ who: 'player', shade: 'resentment', intensity: 2, reason: 'Rook kept asking about the client' }], memory: 'Rook is asking about the client; I need to close this before Vex pushes harder.', level: 'normal', reason: 'Rook asked too many questions', approval: 'a little less', trust: 'unchanged', interest: 'unchanged', ties: [{ with: 'player', now: 'contractor', line: 'Before midnight. The lower level floods at high tide. Triple the usual rate.' }], others: [] },
+  vex: {
+    toward: [{ who: 'oria-senn', shade: 'contempt', intensity: 3, reason: 'she lied about the client again' }],
+    memory: 'Oria lied about the client again, and Rook pushed her on it.',
+    level: 'normal',
+    reason: 'Rook backed her up',
+    approval: 'a little more',
+    trust: 'unchanged',
+    interest: 'unchanged',
+    others: [{ with: 'oria-senn', approval: 'less', trust: 'less', interest: 'unchanged', reason: 'she lied again' }]
+  },
+  brask: {
+    memories: [
+      { text: 'Oria offered Rook a flooded pump job with a midnight deadline.', level: 'normal' },
+      { text: 'The lower level floods at midnight and nobody listened.', level: 'core', why: 'he was afraid for the job' },
+      { text: 'Kesh left early.', level: 'fleeting' },
+      { text: 'One too many.', level: 'fleeting' }
+    ],
+    reason: '',
+    approval: 'unchanged',
+    trust: 'unchanged',
+    interest: 'unchanged',
+    others: []
+  },
+  'oria-senn': {
+    toward: [{ who: 'player', shade: 'resentment', intensity: 2, reason: 'Rook kept asking about the client' }],
+    memory: 'Rook is asking about the client; I need to close this before Vex pushes harder.',
+    level: 'normal',
+    reason: 'Rook asked too many questions',
+    approval: 'a little less',
+    trust: 'unchanged',
+    interest: 'unchanged',
+    ties: [{ with: 'player', now: 'contractor', line: 'Before midnight. The lower level floods at high tide. Triple the usual rate.' }],
+    others: []
+  },
   kesh: 'Strangers in the bar talked about a job at a pump station.'
 }
 

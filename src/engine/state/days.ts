@@ -14,7 +14,8 @@ export const MINUTES_PER_DAY = 24 * 60
 export const dayOf = (r: Ruleset, time: number): number => Math.floor((time - r.clock.morning) / MINUTES_PER_DAY)
 
 /** How old something is, in calendar days crossed (midnights), as prompts word it ("4 days ago"). */
-export const daysSince = (from: number, now: number): number => Math.max(0, Math.floor(now / MINUTES_PER_DAY) - Math.floor(from / MINUTES_PER_DAY))
+export const daysSince = (from: number, now: number): number =>
+  Math.max(0, Math.floor(now / MINUTES_PER_DAY) - Math.floor(from / MINUTES_PER_DAY))
 
 /** The first morning after a time: where Next day moves the clock. */
 export function nextMorning(r: Ruleset, time: number): number {
@@ -84,7 +85,9 @@ export function carrying(content: Pack, state: GameState, id: string, people?: s
  */
 export function absenceWords(content: Pack, state: GameState, id: string): string | undefined {
   const r = content.ruleset
-  const close = (state.playerTies[id]?.tags ?? []).some((t) => r.people.absence.tags.includes(t.tag) || (r.people.absence.family && r.ties.tags.find((x) => x.id === t.tag)?.family))
+  const close = (state.playerTies[id]?.tags ?? []).some(
+    (t) => r.people.absence.tags.includes(t.tag) || (r.people.absence.family && r.ties.tags.find((x) => x.id === t.tag)?.family)
+  )
   const seen = state.lastSeen[id]
   if (!close || seen === undefined) return undefined
   const days = daysSince(seen, state.time)

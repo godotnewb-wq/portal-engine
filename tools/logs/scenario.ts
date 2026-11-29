@@ -11,12 +11,26 @@ import { sceneLocation } from './load'
  */
 const asTurn = (t: TurnRecord, log?: SessionLog): Turn => {
   const records = withRecords(t, log)
-  const stands = (id: string) => (records.records?.checks ?? []).some((c) => c.id === id && (SHOWN_WHEN_CUT as readonly string[]).includes(c.shown ?? ''))
+  const stands = (id: string) =>
+    (records.records?.checks ?? []).some((c) => c.id === id && (SHOWN_WHEN_CUT as readonly string[]).includes(c.shown ?? ''))
   return {
     id: t.turnId,
     player: t.input,
     beats: t.beats.map((b) => b.beat),
-    checks: t.checks.filter((c) => !t.interrupted || stands(c.id)).map((c) => ({ id: c.id, who: c.who, skill: c.skill, difficulty: c.difficulty, stakes: c.stakes, natural: c.natural, total: c.total, dc: c.dc, degree: c.degree, line: c.line })),
+    checks: t.checks
+      .filter((c) => !t.interrupted || stands(c.id))
+      .map((c) => ({
+        id: c.id,
+        who: c.who,
+        skill: c.skill,
+        difficulty: c.difficulty,
+        stakes: c.stakes,
+        natural: c.natural,
+        total: c.total,
+        dc: c.dc,
+        degree: c.degree,
+        line: c.line
+      })),
     speakers: t.director.plan.speakers.map((s) => s.id),
     texture: t.director.plan.texture,
     ...records,
@@ -49,7 +63,8 @@ export function toScenario(log: SessionLog, n: number, flags = log.flags): Scena
   const before = log.turns.filter((t) => t.sceneId === turn.sceneId && t.turn < turn.turn)
   const present = turn.cast.before.filter((c) => !c.departed)
   const notes = [...currentFlags(flags.filter((f) => f.turnSession === log.session.id && f.turnId === turn.turnId)).values()].map(
-    (f) => `${f.beat !== undefined ? `Beat ${f.beat}` : 'The turn'} was flagged ${f.flag.rating}${f.flag.reasons.length ? ` (${f.flag.reasons.join(', ')})` : ''}${f.flag.note ? `: ${f.flag.note}` : ''}.`
+    (f) =>
+      `${f.beat !== undefined ? `Beat ${f.beat}` : 'The turn'} was flagged ${f.flag.rating}${f.flag.reasons.length ? ` (${f.flag.reasons.join(', ')})` : ''}${f.flag.note ? `: ${f.flag.note}` : ''}.`
   )
   return {
     id: `${log.session.id.toLowerCase().replace(/[^a-z0-9]+/g, '-')}-t${n}`.replace(/^-+|-+$/g, ''),
@@ -61,7 +76,24 @@ export function toScenario(log: SessionLog, n: number, flags = log.flags): Scena
     seed: turn.dice.before,
     meters: Object.fromEntries(present.flatMap((c) => (c.meters ? [[c.id, c.meters]] : []))),
     // A turn logged before milestone 4b has only the mood's words, which a scenario can't take; the card's default stands in.
-    moods: Object.fromEntries(present.flatMap((c) => (c.feeling ? [[c.id, { shade: c.feeling.shade, family: c.feeling.family, intensity: c.feeling.intensity, ...(c.feeling.text && { text: c.feeling.text }), ...(c.feeling.reason && { reason: c.feeling.reason }) }]] : []))),
+    moods: Object.fromEntries(
+      present.flatMap((c) =>
+        c.feeling
+          ? [
+              [
+                c.id,
+                {
+                  shade: c.feeling.shade,
+                  family: c.feeling.family,
+                  intensity: c.feeling.intensity,
+                  ...(c.feeling.text && { text: c.feeling.text }),
+                  ...(c.feeling.reason && { reason: c.feeling.reason })
+                }
+              ]
+            ]
+          : []
+      )
+    ),
     comfort: Object.fromEntries(present.map((c) => [c.id, c.comfort])),
     history: before.map((t) => asTurn(t, log)),
     ...openingOf(log, turn.sceneId),

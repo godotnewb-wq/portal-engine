@@ -53,11 +53,23 @@ describe('the AI scorer', () => {
   it('reads its reply leniently: clamps scores, drops items it wasn’t asked, beats that don’t exist and reasons not on the list', async () => {
     const { trace } = await runTurn(fixture, yardScene(), 'Hello', llm)
     const reply = `Sure.\n${JSON.stringify({
-      items: [{ id: 7, score: 9, reason: 'fine' }, { id: 2, score: 3, reason: 'not asked' }, { id: 7, score: 1, reason: 'twice' }, { id: '12', score: '2.6', reason: 'told' }],
-      beats: [{ beat: 2, rating: 'bad', reasons: ['Voice', 'vibes'], note: 'flat' }, { beat: 9, rating: 'good' }, { beat: 1, rating: 'awful' }]
+      items: [
+        { id: 7, score: 9, reason: 'fine' },
+        { id: 2, score: 3, reason: 'not asked' },
+        { id: 7, score: 1, reason: 'twice' },
+        { id: '12', score: '2.6', reason: 'told' }
+      ],
+      beats: [
+        { beat: 2, rating: 'bad', reasons: ['Voice', 'vibes'], note: 'flat' },
+        { beat: 9, rating: 'good' },
+        { beat: 1, rating: 'awful' }
+      ]
     })}`
     expect(parseScore(reply, trace)).toEqual({
-      items: [{ id: 7, score: 5, reason: 'fine' }, { id: 12, score: 3, reason: 'told' }],
+      items: [
+        { id: 7, score: 5, reason: 'fine' },
+        { id: 12, score: 3, reason: 'told' }
+      ],
       beats: [{ beat: 2, rating: 'bad', reasons: ['voice'], note: 'flat' }]
     })
     expect(parseScore('no json here', trace)).toBeNull()
@@ -91,13 +103,18 @@ describe('the AI scorer, versions 2 and 3 (Milestone 5 tasks 6 and 8)', () => {
     expect(user).toMatch(/- Underneath, Mara: keeping .+ \(lie\)/)
     expect(user).toContain('- Stakes: whether Kit believes there is one book')
     expect(user).not.toContain('Texture:')
-    expect(user).toMatch(/¶1 1\. NARRATION: The lamp ticks\.\n¶2 2\. Mara: One book, Kit\.\n3\. NARRATION: Mara closes it with both hands\.\n¶3 4\. Tobin: Long night\./)
+    expect(user).toMatch(
+      /¶1 1\. NARRATION: The lamp ticks\.\n¶2 2\. Mara: One book, Kit\.\n3\. NARRATION: Mara closes it with both hands\.\n¶3 4\. Tobin: Long night\./
+    )
   })
 
   it('on a turn logged by the situation pipeline, before task 9: the old wording, and the exchange', async () => {
     const { trace } = await runTurn(fixture, yardScene(13), 'Is there a second ledger, Mara?', llm, () => {}, { forceNatural: 15 })
     const { scene: _scene, ...plan } = trace.director.plan
-    const old = { ...trace, director: { ...trace.director, plan: { ...plan, exchange: [{ who: 'mara', answers: 'player' as const, point: 'denies it' }] } } }
+    const old = {
+      ...trace,
+      director: { ...trace.director, plan: { ...plan, exchange: [{ who: 'mara', answers: 'player' as const, point: 'denies it' }] } }
+    }
     const { system, user } = buildScorerPrompt(fixture, old, 'the-yard')
     expect(system).toMatch(/^6\. \[director\] The plan itself, not the prose: texture, contrast and avoid fields/m)
     expect(user).toMatch(/- Line 1\. Mara → the player: /)

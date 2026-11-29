@@ -11,19 +11,26 @@ describe('gathering in the Sump Lantern', () => {
   it('asking about the case brings Oria’s facts about the job, no lore, and no secret in play', () => {
     const g = gatherScene(content, barScene(), "What's in the sealed case, Oria?")
     expect(g.pools['oria-senn']!.filter((f) => f.source === 'card').length).toBeGreaterThan(0)
-    expect(Object.values(g.pools).flat().some((f) => f.source === 'lore')).toBe(false)
+    expect(
+      Object.values(g.pools)
+        .flat()
+        .some((f) => f.source === 'lore')
+    ).toBe(false)
     // The case is the public job; what it holds is the secret, and nothing said names that (milestone 4c's lesson).
     expect(Object.values(g.options).flatMap((o) => o.secrets)).toEqual([])
   })
 
   it('naming the Grid’s load shedding brings it to Vex, who knows it, and not to Oria or Brask', () => {
     expect(ids('Is the Grid shedding load down here again?', 'vex')).toContain('lore.faction.aether-grid-corporation.load-shedding')
-    expect(ids('Is the Grid shedding load down here again?', 'oria-senn')).not.toContain('lore.faction.aether-grid-corporation.load-shedding')
+    expect(ids('Is the Grid shedding load down here again?', 'oria-senn')).not.toContain(
+      'lore.faction.aether-grid-corporation.load-shedding'
+    )
     expect(ids('Is the Grid shedding load down here again?', 'brask')).not.toContain('lore.faction.aether-grid-corporation.load-shedding')
   })
 
   it('never offers more than the ruleset’s pool size', () => {
-    for (const pool of Object.values(gatherScene(content, barScene(), 'Is the Grid shedding load down here again?').pools)) expect(pool.length).toBeLessThanOrEqual(content.ruleset.scene.factPool)
+    for (const pool of Object.values(gatherScene(content, barScene(), 'Is the Grid shedding load down here again?').pools))
+      expect(pool.length).toBeLessThanOrEqual(content.ruleset.scene.factPool)
   })
 })
 
@@ -46,19 +53,32 @@ describe('who could see through Oria', () => {
 // Milestone 5 task 8: Oria's own "my client" kept her secret live the turn after, every turn (51% of her turns in
 // m5-full-scene). A holder's own lines don't touch their secret; someone else's, or the narration, do.
 describe('a secret and its holder’s own words', () => {
-  const after = (beats: { kind: 'dialogue' | 'narration'; speaker?: string; text: string }[], live: { who: string; kind: 'secret'; ref: string }[] = []) => {
+  const after = (
+    beats: { kind: 'dialogue' | 'narration'; speaker?: string; text: string }[],
+    live: { who: string; kind: 'secret'; ref: string }[] = []
+  ) => {
     const state = barScene()
-    const turn = TurnSchema.parse({ id: 't1', player: 'Evening.', live, beats: beats.map((b) => (b.kind === 'dialogue' ? { kind: 'dialogue', speaker: b.speaker, text: b.text } : { kind: 'narration', text: b.text })) })
+    const turn = TurnSchema.parse({
+      id: 't1',
+      player: 'Evening.',
+      live,
+      beats: beats.map((b) =>
+        b.kind === 'dialogue' ? { kind: 'dialogue', speaker: b.speaker, text: b.text } : { kind: 'narration', text: b.text }
+      )
+    })
     return { ...state, scene: { ...state.scene!, turns: [turn] } }
   }
-  const live = (state: ReturnType<typeof barScene>, input = 'Go on.') => gatherScene(content, state, input).options['oria-senn']!.secrets.map((s) => s.id)
+  const live = (state: ReturnType<typeof barScene>, input = 'Go on.') =>
+    gatherScene(content, state, input).options['oria-senn']!.secrets.map((s) => s.id)
 
   it('Oria saying "my client" doesn’t make it live next turn', () => {
     expect(live(after([{ kind: 'dialogue', speaker: 'oria-senn', text: 'My client wants the case by morning.' }]))).toEqual([])
   })
 
   it('Vex asking about the client does', () => {
-    expect(live(after([{ kind: 'dialogue', speaker: 'vex', text: 'And who is this client of yours?' }]))).toEqual(['oria-senn.client-is-grid-corporation'])
+    expect(live(after([{ kind: 'dialogue', speaker: 'vex', text: 'And who is this client of yours?' }]))).toEqual([
+      'oria-senn.client-is-grid-corporation'
+    ])
   })
 
   // A secret live last turn comes back only when the player's own words touch it (24 of 57 in m5-full-scene-2 were
@@ -71,4 +91,3 @@ describe('a secret and its holder’s own words', () => {
     expect(live(vexAgain, 'So who is the client, Oria?')).toEqual([CLIENT])
   })
 })
-

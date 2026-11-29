@@ -128,7 +128,9 @@ export const RulesetSchema = z.object({
        * on one subject, older than `days` in-game days, one background call merges them into one memory of at most
        * `words` words.
        */
-      consolidate: z.object({ min: z.number().int().min(2), days: z.number().int().min(0), words: z.number().int().min(5) }).default({ min: 5, days: 14, words: 60 }),
+      consolidate: z
+        .object({ min: z.number().int().min(2), days: z.number().int().min(0), words: z.number().int().min(5) })
+        .default({ min: 5, days: 14, words: 60 }),
       /**
        * Upgrades (memory §4; tuned 2026-11-15, user, after the bench's long run raised seven of one character's
        * ordinary memories to Core): a revisit counts only when at least `apartDays` in-game days have passed since the last one that counted
@@ -137,7 +139,16 @@ export const RulesetSchema = z.object({
        */
       upgrade: z.object({ revisits: z.number().int().min(1), apartDays: z.number().int().min(0) }).default({ revisits: 3, apartDays: 7 })
     })
-    .default({ recall: { recurring: 4, major: 8 }, perScene: { recurring: 2, major: 3 }, core: { recurring: 1, major: 2 }, coreShare: 0.5, fade: { fleeting: 7, normal: 30 }, guard: 3, consolidate: { min: 5, days: 14, words: 60 }, upgrade: { revisits: 3, apartDays: 7 } }),
+    .default({
+      recall: { recurring: 4, major: 8 },
+      perScene: { recurring: 2, major: 3 },
+      core: { recurring: 1, major: 2 },
+      coreShare: 0.5,
+      fade: { fleeting: 7, normal: 30 },
+      guard: 3,
+      consolidate: { min: 5, days: 14, words: 60 },
+      upgrade: { revisits: 3, apartDays: 7 }
+    }),
   /**
    * How hard a character's aim for the scene presses on them, weakest first (e.g. "idle", "keen", "driven"). The
    * director picks a word each turn; the weakest keeps the aim out of the writer's brief, the strongest makes it
@@ -174,7 +185,15 @@ export const RulesetSchema = z.object({
        */
       activeSecrets: z.number().int().min(0).default(3)
     })
-    .default({ fullWords: 120, sceneTokens: 1200, triggeredTokens: 800, linkedSecretTokens: 200, personalSecretTokens: 100, startingSecrets: 3, activeSecrets: 3 }),
+    .default({
+      fullWords: 120,
+      sceneTokens: 1200,
+      triggeredTokens: 800,
+      linkedSecretTokens: 200,
+      personalSecretTokens: 100,
+      startingSecrets: 3,
+      activeSecrets: 3
+    }),
   /**
    * Director briefs (director writer §7, milestone 4a; *tune*): the rough token budget the whole scene's optional
    * detail shares (knowledge, goals, contradictions, history notes, ties to people who aren't here), how many absent
@@ -200,7 +219,11 @@ export const RulesetSchema = z.object({
    * (a price, a time) the director may add to the pools in a turn (task 4).
    */
   scene: z
-    .object({ factPool: z.number().int().min(1).default(6), recentTurns: z.number().int().min(1).default(2), details: z.number().int().min(0).default(2) })
+    .object({
+      factPool: z.number().int().min(1).default(6),
+      recentTurns: z.number().int().min(1).default(2),
+      details: z.number().int().min(0).default(2)
+    })
     .default({ factPool: 6, recentTurns: 2, details: 2 })
 })
 export type Ruleset = z.infer<typeof RulesetSchema>
@@ -214,10 +237,19 @@ export function rulesetProblems(r: Ruleset): string[] {
   const attributes = r.attributes.list.map((a) => a.id)
   const meters = r.meters.list.map((m) => m.id)
   unique('attribute', attributes)
-  unique('skill', r.skills.map((s) => s.id))
-  unique('difficulty', r.difficulties.map((d) => d.word))
+  unique(
+    'skill',
+    r.skills.map((s) => s.id)
+  )
+  unique(
+    'difficulty',
+    r.difficulties.map((d) => d.word)
+  )
   unique('meter', meters)
-  unique('scale word', r.wordScale.map((w) => w.word))
+  unique(
+    'scale word',
+    r.wordScale.map((w) => w.word)
+  )
   unique('pressure word', r.pressures)
   for (const s of r.skills) if (!attributes.includes(s.attribute)) problems.push(`skill "${s.id}" uses unknown attribute "${s.attribute}"`)
   if (r.assists.bonus[0] !== 0) problems.push('assists.bonus[0] is for no helpers and must be 0')
@@ -226,24 +258,29 @@ export function rulesetProblems(r: Ruleset): string[] {
   const inRange = (v: number) => v >= r.meters.min && v <= r.meters.max
   if (r.meters.min >= r.meters.max) problems.push('meters.min is not below meters.max')
   if (!inRange(r.meters.neutral)) problems.push(`meters.neutral ${r.meters.neutral} is outside ${r.meters.min}–${r.meters.max}`)
-  for (const [m, v] of Object.entries(r.relations.start)) if (!inRange(v)) problems.push(`relations.start for "${m}" is outside ${r.meters.min}–${r.meters.max}`)
+  for (const [m, v] of Object.entries(r.relations.start))
+    if (!inRange(v)) problems.push(`relations.start for "${m}" is outside ${r.meters.min}–${r.meters.max}`)
   for (const m of r.meters.list) {
     if (m.bands[0]!.from !== r.meters.min) problems.push(`meter "${m.id}"'s first band must start at ${r.meters.min}`)
     m.bands.forEach((b, i) => {
       if (!inRange(b.from)) problems.push(`meter "${m.id}"'s band "${b.word}" starts outside ${r.meters.min}–${r.meters.max}`)
-      if (i > 0 && b.from <= m.bands[i - 1]!.from) problems.push(`meter "${m.id}"'s bands must rise: "${b.word}" starts at or below the one before`)
+      if (i > 0 && b.from <= m.bands[i - 1]!.from)
+        problems.push(`meter "${m.id}"'s bands must rise: "${b.word}" starts at or below the one before`)
     })
   }
   if (!r.wordScale.some((w) => w.value === 0)) problems.push('the word scale needs a word worth 0 (no change)')
   if (r.attributes.min > r.attributes.max) problems.push('attributes.min is above attributes.max')
   problems.push(...peopleProblems(r.people, r.ties, meters))
-  if (!r.skills.some((s) => s.id === r.people.reading.skill)) problems.push(`people.reading.skill names unknown skill "${r.people.reading.skill}"`)
-  for (const [level, w] of Object.entries(r.people.reading.difficulty)) if (!r.difficulties.some((d) => d.word === w)) problems.push(`people.reading.difficulty gives "${level}" the unknown difficulty "${w}"`)
+  if (!r.skills.some((s) => s.id === r.people.reading.skill))
+    problems.push(`people.reading.skill names unknown skill "${r.people.reading.skill}"`)
+  for (const [level, w] of Object.entries(r.people.reading.difficulty))
+    if (!r.difficulties.some((d) => d.word === w)) problems.push(`people.reading.difficulty gives "${level}" the unknown difficulty "${w}"`)
   const upTo = r.people.reading.harderUpTo
   if (upTo && !r.difficulties.some((d) => d.word === upTo)) problems.push(`people.reading.harderUpTo is the unknown difficulty "${upTo}"`)
   for (const [tier, f] of Object.entries(r.people.forms)) {
     if (!['recurring', 'major'].includes(tier)) problems.push(`people.forms names unknown tier "${tier}"`)
-    for (const [k, [lo, hi]] of Object.entries({ haunts: f.haunts, axes: f.axes, values: f.values, tells: f.tells })) if (lo > hi) problems.push(`people.forms.${tier}.${k} must be low first`)
+    for (const [k, [lo, hi]] of Object.entries({ haunts: f.haunts, axes: f.axes, values: f.values, tells: f.tells }))
+      if (lo > hi) problems.push(`people.forms.${tier}.${k} must be low first`)
   }
   if (!r.narration.departure.includes('{name}')) problems.push('narration.departure needs {name}, for who leaves')
   return problems
