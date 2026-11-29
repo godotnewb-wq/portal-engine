@@ -1,9 +1,9 @@
 import type { Pack } from '@engine/pack'
-import type { TurnEvent } from '@engine/scene'
-import type { PackListing } from '@platform/packs'
 import type { WitnessReport } from '@engine/relationships'
-import type { SaveRequest, SaveSummary, SlotId } from '@engine/state'
+import type { SaveSummary, SlotId } from '@engine/state'
 import type { Beat, GameState } from '@engine/state'
+import type { PackListing } from '@platform/packs'
+import type { SessionEvent } from '@platform/session'
 import type { CallText, FlagInput, SceneEndDetails, TurnDetails } from '@platform/logs'
 import type { FlagRecord } from '@engine/review'
 import type { ListModelsRequest, ListModelsResponse, LlmProfileId, SettingsUpdate, SettingsView } from '@llm'
@@ -23,13 +23,16 @@ export const IPC = {
   saveSettings: 'settings:save',
   listModels: 'settings:list-models',
   testConnection: 'settings:test',
+  newGame: 'game:new',
+  enterScene: 'game:enter-scene',
+  nextDay: 'game:next-day',
   sceneTurn: 'scene:turn',
   sceneSettle: 'scene:settle',
   sceneEvent: 'scene:event',
-  sceneOpen: 'scene:open',
+  leaveScene: 'scene:leave',
   sceneTies: 'scene:ties',
+  answerTie: 'scene:answer-tie',
   sceneEnd: 'scene:end',
-  consolidate: 'memories:consolidate',
   listSaves: 'saves:list',
   saveGame: 'saves:save',
   loadGame: 'saves:load',
@@ -45,14 +48,8 @@ export const IPC = {
   callText: 'logs:call-text'
 } as const
 
-export interface TestConnectionResult {
-  ok: boolean
-  /** What the model said, or why it failed. */
-  detail: string
-}
-
+/** A turn: what the player said or did, and where they cut in on the last turn, if they did (checked in main, `requests.ts`). */
 export interface SceneTurnRequest {
-  state: GameState
   input: string
   /**
    * The player cut in on the last turn (Milestone 5 task 8c): after how many of its beats. The turn is applied again,
@@ -61,7 +58,25 @@ export interface SceneTurnRequest {
   cut?: { turnId: string; after: number }
 }
 
-/** What a turn sends back. The renderer owns game state, so the new state comes back whole. */
+/** A save by hand, or over a slot. Left out, a save written over another keeps the other's name. */
+export interface SaveRequest {
+  slotId: SlotId
+  name?: string
+}
+
+export interface TestConnectionResult {
+  ok: boolean
+  /** What the model said, or why it failed. */
+  detail: string
+}
+
+/** Every game request's failure: why, and the game as it stands afterwards, when there is one. */
+export type Failed = { ok: false; error: string; state?: GameState }
+
+/** A game request's result: the game as it stands now. */
+export type StateResponse = { ok: true; state: GameState } | Failed
+
+/** What a turn sends back: the game as it stands, and the turn for the screen. */
 export type SceneTurnResponse =
   | {
       ok: true
@@ -75,35 +90,26 @@ export type SceneTurnResponse =
       /** The turn's trace for the Turn details panel; the session it was logged in, if logging is on. */
       details: TurnDetails
     }
-  | { ok: false; error: string }
+  | Failed
 
-/** Streamed while a turn runs: the engine's turn events, passed through. */
 /**
  * What the screen hears while a request runs: the turn's own events, and since milestone 4c `catching-up` while it
  * waits for the last turn's bookkeeper and `caught-up` once that is done (decided 2026-11-16: a pause shouldn't look
  * like a hang).
  */
-export type SceneEvent = TurnEvent | { type: 'catching-up' } | { type: 'caught-up' }
+export type SceneEvent = SessionEvent
 
-/** Consolidation's result: the new state, with any memories merged (milestone 4b). */
-/**
- * The first half of a scene's end (milestone 4c): the state with each witness's relationship answers kept on the scene,
- * relationship changes applied and any for the player waiting in `scene.pendingTies`.
- */
 /** The scene end's first half; `details` carries its relationship calls and ties for the scene-end view (milestone 4d). */
-/** A scene's opening written onto it (Milestone 5 task 8); on failure the scene goes on without one. */
-export type SceneOpenResponse = { ok: true; state: GameState } | { ok: false; error: string }
+export type SceneTiesResponse = { ok: true; state: GameState; details?: SceneEndDetails } | Failed
 
-export type SceneTiesResponse = { ok: true; state: GameState; details?: SceneEndDetails } | { ok: false; error: string }
-
-export type ConsolidateResponse = { ok: true; state: GameState; merged: number } | { ok: false; error: string }
+/** Next day: the morning, after the upkeep and any memories merged (milestone 4b). */
+export type NextDayResponse = { ok: true; state: GameState; merged: number } | Failed
 
 /** The scene's close: the new state (scene cleared) and what each witness took from it. */
-export type SceneEndResponse =
-  { ok: true; state: GameState; reports: WitnessReport[]; details?: SceneEndDetails } | { ok: false; error: string }
+export type SceneEndResponse = { ok: true; state: GameState; reports: WitnessReport[]; details?: SceneEndDetails } | Failed
 
 export type SaveResponse = { ok: true; summary: SaveSummary } | { ok: false; error: string }
-export type LoadResponse = { ok: true; state: GameState } | { ok: false; error: string }
+export type LoadResponse = StateResponse
 
 export type ChoosePackResponse = { ok: true; pack: Pack } | { ok: false; error: string }
 
@@ -127,17 +133,23 @@ export interface RendererApi {
   setLoreBudgets(budgets: LoreBudgetOverrides): Promise<LoreBudgetOverrides>
   listModels(request: ListModelsRequest): Promise<ListModelsResponse>
   testConnection(profileId: LlmProfileId): Promise<TestConnectionResult>
+  /** A new game on the pack's start, its first scene opened (Milestone 5 task 8: where everyone is, before the player speaks). */
+  newGame(): Promise<StateResponse>
+  /** Between scenes: a new scene at the pack's start, opened. */
+  enterScene(): Promise<StateResponse>
+  /** Between scenes: the next morning, the daily upkeep, and older memories on one subject merged (memory §7). */
+  nextDay(): Promise<NextDayResponse>
   sceneTurn(request: SceneTurnRequest): Promise<SceneTurnResponse>
   /** The player has read the last turn to its last beat (Milestone 5 task 8c): its bookkeeper can start. */
   sceneSettle(turnId: string): Promise<void>
-  /** Writes the opening of a scene just started: where everyone is, before the player's first input (Milestone 5 task 8). */
-  sceneOpen(state: GameState): Promise<SceneOpenResponse>
+  /** Closes a scene where nothing was said, with no calls. */
+  leaveScene(): Promise<StateResponse>
   /** The first half of a scene's end (milestone 4c): every witness's relationship call, and the ties settled from them. */
-  sceneTies(state: GameState): Promise<SceneTiesResponse>
+  sceneTies(): Promise<SceneTiesResponse>
+  /** The player's answer to the first relationship change waiting on them ("Before you go…"). */
+  answerTie(accepted: boolean): Promise<StateResponse>
   /** The second half, after the player's answers: every witness's memory call, in parallel, and the close. */
-  sceneEnd(state: GameState): Promise<SceneEndResponse>
-  /** After the daily upkeep, between scenes: merges older memories on one subject (memory §7), one background call per group. */
-  consolidate(state: GameState): Promise<ConsolidateResponse>
+  sceneEnd(): Promise<SceneEndResponse>
   listSaves(): Promise<SaveSummary[]>
   saveGame(request: SaveRequest): Promise<SaveResponse>
   /** Loads a slot, refusing a save that no longer fits the content. */
@@ -159,6 +171,6 @@ export interface RendererApi {
   turnDetails(session: string, turnId: string): Promise<TurnDetails | null>
   /** A logged call's prompt and reply, read back from its session (milestone 4d, the Calls tabs). */
   callText(session: string, callId: string): Promise<CallText | null>
-  /** Listens for a running turn's events; returns a function that stops listening. */
+  /** Listens for a running request's events; returns a function that stops listening. */
   onSceneEvent(listener: (event: SceneEvent) => void): () => void
 }

@@ -2,12 +2,11 @@ import { app, BrowserWindow, dialog, ipcMain, safeStorage, shell } from 'electro
 import { mkdirSync } from 'node:fs'
 import { join } from 'node:path'
 import type { Pack } from '@engine/pack'
-import { TracedError } from '@engine/core'
-import { consolidate, endScene, judgeScene } from '@engine/relationships'
-import { applyRecords, applyTurn, cutTurn, establishScene, PIPELINE, runTurn, type TurnWritten } from '@engine/scene'
+import { seedFrom } from '@engine/core'
+import { PIPELINE } from '@engine/scene'
 import { FlagSchema } from '@engine/review'
-import { detailsOf, PlayLogs, roleModels, summarized, type FlagInput } from '@platform/logs'
-import { AUTO_SLOT_ID, GameStateSchema, SaveRequestSchema, SlotIdSchema, stateProblems, type GameState } from '@engine/state'
+import { SlotIdSchema } from '@engine/state'
+import { detailsOf, PlayLogs, roleModels, summarized, type FlagInput, type TurnDetails } from '@platform/logs'
 import {
   chatCompletion,
   isConfigured,
@@ -19,22 +18,12 @@ import {
   type LlmProfileId
 } from '@llm'
 import { discoverPacks, type PackListing, type PackSource } from '@platform/packs'
-import { bookkeeperLlm, bookkeeperWaitMs, bookkeepWithin, summaryLlm, turnLlm } from '@platform/roles'
+import { bookkeeperLlm, bookkeeperWaitMs, summaryLlm, turnLlm } from '@platform/roles'
 import { SaveStore } from '@platform/saves'
+import { GameSession, type SessionLlm } from '@platform/session'
 import { SettingsStore, type KeyCipher } from '@platform/settings'
-import {
-  IPC,
-  type ChoosePackResponse,
-  type LoadResponse,
-  type SaveResponse,
-  type SceneEndResponse,
-  type ConsolidateResponse,
-  type SceneOpenResponse,
-  type SceneTiesResponse,
-  type SceneEvent,
-  type SceneTurnResponse,
-  type TestConnectionResult
-} from '../ipc'
+import { IPC, type ChoosePackResponse, type Failed, type SaveResponse, type SceneEvent, type TestConnectionResult } from '../ipc'
+import { AnswerSchema, SaveRequestSchema, SceneTurnRequestSchema, TurnIdSchema } from './requests'
 
 /** Bundled packs: beside the app when packaged, the repository's `packs/` when run from source. */
 const bundledPacksDir = (): string => (app.isPackaged ? join(process.resourcesPath, 'packs') : join(app.getAppPath(), 'packs'))
@@ -82,13 +71,13 @@ app.whenReady().then(() => {
 
   // The packs found at the last scan, and the one being played. Everything a game does goes through `playing`.
   let found: { listings: PackListing[]; packs: Map<string, Pack> } = { listings: [], packs: new Map() }
-  let playing: { pack: Pack; saves: SaveStore; logs: PlayLogs } | null = null
+  let playing: { pack: Pack; saves: SaveStore; logs: PlayLogs; session: GameSession } | null = null
   const sources = (): PackSource[] => [
     { kind: 'bundled', dir: bundledPacksDir() },
     { kind: 'user', dir: userPacksDir() },
     ...settings.getPackFolders().map((dir): PackSource => ({ kind: 'extra', dir }))
   ]
-  const current = (): { pack: Pack; saves: SaveStore; logs: PlayLogs } => {
+  const current = (): { pack: Pack; saves: SaveStore; logs: PlayLogs; session: GameSession } => {
     if (!playing) throw new Error('No pack is chosen yet.')
     return playing
   }
@@ -110,7 +99,8 @@ app.whenReady().then(() => {
       () => ({ engine: app.getVersion(), models: roleModels(settings.get()), pipeline: PIPELINE }),
       () => settings.getLogging()
     )
-    playing = { pack, saves: new SaveStore(savesDir(pack.manifest.id), { id: pack.manifest.id, version: pack.manifest.version }), logs }
+    const saves = new SaveStore(savesDir(pack.manifest.id), { id: pack.manifest.id, version: pack.manifest.version })
+    playing = { pack, saves, logs, session: sessionFor(pack, saves, logs) }
     return { ok: true, pack }
   })
   ipcMain.handle(IPC.openPacksFolder, async () => {
@@ -156,272 +146,124 @@ app.whenReady().then(() => {
     }
   })
 
-  // One turn at a time: a second request while one runs would be answered from a stale state.
-  let turning = false
-
-  // The last turn's bookkeeper (milestone 4c, decision B, 2026-11-18): runs while the player reads, held by the turn's
-  // id. Since Milestone 5 task 8c it starts once the turn's beats are settled (`settle`), not the moment it returns. It doesn't hold `turning`. The next turn, either half of
-  // the scene's end and a save wait for it (up to its timeout, decisions A and C) and apply its records to the state
-  // they were sent; applying them is idempotent, so the save's copy and the next turn's agree. A state whose last turn
-  // isn't this one (a save loaded, a new game) ignores it.
-  let recording: { turnId: string; done: Promise<Awaited<ReturnType<typeof bookkeepWithin>>>; settled: boolean } | null = null
-  const record = (turnId: string, done: Promise<Awaited<ReturnType<typeof bookkeepWithin>>>) => {
-    const held = { turnId, done, settled: false }
-    void done.finally(() => (held.settled = true))
-    recording = held
-  }
-  const recorded = async (state: GameState, notify: (event: SceneEvent) => void): Promise<GameState> => {
-    const pending = recording
-    if (!pending || state.scene?.turns.at(-1)?.id !== pending.turnId) return state
-    if (pending.settled) return applyRecords(state, (await pending.done).records)
-    notify({ type: 'catching-up' })
-    try {
-      return applyRecords(state, (await pending.done).records)
-    } finally {
-      notify({ type: 'caught-up' })
-    }
-  }
-  // The turn just played, while it is provisional (Milestone 5 task 8c; decided 2026-11-24, user): the state it started
-  // from and the turn as written, so that if the player cuts in it can be applied again with only the beats they saw.
-  // It is settled when the player reads to its last beat (`sceneSettle`), cuts in, sends the next line, saves by hand or
-  // ends the scene; settling it whole starts its bookkeeper. An autosave keeps it as it stands without settling it.
-  let pending: { turnId: string; before: GameState; written: TurnWritten; settled: boolean } | null = null
-  const settle = (): void => {
-    if (!pending || pending.settled) return
-    pending.settled = true
-    const { pack, logs } = current()
-    const { before, written } = pending
+  // The game being played: one session per chosen pack (Milestone 6 task 0b.7). It holds the game state and everything
+  // provisional about it; these handlers only turn requests into its actions and its results into responses.
+  const llmNow = (): SessionLlm => {
     const now = settings.get()
-    const done = bookkeepWithin(
+    return { turn: turnLlm(now), bookkeeper: { call: bookkeeperLlm(now), waitMs: bookkeeperWaitMs(now) }, summarize: summaryLlm(now) }
+  }
+  /** Each turn's details as its log wrote them, by turn id, for the turn's response. */
+  const logged = new Map<string, TurnDetails | null>()
+  const sessionFor = (pack: Pack, saves: SaveStore, logs: PlayLogs): GameSession =>
+    new GameSession({
       pack,
-      before,
-      { id: written.id, input: written.input, beats: written.beats, plan: written.plan },
-      bookkeeperLlm(now),
-      bookkeeperWaitMs(now)
-    )
-    void done.then((kept) => logs.bookkeeping(kept.trace, kept.late))
-    record(written.id, done)
-  }
-  /** Whether this state's last turn is the provisional one. */
-  const isPending = (state: GameState): boolean => !!pending && state.scene?.turns.at(-1)?.id === pending.turnId
-  /**
-   * The player cut in after `after` beats of the provisional turn (task 8c): the turn is applied again, to the state
-   * before it, with only the beats shown; its bookkeeper reads those beats (once, a call already started on the whole
-   * turn is dropped), and its records decide which checks still count. Returns undefined when it isn't a real cut.
-   */
-  const cutIn = async (cut: unknown, notify: (event: SceneEvent) => void): Promise<GameState | undefined> => {
-    const held = pending
-    const asked = cut as { turnId?: unknown; after?: unknown } | undefined
-    if (!held || !asked || asked.turnId !== held.turnId || typeof asked.after !== 'number' || !Number.isInteger(asked.after))
-      return undefined
-    const { pack, logs } = current()
-    const written = cutTurn(pack, held.written, asked.after)
-    if (!written.cut) return undefined
-    held.settled = true
-    recording = null
-    logs.cut({ sceneId: held.before.scene!.id, turnId: written.id, ...written.cut })
-    const now = settings.get()
-    notify({ type: 'catching-up' })
-    try {
-      const kept = await bookkeepWithin(
-        pack,
-        held.before,
-        { id: written.id, input: written.input, beats: written.beats, plan: written.plan },
-        bookkeeperLlm(now),
-        bookkeeperWaitMs(now)
-      )
-      logs.bookkeeping(kept.trace, kept.late)
-      return applyTurn(pack, held.before, { ...written, records: kept.records })
-    } finally {
-      notify({ type: 'caught-up' })
-    }
-  }
+      llm: llmNow,
+      saves,
+      autosave: true,
+      loreBudgets: () => settings.getLoreBudgets(),
+      logSession: () => logs.sessionForTurn(),
+      hooks: {
+        turn: (trace, scene) => logged.set(trace.turnId, logs.turn(trace, scene)),
+        opening: (trace, scene) => logs.opening(trace, scene),
+        bookkeeping: (trace, late) => logs.bookkeeping(trace, late),
+        cut: (cut) => logs.cut(cut),
+        ties: (trace) => logs.ties(trace),
+        sceneEnd: (trace) => logs.sceneEnd(trace),
+        consolidation: (trace) => logs.consolidation(trace),
+        autosaveFailed: (error) => console.error('Autosave failed:', error.message),
+        error: (where, message, at) => logs.error(where, message, at)
+      }
+    })
+
   const tell = (event: Electron.IpcMainInvokeEvent) => (sceneEvent: SceneEvent) => {
     if (!event.sender.isDestroyed()) event.sender.send(IPC.sceneEvent, sceneEvent)
   }
-  ipcMain.handle(IPC.sceneTurn, async (event, request: unknown): Promise<SceneTurnResponse> => {
-    if (turning) return { ok: false, error: 'A turn is already running.' }
-    turning = true
-    try {
-      const { pack, logs } = current()
-      const { state: raw, input, cut } = request as { state: unknown; input: unknown; cut?: unknown }
-      if (typeof input !== 'string' || input.trim().length === 0) return { ok: false, error: 'Say or do something first.' }
-      const send = tell(event)
-      const given = GameStateSchema.parse(raw)
-      // The last turn is settled first: cut where the player cut in, or whole.
-      const trimmed = isPending(given) ? await cutIn(cut, send) : undefined
-      if (!trimmed && isPending(given)) settle()
-      pending = null
-      const state = trimmed ?? (await recorded(given, send))
-      const session = logs.sessionForTurn()
-      const scene = state.scene
-      // Scene ids are random and unique; the number makes the turn id read in order.
-      const turnId = scene ? `${scene.id}-${scene.turns.length + 1}` : undefined
+  /** Runs a game request: its result, or why it failed with the game as it stands. */
+  const game =
+    <T extends { ok: true }>(run: (session: GameSession, event: Electron.IpcMainInvokeEvent, request: unknown) => Promise<T> | T) =>
+    async (event: Electron.IpcMainInvokeEvent, request?: unknown): Promise<T | Failed> => {
+      const session = current().session
       try {
-        const outcome = await runTurn(pack, state, input.trim(), turnLlm(settings.get()), send, {
-          ...(turnId && { turnId }),
-          ...(session && { log: session }),
-          loreBudgets: settings.getLoreBudgets()
-        })
-        const details = logs.turn(outcome.trace, { location: scene!.locationId, cast: scene!.cast }) ?? detailsOf('', outcome.trace)
-        // The turn is shown now and stays provisional until the player moves past it; its bookkeeper starts when it settles.
-        pending = { turnId: outcome.written.id, before: state, written: outcome.written, settled: false }
-        return {
-          ok: true,
-          state: outcome.state,
-          beats: outcome.beats,
-          checks: outcome.plan.checks.flatMap((c) => (c.line ? [c.line] : [])),
-          calls: outcome.calls,
-          corrections: outcome.corrections,
-          rewrite: outcome.problems.map((p) => p.fix),
-          details
-        }
+        return await run(session, event, request)
       } catch (error) {
-        logs.error('turn', (error as Error).message, {
-          ...(turnId && { turnId }),
-          ...(scene && { sceneId: scene.id }),
-          ...(error instanceof TracedError && { calls: error.calls })
-        })
-        throw error
+        return { ok: false, error: (error as Error).message, ...(session.state && { state: session.state }) }
       }
-    } catch (error) {
-      return { ok: false, error: (error as Error).message }
-    } finally {
-      turning = false
     }
-  })
 
-  ipcMain.handle(IPC.sceneSettle, (_event, turnId: unknown) => {
-    if (pending && pending.turnId === turnId) settle()
-  })
-
-  ipcMain.handle(IPC.sceneEnd, async (event, raw: unknown): Promise<SceneEndResponse> => {
-    if (turning) return { ok: false, error: 'A turn is still running.' }
-    turning = true
-    try {
-      const { pack, logs } = current()
-      settle()
-      const state = await recorded(GameStateSchema.parse(raw), tell(event))
-      try {
-        const { state: next, reports, trace } = await endScene(pack, state, summaryLlm(settings.get()))
-        logs.sceneEnd(trace)
-        const session = logs.current
-        const details = { ...(session && { session }), end: summarized(trace) }
-        recording = null
-        pending = null
-        return { ok: true, state: next, reports, details }
-      } catch (error) {
-        logs.error('scene-end', (error as Error).message, {
-          ...(state.scene && { sceneId: state.scene.id }),
-          ...(error instanceof TracedError && { calls: error.calls })
-        })
-        throw error
+  ipcMain.handle(
+    IPC.newGame,
+    game(async (session) => ({ ok: true, state: await session.newGame(seedFrom(`${Date.now()}`)) }))
+  )
+  ipcMain.handle(
+    IPC.enterScene,
+    game(async (session) => ({ ok: true, state: await session.enterScene() }))
+  )
+  ipcMain.handle(
+    IPC.nextDay,
+    game(async (session) => {
+      const night = await session.nextDay()
+      return { ok: true, state: night.state, merged: night.trace?.groups.filter((g) => g.made).length ?? 0 }
+    })
+  )
+  ipcMain.handle(
+    IPC.sceneTurn,
+    game(async (session, event, request) => {
+      const { input, cut } = SceneTurnRequestSchema.parse(request)
+      const { state, outcome } = await session.turn(input, { ...(cut && { cut }), emit: tell(event) })
+      const details = logged.get(outcome.trace.turnId) ?? detailsOf('', outcome.trace)
+      logged.delete(outcome.trace.turnId)
+      return {
+        ok: true,
+        state,
+        beats: outcome.beats,
+        checks: outcome.plan.checks.flatMap((c) => (c.line ? [c.line] : [])),
+        calls: outcome.calls,
+        corrections: outcome.corrections,
+        rewrite: outcome.problems.map((p) => p.fix),
+        details
       }
-    } catch (error) {
-      return { ok: false, error: (error as Error).message }
-    } finally {
-      turning = false
-    }
-  })
-
-  // The first half of a scene's end, with the summary model (relationships §3; milestone 4c): every witness's
-  // relationship call, and the ties settled from them. A failed call changes nothing for that witness and is logged;
-  // the scene still ends.
-  // A scene's opening (Milestone 5 task 8): written with the writer's profile when a scene starts, before the player's
-  // first input. It holds `turning`, so no turn can start on the scene before it has its opening. A failure is logged
-  // and the scene goes on without one.
-  ipcMain.handle(IPC.sceneOpen, async (_event, raw: unknown): Promise<SceneOpenResponse> => {
-    if (turning) return { ok: false, error: 'A turn is still running.' }
-    turning = true
-    try {
-      const { pack, logs } = current()
-      const state = GameStateSchema.parse(raw)
-      const scene = state.scene
-      if (!scene) return { ok: false, error: 'No scene in progress.' }
-      pending = null
-      try {
-        const opened = await establishScene(pack, state, turnLlm(settings.get()).write)
-        logs.opening(opened.trace, { location: scene.locationId, cast: scene.cast })
-        return { ok: true, state: opened.state }
-      } catch (error) {
-        logs.error('turn', (error as Error).message, { sceneId: scene.id, ...(error instanceof TracedError && { calls: error.calls }) })
-        throw error
-      }
-    } catch (error) {
-      return { ok: false, error: (error as Error).message }
-    } finally {
-      turning = false
-    }
-  })
-
-  ipcMain.handle(IPC.sceneTies, async (event, raw: unknown): Promise<SceneTiesResponse> => {
-    if (turning) return { ok: false, error: 'A turn is still running.' }
-    turning = true
-    try {
-      const { pack, logs } = current()
-      settle()
-      const state = await recorded(GameStateSchema.parse(raw), tell(event))
-      const { state: next, trace } = await judgeScene(pack, state, summaryLlm(settings.get()))
-      if (trace.calls.length > 0) logs.ties(trace)
-      const session = logs.current
-      return { ok: true, state: next, details: { ...(session && { session }), ties: summarized(trace) } }
-    } catch (error) {
-      return { ok: false, error: (error as Error).message }
-    } finally {
-      turning = false
-    }
-  })
-
-  // Consolidation runs between scenes, after Next day's upkeep, with the summary model (memory §7; milestone 4b).
-  ipcMain.handle(IPC.consolidate, async (_event, raw: unknown): Promise<ConsolidateResponse> => {
-    if (turning) return { ok: false, error: 'A turn is still running.' }
-    turning = true
-    try {
-      const { pack, logs } = current()
-      const state = GameStateSchema.parse(raw)
-      if (state.scene) return { ok: false, error: 'Memories are merged between scenes only.' }
-      try {
-        const { state: next, trace } = await consolidate(pack, state, summaryLlm(settings.get()))
-        if (trace.groups.length > 0) logs.consolidation(trace)
-        return { ok: true, state: next, merged: trace.groups.filter((g) => g.made).length }
-      } catch (error) {
-        logs.error('app', (error as Error).message, { ...(error instanceof TracedError && { calls: error.calls }) })
-        throw error
-      }
-    } catch (error) {
-      return { ok: false, error: (error as Error).message }
-    } finally {
-      turning = false
-    }
-  })
+    })
+  )
+  ipcMain.handle(IPC.sceneSettle, (_event, turnId: unknown) => playing?.session.settle(TurnIdSchema.parse(turnId)))
+  ipcMain.handle(
+    IPC.leaveScene,
+    game((session) => ({ ok: true, state: session.leaveScene() }))
+  )
+  ipcMain.handle(
+    IPC.sceneTies,
+    game(async (session, event) => {
+      const { state, trace } = await session.judge(tell(event))
+      const log = current().logs.current
+      return { ok: true, state, details: { ...(log && { session: log }), ties: summarized(trace) } }
+    })
+  )
+  ipcMain.handle(
+    IPC.answerTie,
+    game((session, _event, accepted) => ({ ok: true, state: session.answerTie(AnswerSchema.parse(accepted)) }))
+  )
+  ipcMain.handle(
+    IPC.sceneEnd,
+    game(async (session, event) => {
+      const { state, reports, trace } = await session.endScene(tell(event))
+      const log = current().logs.current
+      return { ok: true, state, reports, details: { ...(log && { session: log }), end: summarized(trace) } }
+    })
+  )
 
   ipcMain.handle(IPC.listSaves, () => (playing ? playing.saves.list() : []))
-  // A save waits for the last turn's bookkeeper like the next turn does (milestone 4c, decision C), so it keeps the records.
-  // A save by hand settles a provisional turn whole first (task 8c); the autosave keeps it as it stands, so it doesn't
-  // start the bookkeeper before the player has read the turn, and the next autosave has the records.
-  ipcMain.handle(IPC.saveGame, async (event, request: unknown): Promise<SaveResponse> => {
+  // A save by hand settles the last turn and waits for its bookkeeper, so it keeps the records (milestone 4c, decision C).
+  ipcMain.handle(IPC.saveGame, async (_event, request: unknown): Promise<SaveResponse> => {
     try {
-      const { slotId, state, name } = SaveRequestSchema.parse(request)
-      const unsettled = slotId === AUTO_SLOT_ID && isPending(state) && !pending!.settled
-      if (!unsettled && isPending(state)) settle()
-      return { ok: true, summary: current().saves.save(slotId, unsettled ? state : await recorded(state, tell(event)), new Date(), name) }
+      const { slotId, name } = SaveRequestSchema.parse(request)
+      return { ok: true, summary: await current().session.save(slotId, name) }
     } catch (error) {
       return { ok: false, error: (error as Error).message }
     }
   })
-  ipcMain.handle(IPC.loadGame, (_event, slotId: unknown): LoadResponse => {
-    try {
-      const { pack, saves } = current()
-      const state = saves.load(SlotIdSchema.parse(slotId))
-      // A save from another version of the pack loads only if it still fits the pack's content.
-      const problems = stateProblems(pack, state)
-      if (problems.length > 0)
-        return { ok: false, error: `This save doesn't fit ${pack.manifest.name} ${pack.manifest.version}: ${problems.join('; ')}` }
-      return { ok: true, state }
-    } catch (error) {
-      return { ok: false, error: (error as Error).message }
-    }
-  })
+  ipcMain.handle(
+    IPC.loadGame,
+    game((session, _event, slotId) => ({ ok: true, state: session.load(SlotIdSchema.parse(slotId)) }))
+  )
   ipcMain.handle(IPC.deleteSave, (_event, slotId: unknown) => current().saves.delete(SlotIdSchema.parse(slotId)))
 
   ipcMain.handle(IPC.beginLog, (_event, from: unknown) => current().logs.begin(typeof from === 'string' ? from.slice(0, 80) : 'unknown'))

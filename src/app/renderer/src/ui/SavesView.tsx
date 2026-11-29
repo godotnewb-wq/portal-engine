@@ -41,7 +41,7 @@ export function SavesView({ mode, state, onLoaded, onClose }: Props) {
 
   const save = async (slotId: SlotId) => {
     if (!state) return
-    const response = await window.api.saveGame({ slotId, state, ...(name.trim() && { name }) })
+    const response = await window.api.saveGame({ slotId, ...(name.trim() && { name }) })
     setArming(null)
     setMessage(response.ok ? `Saved to ${slotLabel(slotId)}.` : response.error)
     refresh()

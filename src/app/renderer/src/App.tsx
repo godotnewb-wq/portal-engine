@@ -1,10 +1,9 @@
-import { useEffect, useRef, useState } from 'react'
+import { useEffect, useState } from 'react'
 import type { GameState } from '@engine/state'
 import { locationById, type Pack } from '@engine/pack'
-import { seedFrom } from '@engine/core'
-import { answerTie, createInitialState, startScene, tieQuestion } from '@engine/state'
-import { nextDay, type WitnessReport } from '@engine/relationships'
-import { AUTO_SLOT_ID, latestSave, type SaveSummary } from '@engine/state'
+import { tieQuestion } from '@engine/state'
+import type { WitnessReport } from '@engine/relationships'
+import { latestSave, type SaveSummary } from '@engine/state'
 import type { SceneEndDetails } from '@platform/logs'
 import { Button } from './ui/Button'
 import { PackPicker } from './ui/PackPicker'
@@ -16,8 +15,8 @@ import { SummaryView } from './ui/SummaryView'
 type Screen = 'picker' | 'title' | 'settings' | 'scene' | 'opening' | 'ending' | 'ties' | 'night' | 'summary' | 'save' | 'load'
 
 /**
- * Owns which screen is showing, the chosen pack and the game state; main only runs turns and summaries on it, and
- * keeps the saves. The pack picker comes first, always (architecture §10).
+ * Owns which screen is showing and the chosen pack, and shows the game as main's session has it (Milestone 6 task
+ * 0b.7): every change to the game is a request to main, which answers with the game as it stands. The pack picker comes first, always (architecture §10).
  */
 export function App() {
   const [screen, setScreen] = useState<Screen>('picker')
@@ -50,43 +49,38 @@ export function App() {
     setScreen('picker')
   }
 
-  // Autosave whenever the game changes: after each turn, a scene's end or a new scene. The first state after a load
-  // is the save itself, so it isn't written back.
-  const loaded = useRef<GameState | null>(null)
-  useEffect(() => {
-    if (!state || state === loaded.current) return
-    window.api.saveGame({ slotId: AUTO_SLOT_ID, state }).then((r) => {
-      if (!r.ok) console.error('Autosave failed:', r.error)
-    })
-  }, [state])
-
   /** Play starts: a log session begins, saying what it started from. */
   const play = (from: string) => void window.api.beginLog(from)
 
+  /** Shows the game as main has it after a request, or why the request failed. */
+  const shown = (response: { ok: true; state: GameState } | { ok: false; error: string; state?: GameState }): GameState | undefined => {
+    if (response.ok) {
+      setState(response.state)
+      return response.state
+    }
+    console.error(response.error)
+    setError(response.error)
+    if (response.state) setState(response.state)
+    return undefined
+  }
+
   /**
-   * A new scene: started, then its opening written (Milestone 5 task 8), where everyone is before the player says
-   * anything. If the opening fails the scene starts anyway, with the plain opening.
+   * A new scene, its opening written (Milestone 5 task 8): where everyone is before the player says anything. If the
+   * opening fails the scene starts anyway, with the plain opening.
    */
-  const enterScene = async (game: GameState) => {
-    if (!content) return
-    const { location, cast } = content.manifest.start
-    // A unique scene id, so turn ids never repeat across sessions or loads of the same save.
-    const started = startScene(content, game, location, cast, `scene-${crypto.randomUUID().slice(0, 8)}`)
+  const enterScene = async (start: () => Promise<{ ok: true; state: GameState } | { ok: false; error: string; state?: GameState }>) => {
+    setError('')
     setScreen('opening')
-    const opened = await window.api.sceneOpen(started)
-    if (!opened.ok) console.error('Scene opening failed:', opened.error)
-    setState(opened.ok ? opened.state : started)
-    setScreen('scene')
+    setScreen(shown(await start())?.scene ? 'scene' : 'title')
   }
   const newGame = () => {
     if (!content) return
     play('new game')
-    void enterScene(createInitialState(content, seedFrom(`${Date.now()}`)))
+    void enterScene(() => window.api.newGame())
   }
 
   const resume = (game: GameState, from = 'save') => {
     play(from)
-    loaded.current = game
     setState(game)
     setScreen(game.scene ? 'scene' : 'title')
   }
@@ -107,14 +101,14 @@ export function App() {
   }
 
   /**
-   * Next day (milestone 4b): the clock has moved and the daily upkeep has run; older memories on one subject are merged
-   * in the background before the next scene. If that fails, the day goes on without it.
+   * Next day (milestone 4b): the clock moves and the daily upkeep runs; older memories on one subject are merged before
+   * the next scene. If merging fails, the day goes on without it.
    */
-  const sleepOn = async (morning: GameState) => {
+  const sleepOn = async () => {
     setScreen('night')
-    const response = await window.api.consolidate(morning)
-    if (!response.ok) console.error('Consolidation failed:', response.error)
-    await enterScene(response.ok ? response.state : morning)
+    const response = await window.api.nextDay()
+    if (!response.ok) console.error('Next day failed:', response.error)
+    await enterScene(() => window.api.enterScene())
   }
 
   /**
@@ -125,36 +119,34 @@ export function App() {
    */
   const endScene = async () => {
     if (!state?.scene) return
+    setError('')
     if (state.scene.turns.length === 0) {
-      setState({ ...state, scene: null })
+      shown(await window.api.leaveScene())
       setScreen('title')
       return
     }
     setScreen('ending')
-    setError('')
     setEndDetails(undefined)
-    const checked = await window.api.sceneTies(state)
+    const checked = await window.api.sceneTies()
+    if (checked.ok && checked.details) setEndDetails(checked.details)
+    const next = checked.ok ? checked.state : (checked.state ?? state)
     if (!checked.ok) console.error('Relationship calls failed:', checked.error)
-    else if (checked.details) setEndDetails(checked.details)
-    const next = checked.ok ? checked.state : state
     setState(next)
     if (next.scene && next.scene.pendingTies.length > 0) setScreen('ties')
-    else await summarize(next)
+    else await summarize()
   }
 
   /** The player answers a relationship change waiting for them; once none are left, the summaries run. */
-  const answer = (accepted: boolean) => {
-    if (!content || !state?.scene) return
-    const next = answerTie(content, state, 0, accepted)
-    setState(next)
-    if (next.scene!.pendingTies.length === 0) {
+  const answer = async (accepted: boolean) => {
+    const next = shown(await window.api.answerTie(accepted))
+    if (next?.scene && next.scene.pendingTies.length === 0) {
       setScreen('ending')
-      void summarize(next)
+      void summarize()
     }
   }
 
-  const summarize = async (game: GameState) => {
-    const response = await window.api.sceneEnd(game)
+  const summarize = async () => {
+    const response = await window.api.sceneEnd()
     if (response.ok) {
       setState(response.state)
       setReports(response.reports)
@@ -163,6 +155,7 @@ export function App() {
       setScreen('summary')
     } else {
       setError(response.error)
+      if (response.state) setState(response.state)
       setScreen('scene')
     }
   }
@@ -192,10 +185,10 @@ export function App() {
         <p className="tagline">Before you go…</p>
         <p>{tieQuestion(content, state.scene.pendingTies[0])}</p>
         <div className="menu">
-          <Button variant="primary" onClick={() => answer(true)}>
+          <Button variant="primary" onClick={() => void answer(true)}>
             Yes
           </Button>
-          <Button variant="ghost" onClick={() => answer(false)}>
+          <Button variant="ghost" onClick={() => void answer(false)}>
             No
           </Button>
         </div>
@@ -217,8 +210,8 @@ export function App() {
         reports={reports}
         {...(endDetails && { details: endDetails })}
         againLabel={`Back to ${again}`}
-        onAgain={() => enterScene(state)}
-        onNextDay={() => void sleepOn(nextDay(content, state))}
+        onAgain={() => enterScene(() => window.api.enterScene())}
+        onNextDay={() => void sleepOn()}
         onTitle={() => setScreen('title')}
       />
     )
@@ -247,7 +240,7 @@ export function App() {
           </Button>
         )}
         {state && !state.scene && (
-          <Button variant="primary" onClick={() => (play('continue'), enterScene(state))}>
+          <Button variant="primary" onClick={() => (play('continue'), enterScene(() => window.api.enterScene()))}>
             Back to {startName}
           </Button>
         )}

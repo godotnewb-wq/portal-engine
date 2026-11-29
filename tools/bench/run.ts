@@ -2,27 +2,13 @@ import { existsSync, mkdirSync, readFileSync, writeFileSync } from 'node:fs'
 import { join } from 'node:path'
 import type { Pack } from '@engine/pack'
 import { TracedError, type CallTrace, type LlmReply, type Prompt } from '@engine/core'
-import { bookkeepWithin } from '@platform/roles'
+import { GameSession } from '@platform/session'
+import { type ConsolidationTrace, type RelationshipTrace, type SceneEndTrace, type Summarize } from '@engine/relationships'
+import { GameStateSchema, type GameState, type SaveSummary } from '@engine/state'
 import {
-  consolidate,
-  endScene,
-  judgeScene,
-  nextDay,
-  type ConsolidationTrace,
-  type RelationshipTrace,
-  type SceneEndTrace,
-  type Summarize
-} from '@engine/relationships'
-import { answerTie, GameStateSchema, type GameState } from '@engine/state'
-import {
-  applyRecords,
-  applyTurn,
   cutTrace,
-  cutTurn,
-  establishScene,
   PIPELINE,
   promptSources,
-  runTurn,
   type BookkeeperTrace,
   type OpeningTrace,
   type Pipeline,
@@ -169,13 +155,6 @@ export interface BenchOptions {
 /** The seed of a repeat: the scenario's own for the first, then the next ones, so repeats roll differently. */
 export const repeatSeed = (scenario: Scenario, repeat: number): number => scenario.seed + repeat - 1
 
-/** Answers every tie change waiting for the player's agreement, as the scenario says (milestone 4b). */
-function answerAll(content: Pack, state: GameState, answer: Scenario['answerTies']): GameState {
-  let next = state
-  while (next.scene && next.scene.pendingTies.length > 0) next = answerTie(content, next, 0, answer === 'yes')
-  return next
-}
-
 /** A save and reload, as between play sessions: the state through JSON and the save schema. */
 const reload = (state: GameState): GameState => GameStateSchema.parse(JSON.parse(JSON.stringify(state)))
 
@@ -211,96 +190,105 @@ export async function runScenario(
   const played = scenarioContent(content, scenario)
   const scenes = scenesOf(scenario)
   if (scenes.length > 1) run.scenes = []
-  const options = {
-    ...(scenario.forceNatural !== undefined && { forceNatural: scenario.forceNatural }),
-    ...(loreBudgets && { loreBudgets })
-  }
-  let state: GameState | undefined
   let where: 'turn' | 'scene-end' = 'turn'
   let sceneId = scenario.id
   let turnInScene = 0
+  let part: SceneRun | undefined
+  // While a scene's opening is written: a failed opening is logged and the scene goes on without one, as in play.
+  let opening = false
+  // The game plays through the same session as the app (Milestone 6 task 0b.7), with the bench's own calls.
+  const game = new GameSession({
+    pack: played,
+    llm: () => ({ turn: llm.turn, ...(llm.bookkeeper && { bookkeeper: llm.bookkeeper }), summarize: llm.summarize }),
+    saves: { save: () => ({}) as SaveSummary, load: () => game.state! },
+    ...(loreBudgets && { loreBudgets: () => loreBudgets }),
+    logSession: () => session?.id,
+    hooks: {
+      turn: (trace) => session?.turn(trace),
+      opening: (trace) => {
+        if (run.scenes) part!.opening = trace
+        else run.opening = trace
+        session?.opening(trace)
+      },
+      cut: (cut) => session?.cut(cut),
+      bookkeeping: (trace, late) => {
+        ;(run.bookkeeping ??= []).push({ ...trace, ...(late && { late: true }) })
+        session?.bookkeeping(trace, late)
+      },
+      ties: (trace) => {
+        if (run.scenes) part!.ties = trace
+        else run.ties = trace
+        session?.ties(trace)
+      },
+      sceneEnd: (trace) => {
+        if (run.scenes) part!.sceneEnd = trace
+        else run.sceneEnd = trace
+        session?.sceneEnd(trace)
+      },
+      consolidation: (trace) => {
+        part!.consolidations.push(trace)
+        session?.consolidation(trace)
+      },
+      error: (at, message, more) => {
+        if (opening) session?.error({ where: at === 'app' ? 'scene-end' : at, message, ...more })
+      }
+    }
+  })
+  const turnOptions = { ...(scenario.forceNatural !== undefined && { forceNatural: scenario.forceNatural }) }
   try {
     for (const scene of scenes) {
       // Scenes are named after the scenario, so turn ids read e.g. "deception-caught-2", then "…-s2-1" in a second scene.
       sceneId = sceneIdOf(scenario, scene.n)
       turnInScene = 0
-      const part: SceneRun = { n: scene.n, id: sceneId, location: scene.location, cast: scene.cast, days: scene.days, consolidations: [] }
-      if (!state) state = scenarioState(content, { ...scenario, seed })
+      part = { n: scene.n, id: sceneId, location: scene.location, cast: scene.cast, days: scene.days, consolidations: [] }
+      let state: GameState
+      if (!game.state) state = scenarioState(content, { ...scenario, seed })
       else {
         where = 'scene-end'
-        state = reload(state)
+        game.resume(reload(game.state))
         for (let day = 0; day < scene.days; day++) {
-          state = nextDay(played, state)
-          const night = await consolidate(played, state, llm.summarize)
-          state = night.state
-          if (night.trace.groups.length > 0) {
-            part.consolidations.push(night.trace)
-            session?.consolidation(night.trace)
-          }
+          const night = await game.nextDay()
+          if (night.error) throw new Error(night.error)
         }
-        state = openScene(played, state, scene, sceneId)
+        state = openScene(played, game.state, scene, sceneId)
       }
-      state = { ...state, scene: { ...state.scene!, id: sceneId } }
+      game.resume({ ...state, scene: { ...state.scene!, id: sceneId } })
       run.scenes?.push(part)
       session?.sceneStart({ sceneId, location: scene.location, cast: scene.cast })
       // Each scene opens as in play (Milestone 5 task 8): its opening written before its first turn. A scenario that
       // carries history or an opening (one made from a logged turn) opens as it was.
       where = 'turn'
-      if (state.scene!.turns.length === 0 && !state.scene!.opening) {
-        const opened = await establishScene(played, state, (prompt, onDelta, onRestart) => llm.turn.write(prompt, onDelta, onRestart))
-        state = opened.state
-        if (run.scenes) part.opening = opened.trace
-        else run.opening = opened.trace
-        session?.opening(opened.trace)
+      if (game.state!.scene!.turns.length === 0 && !game.state!.scene!.opening) {
+        opening = true
+        await game.open()
+        opening = false
       }
-      where = 'turn'
       for (const input of scene.turns) {
-        const before: GameState = state
-        const outcome = await runTurn(played, before, input, llm.turn, () => {}, { ...options, ...(session && { log: session.id }) })
+        const { outcome } = await game.turn(input, { turn: turnOptions })
         turnInScene++
         // The player cutting in (Milestone 5 task 8c), as the app does: the turn is applied again to the state before
         // it with only the beats shown, and its bookkeeper reads those.
         const at = scene.interrupts.find((i) => i.turn === turnInScene)?.after
-        const written = at !== undefined ? cutTurn(played, outcome.written, at) : outcome.written
-        run.turns.push(written.cut ? cutTrace(outcome.trace, written.cut.after) : outcome.trace)
-        session?.turn(outcome.trace)
-        if (written.cut) session?.cut({ sceneId, turnId: written.id, ...written.cut })
+        if (at !== undefined) await game.cut(at)
+        const cut = game.state!.scene!.turns.at(-1)?.interrupted
+        run.turns.push(cut ? cutTrace(outcome.trace, cut.after) : outcome.trace)
         // As the app does, before the next turn: the bookkeeper reads the turn and its records replace the plan's.
-        if (llm.bookkeeper) {
-          const kept = await bookkeepWithin(
-            played,
-            before,
-            { id: written.id, input, beats: written.beats, plan: written.plan },
-            llm.bookkeeper.call,
-            llm.bookkeeper.waitMs
-          )
-          ;(run.bookkeeping ??= []).push({ ...kept.trace, ...(kept.late && { late: true }) })
-          session?.bookkeeping(kept.trace, kept.late)
-          state = written.cut ? applyTurn(played, before, { ...written, records: kept.records }) : applyRecords(outcome.state, kept.records)
-        } else state = written.cut ? applyTurn(played, before, written) : outcome.state
-        if (state.scene?.ended) break
+        game.settle()
+        await game.caughtUp()
+        if (game.state!.scene?.ended) break
         // A save and reload mid-scene (task 7): the scene in progress has to come back whole.
         if (scene.reloadAfter.includes(turnInScene)) {
-          state = reload(state)
+          game.resume(reload(game.state!))
           ;(run.reloads ??= []).push(`${sceneId}-${turnInScene}`)
         }
       }
       if (scenario.summaries) {
         // As the app does: the relationship calls and the ties settled from them, the player's answers, then the memory calls.
         where = 'scene-end'
-        const checked = await judgeScene(played, state, llm.summarize)
-        state = answerAll(played, checked.state, scenario.answerTies)
-        if (checked.trace.calls.length > 0) {
-          if (run.scenes) part.ties = checked.trace
-          else run.ties = checked.trace
-          session?.ties(checked.trace)
-        }
-        const end = await endScene(played, state, llm.summarize)
-        state = end.state
-        if (run.scenes) part.sceneEnd = end.trace
-        else run.sceneEnd = end.trace
-        session?.sceneEnd(end.trace)
-      } else state = { ...state, scene: null }
+        await game.judge()
+        while (game.state!.scene && game.state!.scene.pendingTies.length > 0) game.answerTie(scenario.answerTies === 'yes')
+        await game.endScene()
+      } else game.resume({ ...game.state!, scene: null })
     }
   } catch (error) {
     run.error = (error as Error).message
@@ -313,6 +301,7 @@ export async function runScenario(
       ...(run.errorCalls && { calls: run.errorCalls })
     })
   }
+  const state = game.state ?? undefined
   if (state) run.state = state
   if (state && !run.error && scenario.expectedTies.length > 0) run.tieResults = checkTies(state, scenario.expectedTies)
   return run

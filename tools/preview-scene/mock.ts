@@ -5,11 +5,11 @@ import { SettingsSchema, toView } from '@llm'
 import { buildPack, type Pack, type PackFiles } from '@engine/pack'
 import type { PackListing } from '@platform/packs'
 import { mockLlm } from '../bench/mock'
-import type { GameState } from '@engine/state'
+import type { GameState, SlotId } from '@engine/state'
 import type { RendererApi, SceneEvent } from '@app/ipc'
-import { applyTurn, bookkeep, cutTurn, runTurn, type TurnLlm, type TurnWritten } from '@engine/scene'
+import type { TurnLlm } from '@engine/scene'
+import { GameSession } from '@platform/session'
 import type { CallTrace } from '@engine/core'
-import { endScene, judgeScene } from '@engine/relationships'
 import { currentFlags, type FlagRecord } from '@engine/review'
 import type { CallSummary, SceneEndDetails, TurnDetails } from '@platform/logs'
 import { cleanLoreBudgets, type LoreBudgetOverrides } from '@engine/rules'
@@ -204,8 +204,91 @@ function cannedSummarize() {
     : mockLlm().summarize
 }
 
-/** The turn just played, until the next: what cutting in applies again (Milestone 5 task 8c). */
-let pending: { turnId: string; before: GameState; written: TurnWritten } | null = null
+/** The preview's writer: the scripted turn for the Sump Lantern, and a plain establishing shot when a scene opens. */
+const OPENING =
+  'NARRATION: The Sump Lantern hums under the old pumphouse, pipes sweating over the tables.\nNARRATION: Everyone has their usual seat.'
+const writer: TurnLlm['write'] = async (prompt, onDelta, onRestart) => {
+  if (prompt.system.includes('establishing')) {
+    onDelta(OPENING)
+    return OPENING
+  }
+  return (content.manifest.id === 'neonpunk-nights' ? scripted : mockLlm().turn).write(prompt, onDelta, onRestart)
+}
+
+/** The game, played through the same session as the app (Milestone 6 task 0b.7), with scripted calls and saves in memory. */
+let session: GameSession
+let scene = 0
+const sessionFor = (pack: Pack) =>
+  new GameSession({
+    pack,
+    llm: () => ({
+      turn: { direct: (prompt) => (pack.manifest.id === 'neonpunk-nights' ? scripted : mockLlm().turn).direct(prompt), write: writer },
+      bookkeeper: { call: bookkeeper, waitMs: 10_000 },
+      summarize: cannedSummarize()
+    }),
+    saves: {
+      save: (slotId, state, now = new Date(), name) => {
+        const key = `${pack.manifest.id}/${slotId}`
+        saved.set(key, { pack: pack.manifest.id, slotId, savedAt: now.toISOString(), name: name ?? saved.get(key)?.name, state })
+        return summaryOf(saved.get(key)!)
+      },
+      load: (slotId) => {
+        const game = saved.get(`${pack.manifest.id}/${slotId}`)
+        if (!game) throw new Error('Empty')
+        return game.state
+      }
+    },
+    autosave: true,
+    loreBudgets: () => loreBudgets,
+    logSession: () => (logging ? SESSION : null),
+    sceneId: () => `scene-${++scene}`,
+    hooks: {
+      turn: (full) => {
+        const { calls, ...trace } = full
+        for (const c of calls) made.set(c.id, c)
+        logged.set(trace.turnId, {
+          session: logging ? SESSION : '',
+          turn: { ...trace, calls: calls.map((c) => c.id) },
+          calls: calls.map(summary),
+          scores: []
+        })
+      },
+      // The bookkeeper reads the turn while the player does; its record joins the logged details when it answers.
+      bookkeeping: (kept) => {
+        const details = logged.get(kept.turnId)
+        if (!details) return
+        for (const c of kept.calls) made.set(c.id, c)
+        const { calls: done, ...rest } = kept
+        logged.set(kept.turnId, {
+          ...details,
+          calls: [...details.calls, ...done.map(summary)],
+          records: { ...rest, calls: done.map((c) => c.id) }
+        })
+      }
+    }
+  })
+
+const summaryOf = ({ slotId, savedAt, name, state }: { slotId: string; savedAt: string; name?: string | undefined; state: GameState }) => ({
+  slotId: slotId as SlotId,
+  savedAt,
+  unreadable: false as const,
+  ...(name ? { name } : {}),
+  packVersion: content.manifest.version,
+  playerName: state.player.name,
+  time: state.time,
+  inScene: state.scene !== null,
+  turns: state.scene?.turns.length ?? 0,
+  memories: state.memories.length
+})
+
+/** A request's result, or why it failed with the game as it stands, as main answers. */
+const game = async <T extends { ok: true }>(run: () => Promise<T> | T): Promise<T | { ok: false; error: string; state?: GameState }> => {
+  try {
+    return await run()
+  } catch (error) {
+    return { ok: false, error: (error as Error).message, ...(session.state && { state: session.state }) }
+  }
+}
 
 const api: RendererApi = {
   getSettings: async () => toView(SettingsSchema.parse({})),
@@ -214,71 +297,49 @@ const api: RendererApi = {
   setLoreBudgets: async (budgets) => (loreBudgets = cleanLoreBudgets(budgets).overrides),
   listModels: async () => ({ models: [] }),
   testConnection: async () => ({ ok: true, detail: 'mock' }),
-  sceneTurn: async ({ state: given, input, cut }) => {
-    const llm = content.manifest.id === 'neonpunk-nights' ? scripted : mockLlm().turn
-    // Cutting in (Milestone 5 task 8c), as main does, with the plan's records standing in for the bookkeeper's.
-    const held = pending
-    pending = null
-    const trimmed =
-      held && cut && cut.turnId === held.turnId && given.scene?.turns.at(-1)?.id === held.turnId
-        ? cutTurn(content, held.written, cut.after)
-        : undefined
-    const state = trimmed?.cut ? applyTurn(content, held!.before, trimmed) : given
-    const outcome = await runTurn(content, state, input, llm, emit, { loreBudgets, ...(logging && { log: SESSION }) })
-    pending = { turnId: outcome.written.id, before: state, written: outcome.written }
-    const { calls, ...trace } = outcome.trace
-    for (const c of calls) made.set(c.id, c)
-    const details: TurnDetails = {
-      session: logging ? SESSION : '',
-      turn: { ...trace, calls: calls.map((c) => c.id) },
-      calls: calls.map(summary),
-      scores: []
-    }
-    if (logging) {
-      logged.set(trace.turnId, details)
-      // The bookkeeper reads the turn while the player does; its record joins the logged details when it answers.
-      const last = outcome.state.scene!.turns.at(-1)!
-      void bookkeep(content, state, { id: last.id, input, beats: last.beats, plan: outcome.plan }, bookkeeper).then(({ trace: kept }) => {
-        for (const c of kept.calls) made.set(c.id, c)
-        const { calls: done, ...rest } = kept
-        logged.set(trace.turnId, {
-          ...details,
-          calls: [...details.calls, ...done.map(summary)],
-          records: { ...rest, calls: done.map((c) => c.id) }
-        })
-      })
-    }
-    return {
-      ok: true,
-      state: outcome.state,
-      beats: outcome.beats,
-      checks: outcome.plan.checks.flatMap((c) => (c.line ? [c.line] : [])),
-      calls: outcome.calls,
-      corrections: outcome.corrections,
-      rewrite: outcome.problems.map((p) => p.fix),
-      details
-    }
-  },
-  sceneSettle: async () => {},
-  consolidate: async (state) => ({ ok: true, state, merged: 0 }),
-  sceneOpen: async (state) => ({ ok: true, state }),
-  sceneTies: async (state) => {
-    const { state: next, trace } = await judgeScene(content, state, cannedSummarize())
-    const details: SceneEndDetails = { ...(logging && { session: SESSION }), ties: summarized(trace) }
-    return { ok: true, state: next, details }
-  },
-  sceneEnd: async (state) => {
-    await wait(600)
-    const summarize = cannedSummarize()
-    const { state: next, reports, trace } = await endScene(content, state, summarize)
-    const details: SceneEndDetails = { ...(logging && { session: SESSION }), end: summarized(trace) }
-    return { ok: true, state: next, reports, details }
-  },
+  newGame: () => game(async () => ({ ok: true, state: await session.newGame(Date.now()) })),
+  enterScene: () => game(async () => ({ ok: true, state: await session.enterScene() })),
+  nextDay: () =>
+    game(async () => {
+      const night = await session.nextDay()
+      return { ok: true, state: night.state, merged: night.trace?.groups.filter((g) => g.made).length ?? 0 }
+    }),
+  sceneTurn: ({ input, cut }) =>
+    game(async () => {
+      const { state, outcome } = await session.turn(input, { ...(cut && { cut }), emit })
+      return {
+        ok: true,
+        state,
+        beats: outcome.beats,
+        checks: outcome.plan.checks.flatMap((c) => (c.line ? [c.line] : [])),
+        calls: outcome.calls,
+        corrections: outcome.corrections,
+        rewrite: outcome.problems.map((p) => p.fix),
+        details: logged.get(outcome.trace.turnId)!
+      }
+    }),
+  sceneSettle: async (turnId) => session.settle(turnId),
+  leaveScene: () => game(() => ({ ok: true, state: session.leaveScene() })),
+  sceneTies: () =>
+    game(async () => {
+      const { state, trace } = await session.judge(emit)
+      const details: SceneEndDetails = { ...(logging && { session: SESSION }), ties: summarized(trace) }
+      return { ok: true, state, details }
+    }),
+  answerTie: (accepted) => game(() => ({ ok: true, state: session.answerTie(accepted) })),
+  sceneEnd: () =>
+    game(async () => {
+      await wait(600)
+      const { state, reports, trace } = await session.endScene(emit)
+      const details: SceneEndDetails = { ...(logging && { session: SESSION }), end: summarized(trace) }
+      return { ok: true, state, reports, details }
+    }),
   listPacks: async () => listings,
   choosePack: async (key) => {
     const chosen = found.find((f) => f.key === key)
     if (!chosen?.built.ok) return { ok: false, error: "That pack can't be played." }
     content = chosen.built.pack
+    session = sessionFor(content)
     return { ok: true, pack: content }
   },
   openPacksFolder: async () => '(preview: no packs folder)',
@@ -286,35 +347,10 @@ const api: RendererApi = {
   setPackFolders: async (folders) => folders,
   chooseFolder: async () => null,
   // Saves live in memory for the preview, per pack.
-  listSaves: async () =>
-    [...saved.values()]
-      .filter((x) => x.pack === content.manifest.id)
-      .map(({ slotId, savedAt, name, state }) => ({
-        slotId,
-        savedAt,
-        unreadable: false as const,
-        ...(name ? { name } : {}),
-        packVersion: content.manifest.version,
-        playerName: state.player.name,
-        time: state.time,
-        inScene: state.scene !== null,
-        turns: state.scene?.turns.length ?? 0,
-        memories: state.memories.length
-      })),
-  saveGame: async ({ slotId, state, name }) => {
-    saved.set(`${content.manifest.id}/${slotId}`, {
-      pack: content.manifest.id,
-      slotId,
-      savedAt: new Date().toISOString(),
-      name: name ?? saved.get(`${content.manifest.id}/${slotId}`)?.name,
-      state: state as GameState
-    })
-    return { ok: true, summary: (await api.listSaves()).find((s) => s.slotId === slotId)! }
-  },
-  loadGame: async (slotId) => {
-    const game = saved.get(`${content.manifest.id}/${slotId}`)
-    return game ? { ok: true, state: game.state } : { ok: false, error: 'Empty' }
-  },
+  listSaves: async () => [...saved.values()].filter((x) => x.pack === content.manifest.id).map(summaryOf),
+  saveGame: ({ slotId, name }) =>
+    game(async () => ({ ok: true, summary: await session.save(slotId, name) })).then((r) => (r.ok ? r : { ok: false, error: r.error })),
+  loadGame: (slotId) => game(() => ({ ok: true, state: session.load(slotId) })),
   deleteSave: async (slotId) => {
     saved.delete(`${content.manifest.id}/${slotId}`)
   },

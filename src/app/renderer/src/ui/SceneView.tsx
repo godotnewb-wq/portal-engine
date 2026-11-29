@@ -260,7 +260,7 @@ export function SceneView({ content, state, onState, onEnd, onSave, endError }: 
     }
     turnStart.current = shownLength
     setIndex(shownLength)
-    const response = await window.api.sceneTurn({ state, input: said, ...(cut && { cut }) })
+    const response = await window.api.sceneTurn({ input: said, ...(cut && { cut }) })
     setBusy(false)
     setStreamed('')
     setCutView(null)
@@ -271,6 +271,8 @@ export function SceneView({ content, state, onState, onEnd, onSave, endError }: 
       if (response.rewrite.length === 0) setStatus('')
       else setStatus(`Revised: ${response.rewrite.length} fix${response.rewrite.length === 1 ? '' : 'es'}`)
     } else {
+      // A cut that was applied before the turn failed stands: the game in main is the one to show.
+      if (response.state) onState(response.state)
       setError(response.error)
       setInput(said)
       setQueued('')
