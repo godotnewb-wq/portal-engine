@@ -4,10 +4,9 @@ import { characterById, type Pack } from '@engine/pack'
 import { firstName } from '@engine/core'
 import { RECENT_TURNS, turnText } from './director'
 import { planBookkeeping } from './bookkeeper'
+import { MINUTES_PER_TURN } from '@engine/time'
 import { presentCast, type BeatPlan } from './planShape'
 
-/** In-game minutes a turn of talk takes (tune). */
-export const MINUTES_PER_TURN = 3
 /** The running summary keeps its most recent part; older detail lives in end-of-scene memories. */
 export const SUMMARY_CHARS = 2000
 /** The part of `SUMMARY_CHARS` kept from the scene's start when the summary runs over (*tune*). */

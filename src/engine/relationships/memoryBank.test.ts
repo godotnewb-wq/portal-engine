@@ -2,11 +2,12 @@ import { describe, expect, it } from 'vitest'
 import { fadeMemories, recall, selectMemories } from '@engine/memory'
 import { characterById } from '@engine/pack'
 import { buildBriefs, applyTurn, parseReply } from '@engine/scene'
-import { MINUTES_PER_DAY, type GameState, type Memory } from '@engine/state'
+import { type GameState, type Memory } from '@engine/state'
 import { fixture, yardScene } from '@tests/fixture'
 import { scenePlan } from '@tests/scenePlan'
 import { dailyUpkeep } from './aftermath'
 import { applySummaries, buildMemoryPrompt, plainSummary, type Summary, type WrittenMemory } from './summary'
+import { MINUTES_PER_DAY } from '@engine/time'
 
 // Milestone 4b, task 5a: the Memory Bank's shape, levels, limits and fading, and relevance-based recall (memory §3–6).
 const R = fixture.ruleset

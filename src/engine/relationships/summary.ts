@@ -1,23 +1,13 @@
 import { caresAbout, feelingWords, tagWord, type Character, type Meters } from '@engine/characters'
 import { meterWords, type Ruleset } from '@engine/rules'
-import {
-  absenceWords,
-  agoWords,
-  carrying,
-  daysSince,
-  tagsToward,
-  tieWords,
-  towardName,
-  type GameState,
-  type Memory,
-  type Relation
-} from '@engine/state'
+import { absenceWords, carrying, tagsToward, tieWords, towardName, type GameState, type Memory, type Relation } from '@engine/state'
 import { applyCarried, carried, fade, whoIs, type CarriedReport, type WrittenFeeling } from './aftermath'
 import { characterById, locationById, type Pack } from '@engine/pack'
 import { entryById } from '@engine/codex'
 import type { Prompt } from '@engine/core'
 import { hasLearned, memoryId, recall, recallContext } from '@engine/memory'
 import { firstName } from '@engine/core'
+import { agoWords, daysSince } from '@engine/time'
 
 /**
  * How much each of the ruleset's meters moves. The LLM judges changes in the ruleset's scale words; the ruleset maps

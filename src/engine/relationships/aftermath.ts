@@ -1,9 +1,10 @@
 import { firstName } from '@engine/core'
 import { moodOnly, readFeeling, type Feeling } from '@engine/characters'
 import type { Ruleset } from '@engine/rules'
-import { dayOf, intensityOn, nextMorning, type Aftermath, type EndedFeeling, type GameState, type Relation } from '@engine/state'
+import { intensityOn, type Aftermath, type EndedFeeling, type GameState, type Relation } from '@engine/state'
 import type { Pack } from '@engine/pack'
 import { fadeMemories } from '@engine/memory'
+import { dayOf, nextMorning } from '@engine/time'
 
 /**
  * Mood and aftermath across scenes (npc design §7, milestone 4b): what a character carries out of a scene, how it fades

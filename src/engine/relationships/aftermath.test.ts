@@ -1,11 +1,12 @@
 import { describe, expect, it } from 'vitest'
-import { dayOf, MINUTES_PER_DAY, startScene, type Aftermath, type GameState } from '@engine/state'
+import { startScene, type Aftermath, type GameState } from '@engine/state'
 import { buildBriefs } from '@engine/scene'
 import { rulesetProblems } from '@engine/rules'
 import { fixture, yardScene } from '@tests/fixture'
 import { dailyUpkeep, nextDay } from './aftermath'
 import { applySummaries, buildMemoryPrompt, parseSummary, plainSummary, type Summary } from './summary'
 import { buildRelationshipPrompt } from './relationship'
+import { MINUTES_PER_DAY, dayOf } from '@engine/time'
 
 // Milestone 4b, task 3: mood and aftermath across scenes (npc design §7; decided 2026-11-13).
 const R = fixture.ruleset

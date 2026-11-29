@@ -3,33 +3,12 @@ import { shadeWords, type Feeling } from '@engine/characters'
 import type { Ruleset } from '@engine/rules'
 import { characterById, type Pack } from '@engine/pack'
 import type { Aftermath, GameState } from './schema'
-
-/**
- * Days before milestone 6's clock (milestone 4b; decided 2026-11-13): the game clock (`state.time`, minutes since the
- * start) is the only one. A day starts at the ruleset's `clock.morning`; the daily upkeep runs at each such rollover.
- */
-export const MINUTES_PER_DAY = 24 * 60
-
-/** Which in-game day a time falls on, counting from the morning rollover. */
-export const dayOf = (r: Ruleset, time: number): number => Math.floor((time - r.clock.morning) / MINUTES_PER_DAY)
-
-/** How old something is, in calendar days crossed (midnights), as prompts word it ("4 days ago"). */
-export const daysSince = (from: number, now: number): number =>
-  Math.max(0, Math.floor(now / MINUTES_PER_DAY) - Math.floor(from / MINUTES_PER_DAY))
-
-/** The first morning after a time: where Next day moves the clock. */
-export function nextMorning(r: Ruleset, time: number): number {
-  const today = Math.floor(time / MINUTES_PER_DAY) * MINUTES_PER_DAY + r.clock.morning
-  return today > time ? today : today + MINUTES_PER_DAY
-}
+import { agoWords, dayOf, daysSince } from '@engine/time'
 
 /** An aftermath entry's intensity on a day: it loses a point every `aftermath.fadeDays` since its last step; 0 means it has ended. */
 export function intensityOn(r: Ruleset, a: Aftermath, day: number): number {
   return Math.max(0, a.intensity - Math.floor(Math.max(0, day - a.fadedOn) / r.people.aftermath.fadeDays))
 }
-
-/** "a few words ago", for prompts: "today", "1 day ago", "4 days ago". */
-export const agoWords = (days: number): string => (days <= 0 ? 'today' : days === 1 ? '1 day ago' : `${days} days ago`)
 
 /** Who a feeling is toward, by name: the player's, or a character's first name. */
 export function towardName(content: Pack, state: GameState, toward: string): string {

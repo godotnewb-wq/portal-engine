@@ -28,7 +28,7 @@ Every turn also returns a **turn trace** (since milestone 4d, with `shown`: each
 
 The templates are engine code; every world word in them comes from the pack (primer, tone, setting name, skills, difficulty words, meters, phrases).
 
-**Depends on:** core, rules, characters, world, pack, state, memory.
+**Depends on:** core, rules, characters, world, pack, state, memory, time.
 **Design:** `director writer.md`; the redesign in `scene system redesign.md`. **Tuning:** the ruleset's `briefs` (detail budget, absent caps, close ties); `SCENE_LENGTH`, `BEATS` (a beat's length), `MAX_SPEAKERS`, `MAX_CHECKS`, `RECENT_USE_TURNS`, `REPEAT_REWRITE` (code); the ruleset's `pressures`; the pack's tone, primer and phrases.
 
 ## The plan

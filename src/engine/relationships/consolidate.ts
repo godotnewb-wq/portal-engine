@@ -2,8 +2,9 @@ import { firstName, traced, TracedError, type CallTrace, type Prompt } from '@en
 import { entryById } from '@engine/codex'
 import { memoryId, pointersOf } from '@engine/memory'
 import { characterById, type Pack } from '@engine/pack'
-import { daysSince, type GameState, type Memory } from '@engine/state'
+import { type GameState, type Memory } from '@engine/state'
 import type { Summarize } from './endScene'
+import { daysSince } from '@engine/time'
 
 /**
  * Consolidation (memory §7; decided 2026-11-13): when a character has many older memories on one subject, a background

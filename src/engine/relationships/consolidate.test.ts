@@ -2,11 +2,12 @@ import { describe, expect, it } from 'vitest'
 import { hasLearned, learnedEntries, recall } from '@engine/memory'
 import { characterById } from '@engine/pack'
 import { applyRecords, applyTurn, parseReply } from '@engine/scene'
-import { BookkeepingSchema, MINUTES_PER_DAY, type GameState, type Memory } from '@engine/state'
+import { BookkeepingSchema, type GameState, type Memory } from '@engine/state'
 import { fixture, yardScene } from '@tests/fixture'
 import { scenePlan } from '@tests/scenePlan'
 import { applyConsolidation, consolidate, consolidationGroups, parseConsolidation, subjectsOf } from './consolidate'
 import { applySummaries, buildMemoryPrompt, plainSummary } from './summary'
+import { MINUTES_PER_DAY } from '@engine/time'
 
 // Milestone 4b, task 5c: topic tagging and consolidation (memory §7; decided 2026-11-13).
 const DAY = MINUTES_PER_DAY

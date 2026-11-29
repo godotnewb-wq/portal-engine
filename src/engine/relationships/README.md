@@ -12,5 +12,5 @@ The end of a scene, in two calls per witness (present or departed), outside the 
 
 **Public API** (`@engine/relationships`): `consolidate`, `consolidationGroups`, `buildConsolidationPrompt`, `parseConsolidation`, `applyConsolidation`, `subjectsOf`, `subjectWords`, `ConsolidationTrace`, `sceneTopics`, `nextDay`, `dailyUpkeep`, `fade`, `applyCarried`, `CarriedReport`, `judgeScene(pack, state, summarize, now?)` (the relationship calls and the ties settled: the state with `scene.judged`, tie events and pending ties, and a `RelationshipTrace`), `endScene(pack, state, summarize, now?)` (the memory calls and the close: the new state, the reports and a `SceneEndTrace`), `buildRelationshipPrompt`, `parseRelationship`, `settleTies`, `findLine`, `buildMemoryPrompt`, `parseSummary`, `applySummaries`, `plainSummary`, `addMeters`, `witnesses`, `transcript`, `WitnessReport`.
 
-**Depends on:** core, rules, characters, pack, state, memory.
+**Depends on:** core, rules, characters, pack, state, memory, time.
 **Design:** `relationships.md` §1. **Tuning:** the ruleset's `meters`, `wordScale` and `relations`.
