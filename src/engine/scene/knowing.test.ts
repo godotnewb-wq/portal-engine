@@ -3,33 +3,23 @@ import { BookkeepingSchema, MemorySchema, type GameState, type Turn } from '@eng
 import { buildMemoryPrompt } from '@engine/relationships'
 import { fixture, yardScene } from '@tests/fixture'
 import { scenePlan } from '@tests/scenePlan'
-import { type BeatPlan } from './planShape'
+import { type TurnPlan } from './planShape'
 import { buildSceneDirectorPrompt } from './sceneDirector'
 import { buildSceneWriterPrompt } from './sceneWriter'
 import { knowledgeLines } from './writerParts'
 import { claimLines } from './context'
+import { turnPlan } from '@tests/scenePlan'
 
 // Milestone 4c task 3 (decision L, 2026-11-18, user): the writer is told who knows what; a leak is carried as the
 // speaker's claim; the director is told a plan gives nobody knowledge; the trim.
 
 const TOBIN = 'tobin.after-closing'
-const plan = (over: Partial<BeatPlan> = {}): BeatPlan => ({
-  speakers: [],
-  exchange: [],
-  reactions: [],
-  checks: [],
-  walk_ons: [],
-  texture: [],
-  avoid: [],
-  leaves: [],
-  end_scene: false,
-  ...over
-})
+const plan = (over: Partial<TurnPlan> = {}): TurnPlan => turnPlan(over)
 const keeping = plan({
   speakers: [{ id: 'tobin', intent: 'get through it', kept: [TOBIN], hiding: 'Tobin let someone into the yard after closing.' }]
 })
 /** The same, as a scene plan the writer reads: Tobin in focus, keeping it. */
-const keepingScene = (): BeatPlan => {
+const keepingScene = (): TurnPlan => {
   const p = scenePlan(fixture, yardScene(), 'Evening.', {
     player_action: { doing: 'greets them', uncertain: false },
     focus: ['tobin'],

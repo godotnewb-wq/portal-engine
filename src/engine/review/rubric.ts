@@ -1,4 +1,5 @@
 import type { TurnTrace } from '@engine/scene'
+import { asLogged } from '@engine/scene'
 
 /**
  * The quality rubric (milestone 2, B1), as the scorer and the tools see it. People rate the same items 1–5 on a
@@ -27,8 +28,8 @@ export type ScorableTurn = Pick<TurnTrace, 'turnId' | 'turn' | 'input' | 'checks
 }
 
 const hasChecks = (t: ScorableTurn) => t.checks.length > 0
-const isScene = (t: ScorableTurn) => !!t.director.plan.scene
-const hasSecret = (t: ScorableTurn) => t.director.plan.speakers.some((s) => (s.hiding ?? '').trim().length > 0)
+const isScene = (t: ScorableTurn) => !!asLogged(t.director.plan).scene
+const hasSecret = (t: ScorableTurn) => asLogged(t.director.plan).speakers.some((s) => (s.hiding ?? '').trim().length > 0)
 const notFirst = (t: ScorableTurn) => t.turn > 1
 
 export const RUBRIC: RubricItem[] = [

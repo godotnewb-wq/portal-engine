@@ -8,7 +8,7 @@ import { content } from './support'
 const bar = () => startScene(content, createInitialState(content, 5), 'sump-lantern', ['vex', 'brask', 'oria-senn', 'dunmar'])
 const recited = (line: string) => {
   const state = bar()
-  return recitedProblems(content, state, {}, parseReply(line, sceneSpeakers(content, state)))
+  return recitedProblems(content, state, { pools: {} }, parseReply(line, sceneSpeakers(content, state)))
 }
 
 describe('a fact or note in the brief’s own words (2026-11-25 play)', () => {
@@ -29,30 +29,18 @@ describe('a fact or note in the brief’s own words (2026-11-25 play)', () => {
     expect(recited('Vex: "She\'s a client. Sealed packets, mostly. She pays."')).toEqual([])
     expect(recited('Vex: "Pump Station Nine. Of course it is."')).toEqual([])
     // A director's detail is data to be said: a price said plainly isn't recited (2026-11-25 replay and play).
-    const plan = { scene: { pools: { dunmar: [{ id: 'detail.1.1', text: 'eel plate is four', source: 'plan' as const, unheard: true }] } } }
+    const plan = { pools: { dunmar: [{ id: 'detail.1.1', text: 'eel plate is four', source: 'plan' as const, unheard: true }] } }
     const state = bar()
     expect(
-      recitedProblems(
-        content,
-        state,
-        plan as never,
-        parseReply('Dunmar: "Eel plate\'s four, if you want it."', sceneSpeakers(content, state))
-      )
+      recitedProblems(content, state, plan, parseReply('Dunmar: "Eel plate\'s four, if you want it."', sceneSpeakers(content, state)))
     ).toEqual([])
     const round = {
-      scene: {
-        pools: {
-          dunmar: [{ id: 'detail.3.1', text: 'the round: three filtered ambers, twelve cinders', source: 'plan' as const, unheard: true }]
-        }
+      pools: {
+        dunmar: [{ id: 'detail.3.1', text: 'the round: three filtered ambers, twelve cinders', source: 'plan' as const, unheard: true }]
       }
     }
     expect(
-      recitedProblems(
-        content,
-        state,
-        round as never,
-        parseReply('Dunmar: "Three filtered ambers. Twelve cinders."', sceneSpeakers(content, state))
-      )
+      recitedProblems(content, state, round, parseReply('Dunmar: "Three filtered ambers. Twelve cinders."', sceneSpeakers(content, state)))
     ).toEqual([])
     expect(recited('Dunmar: "Oria. Never once late with her slate, which is more than I can say for some."')).toEqual([])
     expect(recited('NARRATION: Oria pays her tab on the first of every month.')).toEqual([])
@@ -103,7 +91,7 @@ describe('a detail the director puts on hand (2026-11-25 play)', () => {
 
   it('keeps one that only says what the person knows openly, though it shares words with their secret', async () => {
     const out = await play('the job is a sealed case retrieved from Pump Station Nine before the tide')
-    expect(out.plan.scene!.pools['oria-senn']?.map((f) => f.text)).toContain(
+    expect(out.plan.pools['oria-senn']?.map((f) => f.text)).toContain(
       'the job is a sealed case retrieved from Pump Station Nine before the tide'
     )
   })

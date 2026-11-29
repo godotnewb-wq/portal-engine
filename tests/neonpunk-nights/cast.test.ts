@@ -1,10 +1,10 @@
 import { describe, expect, it } from 'vitest'
 import { join } from 'node:path'
 import { createInitialState, startScene } from '@engine/state'
-import { buildBriefs, buildSceneWriterPrompt, speakerTies, type BeatPlan } from '@engine/scene'
+import { buildBriefs, buildSceneWriterPrompt, speakerTies } from '@engine/scene'
 import { nature } from '@engine/characters'
 import { loadScenarios } from '../../tools/bench/scenario'
-import { scenePlan } from '../scenePlan'
+import { scenePlan, turnPlan } from '../scenePlan'
 import { content, PACK_DIR } from './support'
 
 /**
@@ -13,18 +13,7 @@ import { content, PACK_DIR } from './support'
  */
 const siblings = loadScenarios(join(PACK_DIR, 'bench')).find((s) => s.id === 'siblings-on-the-car')!
 const onTheCar = () => startScene(content, createInitialState(content, siblings.seed), siblings.location, siblings.cast)
-const speaking = (ids: string[]) =>
-  ({
-    speakers: ids.map((id) => ({ id, intent: 'answer', mood: 'as before' })),
-    exchange: [],
-    reactions: [],
-    checks: [],
-    walk_ons: [],
-    texture: [],
-    avoid: [],
-    leaves: [],
-    end_scene: false
-  }) as unknown as BeatPlan
+const speaking = (ids: string[]) => turnPlan({ speakers: ids.map((id) => ({ id, intent: 'answer', mood: 'as before' })) })
 
 describe('the Dace siblings see each other differently', () => {
   it('in the cards: Tam counts Ilse a rival, she doesn’t count him one, and their feelings point opposite ways', () => {

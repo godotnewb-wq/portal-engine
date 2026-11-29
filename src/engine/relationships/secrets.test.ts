@@ -11,7 +11,7 @@ import {
   sceneFacts,
   settlePlan,
   turnLore,
-  type BeatPlan
+  type TurnPlan
 } from '@engine/scene'
 import { BookkeepingSchema, GameStateSchema, startScene, type Bookkeeping, type GameState } from '@engine/state'
 import type { CheckResult } from '@engine/rules'
@@ -28,7 +28,7 @@ const focus = (...who: string[]) => ({
   moments: who.map((w) => ({ who: w, lands: 'a question', wants: 'to answer' }))
 })
 const plan = (raw: object, state = yardScene(), input = ASK) => scenePlan(fixture, state, input, raw).plan
-const said = (state: GameState, p: BeatPlan, speaker: string) =>
+const said = (state: GameState, p: TurnPlan, speaker: string) =>
   applyTurn(fixture, state, {
     id: 't1',
     input: ASK,
@@ -51,7 +51,7 @@ const tells = (state = yardScene()) => outBy(state, 'tobin', 'tobin.after-closin
 // 5 task 9 only the bookkeeper's: the plan's records, when it fails, never bring one out. The bookkeeper's own rules are
 // tested in @engine/scene's bookkeeper.test.ts.
 describe('a secret coming out on screen', () => {
-  const run = (p: BeatPlan, text = 'x', input = ASK, state = yardScene()) => {
+  const run = (p: TurnPlan, text = 'x', input = ASK, state = yardScene()) => {
     const next = applyTurn(fixture, state, {
       id: 't1',
       input,

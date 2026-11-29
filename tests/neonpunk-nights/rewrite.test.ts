@@ -9,6 +9,7 @@ import { mockLlm, runBench, writeRun } from '../../tools/bench/run'
 import { loadScenarios, scenarioState } from '../../tools/bench/scenario'
 import { toScenario } from '../../tools/logs/scenario'
 import { echoesOf, flaggedTurns, promptDrift, renderReplays, replayTurn, sampleTurns, type Write } from '../../tools/logs/rewrite'
+import { asLogged } from '@engine/scene'
 
 const scenarios = loadScenarios(join(PACK_DIR, 'bench'))
 let played: SessionLog
@@ -35,7 +36,7 @@ beforeAll(async () => {
     ...played,
     session: { ...played.session, id: 'situation' },
     turns: played.turns.map((t) => {
-      const { scene: _scene, ...plan } = t.director.plan
+      const { scene: _scene, ...plan } = asLogged(t.director.plan)
       const { pipeline: _pipeline, ...director } = t.director
       return { ...t, director: { ...director, plan } }
     })

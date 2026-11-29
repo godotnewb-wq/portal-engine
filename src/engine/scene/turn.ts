@@ -4,7 +4,7 @@ import { characterById, type Pack } from '@engine/pack'
 import { firstName } from '@engine/core'
 import { planBookkeeping } from './bookkeeper'
 import { MINUTES_PER_TURN } from '@engine/time'
-import { type BeatPlan, type TurnWritten } from './planShape'
+import { type TurnPlan, type TurnWritten } from './planShape'
 import { RECENT_TURNS, presentCast, turnText } from './sceneText'
 
 /** The running summary keeps its most recent part; older detail lives in end-of-scene memories. */
@@ -29,7 +29,7 @@ export function keepEnds(text: string, max: number): string {
 /** What the bookkeeper may say a check's result did in the kept beats of a cut turn for the check to stand (task 8c). */
 export const SHOWN_WHEN_CUT = ['happens', 'at a cost'] as const
 
-export function rolledChecks(plan: BeatPlan): RolledCheck[] {
+export function rolledChecks(plan: TurnPlan): RolledCheck[] {
   return plan.checks.flatMap((c) =>
     c.result && c.line
       ? [
@@ -70,7 +70,7 @@ export function appearing(content: Pack, beats: Beat[]): Set<string> {
  * prose the player never sees. Tags about someone who was never in the prose apply as on any turn. `[END SCENE]` has
  * no effect either way: only the plan ends a scene. Returns the tags to apply and each one set aside, with why.
  */
-export function acceptTags(content: Pack, plan: BeatPlan, tags: Tags, written: Beat[], kept: Beat[]): { tags: Tags; rejected: string[] } {
+export function acceptTags(content: Pack, plan: TurnPlan, tags: Tags, written: Beat[], kept: Beat[]): { tags: Tags; rejected: string[] } {
   const name = (id: string) => firstName(characterById(content, id)?.name ?? id)
   const rejected: string[] = []
   for (const id of tags.leaves) if (!plan.leaves.includes(id)) rejected.push(`[LEAVES: ${name(id)}] (not in the plan)`)
@@ -101,7 +101,7 @@ export function acceptTags(content: Pack, plan: BeatPlan, tags: Tags, written: B
  * can only mean the character is in the kept beats, with a line or named in narration: code can't tell whether the
  * prose has them walk out, which is why the writer is told who leaves.
  */
-export function showDepartures(content: Pack, plan: BeatPlan, beats: Beat[]): { beats: Beat[]; added: { id: string; beat: Beat }[] } {
+export function showDepartures(content: Pack, plan: TurnPlan, beats: Beat[]): { beats: Beat[]; added: { id: string; beat: Beat }[] } {
   const shown = appearing(content, beats)
   const added = plan.leaves
     .filter((id) => !shown.has(id))
@@ -132,10 +132,9 @@ export function cutTurn(content: Pack, written: TurnWritten, after: number): Tur
   const shown = appearing(content, beats)
   const gone = new Set([...appearing(content, written.beats)].filter((id) => !shown.has(id)))
   const lastSeen = (id: string) => written.beats.reduce((n, b, i) => (appearing(content, [b]).has(id) ? i + 1 : n), 0)
-  const plan: BeatPlan = {
+  const plan: TurnPlan = {
     ...written.plan,
     speakers: written.plan.speakers.filter((s) => !gone.has(s.id)),
-    reactions: written.plan.reactions.filter((r) => !gone.has(r.id)),
     leaves: written.plan.leaves.filter((id) => lastSeen(id) > 0 && lastSeen(id) <= keep),
     end_scene: false
   }
@@ -221,7 +220,8 @@ export function applyTurn(content: Pack, state: GameState, written: TurnWritten)
     beats: written.beats,
     checks: rolled.filter((c) => !voided.has(c.id)),
     speakers: written.plan.speakers.map((s) => s.id),
-    texture: written.plan.texture
+    // Always empty since the turn's plan is the scene plan; the field goes with save version 10 (Milestone 6 task 1).
+    texture: []
   }
   const kept = written.plan.speakers.flatMap((s) => s.kept ?? [])
   if (kept.length > 0) turn.kept = kept
@@ -231,7 +231,7 @@ export function applyTurn(content: Pack, state: GameState, written: TurnWritten)
   if (written.memories && written.memories.length > 0) turn.memories = written.memories
   if (written.topics && written.topics.length > 0) turn.topics = [...new Set(written.topics)]
   // What the director says they feel becomes their mood (milestone 4b); anyone it says nothing about keeps theirs.
-  const felt = Object.fromEntries([...written.plan.speakers, ...written.plan.reactions].flatMap((s) => (s.feels ? [[s.id, s.feels]] : [])))
+  const felt = Object.fromEntries(written.plan.speakers.flatMap((s) => (s.feels ? [[s.id, s.feels]] : [])))
   // The strongest each felt, for the memory over-grading guard at the scene's end.
   const peaks = { ...scene.peaks }
   for (const [id, f] of Object.entries(felt)) if (present.has(id)) peaks[id] = Math.max(peaks[id] ?? 0, f.intensity)

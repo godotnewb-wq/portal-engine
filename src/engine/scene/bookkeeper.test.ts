@@ -11,27 +11,17 @@ import {
   type WrittenBookkeeping,
   type WrittenSecret
 } from './bookkeeper'
-import { type BeatPlan, type PlannedCheck } from './planShape'
+import { type TurnPlan, type PlannedCheck } from './planShape'
+import { turnPlan } from '@tests/scenePlan'
 
 // The bookkeeper (milestone 4c task 1; milestone-4 plan Part 4c, decisions J–L): the model judges how a secret came up,
 // the game decides who could say it and whether anyone learns it.
 
 const TOBIN = 'tobin.after-closing'
-const plan = (over: Partial<BeatPlan> = {}): BeatPlan => ({
-  speakers: [],
-  exchange: [],
-  reactions: [],
-  checks: [],
-  walk_ons: [],
-  texture: [],
-  avoid: [],
-  leaves: [],
-  end_scene: false,
-  ...over
-})
+const plan = (over: Partial<TurnPlan> = {}): TurnPlan => turnPlan(over)
 const say = (speaker: string, text: string): Beat => ({ kind: 'dialogue', speaker, text })
 const narrate = (text: string): Beat => ({ kind: 'narration', text })
-const turn = (beats: Beat[], over: { input?: string; plan?: BeatPlan } = {}) => ({
+const turn = (beats: Beat[], over: { input?: string; plan?: TurnPlan } = {}) => ({
   id: 't1',
   input: over.input ?? 'What happened last night?',
   beats,
@@ -377,16 +367,15 @@ describe('facts the scene writer was offered (Milestone 5 task 4, Q12)', () => {
     source: 'lore' as const,
     unheard: true
   }
-  const scenePlan = (pools: Record<string, (typeof TALLY)[]>) => plan({ scene: { pools } as never })
+  const scenePlan = (pools: Record<string, (typeof TALLY)[]>) => plan({ pools })
   const offeredTo = (who: string) => ({ plan: scenePlan({ [who]: [TALLY] }) })
 
-  it('lists them for the bookkeeper on the scene pipeline only', () => {
+  it('lists them for the bookkeeper, and says so when there are none', () => {
     const p = buildBookkeeperPrompt(fixture, yardScene(), turn([say('mara', 'Every tally is rounded.')], offeredTo('mara')))
     expect(p.user).toContain('Facts the writer could use:\n- [lore.guild.tallies] Every tally at the gate is rounded up a crate or two')
     expect(p.system).toContain('- facts: each fact from the list below that a line said as true')
-    const situation = buildBookkeeperPrompt(fixture, yardScene(), turn([say('mara', 'Every tally is rounded.')]))
-    expect(situation.user).not.toContain('Facts the writer could use')
-    expect(situation.system).not.toContain('"facts"')
+    const none = buildBookkeeperPrompt(fixture, yardScene(), turn([say('mara', 'Every tally is rounded.')]))
+    expect(none.user).toContain('Facts the writer could use:\n(none)')
   })
 
   it('records a fact a line stated, by someone it was offered to, and turns down what it can’t check', () => {

@@ -3,7 +3,7 @@ import { gateMet, wordsMet, type Character, type Meters } from '@engine/characte
 import { type GameState } from '@engine/state'
 import { characterById, type Pack } from '@engine/pack'
 import { dice, type Dice } from '@engine/core'
-import { type BeatPlan } from './planShape'
+import { type TurnPlan } from './planShape'
 import { presentCast } from './sceneText'
 
 /**
@@ -70,9 +70,9 @@ export interface ResolveOptions {
 export function resolvePlan(
   content: Pack,
   state: GameState,
-  plan: BeatPlan,
+  plan: TurnPlan,
   options: ResolveOptions = {}
-): { plan: BeatPlan; dice: number } {
+): { plan: TurnPlan; dice: number } {
   const forced = options.forceNatural
   const rng: Dice = forced !== undefined ? { roll: () => forced, state: state.dice } : dice(state.dice)
   const checks = plan.checks.map((check) => {

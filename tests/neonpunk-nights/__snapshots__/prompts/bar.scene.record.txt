@@ -4,6 +4,126 @@
   "fallback": false,
   "corrections": [],
   "plan": {
+    "pipeline": "scene",
+    "player_action": {
+      "doing": "presses Oria about the client",
+      "uncertain": false
+    },
+    "checks": [
+      {
+        "id": "read-oria",
+        "who": "vex",
+        "skill": "empathy",
+        "difficulty": "hard",
+        "target": "oria-senn",
+        "stakes": "Vex sees that Oria is lying",
+        "result": {
+          "skill": "empathy",
+          "attribute": "insight",
+          "difficulty": "hard",
+          "dc": 20,
+          "rolls": [
+            11
+          ],
+          "natural": 11,
+          "edge": "none",
+          "modifier": 2,
+          "rank": 2,
+          "bonus": 0,
+          "total": 15,
+          "degree": "failure",
+          "critical": null
+        },
+        "line": "Vex — Empathy 15 vs 20: failure"
+      }
+    ],
+    "focus": [
+      "oria-senn",
+      "vex",
+      "brask"
+    ],
+    "moments": [
+      {
+        "who": "oria-senn",
+        "feels": {
+          "shade": "dread",
+          "family": "fear",
+          "intensity": 3,
+          "reason": "the client must stay hidden"
+        },
+        "lands": "the one question she came to dodge",
+        "wants": "to keep the client hidden"
+      },
+      {
+        "who": "vex",
+        "feels": {
+          "shade": "irritation",
+          "family": "anger",
+          "intensity": 2,
+          "reason": "Oria is playing them"
+        },
+        "lands": "an answer too smooth to be true",
+        "wants": "to catch the lie"
+      },
+      {
+        "who": "brask",
+        "feels": {
+          "shade": "worry",
+          "family": "fear",
+          "intensity": 4,
+          "reason": "the table is turning on itself",
+          "atypical": true
+        },
+        "lands": "the table turning sharp",
+        "wants": "to keep the peace"
+      }
+    ],
+    "strengths": {
+      "vex": "background",
+      "brask": "background",
+      "oria-senn": "pressing",
+      "kesh": "background"
+    },
+    "pressures": [
+      {
+        "who": "oria-senn",
+        "kind": "secret",
+        "ref": "oria-senn.client-is-grid-corporation",
+        "text": "The 'private client' is the Aether Grid Corporation, and she owes them; this job pays down her debt.",
+        "how": "keyword",
+        "touched": "client",
+        "approach": "lie"
+      }
+    ],
+    "pools": {
+      "brask": [
+        {
+          "id": "detail.1.1",
+          "text": "condensation dripping from an Aether-cooled pipe overhead",
+          "source": "plan",
+          "unheard": true
+        },
+        {
+          "id": "brask.k5",
+          "text": "He has never met Oria Senn but has heard that she always gets paid, and that nobody says what the jobs were",
+          "source": "card",
+          "unheard": true
+        }
+      ],
+      "vex": [
+        {
+          "id": "vex.k1",
+          "text": "Oria Senn has lied to her before, smoothly, about a run that went bad; Vex didn't catch it until afterward",
+          "source": "card",
+          "unheard": true
+        }
+      ]
+    },
+    "stakes": "whether the table believes Oria",
+    "walk_ons": [],
+    "leaves": [],
+    "end_scene": false,
+    "avoid": [],
     "speakers": [
       {
         "id": "oria-senn",
@@ -45,169 +165,7 @@
         },
         "pressure": "background"
       }
-    ],
-    "exchange": [],
-    "reactions": [],
-    "checks": [
-      {
-        "id": "read-oria",
-        "who": "vex",
-        "skill": "empathy",
-        "difficulty": "hard",
-        "target": "oria-senn",
-        "stakes": "Vex sees that Oria is lying",
-        "result": {
-          "skill": "empathy",
-          "attribute": "insight",
-          "difficulty": "hard",
-          "dc": 20,
-          "rolls": [
-            11
-          ],
-          "natural": 11,
-          "edge": "none",
-          "modifier": 2,
-          "rank": 2,
-          "bonus": 0,
-          "total": 15,
-          "degree": "failure",
-          "critical": null
-        },
-        "line": "Vex — Empathy 15 vs 20: failure"
-      }
-    ],
-    "walk_ons": [],
-    "texture": [],
-    "avoid": [],
-    "leaves": [],
-    "end_scene": false,
-    "moves": [],
-    "player_action": {
-      "doing": "presses Oria about the client",
-      "uncertain": false
-    },
-    "scene": {
-      "pipeline": "scene",
-      "player_action": {
-        "doing": "presses Oria about the client",
-        "uncertain": false
-      },
-      "checks": [
-        {
-          "id": "read-oria",
-          "who": "vex",
-          "skill": "empathy",
-          "difficulty": "hard",
-          "target": "oria-senn",
-          "stakes": "Vex sees that Oria is lying",
-          "result": {
-            "skill": "empathy",
-            "attribute": "insight",
-            "difficulty": "hard",
-            "dc": 20,
-            "rolls": [
-              11
-            ],
-            "natural": 11,
-            "edge": "none",
-            "modifier": 2,
-            "rank": 2,
-            "bonus": 0,
-            "total": 15,
-            "degree": "failure",
-            "critical": null
-          },
-          "line": "Vex — Empathy 15 vs 20: failure"
-        }
-      ],
-      "focus": [
-        "oria-senn",
-        "vex",
-        "brask"
-      ],
-      "moments": [
-        {
-          "who": "oria-senn",
-          "feels": {
-            "shade": "dread",
-            "family": "fear",
-            "intensity": 3,
-            "reason": "the client must stay hidden"
-          },
-          "lands": "the one question she came to dodge",
-          "wants": "to keep the client hidden"
-        },
-        {
-          "who": "vex",
-          "feels": {
-            "shade": "irritation",
-            "family": "anger",
-            "intensity": 2,
-            "reason": "Oria is playing them"
-          },
-          "lands": "an answer too smooth to be true",
-          "wants": "to catch the lie"
-        },
-        {
-          "who": "brask",
-          "feels": {
-            "shade": "worry",
-            "family": "fear",
-            "intensity": 4,
-            "reason": "the table is turning on itself",
-            "atypical": true
-          },
-          "lands": "the table turning sharp",
-          "wants": "to keep the peace"
-        }
-      ],
-      "strengths": {
-        "vex": "background",
-        "brask": "background",
-        "oria-senn": "pressing",
-        "kesh": "background"
-      },
-      "pressures": [
-        {
-          "who": "oria-senn",
-          "kind": "secret",
-          "ref": "oria-senn.client-is-grid-corporation",
-          "text": "The 'private client' is the Aether Grid Corporation, and she owes them; this job pays down her debt.",
-          "how": "keyword",
-          "touched": "client",
-          "approach": "lie"
-        }
-      ],
-      "pools": {
-        "brask": [
-          {
-            "id": "detail.1.1",
-            "text": "condensation dripping from an Aether-cooled pipe overhead",
-            "source": "plan",
-            "unheard": true
-          },
-          {
-            "id": "brask.k5",
-            "text": "He has never met Oria Senn but has heard that she always gets paid, and that nobody says what the jobs were",
-            "source": "card",
-            "unheard": true
-          }
-        ],
-        "vex": [
-          {
-            "id": "vex.k1",
-            "text": "Oria Senn has lied to her before, smoothly, about a run that went bad; Vex didn't catch it until afterward",
-            "source": "card",
-            "unheard": true
-          }
-        ]
-      },
-      "stakes": "whether the table believes Oria",
-      "walk_ons": [],
-      "leaves": [],
-      "end_scene": false,
-      "avoid": []
-    }
+    ]
   },
   "checks": [
     {
@@ -625,31 +583,11 @@
     "added a read: oria-senn plays oria-senn.client-is-grid-corporation live, and vex could see through it"
   ],
   "plan": {
-    "speakers": [
-      {
-        "id": "oria-senn",
-        "intent": "to steer back to the fee",
-        "feels": {
-          "shade": "frustration",
-          "family": "anger",
-          "intensity": 3,
-          "reason": "they keep asking about the case"
-        },
-        "pressure": "pressing",
-        "hiding": "The 'private client' is the Aether Grid Corporation, and she owes them; this job pays down her debt.",
-        "approach": "deflect",
-        "kept": [
-          "oria-senn.client-is-grid-corporation"
-        ]
-      },
-      {
-        "id": "vex",
-        "intent": "to make Oria answer",
-        "pressure": "background"
-      }
-    ],
-    "exchange": [],
-    "reactions": [],
+    "pipeline": "scene",
+    "player_action": {
+      "doing": "asks what is in the case",
+      "uncertain": false
+    },
     "checks": [
       {
         "id": "vex-reads-oria-senn",
@@ -678,105 +616,83 @@
         "line": "Vex — Empathy 15 vs 20: failure"
       }
     ],
+    "focus": [
+      "oria-senn",
+      "vex"
+    ],
+    "moments": [
+      {
+        "who": "oria-senn",
+        "feels": {
+          "shade": "frustration",
+          "family": "anger",
+          "intensity": 3,
+          "reason": "they keep asking about the case"
+        },
+        "lands": "another question she won't answer",
+        "wants": "to steer back to the fee"
+      },
+      {
+        "who": "vex",
+        "lands": "a dodge",
+        "wants": "to make Oria answer"
+      }
+    ],
+    "strengths": {
+      "vex": "background",
+      "brask": "background",
+      "oria-senn": "pressing",
+      "kesh": "background"
+    },
+    "pressures": [
+      {
+        "who": "oria-senn",
+        "kind": "secret",
+        "ref": "oria-senn.client-is-grid-corporation",
+        "text": "The 'private client' is the Aether Grid Corporation, and she owes them; this job pays down her debt.",
+        "how": "keyword",
+        "touched": "client",
+        "approach": "deflect"
+      }
+    ],
+    "pools": {
+      "oria-senn": [
+        {
+          "id": "oria-senn.k1",
+          "text": "The job: retrieve a sealed case from Pump Station Nine's flooded lower level before a rival crew does",
+          "source": "card",
+          "unheard": true
+        }
+      ]
+    },
+    "stakes": "whether Oria says what the case holds",
     "walk_ons": [],
-    "texture": [],
-    "avoid": [],
     "leaves": [],
     "end_scene": false,
-    "moves": [],
-    "player_action": {
-      "doing": "asks what is in the case",
-      "uncertain": false
-    },
-    "scene": {
-      "pipeline": "scene",
-      "player_action": {
-        "doing": "asks what is in the case",
-        "uncertain": false
-      },
-      "checks": [
-        {
-          "id": "vex-reads-oria-senn",
-          "who": "vex",
-          "skill": "empathy",
-          "difficulty": "hard",
-          "target": "oria-senn",
-          "stakes": "whether Vex notices Oria dodging",
-          "result": {
-            "skill": "empathy",
-            "attribute": "insight",
-            "difficulty": "hard",
-            "dc": 20,
-            "rolls": [
-              11
-            ],
-            "natural": 11,
-            "edge": "none",
-            "modifier": 2,
-            "rank": 2,
-            "bonus": 0,
-            "total": 15,
-            "degree": "failure",
-            "critical": null
-          },
-          "line": "Vex — Empathy 15 vs 20: failure"
-        }
-      ],
-      "focus": [
-        "oria-senn",
-        "vex"
-      ],
-      "moments": [
-        {
-          "who": "oria-senn",
-          "feels": {
-            "shade": "frustration",
-            "family": "anger",
-            "intensity": 3,
-            "reason": "they keep asking about the case"
-          },
-          "lands": "another question she won't answer",
-          "wants": "to steer back to the fee"
+    "avoid": [],
+    "speakers": [
+      {
+        "id": "oria-senn",
+        "intent": "to steer back to the fee",
+        "feels": {
+          "shade": "frustration",
+          "family": "anger",
+          "intensity": 3,
+          "reason": "they keep asking about the case"
         },
-        {
-          "who": "vex",
-          "lands": "a dodge",
-          "wants": "to make Oria answer"
-        }
-      ],
-      "strengths": {
-        "vex": "background",
-        "brask": "background",
-        "oria-senn": "pressing",
-        "kesh": "background"
-      },
-      "pressures": [
-        {
-          "who": "oria-senn",
-          "kind": "secret",
-          "ref": "oria-senn.client-is-grid-corporation",
-          "text": "The 'private client' is the Aether Grid Corporation, and she owes them; this job pays down her debt.",
-          "how": "keyword",
-          "touched": "client",
-          "approach": "deflect"
-        }
-      ],
-      "pools": {
-        "oria-senn": [
-          {
-            "id": "oria-senn.k1",
-            "text": "The job: retrieve a sealed case from Pump Station Nine's flooded lower level before a rival crew does",
-            "source": "card",
-            "unheard": true
-          }
+        "pressure": "pressing",
+        "hiding": "The 'private client' is the Aether Grid Corporation, and she owes them; this job pays down her debt.",
+        "approach": "deflect",
+        "kept": [
+          "oria-senn.client-is-grid-corporation"
         ]
       },
-      "stakes": "whether Oria says what the case holds",
-      "walk_ons": [],
-      "leaves": [],
-      "end_scene": false,
-      "avoid": []
-    }
+      {
+        "id": "vex",
+        "intent": "to make Oria answer",
+        "pressure": "background"
+      }
+    ]
   },
   "checks": [
     {
@@ -1227,32 +1143,11 @@
   "fallback": false,
   "corrections": [],
   "plan": {
-    "speakers": [
-      {
-        "id": "oria-senn",
-        "intent": "to close the deal",
-        "feels": {
-          "shade": "relief",
-          "family": "joy",
-          "intensity": 3,
-          "reason": "the deal is close"
-        },
-        "pressure": "urgent"
-      },
-      {
-        "id": "brask",
-        "intent": "to raise the practical problem",
-        "feels": {
-          "shade": "panic",
-          "family": "fear",
-          "intensity": 5,
-          "reason": "the lower level floods at midnight"
-        },
-        "pressure": "background"
-      }
-    ],
-    "exchange": [],
-    "reactions": [],
+    "pipeline": "scene",
+    "player_action": {
+      "doing": "asks when and for how much",
+      "uncertain": false
+    },
     "checks": [
       {
         "id": "read-brask",
@@ -1281,135 +1176,102 @@
         "line": "Vex — Empathy 17 vs 15: success"
       }
     ],
-    "walk_ons": [],
-    "texture": [],
-    "avoid": [],
-    "leaves": [],
-    "end_scene": false,
-    "moves": [],
-    "player_action": {
-      "doing": "asks when and for how much",
-      "uncertain": false
-    },
-    "scene": {
-      "pipeline": "scene",
-      "player_action": {
-        "doing": "asks when and for how much",
-        "uncertain": false
+    "focus": [
+      "oria-senn",
+      "brask"
+    ],
+    "moments": [
+      {
+        "who": "oria-senn",
+        "feels": {
+          "shade": "relief",
+          "family": "joy",
+          "intensity": 3,
+          "reason": "the deal is close"
+        },
+        "lands": "a yes, nearly",
+        "wants": "to close the deal"
       },
-      "checks": [
+      {
+        "who": "brask",
+        "feels": {
+          "shade": "panic",
+          "family": "fear",
+          "intensity": 5,
+          "reason": "the lower level floods at midnight"
+        },
+        "lands": "a deadline he knows is wrong",
+        "wants": "to raise the practical problem"
+      }
+    ],
+    "strengths": {
+      "vex": "background",
+      "brask": "background",
+      "oria-senn": "urgent",
+      "kesh": "background"
+    },
+    "pressures": [
+      {
+        "who": "oria-senn",
+        "kind": "goal",
+        "ref": "oria-senn",
+        "text": "Get the player to take the retrieval job at Pump Station Nine tonight without learning who the client is; she'd take Brask too, if he knows the station",
+        "strength": "urgent"
+      }
+    ],
+    "pools": {
+      "oria-senn": [
         {
-          "id": "read-brask",
-          "who": "vex",
-          "skill": "empathy",
-          "difficulty": "moderate",
-          "target": "brask",
-          "stakes": "Vex sees how scared Brask really is",
-          "result": {
-            "skill": "empathy",
-            "attribute": "insight",
-            "difficulty": "moderate",
-            "dc": 15,
-            "rolls": [
-              13
-            ],
-            "natural": 13,
-            "edge": "none",
-            "modifier": 2,
-            "rank": 2,
-            "bonus": 0,
-            "total": 17,
-            "degree": "success",
-            "critical": null
-          },
-          "line": "Vex — Empathy 17 vs 15: success"
-        }
-      ],
-      "focus": [
-        "oria-senn",
-        "brask"
-      ],
-      "moments": [
-        {
-          "who": "oria-senn",
-          "feels": {
-            "shade": "relief",
-            "family": "joy",
-            "intensity": 3,
-            "reason": "the deal is close"
-          },
-          "lands": "a yes, nearly",
-          "wants": "to close the deal"
+          "id": "oria-senn.k3",
+          "text": "The client will pay triple the usual rate, and has told her nothing about why",
+          "source": "card",
+          "unheard": true
         },
         {
-          "who": "brask",
-          "feels": {
-            "shade": "panic",
-            "family": "fear",
-            "intensity": 5,
-            "reason": "the lower level floods at midnight"
-          },
-          "lands": "a deadline he knows is wrong",
-          "wants": "to raise the practical problem"
+          "id": "oria-senn.k4",
+          "text": "A rival crew has been asking about the same station",
+          "source": "card",
+          "unheard": true
         }
       ],
-      "strengths": {
-        "vex": "background",
-        "brask": "background",
-        "oria-senn": "urgent",
-        "kesh": "background"
-      },
-      "pressures": [
+      "brask": [
         {
-          "who": "oria-senn",
-          "kind": "goal",
-          "ref": "oria-senn",
-          "text": "Get the player to take the retrieval job at Pump Station Nine tonight without learning who the client is; she'd take Brask too, if he knows the station",
-          "strength": "urgent"
-        }
-      ],
-      "pools": {
-        "oria-senn": [
-          {
-            "id": "oria-senn.k3",
-            "text": "The client will pay triple the usual rate, and has told her nothing about why",
-            "source": "card",
-            "unheard": true
-          },
-          {
-            "id": "oria-senn.k4",
-            "text": "A rival crew has been asking about the same station",
-            "source": "card",
-            "unheard": true
-          }
-        ],
-        "brask": [
-          {
-            "id": "brask.k1",
-            "text": "He has serviced the Drowned Saints' skim pump in Pump Station Nine's upper gallery for two years; the lower level floods with the tide around midnight",
-            "source": "card",
-            "unheard": true
-          }
-        ]
-      },
-      "stakes": "whether the crew takes the job before midnight",
-      "walk_ons": [],
-      "leaves": [],
-      "end_scene": false,
-      "avoid": [],
-      "reads": [
-        {
-          "by": "vex",
-          "target": "brask",
-          "feeling": {
-            "shade": "panic",
-            "family": "fear",
-            "intensity": 5,
-            "reason": "the lower level floods at midnight"
-          }
+          "id": "brask.k1",
+          "text": "He has serviced the Drowned Saints' skim pump in Pump Station Nine's upper gallery for two years; the lower level floods with the tide around midnight",
+          "source": "card",
+          "unheard": true
         }
       ]
     },
+    "stakes": "whether the crew takes the job before midnight",
+    "walk_ons": [],
+    "leaves": [],
+    "end_scene": false,
+    "avoid": [],
+    "speakers": [
+      {
+        "id": "oria-senn",
+        "intent": "to close the deal",
+        "feels": {
+          "shade": "relief",
+          "family": "joy",
+          "intensity": 3,
+          "reason": "the deal is close"
+        },
+        "pressure": "urgent"
+      },
+      {
+        "id": "brask",
+        "intent": "to raise the practical problem",
+        "feels": {
+          "shade": "panic",
+          "family": "fear",
+          "intensity": 5,
+          "reason": "the lower level floods at midnight"
+        },
+        "pressure": "background"
+      }
+    ],
     "reads": [
       {
         "by": "vex",

@@ -83,10 +83,10 @@ export interface BookkeeperTrace {
 
 type Turned = Pick<TurnWritten, 'input' | 'beats' | 'plan'>
 
-/** The facts the scene writer was offered this turn, by id, with who was offered each (empty on `situation`). */
+/** The facts the scene writer was offered this turn, by id, with who was offered each. */
 function offered(written: Turned): Map<string, { text: string; to: string[] }> {
   const out = new Map<string, { text: string; to: string[] }>()
-  for (const [who, pool] of Object.entries(written.plan.scene?.pools ?? {}))
+  for (const [who, pool] of Object.entries(written.plan.pools))
     for (const f of pool) out.set(f.id, { text: f.text, to: [...(out.get(f.id)?.to ?? []), who] })
   return out
 }
@@ -151,12 +151,12 @@ const numbered = (content: Pack, beats: Beat[]): string =>
     )
     .join('\n')
 
-function task(content: Pack, limit: number, facts: boolean): string {
+function task(content: Pack, limit: number): string {
   const r = content.ruleset
   return `You keep the records for one turn of a visual-novel RPG scene. You read what was written and report what it did on screen. You don't judge whether anything was allowed; the game does that.
 
 Reply with only a JSON object:
-{"secrets": [{"id": "...", "at": 1, "how": "stated", "words": "...", "answers": "player"}], ${facts ? '"facts": [{"id": "...", "at": 1, "words": "..."}], ' : ''}"new": [{"text": "...", "at": 1}], "changed": "...", "moods": [{"id": "...", "shade": "...", "family": "...", "intensity": 1}], "checks": [{"id": "...", "shown": "doesn't happen", "at": 1, "words": "..."}]}
+{"secrets": [{"id": "...", "at": 1, "how": "stated", "words": "...", "answers": "player"}], "facts": [{"id": "...", "at": 1, "words": "..."}], "new": [{"text": "...", "at": 1}], "changed": "...", "moods": [{"id": "...", "shade": "...", "family": "...", "intensity": 1}], "checks": [{"id": "...", "shown": "doesn't happen", "at": 1, "words": "..."}]}
 
 - secrets: each secret from the list whose hidden part this turn's lines or narration touched, in the order it happened. Each is listed by what is hidden, then in full. Only the hidden part counts: the background around it (a job, a place, a price, who is involved, what people there already know) is not the secret, and talk about it is none of these. id: from the list. at: "player" for the player's words, or the number of the line. words: the words that did it, copied exactly from that line. how is one of:
   - "stated": the whole hidden part said as true and known, outright or by confirming it ("Yes, that's what's in it", answering a question about it). Then answers: what it confirms, "player", an earlier line's number, or "earlier" for the turn before. A denial, or a line that says or implies the opposite, is never "stated", and neither is saying one doesn't know or won't say.
@@ -165,12 +165,8 @@ Reply with only a JSON object:
   - "around": talk that touches the hidden part without saying it is true: asking about it, dodging, refusing to say, denying it ("It wasn't the courier"), hinting, wondering whether something is hidden.
   - "evidence": the prose shows the hidden part itself, so anyone looking would know (a box opened and its contents seen, a letter read out).
   - "unclear": you can't tell which.
-  Most turns touch none: [].${
-    facts
-      ? `
-- facts: each fact from the list below that a line said as true, or that the narration showed: id from the list, at the line's number, words copied exactly from that line. Asking about it, denying it or hinting at it doesn't count. Most turns use one or two, or none: [].`
-      : ''
-  }
+  Most turns touch none: [].
+- facts: each fact from the list below that a line said as true, or that the narration showed: id from the list, at the line's number, words copied exactly from that line. Asking about it, denying it or hinting at it doesn't count. Most turns use one or two, or none: [].
 - new: concrete details a line states as settled that no secret and no earlier turn holds: a price, a time, a place, a name, a promise. At most ${limit}, each in a few plain words, with the line it is from. A guess, or anything about a secret, is not a detail. Most turns have none: [].
 - changed: one sentence on what is actually different after this turn; "" if nothing is.
 - moods: each character present whose feeling the prose shows: where it seemed to land, as a shade from the list below (family only when the shade is listed under more than one) and intensity 1 to 5. Leave out anyone it doesn't show.
@@ -188,12 +184,11 @@ export function buildBookkeeperPrompt(content: Pack, before: GameState, written:
   const earlier = scene.turns.at(-1)
   const pool = offered(written)
   return {
-    system: task(content, content.ruleset.bookkeeper.newDetails, !!written.plan.scene),
+    system: task(content, content.ruleset.bookkeeper.newDetails),
     user: [
       `Present: ${[...present, `and the player, ${player} (${before.player.pronouns})`].join(', ')}.`,
       `Secrets to watch:\n${candidates.length > 0 ? candidates.map((c) => `- [${c.id}] ${firstName(characterById(content, c.holder)!.name)}'s secret: ${c.hidden}. In full: ${c.text}`).join('\n') : '(none)'}`,
-      written.plan.scene &&
-        `Facts the writer could use:\n${pool.size > 0 ? [...pool].map(([id, f]) => `- [${id}] ${f.text}`).join('\n') : '(none)'}`,
+      `Facts the writer could use:\n${pool.size > 0 ? [...pool].map(([id, f]) => `- [${id}] ${f.text}`).join('\n') : '(none)'}`,
       // The attempt, never its result: asked whether the prose kept a result it was told, the bookkeeper said yes to
       // every check (13 of 13 in Milestone 5's third scene run, where the AI scorer found two played the wrong way).
       `Checks this turn:\n${checks.length > 0 ? checks.map((c) => `- [${c.id}] ${speakerName(content, c.who)} tries ${c.skill}${c.target ? ` on ${speakerName(content, c.target)}` : ''}. If it works: ${c.stakes}`).join('\n') : '(none)'}`,

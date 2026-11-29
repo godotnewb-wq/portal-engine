@@ -1,6 +1,6 @@
 import type { Pack } from '@engine/pack'
 import { currentFlags, type FlagRecord } from '@engine/review'
-import { buildSceneWriterPrompt, parseReply, sceneSpeakers, usageOf, writerChecks, type TurnLlm } from '@engine/scene'
+import { buildSceneWriterPrompt, parseReply, sceneSpeakers, type TurnLlm, turnPlanOf, usageOf, writerChecks } from '@engine/scene'
 import type { Beat } from '@engine/state'
 import { replyText, type Prompt } from '@engine/core'
 import { promptOf, sections, type SessionLog } from '@platform/logs'
@@ -140,8 +140,8 @@ export async function replayTurn(
     flags: byBeat,
     samples: []
   }
-  const plan = turn.director.plan
-  if (!plan.scene)
+  const plan = turnPlanOf(turn.director.plan)
+  if (!plan)
     return { ...base, skipped: `played on the ${turn.director.pipeline ?? 'situation'} pipeline; only scene turns can be replayed` }
 
   const scenario = toScenario(log, n, flags)
@@ -198,7 +198,7 @@ export function sampleTurns(logs: SessionLog[], count: number, seed = 1): Array<
   }
   const shuffled = shuffle(
     logs
-      .map((log) => ({ log, turns: shuffle(log.turns.filter((t) => t.director.plan.scene).map((t) => t.turn)) }))
+      .map((log) => ({ log, turns: shuffle(log.turns.filter((t) => turnPlanOf(t.director.plan)).map((t) => t.turn)) }))
       .filter((p) => p.turns.length > 0)
   )
   const placeOf = (p: (typeof shuffled)[number]) => sceneLocation(p.log, p.log.turns.find((t) => t.turn === p.turns[0])!.sceneId) ?? ''

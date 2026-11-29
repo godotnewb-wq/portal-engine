@@ -7,7 +7,7 @@ import {
   sceneView,
   turnLore,
   validateScenePlan,
-  type BeatPlan,
+  type TurnPlan,
   type Gathered
 } from '@engine/scene'
 
@@ -21,7 +21,7 @@ export function scenePlan(
   state: GameState,
   input: string,
   raw: object
-): { plan: BeatPlan; corrections: string[]; gathered: Gathered } {
+): { plan: TurnPlan; corrections: string[]; gathered: Gathered } {
   const lore = turnLore(content, state, input)
   const gathered = gatherScene(content, state, input, lore, buildBriefs(content, state, input, lore))
   const parsed = parseScenePlan(JSON.stringify(raw))
@@ -29,3 +29,22 @@ export function scenePlan(
   const { plan, corrections } = validateScenePlan(content, state, parsed, gathered, input)
   return { plan: sceneView(plan), corrections, gathered }
 }
+
+/** A turn's plan with nothing in it, for tests that set only what they need. */
+export const turnPlan = (over: Partial<TurnPlan> = {}): TurnPlan => ({
+  pipeline: 'scene',
+  player_action: { doing: '', uncertain: false },
+  checks: [],
+  focus: [],
+  moments: [],
+  strengths: {},
+  pressures: [],
+  pools: {},
+  stakes: '',
+  walk_ons: [],
+  leaves: [],
+  end_scene: false,
+  avoid: [],
+  speakers: [],
+  ...over
+})

@@ -10,9 +10,8 @@ import { canSay, sceneFacts } from './facts'
 import { feelingsNow, feltWords, shown, shownWords } from './feelings'
 import { childGuard } from './guard'
 import { knowersOf } from '@engine/memory'
-import { type BeatPlan, type PlannedCheck } from './planShape'
+import { type Approach, type LivePressure, type PlannedCheck, type TurnPlan } from './planShape'
 import { RECENT_USE_TURNS, recentlyUsed } from './repeats'
-import { type Approach, type LivePressure } from './scenePlan'
 import { FUNCTION_WORDS, OWNED_PHRASE_WORDS, plainWords, runs, wholeWords } from './phrases'
 import { OVERUSED_PHRASES, SCENE_LENGTH } from './style'
 import { knowledgeLines, speakerTies, voiceCard } from './writerParts'
@@ -160,9 +159,8 @@ function undercurrent(content: Pack, who: string, p: LivePressure, tell?: string
     : ` Underneath, tonight's aim is on ${self}'s mind and may come up if it fits: ${clip(p.text)}.${own}`
 }
 
-/** The writer's brief from the scene plan and its view (redesign §6.2). */
-export function buildSceneWriterPrompt(content: Pack, state: GameState, view: BeatPlan, input: string): Prompt {
-  const plan = view.scene!
+/** The writer's brief from the turn's plan (redesign §6.2). */
+export function buildSceneWriterPrompt(content: Pack, state: GameState, plan: TurnPlan, input: string): Prompt {
   const scene = state.scene!
   const location = locationById(content, scene.locationId)!
   const present = presentCast(scene)
@@ -205,7 +203,7 @@ export function buildSceneWriterPrompt(content: Pack, state: GameState, view: Be
     ...facts.filter((f) => f.kind === 'said' || scene.told.includes(f.id)),
     ...heard.filter((f, i) => heard.findIndex((x) => x.fact === f.fact) === i).map((f) => ({ text: f.text }))
   ]
-  const felt = feelingsNow(state, view)
+  const felt = feelingsNow(state, plan)
   // Someone outside the moment gets how much their feeling shows, not its display line: given "gets precise: numbers,
   // valves, how long until", the writer had them volunteer a reading in every sample of the 2026-11-24 replays.
   // A feeling's display line ("gets precise: numbers, valves…") only the first time someone is on screen, or when the
@@ -214,19 +212,19 @@ export function buildSceneWriterPrompt(content: Pack, state: GameState, view: Be
   // Held, it says so and shows nothing more.
   const feltLine = (id: string, display = true) => {
     const f = felt[id]
-    const s = f && shown(content, state, id, f, view)
+    const s = f && shown(content, state, id, f, plan)
     if (!f || !s) return ''
     const before = scene.moods[id]
     const same = !!before && before.shade === f.shade
     const seen = scene.turns.some((t) => t.speakers.includes(id))
     const held = seen && same && f.intensity <= before!.intensity
     const how = held ? ', as before' : seen && same ? ', more than before' : ''
-    const reads = (view.reads ?? [])
+    const reads = (plan.reads ?? [])
       .filter((x) => x.target === id)
       .map((x) => (x.by === 'player' ? ' You see through to it.' : ` ${nameOf(x.by)} sees through to it and may say so.`))
     return ` Feels ${feltWords(content.ruleset, f)}${how}. ${shownWords(display && !held ? s : { ...s, display: undefined })}.${[...new Set(reads)].join('')}`
   }
-  const tells = new Map(view.speakers.flatMap((s) => (s.tell ? [[s.id, s.tell]] : [])))
+  const tells = new Map(plan.speakers.flatMap((s) => (s.tell ? [[s.id, s.tell]] : [])))
   const momentLine = (who: string) => {
     const m = plan.moments.find((x) => x.who === who)
     const pressure = plan.pressures.find((p) => p.who === who)
@@ -246,10 +244,10 @@ export function buildSceneWriterPrompt(content: Pack, state: GameState, view: Be
   const undercurrentTies = new Set(
     plan.pressures.filter((p) => p.kind === 'tie').map((p) => `- ${nameOf(p.who)} → ${p.ref === 'player' ? 'you' : nameOf(p.ref)}:`)
   )
-  const ties = speakerTies(content, state, { ...view, speakers: plan.focus.map((id) => ({ id, intent: '' })) }).filter(
+  const ties = speakerTies(content, state, { ...plan, speakers: plan.focus.map((id) => ({ id, intent: '' })) }).filter(
     (l) => ![...undercurrentTies].some((p) => l.startsWith(p))
   )
-  const knowledge = knowledgeLines(content, state, view)
+  const knowledge = knowledgeLines(content, state, plan)
   const claims = claimLines(content, state)
   const recent = Object.entries(used).map(
     ([id, u]) => `- ${nameOf(id)}: ${[...u.slang.map((t) => `"${t}"`), ...u.gestures.map(wholeWords)].join('; ')}`
@@ -297,8 +295,8 @@ export function buildSceneWriterPrompt(content: Pack, state: GameState, view: Be
         .join('\n\n')}`,
     cutIn(content, state) && `# Cut in\n${cutIn(content, state)}`,
     `# The player says or does\n${input}${doing ? `\nWhat they're doing: ${clip(doing)}.` : ''}`,
-    view.checks.some((c) => c.result) &&
-      `# What the rolls decided (this happens; honor it)\n${view.checks
+    plan.checks.some((c) => c.result) &&
+      `# What the rolls decided (this happens; honor it)\n${plan.checks
         .filter((c) => c.result)
         .map((c) => checkEvent(content, c))
         .join('\n')}`,
@@ -332,7 +330,7 @@ export const RECITED_KEY_WORDS = 3
 export function recitedProblems(
   content: Pack,
   state: GameState,
-  plan: Pick<BeatPlan, 'scene'>,
+  plan: Pick<TurnPlan, 'pools'>,
   parsed: ParsedReply,
   skip: Set<number> = new Set()
 ): Problem[] {
@@ -345,7 +343,7 @@ export function recitedProblems(
     // A director's detail is bare data to be said, a label and a value ("the round: three filtered ambers, twelve
     // cinders"), so saying it isn't reciting it (2026-11-25 play and replay: "Three filtered ambers. Twelve cinders." and
     // "Eel plate's four" were sent back, and there is no other way to say a price). Card facts on hand still count.
-    ...Object.values(plan.scene?.pools ?? {}).flatMap((p) => p.filter((f) => f.source !== 'plan').map((f) => f.text)),
+    ...Object.values(plan.pools).flatMap((p) => p.filter((f) => f.source !== 'plan').map((f) => f.text)),
     ...state.relations.filter((r) => present.includes(r.from) && r.note).map((r) => r.note!),
     ...Object.entries(state.playerTies).flatMap(([id, t]) => (present.includes(id) && t.note ? [t.note] : []))
   ]

@@ -72,12 +72,12 @@ describe('a scene turn', () => {
     const llm = scripted(LEDGER, [SCENE])
     const out = await runTurn(fixture, yard(), 'Is there a second ledger, Mara?', llm, () => {}, { forceNatural: 15 })
     expect(out.trace.director.pipeline).toBe('scene')
-    expect(out.plan.scene).toMatchObject({
+    expect(out.plan).toMatchObject({
       focus: ['mara'],
       pressures: [{ who: 'mara', kind: 'secret', ref: 'mara.two-books', approach: 'lie' }]
     })
     // The rolled check reached the scene plan too.
-    expect(out.plan.scene!.checks[0]!.result).toBeDefined()
+    expect(out.plan!.checks[0]!.result).toBeDefined()
     // A paragraph mixing action and speech is cut into beats; Tobin, present but not in focus, may speak.
     expect(out.beats.map((b) => b.kind)).toEqual(['narration', 'dialogue', 'dialogue', 'narration', 'narration'])
     expect(out.problems).toEqual([])
@@ -92,7 +92,7 @@ describe('a scene turn', () => {
     const out = await runTurn(fixture, yard(), 'Evening.', scripted('Sorry, no plan.', ['NARRATION: The yard is quiet.\nMara: "Evening."']))
     expect(out.fallback).toBe(true)
     expect(out.calls).toBe(2)
-    expect(out.plan.scene!.pressures).toEqual([])
+    expect(out.plan!.pressures).toEqual([])
   })
 
   it('sends back a speaker saying what only someone else knows, and repeats only from the third', async () => {
@@ -325,7 +325,7 @@ describe('the director’s concrete details (task 4: a move’s `new`)', () => {
   it('joins the person’s pool as a short fact, never a secret, and once said is common ground', async () => {
     const llm = scripted(PRICE, ['Mara: "Two pennies a crate, Kit. Take it or leave it."'])
     const out = await runTurn(fixture, yardScene(13), 'What do the crates cost?', llm)
-    expect(out.plan.scene!.pools['mara']).toEqual([{ id: 'detail.1.1', text: 'two pennies a crate', source: 'plan', unheard: true }])
+    expect(out.plan!.pools['mara']).toEqual([{ id: 'detail.1.1', text: 'two pennies a crate', source: 'plan', unheard: true }])
     expect(out.trace.director.corrections).toEqual(
       expect.arrayContaining([
         'dropped the detail for "tobin": not in focus',

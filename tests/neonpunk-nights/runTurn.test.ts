@@ -99,7 +99,7 @@ describe('runTurn', () => {
     const outcome = await runTurn(content, barScene(9), 'Oria, talk.', llm)
     expect(outcome.calls).toBe(2)
     expect(outcome.fallback).toBe(true)
-    expect(outcome.plan.scene!.focus).toEqual(['vex', 'brask', 'oria-senn'])
+    expect(outcome.plan.focus).toEqual(['vex', 'brask', 'oria-senn'])
   })
 
   it('lets someone leave and only lets the plan end the scene', async () => {

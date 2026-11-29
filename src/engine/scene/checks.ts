@@ -2,7 +2,7 @@ import type { Beat, GameState } from '@engine/state'
 import { checkNames, nameIndex, withProseNames, type NameIndex } from '@engine/codex'
 import type { Pack } from '@engine/pack'
 import { type ParsedReply, type Speaker } from './beats'
-import { type BeatPlan } from './planShape'
+import { type TurnPlan } from './planShape'
 import { BEATS, OVERUSED_PHRASES, SCENE_LENGTH } from './style'
 
 export type ProblemKind =
@@ -135,7 +135,7 @@ export interface SceneChecks {
  */
 export function checkReply(
   parsed: ParsedReply,
-  plan: BeatPlan,
+  plan: TurnPlan,
   speakers: Speaker[],
   input: string,
   phrases: string[],

@@ -12,6 +12,7 @@ import { statsOf } from './resolve'
 import { secretDisplay, touchOf, type SecretScan } from './secrets'
 import { buildBriefs } from './sheets'
 import { presentCast } from './sceneText'
+import type { PoolFact, SecretTouch, TieReach } from './planShape'
 
 /**
  * What the `scene` pipeline's game gathers before the director plans (scene system redesign §4 "The game", §5;
@@ -20,23 +21,12 @@ import { presentCast } from './sceneText'
  * director picks from what fits rather than scripting a fact per line.
  */
 
-/** A fact a character may draw on this turn, marked by where it came from (decided 2026-11-20, user: one pool, marked). */
-export interface PoolFact {
-  /** Its id: a card fact `<character>.k<n>`, a memory's id, `lore.<entry>`, `place.<n>`, or a director's detail `detail.<turn>.<n>`. */
-  id: string
-  text: string
-  /** `plan`: a concrete detail the director added this turn (task 4). */
-  source: 'card' | 'memory' | 'lore' | 'place' | 'plan'
-  /** The player hasn't been told it on screen this scene. */
-  unheard: boolean
-}
-
 /** A secret that something just said touches, so its holder may play it live (Q5). */
 export interface SecretOption {
   id: string
   text: string
   /** What touched it: one of its keywords, its subject, or someone it names who isn't here. */
-  how: 'keyword' | 'subject' | 'person'
+  how: SecretTouch
   /** The keyword, the subject's title or the person's name, as the game found it. */
   by: string
 }
@@ -48,7 +38,7 @@ export interface TieOption {
   /** The tags in words ("sister, business partner"); empty for a tie that is only a note. */
   words: string
   note?: string
-  how: 'present' | 'named'
+  how: TieReach
 }
 
 /** Tonight's aim and how hard it presses now: the card's starting word until the director has moved it. */

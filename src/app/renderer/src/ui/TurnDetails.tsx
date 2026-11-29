@@ -2,7 +2,7 @@ import { useState, type ReactNode } from 'react'
 import type { FlagRecord } from '@engine/review'
 import { RUBRIC } from '@engine/review'
 import { feelingLabel, type Feeling } from '@engine/characters'
-import { lineText, moodOf, planLines, type BriefTrace, type CheckTrace } from '@engine/scene'
+import { asLogged, type BriefTrace, type CheckTrace, type LegacyPlan, lineText, moodOf, planLines } from '@engine/scene'
 import type { Bookkeeping } from '@engine/state'
 import type { BookkeepingRecord, TurnDetails as Details } from '@platform/logs'
 import { Button } from './Button'
@@ -105,7 +105,7 @@ export function turnTabs(
   onRefresh?: () => void
 ): DetailsTab[] {
   const t = details.turn
-  const plan = t.director.plan
+  const plan = asLogged(t.director.plan)
   const r = record?.records
   const people = [...new Set([...t.cast.before, ...t.cast.after].map((c) => c.id))]
   const fixes = t.director.corrections.length + t.findings.length + t.tags.dropped.length + (t.rewrite ? 1 : 0)
@@ -179,7 +179,7 @@ function TurnTab({
   onBeat: (n: number) => void
 }) {
   const t = details.turn
-  const plan = t.director.plan
+  const plan = asLogged(t.director.plan)
   const scores = details.scores.at(-1)
   const lines = planLines(plan)
   return (
@@ -335,7 +335,7 @@ function BriefLine({ brief, id }: { brief: BriefTrace; id: string }) {
 /** One card per person: what they felt and how much showed, what they kept, who read them, what they remembered. */
 function PeopleTab({ details, people, nameOf }: { details: Details; people: string[]; nameOf: (id: string) => string }) {
   const t = details.turn
-  const plan = t.director.plan
+  const plan = asLogged(t.director.plan)
   return (
     <div className="people-cards">
       {people.map((id) => {
@@ -469,12 +469,12 @@ function SecretsTab({
   const who = (id: string) => (id === 'player' ? 'the player' : id === 'narration' ? 'the narration' : nameOf(id))
   const at = (x: { at: 'player' | number }) => (x.at === 'player' ? "the player's words" : `beat ${x.at}`)
   // The situation plan's facts are its moves' `says`; the scene plan's, the pools the writer was offered (task 4).
-  const scenePools = t.director.plan.scene?.pools
+  const scenePools = asLogged(t.director.plan).scene?.pools
   const facts = scenePools
     ? Object.entries(scenePools).flatMap(([who, pool]) =>
         pool.map((f) => ({ who, id: f.source === 'plan' ? undefined : f.id, text: f.text, unheard: f.unheard }))
       )
-    : (t.director.plan.moves ?? []).flatMap((m) => m.says.map((s) => ({ who: m.who, ...s })))
+    : (asLogged(t.director.plan).moves ?? []).flatMap((m) => m.says.map((s) => ({ who: m.who, ...s })))
   return (
     <>
       <section>
@@ -579,15 +579,7 @@ function SecretsTab({
 }
 
 /** Which codex entries reached the director this turn, layer by layer (milestone 3), and, in older logs, the lore lines planned. */
-function Lore({
-  lore,
-  plan,
-  nameOf
-}: {
-  lore: NonNullable<Details['turn']['lore']>
-  plan: Details['turn']['director']['plan']
-  nameOf: (id: string) => string
-}) {
+function Lore({ lore, plan, nameOf }: { lore: NonNullable<Details['turn']['lore']>; plan: LegacyPlan; nameOf: (id: string) => string }) {
   const total = lore.tokens.stage + lore.tokens.scene + lore.tokens.triggered
   const b = lore.budgets
   // Older logs carry no budgets; then only the tokens used are shown.
@@ -796,7 +788,7 @@ function RecordsTab({
   nameOf
 }: {
   record: Pick<BookkeepingRecord, 'records' | 'late' | 'error'>
-  plan: Details['turn']['director']['plan']
+  plan: LegacyPlan
   nameOf: (id: string) => string
 }) {
   const r = record.records

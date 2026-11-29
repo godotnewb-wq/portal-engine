@@ -3,7 +3,7 @@ import type { Feeling } from '@engine/characters'
 import { firstName } from '@engine/core'
 import { characterById, type Pack } from '@engine/pack'
 import type { GameState } from '@engine/state'
-import { justSaid, type Gathered, type LiveRecord, type PoolFact, type SecretOption, type TieOption } from './gather'
+import { justSaid, type Gathered, type LiveRecord, type TieOption } from './gather'
 import { feltNow, NEW_FACT_WORDS, playerChecks, RawFeelsSchema, validateChecks, validateLeaves, validateWalkOns } from './plan'
 import { sceneFacts } from './facts'
 import { sharedBeyond, sharedWords } from './phrases'
@@ -16,9 +16,12 @@ import {
   presentId,
   QUOTED_WORDS,
   text,
-  type BeatPlan,
-  type PlannedCheck,
-  type Read
+  APPROACHES,
+  type LivePressure,
+  type Moment,
+  type PoolFact,
+  type ScenePlan,
+  type TurnPlan
 } from './planShape'
 
 /**
@@ -28,62 +31,6 @@ import {
  * at most one pressure each (from what the game found could be live), the facts each may draw on (from the pool the
  * game built), and the checks. The game checks all of it before the writer runs.
  */
-
-/** How what just happened lands on someone in focus, and what they want right now (Q3: `feels` plus a line in words). */
-export interface Moment {
-  who: string
-  /** What they feel now, checked and eased (`feltNow`); left out, their feeling from before carries. */
-  feels?: Feeling
-  /** How what just happened lands on them, in plain situational words. */
-  lands: string
-  /** What they want right now, in this exchange. */
-  wants: string
-}
-
-/** A pressure played live this turn: at most one per character, from what the game found could be live (Q5). */
-export interface LivePressure {
-  who: string
-  kind: 'goal' | 'secret' | 'tie'
-  /** A goal by its holder's id, a secret by its fact id, a tie by the other person (an id, or `player`). */
-  ref: string
-  /** For the writer: the aim, the secret in full, or the tie in words with its note. */
-  text: string
-  /** A goal's strength word. */
-  strength?: string
-  /** A secret: what touched it, as the game found it. A tie: whether the other person is here or was just named. */
-  how?: SecretOption['how'] | TieOption['how']
-  /** A secret: the words that touched it. */
-  touched?: string
-  /** A secret: how they handle it this turn (redesign §5.2). */
-  approach?: Approach
-}
-
-/** How someone handles a live secret (redesign §5.2): engine words the writer reads. */
-export const APPROACHES = ['deflect', 'partial truth', 'lie'] as const
-export type Approach = (typeof APPROACHES)[number]
-
-export interface ScenePlan {
-  pipeline: 'scene'
-  player_action: { doing: string; uncertain: boolean; reading?: string }
-  checks: PlannedCheck[]
-  /** Reading checks that succeeded, once rolled. */
-  reads?: Read[]
-  /** Who the moment is about, at most `MAX_SPEAKERS`. Anyone else present may react or say a little. */
-  focus: string[]
-  moments: Moment[]
-  /** Each present character's aim strength after this turn, as a ruleset pressure word. */
-  strengths: Record<string, string>
-  pressures: LivePressure[]
-  /** The facts each character in focus may draw on: a pool, not a script. */
-  pools: Record<string, PoolFact[]>
-  /** What this turn could settle or change, and what a check result changes (Q4: replaces `change`). */
-  stakes: string
-  walk_ons: { id: string; line: string }[]
-  leaves: string[]
-  end_scene: boolean
-  /** Phrases the writer should keep off, the director's avoid list (redesign §6.4). */
-  avoid: string[]
-}
 
 export const RawScenePlanSchema = z.object({
   player_action: z
@@ -395,15 +342,13 @@ export const liveRecords = (plan: Pick<ScenePlan, 'pressures'>): LiveRecord[] =>
   plan.pressures.map((p) => ({ who: p.who, kind: p.kind, ref: p.ref }))
 
 /**
- * The scene plan in the shape the rest of the turn reads (`BeatPlan`; Milestone 5 plan, task 3), so everything after the writer reads it as before:
- * applying the turn (feelings, aim strengths, kept secrets, reads, departures), settling the checks (tells, reads), the
- * bookkeeper, the trace and the metrics. The people in focus are its speakers: what they want is their intent, a live
- * secret is what they keep. No moves, no exchange, no reactions and no texture: the writer writes the scene. The plan
- * itself rides along as `scene`.
+ * The checked scene plan as the turn's plan: the people in focus as its speakers, what they want as their intent, a
+ * live secret as what they keep. Applying the turn, settling the checks, the bookkeeper and the trace read them.
  */
-export function sceneView(plan: ScenePlan): BeatPlan {
+export function sceneView(plan: ScenePlan): TurnPlan {
   const moments = new Map(plan.moments.map((m) => [m.who, m]))
   return {
+    ...plan,
     speakers: plan.focus.map((id) => {
       const m = moments.get(id)
       const secret = plan.pressures.find((p) => p.who === id && p.kind === 'secret')
@@ -414,19 +359,7 @@ export function sceneView(plan: ScenePlan): BeatPlan {
         ...(plan.strengths[id] && { pressure: plan.strengths[id] }),
         ...(secret && { hiding: secret.text, approach: secret.approach ?? 'deflect', kept: [secret.ref] })
       }
-    }),
-    exchange: [],
-    reactions: [],
-    checks: plan.checks,
-    ...(plan.reads && { reads: plan.reads }),
-    walk_ons: plan.walk_ons,
-    texture: [],
-    avoid: plan.avoid,
-    leaves: plan.leaves,
-    end_scene: plan.end_scene,
-    moves: [],
-    player_action: plan.player_action,
-    scene: plan
+    })
   }
 }
 

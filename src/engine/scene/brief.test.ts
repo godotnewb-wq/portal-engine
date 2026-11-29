@@ -7,8 +7,9 @@ import { scenePlan } from '@tests/scenePlan'
 import { buildSceneDirectorPrompt } from './sceneDirector'
 import { buildSceneWriterPrompt } from './sceneWriter'
 import { speakerTies } from './writerParts'
-import { type BeatPlan } from './planShape'
+import { type TurnPlan } from './planShape'
 import { buildBriefs } from './sheets'
+import { turnPlan } from '@tests/scenePlan'
 
 // Director briefs (director writer §7, milestone 4a task 7): what every character present carries always, and what
 // optional detail is chosen, by rule, for this turn.
@@ -189,7 +190,7 @@ describe('the director prompt', () => {
 
 describe('the writer prompt', () => {
   /** These people in focus, each wanting the same; `keeps`: Mara keeping her ledger live. */
-  const plan = (speakers: string[], keeps = false): BeatPlan =>
+  const plan = (speakers: string[], keeps = false): TurnPlan =>
     scenePlan(fixture, yardScene(), keeps ? 'Is there a second ledger?' : 'Well?', {
       player_action: { doing: 'waits', uncertain: false },
       focus: speakers,
@@ -208,17 +209,7 @@ describe('the writer prompt', () => {
   })
 
   it('gives a silent bystander’s tie without the history note', () => {
-    const one = {
-      speakers: [{ id: 'mara', intent: '' }],
-      exchange: [],
-      reactions: [],
-      checks: [],
-      walk_ons: [],
-      texture: [],
-      avoid: [],
-      leaves: [],
-      end_scene: false
-    } as BeatPlan
+    const one = turnPlan({ speakers: [{ id: 'mara', intent: '' }] })
     expect(speakerTies(fixture, yardScene(), one)).toEqual(['- Mara → Tobin: rival'])
   })
 
@@ -236,7 +227,7 @@ describe('the writer prompt', () => {
   })
 
   it('gets a secret’s text only when someone in focus keeps it', () => {
-    const text = (p: BeatPlan, input: string) => buildSceneWriterPrompt(fixture, yardScene(), p, input).user
+    const text = (p: TurnPlan, input: string) => buildSceneWriterPrompt(fixture, yardScene(), p, input).user
     const secret = 'she keeps the second ledger'
     expect(text(plan(['mara']), 'Well?')).not.toContain(secret)
     expect(text(plan(['mara'], true), 'Is there a second ledger?')).toContain(secret)

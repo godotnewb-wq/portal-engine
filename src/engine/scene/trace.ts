@@ -6,7 +6,8 @@ import type { Degree, Edge } from '@engine/rules'
 import type { Pack } from '@engine/pack'
 import { type Tags } from './beats'
 import { type Problem } from './checks'
-import { type BeatPlan } from './planShape'
+import { type TurnPlan } from './planShape'
+import type { LoggedPlan } from './legacy'
 import { feelingsNow, shown, type Shown } from './feelings'
 import { type LoreTrace } from './lore'
 import { type Pipeline } from './pipeline'
@@ -30,8 +31,8 @@ export interface TurnTrace {
     callId: string
     /** How the reply was read: as JSON; as JSON after the endpoint refused `response_format`; or not at all, so the game planned the turn. */
     read: 'json' | 'json-retried' | 'unreadable'
-    /** The plan after validation, with its checks rolled. */
-    plan: BeatPlan
+    /** The plan after validation, with its checks rolled; an older log's in the shape of its day (`asLogged`). */
+    plan: LoggedPlan
     corrections: string[]
     /** Which pipeline made the turn (Milestone 5 plan, task 0b); absent in logs from before the choice, which are all `situation` since Milestone 3.6. */
     pipeline?: Pipeline
@@ -105,7 +106,7 @@ export type ShownTrace = Omit<Shown, 'shows'>
  * Everyone present with a feeling, as it showed once the turn's plan applied: the same numbers the writer's brief
  * gives in words (`sceneWriter.ts`).
  */
-export function shownTraces(content: Pack, state: GameState, plan: Pick<BeatPlan, 'speakers' | 'reactions' | 'walk_ons'>): ShownTrace[] {
+export function shownTraces(content: Pack, state: GameState, plan: Pick<TurnPlan, 'speakers' | 'walk_ons'>): ShownTrace[] {
   const felt = feelingsNow(state, plan)
   return presentCast(state.scene!).flatMap((id) => {
     const f = felt[id]
@@ -182,7 +183,7 @@ export function castSnapshot(state: GameState): CastSnapshot[] {
   }))
 }
 
-export function checkTraces(plan: BeatPlan): CheckTrace[] {
+export function checkTraces(plan: TurnPlan): CheckTrace[] {
   return plan.checks.flatMap((c) => {
     const r = c.result
     if (!r || !c.line) return []
@@ -220,7 +221,7 @@ const escape = (s: string) => s.replace(/[.*+?^${}()|[\]\\]/g, '\\$&')
  * nothing planned). The situation plan's lines, reactions and gated checks were traced too, until Milestone 5 task 9;
  * older logs keep what they recorded.
  */
-export function planItems(plan: BeatPlan, beat: Beat): string[] {
+export function planItems(plan: TurnPlan, beat: Beat): string[] {
   if (beat.kind === 'dialogue') {
     if (plan.speakers.some((s) => s.id === beat.speaker)) return [`speaker:${beat.speaker}`]
     if (plan.walk_ons.some((w) => w.id === beat.speaker)) return [`walk-on:${beat.speaker}`]

@@ -4,7 +4,7 @@ import type { Pack } from '@engine/pack'
 import { traced, TracedError, type CallTrace, type LlmReply, type Prompt } from '@engine/core'
 import { checkReply, droppedBeats, loreProblems, salvaged, withoutSpeech, type Problem } from './checks'
 import { settlePlan } from './plan'
-import { type BeatPlan, type TurnWritten } from './planShape'
+import { type TurnPlan, type TurnWritten } from './planShape'
 import { resolvePlan, type ResolveOptions } from './resolve'
 import { castSnapshot, checkTraces, planItems, shownTraces, type BeatTrace, type TurnTrace } from './trace'
 import { activeSecrets } from './secrets'
@@ -43,7 +43,7 @@ export type TurnEvent =
 export interface TurnOutcome {
   state: GameState
   beats: Beat[]
-  plan: BeatPlan
+  plan: TurnPlan
   /** How many LLM calls the turn made: 2 normally, 3 with a rewrite. Never more. */
   calls: number
   corrections: string[]
@@ -80,7 +80,7 @@ export interface TurnOptions extends ResolveOptions {
  * The code checks on the writer's reply, as a turn runs them before deciding on a rewrite. Shared with the log tools'
  * writer replay (Milestone 5 task 8), so a replayed draft is judged exactly as a played one.
  */
-export function writerChecks(content: Pack, state: GameState, plan: BeatPlan, input: string): (reply: ParsedReply) => Problem[] {
+export function writerChecks(content: Pack, state: GameState, plan: TurnPlan, input: string): (reply: ParsedReply) => Problem[] {
   const scene = state.scene
   if (!scene) throw new Error('No scene in progress')
   const speakers = sceneSpeakers(content, state)
@@ -135,14 +135,11 @@ export async function runTurn(
       ? validateScenePlan(content, state, raw, gathered, input)
       : { plan: sceneFallback(state, gathered), corrections: [] }
     const directed = !!raw
-    const validated: { plan: BeatPlan; corrections: string[] } = { plan: sceneView(checked.plan), corrections: checked.corrections }
+    const validated: { plan: TurnPlan; corrections: string[] } = { plan: sceneView(checked.plan), corrections: checked.corrections }
     const resolved = resolvePlan(content, state, validated.plan, options)
     const dice = resolved.dice
     const settled = settlePlan(content, state, resolved.plan)
-    // The scene plan rides along; it takes the rolled checks and the reads the view settled.
-    const plan: BeatPlan = settled.scene
-      ? { ...settled, scene: { ...settled.scene, checks: settled.checks, ...(settled.reads && { reads: settled.reads }) } }
-      : settled
+    const plan: TurnPlan = settled
     emit({
       type: 'planned',
       speakers: plan.speakers.map((s) => s.id),
@@ -220,7 +217,7 @@ export async function runTurn(
       memories: briefs.details.filter((d) => d.kind === 'memory').map((d) => d.id),
       secrets: activeSecrets(lore.secrets),
       topics: lore.layers.triggered.entries.map((e) => e.id),
-      ...(plan.scene && { live: liveRecords(plan.scene) })
+      live: liveRecords(plan)
     }
     const next = applyTurn(content, state, written)
     const rewritten = problems.length > 0

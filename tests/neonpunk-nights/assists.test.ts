@@ -1,8 +1,9 @@
 import { describe, expect, it } from 'vitest'
 import type { Pack } from '@engine/pack'
 import type { GameState } from '@engine/state'
-import { buildSceneDirectorPrompt, resolvePlan, type BeatPlan } from '@engine/scene'
+import { buildSceneDirectorPrompt, resolvePlan, type TurnPlan } from '@engine/scene'
 import { barScene, content } from './support'
+import { turnPlan } from '../scenePlan'
 
 /** The pack with Vex's, Brask's and Oria's Empathy set (the cast rewrite, task 6, raises the party to rank 3). */
 function ranks(r: { vex?: number; brask?: number; oria?: number }): Pack {
@@ -22,18 +23,8 @@ function ranks(r: { vex?: number; brask?: number; oria?: number }): Pack {
       : c
   return { ...content, characters: content.characters.map(set('vex', r.vex)).map(set('brask', r.brask)).map(set('oria-senn', r.oria)) }
 }
-const check = (who = 'player'): BeatPlan =>
-  ({
-    speakers: [],
-    exchange: [],
-    reactions: [],
-    walk_ons: [],
-    texture: [],
-    avoid: [],
-    leaves: [],
-    end_scene: false,
-    checks: [{ id: 'read', who, skill: 'empathy', difficulty: 'moderate', stakes: 'reads Oria' }]
-  }) as BeatPlan
+const check = (who = 'player'): TurnPlan =>
+  turnPlan({ checks: [{ id: 'read', who, skill: 'empathy', difficulty: 'moderate', stakes: 'reads Oria' }] })
 const roll = (pack: Pack, state: GameState, who = 'player') => resolvePlan(pack, state, check(who), { forceNatural: 10 }).plan.checks[0]!
 
 // Milestone 4a acceptance 3 (core rules §1): companions only, gate met and rank 3+, +2 / +3, never advantage.

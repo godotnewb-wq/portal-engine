@@ -11,7 +11,7 @@ import {
   presentId,
   skillNamed,
   text,
-  type BeatPlan,
+  type TurnPlan,
   type PlannedCheck,
   type Read
 } from './planShape'
@@ -84,7 +84,7 @@ export function playerChecks(
   given: PlannedCheck[],
   action: { uncertain: boolean; reading?: string },
   felt: Record<string, Feeling>,
-  plan: Pick<BeatPlan, 'walk_ons'>,
+  plan: Pick<TurnPlan, 'walk_ons'>,
   fix: (why: string) => void
 ): PlannedCheck[] {
   let checks = given
@@ -174,7 +174,7 @@ export function validateWalkOns(
   state: GameState,
   raw: { id: string; line: string }[],
   fix: (why: string) => void
-): BeatPlan['walk_ons'] {
+): TurnPlan['walk_ons'] {
   const scene = state.scene!
   const location = locationById(content, scene.locationId)!
   return raw.flatMap((w) => {
@@ -204,7 +204,7 @@ export function validateLeaves(content: Pack, state: GameState, raw: string[], f
  * when someone else's check this turn succeeded (they were looking closely); otherwise the secret is kept without
  * showing. A reading check that succeeded sees through to what its target feels.
  */
-export function settlePlan(content: Pack, state: GameState, plan: BeatPlan): BeatPlan {
+export function settlePlan(content: Pack, state: GameState, plan: TurnPlan): TurnPlan {
   const scene = state.scene!
   const passed = new Set(plan.checks.filter((c) => c.result && c.result.degree !== 'failure').map((c) => c.id))
   const speakers = plan.speakers.map((s) => {

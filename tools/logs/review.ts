@@ -1,6 +1,6 @@
 import type { Pack } from '@engine/pack'
 import { currentFlags, type FlagRecord, type Rating } from '@engine/review'
-import { lineText, moodOf, planLines } from '@engine/scene'
+import { asLogged, lineText, moodOf, planLines } from '@engine/scene'
 import type { SessionLog, TurnRecord } from '@platform/logs'
 import { namer, sceneLocation } from './load'
 import { latestScores } from './transcript'
@@ -16,7 +16,7 @@ export interface FlagFilter {
 
 /** What a beat was meant to do, from the plan items it carries out: the speaker's brief, the reaction, the walk-on line. */
 function brief(turn: TurnRecord, items: string[], nameOf: (id: string) => string): string {
-  const p = turn.director.plan
+  const p = asLogged(turn.director.plan)
   return items
     .map((item) => {
       const [kind, id] = item.split(':') as [string, string]
@@ -78,7 +78,9 @@ export function renderFlags(content: Pack, logs: { log: SessionLog; flags: FlagR
         `**You:** ${turn.input}`,
         beat
           ? `*${brief(turn, beat.plan, nameOf)}* (${beat.source}${beat.salvaged ? ', salvaged' : ''}, line ${beat.line})`
-          : `*Plan: ${turn.director.plan.speakers.map((s) => `${nameOf(s.id)} — ${s.intent}`).join('; ')}*`,
+          : `*Plan: ${asLogged(turn.director.plan)
+              .speakers.map((s) => `${nameOf(s.id)} — ${s.intent}`)
+              .join('; ')}*`,
         turn.checks.length > 0 ? `🎲 ${turn.checks.map((c) => c.line).join(' · ')}` : '',
         '',
         ...turn.beats

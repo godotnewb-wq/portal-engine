@@ -5,7 +5,7 @@ import type { GameState } from '@engine/state'
 import { characterById, locationById, type Pack } from '@engine/pack'
 import { type Speaker } from './beats'
 import { secretCandidates } from './bookkeeper'
-import { type BeatPlan } from './planShape'
+import { type TurnPlan } from './planShape'
 import { knowersOf } from '@engine/memory'
 import { listed, presentCast } from './sceneText'
 
@@ -34,7 +34,7 @@ export function sceneSpeakers(content: Pack, state: GameState): Speaker[] {
  * secret a person in focus is keeping, naming who here knows it and who doesn't, so a guess stays a guess and a claim
  * isn't voiced by someone who can't know it. No line when everyone here already knows it, or it was said on screen.
  */
-export function knowledgeLines(content: Pack, state: GameState, plan: BeatPlan): string[] {
+export function knowledgeLines(content: Pack, state: GameState, plan: TurnPlan): string[] {
   const scene = state.scene!
   const present = presentCast(scene)
   const name = (id: string) => firstName(characterById(content, id)?.name ?? id)
@@ -57,7 +57,7 @@ export function knowledgeLines(content: Pack, state: GameState, plan: BeatPlan):
  * tags in the card's words and, between two speakers or toward the player, the line of history, so delivery fits who they are to each other. No meter bands (the
  * plan carries how they feel) and no private tags: the director has no way to keep one yet, so none reaches the writer.
  */
-export function speakerTies(content: Pack, state: GameState, plan: BeatPlan): string[] {
+export function speakerTies(content: Pack, state: GameState, plan: TurnPlan): string[] {
   const r = content.ruleset
   const present = new Set(presentCast(state.scene!))
   const name = (id: string) => firstName(characterById(content, id)?.name ?? id)

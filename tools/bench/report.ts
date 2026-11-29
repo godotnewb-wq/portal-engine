@@ -2,7 +2,7 @@ import type { Beat } from '@engine/state'
 import { parseConsolidation, type RelationshipTrace, type SceneEndTrace, type WitnessReport } from '@engine/relationships'
 import { feelingLabel, type Meters } from '@engine/characters'
 import type { Pack } from '@engine/pack'
-import { lineText, moodOf, planLines, scenePlanLines, type OpeningTrace, type TurnTrace } from '@engine/scene'
+import { asLogged, lineText, moodOf, type OpeningTrace, planLines, scenePlanLines, type TurnTrace } from '@engine/scene'
 import { callsOf, metricInputOf, nameIn, turnsOf, type BenchRun, type SceneRun, type ScenarioRun } from './run'
 import { comparability } from './inputs'
 import { bookkeepingOf, RECORD_HEADS, recordLines, recordRow, renderTokens } from './records'
@@ -109,7 +109,7 @@ function loreLines(turn: TurnTrace, budgets?: BenchRun['loreBudgets']): string[]
     if (cuts?.dropped.length) lines.push(`${layer} dropped to fit: ${cuts.dropped.join(', ')}.`)
   }
   // Lore lines were the situation director's (until Milestone 5 task 9): only older runs have any.
-  const planned = turn.director.plan.lore ?? []
+  const planned = asLogged(turn.director.plan).lore ?? []
   if (planned.length > 0) lines.push(`Lore lines: ${planned.length}.`)
   for (const line of planned) lines.push(`${line.entry}${line.who ? ` (${line.who})` : ''}: ${line.line}`)
   for (const correction of turn.director.corrections.filter((c) => /^(dropped )?lore line /.test(c))) {
@@ -241,7 +241,7 @@ function turnSection(
   const lines: string[] = []
   turns.forEach((t, i) => {
     lines.push(`${heading} Turn ${i + 1}`, '', `**Player:** ${t.input}`, '')
-    const p = t.director.plan
+    const p = asLogged(t.director.plan)
     const exchange = planLines(p)
     const plan = [
       // A scene plan reads as itself, not through the view the rest of the pipeline uses (Milestone 5 task 4).

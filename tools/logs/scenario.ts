@@ -1,6 +1,6 @@
 import type { Turn } from '@engine/state'
 import { currentFlags } from '@engine/review'
-import { SHOWN_WHEN_CUT } from '@engine/scene'
+import { asLogged, SHOWN_WHEN_CUT } from '@engine/scene'
 import type { SessionLog, TurnRecord } from '@platform/logs'
 import { StartSchema, type Scenario } from '../bench/scenario'
 import { sceneLocation } from './load'
@@ -31,8 +31,8 @@ const asTurn = (t: TurnRecord, log?: SessionLog): Turn => {
         degree: c.degree,
         line: c.line
       })),
-    speakers: t.director.plan.speakers.map((s) => s.id),
-    texture: t.director.plan.texture,
+    speakers: asLogged(t.director.plan).speakers.map((s) => s.id),
+    texture: asLogged(t.director.plan).texture,
     ...records,
     ...(t.interrupted && { interrupted: t.interrupted })
   }

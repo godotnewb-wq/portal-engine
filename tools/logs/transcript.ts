@@ -1,6 +1,6 @@
 import type { Pack } from '@engine/pack'
 import { currentFlags, flagKey, RUBRIC, type FlagRecord, type ScoreRecord } from '@engine/review'
-import { lineText, planLines } from '@engine/scene'
+import { asLogged, lineText, planLines } from '@engine/scene'
 import type { SessionLog, TurnRecord } from '@platform/logs'
 import { namer, sceneLocation } from './load'
 
@@ -22,7 +22,7 @@ export function latestScores(scores: ScoreRecord[]): Map<string, ScoreRecord> {
 
 /** A short line for a turn's plan: the exchange line by line, who speaks and why, who reacts. */
 export function planSummary(turn: TurnRecord, nameOf: (id: string) => string): string {
-  const p = turn.director.plan
+  const p = asLogged(turn.director.plan)
   const lines = planLines(p)
   // A scene plan: who the moment is about and what they want, what pressed live, and the stakes (Milestone 5 task 4).
   if (p.scene)

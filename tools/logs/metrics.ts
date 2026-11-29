@@ -1,5 +1,5 @@
 import type { CallTrace } from '@engine/core'
-import { FUNCTION_WORDS, gestureKey, plainWords, planLines, statesFact, type TurnTrace } from '@engine/scene'
+import { asLogged, FUNCTION_WORDS, gestureKey, plainWords, planLines, statesFact, type TurnTrace } from '@engine/scene'
 import { currentFlags, RUBRIC, type FlagRecord, type ScoreRecord } from '@engine/review'
 import type { ErrorRecord } from '@platform/logs'
 
@@ -61,8 +61,8 @@ const trigrams = (text: string) => {
  */
 export function copiedFromPlan(turns: Omit<TurnTrace, 'calls'>[]): number {
   const shares = turns.flatMap((t) => {
-    const scene = t.director.plan.scene
-    const lines = planLines(t.director.plan)
+    const scene = asLogged(t.director.plan).scene
+    const lines = planLines(asLogged(t.director.plan))
     const plannedFor = (speaker: string, b: TurnTrace['beats'][number]): string => {
       if (scene) {
         const m = scene.moments.find((x) => x.who === speaker)
@@ -158,7 +158,7 @@ export function factRepeats(turns: Omit<TurnTrace, 'calls'>[]): number {
   for (const scene of byScene.values()) {
     const facts = new Map<string, string>()
     for (const t of scene) {
-      const p = t.director.plan
+      const p = asLogged(t.director.plan)
       for (const pool of Object.values(p.scene?.pools ?? {})) for (const f of pool) facts.set(f.id, f.text)
       for (const m of p.moves ?? []) for (const x of m.says) facts.set(x.id ?? x.text, x.text)
     }
@@ -183,13 +183,14 @@ export function exchangeShape(turns: Omit<TurnTrace, 'calls'>[]): { answeredBack
     // (session 2026-11-07_0039_e46a). So with an exchange, a speech is the plan giving one speaker two lines in a row;
     // older plans, without one, are read from the beats.
     // A scene turn has no exchange; its own paragraphs say who spoke twice in a row (Milestone 5 task 6).
-    const exchange = t.director?.plan?.scene ? undefined : t.director?.plan?.exchange
+    const logged = t.director ? asLogged(t.director.plan) : undefined
+    const exchange = logged?.scene ? undefined : logged?.exchange
     const spoken = paragraphs(t)
       .filter((p) => p.who !== 'narration')
       .map((p) => p.who)
     const same = exchange
       ? exchange.filter((l, i) => i > 0 && exchange[i - 1]!.who === l.who).length
-      : t.director?.plan?.scene
+      : logged?.scene
         ? spoken.filter((w, i) => i > 0 && spoken[i - 1] === w).length
         : who.length - runs.length
     return { back: runs.filter((w, i) => i >= 2 && runs[i - 2] === w).length, same }
@@ -479,7 +480,7 @@ export function metrics(inputs: MetricInput[]): Metrics {
 
 /** The relevance metrics (redesign step 2) over a set of turns. */
 export function relevanceOf(turns: Omit<TurnTrace, 'calls'>[]): Metrics['relevance'] {
-  const slots = turns.flatMap((t) => t.director.plan.speakers)
+  const slots = turns.flatMap((t) => asLogged(t.director.plan).speakers)
   const counted = turns.filter((t) => t.usage)
   const lines = counted.flatMap((t) => t.beats.filter((b) => b.beat.kind === 'dialogue').map((b) => ({ t, b })))
   const linesBy = count(lines.map(({ b }) => (b.beat as { speaker: string }).speaker))

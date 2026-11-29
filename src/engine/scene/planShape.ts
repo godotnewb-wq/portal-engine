@@ -3,7 +3,6 @@ import type { CheckResult, Difficulty, Ruleset, Skill } from '@engine/rules'
 import { feelingLabel, type Feeling } from '@engine/characters'
 import type { Beat, Bookkeeping, Scene } from '@engine/state'
 import { characterById, type Pack } from '@engine/pack'
-import { type ScenePlan } from './scenePlan'
 import type { Tags } from './beats'
 import { presentCast } from './sceneText'
 
@@ -99,46 +98,6 @@ export interface PlannedSpeaker {
 /** A speaker's or reaction's feeling for read-outs: `feels` as a label, or an older log's mood words. */
 export const moodOf = (s: { feels?: Feeling; mood?: string }): string => (s.feels ? feelingLabel(s.feels) : (s.mood ?? ''))
 
-/**
- * One line of the turn's conversation, for read-outs: who says it, what it answers (the player, or an earlier line
- * by its 1-based number) and its point. Older logs only: the situation plan derived it from its moves, and logs before
- * that planned it directly; a scene plan has none.
- */
-export interface ExchangeLine {
-  who: string
-  answers: 'player' | number
-  point: string
-}
-
-/** Something a move says: a fact by id, or something new the plan brought in. `unheard`: the player hasn't been told it. */
-export interface Said {
-  text: string
-  id?: string
-  unheard: boolean
-}
-
-/** A move after validation (director writer review, option B): who, what it answers, what kind of move, and what it says. */
-export interface Move {
-  who: string
-  answers: 'player' | number
-  move: string
-  says: Said[]
-  /** A check this move depends on: it happens only if the check succeeds (someone seeing through a lie). */
-  needs?: string
-}
-
-/**
- * A line of world lore the writer may draw on this turn (lore injection.md §8): the codex entry it comes from,
- * the fact in plain words, and, for insider knowledge, the one speaker who would say it.
- */
-export interface LoreLine {
-  entry: string
-  /** The entry's title, for read-outs. */
-  title: string
-  line: string
-  who?: string
-}
-
 /** A reading check that succeeded (npc design §7): who saw through to what someone really feels, and what that was. */
 export interface Read {
   by: string
@@ -148,36 +107,86 @@ export interface Read {
   hiding?: boolean
 }
 
-/** The validated plan. `exchange` is derived from `moves`, for read-outs and the beat trace. */
-export interface BeatPlan {
-  speakers: PlannedSpeaker[]
-  exchange: ExchangeLine[]
-  /** Silent beats; `feels` when something lands on them (milestone 4b). */
-  reactions: { id: string; beat: string; feels?: Feeling }[]
+/** What touched a secret, as the gathering found it: one of its keywords, its subject, or someone it names who isn't here. */
+export type SecretTouch = 'keyword' | 'subject' | 'person'
+/** How a tie is in play: the other person is here, or was just named. */
+export type TieReach = 'present' | 'named'
+
+/** A fact a character may draw on this turn, marked by where it came from (decided 2026-11-20, user: one pool, marked). */
+export interface PoolFact {
+  /** Its id: a card fact `<character>.k<n>`, a memory's id, `lore.<entry>`, `place.<n>`, or a director's detail `detail.<turn>.<n>`. */
+  id: string
+  text: string
+  /** `plan`: a concrete detail the director added this turn (task 4). */
+  source: 'card' | 'memory' | 'lore' | 'place' | 'plan'
+  /** The player hasn't been told it on screen this scene. */
+  unheard: boolean
+}
+
+/** How what just happened lands on someone in focus, and what they want right now (Q3: `feels` plus a line in words). */
+export interface Moment {
+  who: string
+  /** What they feel now, checked and eased (`feltNow`); left out, their feeling from before carries. */
+  feels?: Feeling
+  /** How what just happened lands on them, in plain situational words. */
+  lands: string
+  /** What they want right now, in this exchange. */
+  wants: string
+}
+
+/** A pressure played live this turn: at most one per character, from what the game found could be live (Q5). */
+export interface LivePressure {
+  who: string
+  kind: 'goal' | 'secret' | 'tie'
+  /** A goal by its holder's id, a secret by its fact id, a tie by the other person (an id, or `player`). */
+  ref: string
+  /** For the writer: the aim, the secret in full, or the tie in words with its note. */
+  text: string
+  /** A goal's strength word. */
+  strength?: string
+  /** A secret: what touched it, as the game found it. A tie: whether the other person is here or was just named. */
+  how?: SecretTouch | TieReach
+  /** A secret: the words that touched it. */
+  touched?: string
+  /** A secret: how they handle it this turn (redesign §5.2). */
+  approach?: Approach
+}
+
+/** How someone handles a live secret (redesign §5.2): engine words the writer reads. */
+export const APPROACHES = ['deflect', 'partial truth', 'lie'] as const
+export type Approach = (typeof APPROACHES)[number]
+
+export interface ScenePlan {
+  pipeline: 'scene'
+  player_action: { doing: string; uncertain: boolean; reading?: string }
   checks: PlannedCheck[]
-  /** Reading checks that succeeded this turn, once rolled (`settlePlan`). */
+  /** Reading checks that succeeded, once rolled. */
   reads?: Read[]
+  /** Who the moment is about, at most `MAX_SPEAKERS`. Anyone else present may react or say a little. */
+  focus: string[]
+  moments: Moment[]
+  /** Each present character's aim strength after this turn, as a ruleset pressure word. */
+  strengths: Record<string, string>
+  pressures: LivePressure[]
+  /** The facts each character in focus may draw on: a pool, not a script. */
+  pools: Record<string, PoolFact[]>
+  /** What this turn could settle or change, and what a check result changes (Q4: replaces `change`). */
+  stakes: string
   walk_ons: { id: string; line: string }[]
-  texture: string[]
-  avoid: string[]
-  /** Characters who leave this turn. */
   leaves: string[]
   end_scene: boolean
-  moves?: Move[]
-  /** Older logs only: the situation plan's lore lines, apart from the moves (removed in Milestone 5 task 9). */
-  lore?: LoreLine[]
-  /** reading: who the player is trying to read, when they are (milestone 4d); only then can the player roll to read someone. */
-  player_action?: { doing: string; uncertain: boolean; reading?: string }
-  change?: string
-  /** Older logs only: the line-plan director's note on how the speakers' voices differ. */
-  contrast?: string
-  /**
-   * A turn the `scene` pipeline made (Milestone 5): its own plan. The rest of this plan is a view of it (`sceneView`),
-   * so applying the turn, the bookkeeper, the trace and the metrics read it as they read the plans before it. Since
-   * task 9 every new turn has one; the other fields of this shape that a scene plan leaves empty (moves, exchange,
-   * reactions, texture, lore, change) are there for older logs.
-   */
-  scene?: ScenePlan
+  /** Phrases the writer should keep off, the director's avoid list (redesign §6.4). */
+  avoid: string[]
+}
+
+/**
+ * The turn's plan: the director's checked scene plan with what the game settled. `speakers` is everyone in focus as
+ * the rest of the turn reads them: what they want (`intent`), how they feel, their aim's strength, and the secret they
+ * keep live, with its tell once the checks are rolled (`sceneView`, `settlePlan`). The checks carry their rolls and the
+ * reads that succeeded once resolved.
+ */
+export interface TurnPlan extends ScenePlan {
+  speakers: PlannedSpeaker[]
 }
 
 /**
@@ -186,28 +195,6 @@ export interface BeatPlan {
  */
 export const MAX_SPEAKERS = 3
 export const MAX_CHECKS = 2
-/** Lines in a turn's exchange: one for each of three speakers and two replies, inside the beat budget (tune). */
-export const MAX_LINES = 5
-/**
- * After this many turns without a line, the director is shown what a character cares about (round 0 F3). A reminder
- * to look, never a quota: whether they speak stays the director's call (director writer §6).
- */
-export const QUIET_TURNS = 2
-
-/**
- * A plan's lines for showing, also for plans logged before the exchange existed (a point per speaker): read-outs
- * read old sessions too.
- */
-export function planLines(plan: Pick<BeatPlan, 'speakers'> & { exchange?: ExchangeLine[] }): ExchangeLine[] {
-  return plan.exchange ?? plan.speakers.flatMap((s) => (s.point ? [{ who: s.id, answers: 'player' as const, point: s.point }] : []))
-}
-
-/** "1. Ada → the player: …", for read-outs. */
-export const lineText = (lines: ExchangeLine[], i: number, nameOf: (id: string) => string): string => {
-  const l = lines[i]!
-  return `${i + 1}. ${nameOf(l.who)} → ${l.answers === 'player' ? 'the player' : `${l.answers}`}: ${l.point}`
-}
-
 const normalize = (s: string) => s.trim().toLowerCase().replace(/[_-]+/g, ' ').replace(/\s+/g, ' ')
 
 /** A skill as the director wrote it, by id or by name. */
@@ -237,7 +224,7 @@ export interface TurnWritten {
   id: string
   log?: string
   input: string
-  plan: BeatPlan
+  plan: TurnPlan
   beats: Beat[]
   tags: Tags
   /** The dice's state after the plan's checks were rolled. */

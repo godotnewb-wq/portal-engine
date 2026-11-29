@@ -3,6 +3,7 @@ import type { Feeling } from '@engine/characters'
 import type { Bookkeeping } from '@engine/state'
 import type { TurnTrace } from '@engine/scene'
 import { callsOf, type BookkeepingRun, type ScenarioRun } from './run'
+import { asLogged } from '@engine/scene'
 
 /**
  * The bookkeeper's part of a bench report (milestone 4c task 4; milestone-4 plan Part 4c, Acceptance): what each turn
@@ -19,7 +20,7 @@ export const bookkeepingOf = (run: ScenarioRun, turnId: string): BookkeepingRun 
 
 /** What the director felt for someone this turn: a speaker's or a reaction's `feels`. */
 const planned = (t: TurnTrace, id: string): Feeling | undefined =>
-  t.director.plan.speakers.find((s) => s.id === id)?.feels ?? t.director.plan.reactions.find((r) => r.id === id)?.feels
+  asLogged(t.director.plan).speakers.find((s) => s.id === id)?.feels ?? asLogged(t.director.plan).reactions.find((r) => r.id === id)?.feels
 
 /**
  * A mood the bookkeeper read that differs from the director's felt one: another family, or two or more steps of
@@ -38,8 +39,10 @@ export function moodMismatches(t: TurnTrace, records: Bookkeeping): { id: string
  * What the director meant the turn to change: `situation`'s `change`, or the scene plan's stakes, which replace it
  * (Milestone 5 plan, Q4). The report is "changed vs stakes" on a scene turn.
  */
-export const intended = (t: TurnTrace): string =>
-  (t.director.plan.scene ? t.director.plan.scene.stakes : (t.director.plan.change ?? '')).trim()
+export const intended = (t: TurnTrace): string => {
+  const plan = asLogged(t.director.plan)
+  return (plan.scene ? plan.scene.stakes : (plan.change ?? '')).trim()
+}
 
 /**
  * Whether one of the director's intent and the bookkeeper's `changed` says something changed and the other doesn't.
@@ -117,7 +120,7 @@ export function recordLines(name: Name, t: TurnTrace, b: BookkeepingRun | undefi
       (f) => `Heard: \`${f.fact}\` by ${who(f.by)}${f.unowned ? ' (not theirs to know)' : ''}${f.words ? `: “${f.words}”` : ''}`
     ),
     ...r.new.map((n) => `New detail (${who(n.by)}): ${n.text}`),
-    `Changed: ${r.changed || '(nothing)'} · director's ${t.director.plan.scene ? 'stakes' : 'change'}: ${intended(t) || '(none)'}`,
+    `Changed: ${r.changed || '(nothing)'} · director's ${asLogged(t.director.plan).scene ? 'stakes' : 'change'}: ${intended(t) || '(none)'}`,
     ...moodMismatches(t, r).map((m) => `Mood: ${name(m.id)} felt ${feeling(m.felt)}, read as ${feeling(m.read)}`),
     ...r.checks
       .filter((c) => c.honored === false)

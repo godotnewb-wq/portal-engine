@@ -5,7 +5,7 @@ import type { GameState, Scene } from '@engine/state'
 import { factionChain } from '@engine/world'
 import { characterById, type Pack } from '@engine/pack'
 import { feelingsToward } from './resolve'
-import { type BeatPlan, type PlannedCheck } from './planShape'
+import { type TurnPlan, type PlannedCheck } from './planShape'
 import { presentCast } from './sceneText'
 
 /**
@@ -50,13 +50,13 @@ export interface Audience {
  * only part of the location never shows up and watches no one (manual run of 2026-11-19, where a card player at the
  * next table, never written in, kept every feeling in the room a step down for the whole scene).
  */
-export function watchingWalkOns(scene: Scene, plan?: Pick<BeatPlan, 'walk_ons'>): string[] {
+export function watchingWalkOns(scene: Scene, plan?: Pick<TurnPlan, 'walk_ons'>): string[] {
   const seen = new Set(scene.turns.flatMap((t) => t.beats.flatMap((b) => (b.kind === 'dialogue' ? [b.speaker] : []))))
   for (const w of plan?.walk_ons ?? []) seen.add(w.id)
   return scene.walkOns.filter((id) => seen.has(id))
 }
 
-export function audienceOf(content: Pack, state: GameState, id: string, plan?: Pick<BeatPlan, 'walk_ons'>): Audience {
+export function audienceOf(content: Pack, state: GameState, id: string, plan?: Pick<TurnPlan, 'walk_ons'>): Audience {
   const r = content.ruleset
   const v = r.people.visibility
   const scene = state.scene!
@@ -103,7 +103,7 @@ export interface Shown {
 }
 
 /** visibility = intensity − masking + audience (npc design §7). Masking is the level's position in the ruleset's list. */
-export function shown(content: Pack, state: GameState, id: string, feeling: Feeling, plan?: Pick<BeatPlan, 'walk_ons'>): Shown | undefined {
+export function shown(content: Pack, state: GameState, id: string, feeling: Feeling, plan?: Pick<TurnPlan, 'walk_ons'>): Shown | undefined {
   const r = content.ruleset
   const c = characterById(content, id)
   if (!c) return undefined
@@ -117,10 +117,9 @@ export function shown(content: Pack, state: GameState, id: string, feeling: Feel
 }
 
 /** What each character present feels once this turn's plan applies: the plan's `feels` for speakers and reactions, else what carries. */
-export function feelingsNow(state: GameState, plan: Pick<BeatPlan, 'speakers' | 'reactions'>): Record<string, Feeling> {
+export function feelingsNow(state: GameState, plan: Pick<TurnPlan, 'speakers'>): Record<string, Feeling> {
   const now: Record<string, Feeling> = { ...state.scene!.moods }
   for (const s of plan.speakers) if (s.feels) now[s.id] = s.feels
-  for (const x of plan.reactions) if (x.feels) now[x.id] = x.feels
   return now
 }
 

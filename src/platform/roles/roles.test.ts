@@ -1,6 +1,7 @@
 import { describe, expect, it } from 'vitest'
 import { SettingsSchema } from '@llm'
 import { fixture, yardScene } from '@tests/fixture'
+import { turnPlan } from '@tests/scenePlan'
 import { bookkeeperWaitMs, bookkeepWithin } from './roles'
 
 // Milestone 4c task 2: how long a turn waits for its bookkeeper (decisions A and I, 2026-11-18, user).
@@ -8,7 +9,7 @@ const written = {
   id: 't1',
   input: 'Evening.',
   beats: [{ kind: 'dialogue' as const, speaker: 'tobin', text: 'Evening.' }],
-  plan: { speakers: [], exchange: [], reactions: [], checks: [], walk_ons: [], texture: [], avoid: [], leaves: [], end_scene: false }
+  plan: turnPlan()
 }
 
 describe('waiting for the bookkeeper', () => {

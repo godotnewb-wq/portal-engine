@@ -2,7 +2,7 @@ import { z } from 'zod'
 import type { Prompt } from '@engine/core'
 import { firstName } from '@engine/core'
 import { characterById, locationById, type Pack } from '@engine/pack'
-import { lineText, moodOf, planLines as exchangeOf, scenePlanLines } from '@engine/scene'
+import { asLogged, lineText, moodOf, planLines as exchangeOf, scenePlanLines } from '@engine/scene'
 import { FLAG_REASONS, RATINGS, type FlagReason, type Rating } from './flags'
 import { itemsFor, itemText, type ScorableTurn } from './rubric'
 
@@ -63,7 +63,7 @@ rating is one of: ${RATINGS.join(', ')}.`
  * and writer use (tone, location, character cards).
  */
 export function buildScorerPrompt(content: Pack, turn: ScorableTurn, locationId: string, earlier: string[] = []): Prompt {
-  const plan = turn.director.plan
+  const plan = asLogged(turn.director.plan)
   const location = locationById(content, locationId)
   const nameOf = (id: string) => {
     const c = characterById(content, id)

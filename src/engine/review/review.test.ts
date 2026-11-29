@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest'
 import { fixture, yardScene } from '@tests/fixture'
-import { runTurn, type TurnLlm } from '@engine/scene'
+import { asLogged, runTurn, type TurnLlm } from '@engine/scene'
 import { buildScorerPrompt, currentFlags, FLAG_REASONS, itemsFor, parseScore, RUBRIC, SCORER_VERSION, type FlagRecord } from '.'
 
 const PLAN = JSON.stringify({
@@ -110,7 +110,7 @@ describe('the AI scorer, versions 2 and 3 (Milestone 5 tasks 6 and 8)', () => {
 
   it('on a turn logged by the situation pipeline, before task 9: the old wording, and the exchange', async () => {
     const { trace } = await runTurn(fixture, yardScene(13), 'Is there a second ledger, Mara?', llm, () => {}, { forceNatural: 15 })
-    const { scene: _scene, ...plan } = trace.director.plan
+    const { scene: _scene, ...plan } = asLogged(trace.director.plan)
     const old = {
       ...trace,
       director: { ...trace.director, plan: { ...plan, exchange: [{ who: 'mara', answers: 'player' as const, point: 'denies it' }] } }
