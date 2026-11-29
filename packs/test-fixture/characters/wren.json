@@ -1,0 +1,80 @@
+{
+  "id": "wren",
+  "name": "Wren",
+  "tier": "recurring",
+  "species": "person",
+  "pronouns": "he/him",
+  "appearance": "Wren, plainly dressed",
+  "role": "Night ferry keeper",
+  "occupation": "ferry keeper",
+  "work": {
+    "domain": [
+      "ferry keeper"
+    ],
+    "talks": "when the talk turns to the job"
+  },
+  "portrait": "Wren keeps to the job and says little to strangers.",
+  "contradictions": [
+    "Talks little, notices much"
+  ],
+  "voice": {
+    "rhythm": "Slow, formal",
+    "vocabulary": "Old-fashioned",
+    "sampleLines": [
+      "I could not say, miss."
+    ],
+    "shifts": {
+      "angry": "Goes silent",
+      "warm": "Polishes his plates",
+      "lying": "Hums",
+      "afraid": "Repeats the rules"
+    }
+  },
+  "age": "grown",
+  "tells": [
+    "Hums"
+  ],
+  "layers": {
+    "axes": {
+      "grit": "soft"
+    },
+    "values": [
+      {
+        "value": "kin",
+        "strength": "some",
+        "stance": "likes"
+      }
+    ]
+  },
+  "expression": {
+    "display": {
+      "sad": "stands very still",
+      "mad": "slams the gate"
+    }
+  },
+  "malleability": "loose",
+  "mood": {
+    "text": "uneasy",
+    "shade": "sore",
+    "family": "sad",
+    "intensity": 2
+  },
+  "haunts": [
+    {
+      "location": "location.lower.riverside.ferry-steps",
+      "from": "22:00",
+      "to": "02:00",
+      "note": "runs the night ferry"
+    }
+  ],
+  "agenda": {
+    "longTerm": [
+      "Keep the job"
+    ],
+    "current": "Get through the shift"
+  },
+  "meters": {
+    "warmth": 0,
+    "bond": 0
+  }
+}

@@ -1,4 +1,4 @@
-import type { Beat, Bookkeeping, GameState, RolledCheck, Turn } from '@engine/state'
+import type { Beat, Bookkeeping, GameState, RolledCheck, Scene, Turn } from '@engine/state'
 import { type Tags } from './beats'
 import { characterById, type Pack } from '@engine/pack'
 import { firstName } from '@engine/core'
@@ -6,6 +6,17 @@ import { planBookkeeping } from './bookkeeper'
 import { MINUTES_PER_TURN } from '@engine/time'
 import { type TurnPlan, type TurnWritten } from './planShape'
 import { RECENT_TURNS, presentCast, turnText } from './sceneText'
+
+/** Closes the stays of those leaving, after `played` turns (the turn they left in counts as seen). */
+function leftAfter(presence: Scene['presence'], leaving: string[], played: number): Scene['presence'] {
+  if (leaving.length === 0) return presence
+  const next = { ...presence }
+  for (const id of leaving) {
+    const stays = next[id]
+    if (stays?.length) next[id] = [...stays.slice(0, -1), { ...stays.at(-1)!, left: played }]
+  }
+  return next
+}
 
 /** The running summary keeps its most recent part; older detail lives in end-of-scene memories. */
 export const SUMMARY_CHARS = 2000
@@ -280,6 +291,7 @@ export function applyTurn(content: Pack, state: GameState, written: TurnWritten)
         comfort: { ...scene.comfort, ...comfort },
         expressions: { ...scene.expressions, ...only(written.tags.expressions) },
         departed: [...scene.departed, ...leaving],
+        presence: leftAfter(scene.presence, leaving, turns.length),
         ended: scene.ended || written.plan.end_scene,
         told,
         pressures,

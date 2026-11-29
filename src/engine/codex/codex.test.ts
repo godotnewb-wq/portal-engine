@@ -247,7 +247,7 @@ describe('content checks', () => {
   })
 
   it('check a location file’s parent is a region under its tier', () => {
-    const yard = fixture.locations[0]!
+    const yard = fixture.locations.find((l) => l.id === 'the-yard')!
     const check = (parent: string, tier = yard.tier) => codexProblems(fixture.codex, ctx({ locations: [{ ...yard, tier, parent }] }))
     expect(check('location.lower.east-gate')).toEqual([])
     expect(check('location.lower')).toEqual(['locations/the-yard.json: parent "location.lower" must be a region (layer 2)'])

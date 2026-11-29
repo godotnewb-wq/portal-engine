@@ -1,0 +1,11 @@
+{
+  "id": "tally-house",
+  "name": "The Tally House",
+  "tier": "lower",
+  "parent": "location.lower.east-gate",
+  "district": "east gate",
+  "description": "A long room of desks and ledgers beside the yard.",
+  "texture": { "sights": ["ink-stained desks"], "sounds": ["pens scratching"], "smells": ["lamp oil"] },
+  "walkOns": [],
+  "extras": []
+}

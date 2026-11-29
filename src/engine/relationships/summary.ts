@@ -1,6 +1,16 @@
 import { caresAbout, feelingWords, tagWord, type Character, type Meters } from '@engine/characters'
 import { meterWords, type Ruleset } from '@engine/rules'
-import { absenceWords, carrying, tagsToward, tieWords, towardName, type GameState, type Memory, type Relation } from '@engine/state'
+import {
+  absenceWords,
+  carrying,
+  type GameState,
+  type Memory,
+  type Relation,
+  sawTurn,
+  tagsToward,
+  tieWords,
+  towardName
+} from '@engine/state'
 import { applyCarried, carried, fade, whoIs, type CarriedReport, type WrittenFeeling } from './aftermath'
 import { characterById, locationById, type Pack } from '@engine/pack'
 import { entryById } from '@engine/codex'
@@ -49,8 +59,11 @@ export function witnesses(state: GameState): string[] {
   return [...new Set([...scene.cast, ...scene.departed])]
 }
 
-/** The whole scene as the summaries read it: what the player said, the beats, and the rolls. */
-export function transcript(content: Pack, state: GameState): string {
+/**
+ * The scene as the summaries read it: what the player said, the beats, and the rolls. With a witness, only the turns
+ * they were there for (Milestone 6 task 0b.9): someone who arrived late or left early is told what they saw.
+ */
+export function transcript(content: Pack, state: GameState, witness?: string): string {
   const scene = state.scene!
   const name = (id: string) => {
     const c = characterById(content, id)
@@ -59,6 +72,7 @@ export function transcript(content: Pack, state: GameState): string {
     return w?.name ?? w?.label ?? id
   }
   return scene.turns
+    .filter((_, i) => witness === undefined || sawTurn(scene, witness, i))
     .map((t) =>
       [
         `${state.player.name}: ${t.player}`,
@@ -307,7 +321,7 @@ export function buildMemoryPrompt(content: Pack, state: GameState, id: string): 
     user: [
       about(content, state, c, others, 'memory'),
       `Place: ${location.name}, ${location.district}.`,
-      `The scene:\n${transcript(content, state) || '(Nothing much was said.)'}`
+      `The scene:\n${transcript(content, state, id) || '(Nothing much was said.)'}`
     ].join('\n\n')
   }
 }

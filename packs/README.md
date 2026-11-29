@@ -18,7 +18,7 @@ my-pack/
   bench/*.json           optional: scenarios for the scene test bench
 ```
 
-`packs/test-fixture` is the smallest complete example; `packs/neonpunk-nights` is a real one.
+`packs/test-fixture` is the smallest complete example; `packs/neonpunk-nights` is a real one. The test pack's map (Milestone 6 task 0b.9) has four places in three regions across both tiers, each with a scene file, and five people, three of them with schedules for the engine's time and presence tests: a haunt across midnight (Wren), one on weekends only (Odo) and two back to back (Pim). Its own names are made up, as the engine's are.
 
 ## pack.json
 

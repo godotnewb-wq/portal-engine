@@ -30,6 +30,13 @@ export function createInitialState(content: Pack, seed: number): GameState {
   }
 }
 
+/** What a character brings into a scene: the mood they arrive in, comfort afresh, a neutral face and their meters. */
+function arrival(content: Pack, state: GameState, id: string, company: string[]) {
+  const c = characterById(content, id)
+  if (!c) throw new Error(`Unknown character "${id}"`)
+  return { id, mood: openingMood(content, state, id, company) ?? defaultFeeling(content.ruleset, c), meters: state.meters[id]! }
+}
+
 /**
  * Opens a scene at a location with the given cast. Each mood is the strongest active aftermath or feeling toward someone
  * here (`openingMood`), else the card's default; comfort starts afresh, since it is about the place and the company
@@ -39,11 +46,7 @@ export function createInitialState(content: Pack, seed: number): GameState {
 export function startScene(content: Pack, state: GameState, locationId: string, cast: string[], id = `scene-${state.time}`): GameState {
   const location = locationById(content, locationId)
   if (!location) throw new Error(`Unknown location "${locationId}"`)
-  const characters = cast.map((id) => {
-    const c = characterById(content, id)
-    if (!c) throw new Error(`Unknown character "${id}"`)
-    return c
-  })
+  const arriving = cast.map((who) => arrival(content, state, who, cast))
   const scene: Scene = {
     id,
     locationId,
@@ -51,32 +54,57 @@ export function startScene(content: Pack, state: GameState, locationId: string, 
     walkOns: location.walkOns.map((w) => w.id),
     turns: [],
     summary: '',
-    moods: Object.fromEntries(
-      characters.flatMap((c): [string, Feeling][] => {
-        const f = openingMood(content, state, c.id, cast) ?? defaultFeeling(content.ruleset, c)
-        return f ? [[c.id, f]] : []
-      })
-    ),
-    comfort: Object.fromEntries(characters.map((c) => [c.id, 3])),
-    expressions: Object.fromEntries(characters.map((c) => [c.id, 'neutral'])),
+    moods: Object.fromEntries(arriving.flatMap((a): [string, Feeling][] => (a.mood ? [[a.id, a.mood]] : []))),
+    comfort: Object.fromEntries(arriving.map((a) => [a.id, 3])),
+    expressions: Object.fromEntries(arriving.map((a) => [a.id, 'neutral'])),
     departed: [],
+    presence: Object.fromEntries(cast.map((who) => [who, [{ joined: 0 }]])),
     ended: false,
-    baseline: Object.fromEntries(cast.map((id) => [id, state.meters[id]!])),
+    baseline: Object.fromEntries(arriving.map((a) => [a.id, a.meters])),
     told: [],
     newFacts: [],
     pressures: {},
     tells: [],
     pendingTies: [],
     answered: [],
-    peaks: Object.fromEntries(
-      characters.flatMap((c): [string, number][] => {
-        const f = openingMood(content, state, c.id, cast) ?? defaultFeeling(content.ruleset, c)
-        return f ? [[c.id, f.intensity]] : []
-      })
-    ),
+    peaks: Object.fromEntries(arriving.flatMap((a): [string, number][] => (a.mood ? [[a.id, a.mood.intensity]] : []))),
     tieEvents: []
   }
   return { ...state, scene }
+}
+
+/**
+ * Someone joins the scene in progress (Milestone 6 task 0b.9, for task 7's arrivals and task 5's moves): set up as
+ * `startScene` sets up its cast, with a mood from their feelings toward whoever is here now, and their stay begun at
+ * the turns played so far. Someone who left and comes back starts a new stay; their meters at the scene's start stand.
+ * Someone already here is left as they are.
+ */
+export function joinScene(content: Pack, state: GameState, id: string): GameState {
+  const scene = state.scene
+  if (!scene) throw new Error('No scene in progress')
+  const here = scene.cast.filter((x) => !scene.departed.includes(x))
+  if (here.includes(id)) return state
+  const a = arrival(content, state, id, [...here, id])
+  return {
+    ...state,
+    scene: {
+      ...scene,
+      cast: scene.cast.includes(id) ? scene.cast : [...scene.cast, id],
+      departed: scene.departed.filter((x) => x !== id),
+      moods: a.mood ? { ...scene.moods, [id]: a.mood } : scene.moods,
+      comfort: { ...scene.comfort, [id]: 3 },
+      expressions: { ...scene.expressions, [id]: 'neutral' },
+      baseline: { [id]: a.meters, ...scene.baseline },
+      peaks: a.mood ? { ...scene.peaks, [id]: Math.max(scene.peaks[id] ?? 0, a.mood.intensity) } : scene.peaks,
+      presence: { ...scene.presence, [id]: [...(scene.presence[id] ?? []), { joined: scene.turns.length }] }
+    }
+  }
+}
+
+/** Whether a character was here for a turn, by its index in the scene: always, for someone with no record of stays. */
+export function sawTurn(scene: Scene, id: string, index: number): boolean {
+  const stays = scene.presence[id]
+  return !stays || stays.some((s) => s.joined <= index && (s.left === undefined || index < s.left))
 }
 
 /**

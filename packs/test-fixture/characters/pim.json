@@ -1,0 +1,88 @@
+{
+  "id": "pim",
+  "name": "Pim",
+  "tier": "recurring",
+  "species": "person",
+  "pronouns": "he/him",
+  "appearance": "Pim, plainly dressed",
+  "role": "Tally clerk",
+  "occupation": "clerk",
+  "work": {
+    "domain": [
+      "clerk"
+    ],
+    "talks": "when the talk turns to the job"
+  },
+  "portrait": "Pim keeps to the job and says little to strangers.",
+  "contradictions": [
+    "Talks little, notices much"
+  ],
+  "voice": {
+    "rhythm": "Slow, formal",
+    "vocabulary": "Old-fashioned",
+    "sampleLines": [
+      "I could not say, miss."
+    ],
+    "shifts": {
+      "angry": "Goes silent",
+      "warm": "Polishes his plates",
+      "lying": "Hums",
+      "afraid": "Repeats the rules"
+    }
+  },
+  "age": "grown",
+  "tells": [
+    "Hums"
+  ],
+  "layers": {
+    "axes": {
+      "grit": "soft"
+    },
+    "values": [
+      {
+        "value": "kin",
+        "strength": "some",
+        "stance": "likes"
+      }
+    ]
+  },
+  "expression": {
+    "display": {
+      "sad": "stands very still",
+      "mad": "slams the gate"
+    }
+  },
+  "malleability": "loose",
+  "mood": {
+    "text": "uneasy",
+    "shade": "sore",
+    "family": "sad",
+    "intensity": 2
+  },
+  "haunts": [
+    {
+      "location": "location.lower.east-gate.tally-house",
+      "from": "06:00",
+      "to": "12:00",
+      "days": "weekdays",
+      "note": "copies the morning tallies"
+    },
+    {
+      "location": "location.lower.east-gate.tally-house",
+      "from": "12:00",
+      "to": "18:00",
+      "days": "weekdays",
+      "note": "copies the afternoon tallies"
+    }
+  ],
+  "agenda": {
+    "longTerm": [
+      "Keep the job"
+    ],
+    "current": "Get through the shift"
+  },
+  "meters": {
+    "warmth": 0,
+    "bond": 0
+  }
+}

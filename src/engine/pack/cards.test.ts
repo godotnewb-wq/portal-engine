@@ -158,7 +158,11 @@ describe('tieProblems', () => {
     tieProblems(
       R,
       cast.map((c) =>
-        c.id === 'mara' ? { ...c, relations: [{ ...c.relations[0]!, tags: maraTags }] } : { ...c, relations: tobinRelations }
+        c.id === 'mara'
+          ? { ...c, relations: [{ ...c.relations[0]!, tags: maraTags }] }
+          : c.id === 'tobin'
+            ? { ...c, relations: tobinRelations }
+            : c
       )
     )
 

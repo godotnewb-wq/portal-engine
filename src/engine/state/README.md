@@ -7,3 +7,5 @@ The game state and what is saved: the player, time, the dice's state, each chara
 Scene *data* lives here, below the scene pipeline, so the two don't import each other.
 
 **Depends on:** core, characters, pack, time.
+
+**Joining a scene** (Milestone 6 task 0b.9): `joinScene` sets up someone arriving in a scene in progress as `startScene` sets up its cast (a mood from their feelings toward whoever is here, comfort 3, a neutral face, their meters as the baseline unless they had one). `scene.presence` keeps each character's stays as the turns played when they joined and, once they left, when they were gone; `sawTurn` says whether they saw a turn, and the end-of-scene calls give each witness only those turns. A character with no record (a save from before) saw the whole scene; the field is optional, so saves stay version 9 until task 1 moves the version.

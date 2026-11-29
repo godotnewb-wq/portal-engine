@@ -246,6 +246,14 @@ export const SceneSchema = z.object({
   expressions: z.record(z.string(), z.string()).default({}),
   /** Characters who were here and left; they still witness the scene for summaries. */
   departed: z.array(IdSchema).default([]),
+  /**
+   * When each character was here (Milestone 6 task 0b.9): for each stay, how many turns had been played when they
+   * joined, and, once they left, how many when they were gone (the turn they left in counts as seen). The end-of-scene
+   * calls give each witness only those turns. Someone with no entry (a save from before) saw the whole scene.
+   */
+  presence: z
+    .record(IdSchema, z.array(z.object({ joined: z.number().int().min(0), left: z.number().int().min(0).optional() })))
+    .default({}),
   /** The writer asked to close the scene. */
   ended: z.boolean().default(false),
   /** Meters at the start of the scene, to show what changed at its end. */

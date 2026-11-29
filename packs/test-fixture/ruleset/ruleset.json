@@ -131,7 +131,7 @@
     "malleability": ["set", "loose"],
     "fieldLocks": ["open", "shut"],
     "forms": {
-      "recurring": { "haunts": [0, 1], "axes": [1, 1], "values": [1, 1], "tells": [0, 1], "attachment": false, "allFoundations": false },
+      "recurring": { "haunts": [0, 2], "axes": [1, 1], "values": [1, 1], "tells": [0, 1], "attachment": false, "allFoundations": false },
       "major": { "haunts": [1, 2], "axes": [2, 2], "values": [1, 2], "tells": [1, 2], "attachment": true, "allFoundations": true }
     }
   },

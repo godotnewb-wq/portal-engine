@@ -1,0 +1,11 @@
+{
+  "id": "ferry-steps",
+  "name": "The Ferry Steps",
+  "tier": "lower",
+  "parent": "location.lower.riverside",
+  "district": "riverside",
+  "description": "Stone steps down to the river, where the night ferry ties up.",
+  "texture": { "sights": ["a lantern on a pole"], "sounds": ["water slapping stone"], "smells": ["river mud"] },
+  "walkOns": [],
+  "extras": []
+}

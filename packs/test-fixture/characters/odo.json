@@ -1,0 +1,81 @@
+{
+  "id": "odo",
+  "name": "Odo",
+  "tier": "recurring",
+  "species": "person",
+  "pronouns": "he/him",
+  "appearance": "Odo, plainly dressed",
+  "role": "Shopkeeper on Lamp Street",
+  "occupation": "shopkeeper",
+  "work": {
+    "domain": [
+      "shopkeeper"
+    ],
+    "talks": "when the talk turns to the job"
+  },
+  "portrait": "Odo keeps to the job and says little to strangers.",
+  "contradictions": [
+    "Talks little, notices much"
+  ],
+  "voice": {
+    "rhythm": "Slow, formal",
+    "vocabulary": "Old-fashioned",
+    "sampleLines": [
+      "I could not say, miss."
+    ],
+    "shifts": {
+      "angry": "Goes silent",
+      "warm": "Polishes his plates",
+      "lying": "Hums",
+      "afraid": "Repeats the rules"
+    }
+  },
+  "age": "grown",
+  "tells": [
+    "Hums"
+  ],
+  "layers": {
+    "axes": {
+      "grit": "soft"
+    },
+    "values": [
+      {
+        "value": "kin",
+        "strength": "some",
+        "stance": "likes"
+      }
+    ]
+  },
+  "expression": {
+    "display": {
+      "sad": "stands very still",
+      "mad": "slams the gate"
+    }
+  },
+  "malleability": "loose",
+  "mood": {
+    "text": "uneasy",
+    "shade": "sore",
+    "family": "sad",
+    "intensity": 2
+  },
+  "haunts": [
+    {
+      "location": "location.upper.lamp-hill.lamp-street",
+      "from": "10:00",
+      "to": "16:00",
+      "days": "weekends",
+      "note": "keeps his shop open on rest days"
+    }
+  ],
+  "agenda": {
+    "longTerm": [
+      "Keep the job"
+    ],
+    "current": "Get through the shift"
+  },
+  "meters": {
+    "warmth": 0,
+    "bond": 0
+  }
+}

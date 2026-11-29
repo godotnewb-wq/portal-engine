@@ -213,6 +213,18 @@
       "tobin": "friendly"
     },
     "departed": [],
+    "presence": {
+      "mara": [
+        {
+          "joined": 0
+        }
+      ],
+      "tobin": [
+        {
+          "joined": 0
+        }
+      ]
+    },
     "ended": false,
     "baseline": {
       "mara": {
@@ -494,6 +506,18 @@
       "tobin": "friendly"
     },
     "departed": [],
+    "presence": {
+      "mara": [
+        {
+          "joined": 0
+        }
+      ],
+      "tobin": [
+        {
+          "joined": 0
+        }
+      ]
+    },
     "ended": false,
     "baseline": {
       "mara": {
@@ -743,6 +767,19 @@
     "departed": [
       "tobin"
     ],
+    "presence": {
+      "mara": [
+        {
+          "joined": 0
+        }
+      ],
+      "tobin": [
+        {
+          "joined": 0,
+          "left": 3
+        }
+      ]
+    },
     "ended": true,
     "baseline": {
       "mara": {

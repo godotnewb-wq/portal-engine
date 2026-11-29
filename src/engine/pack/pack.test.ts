@@ -64,7 +64,7 @@ describe('buildPack', () => {
     mara['meters'] = { warmth: 10, bond: 8, lust: 1 }
     mara.stats.skills = { notice: 1, empathy: 1 }
     mara.stats.attributes = { brawn: 3, wits: 11 }
-    ;(f.locations[0]!.data as { tier: string }).tier = 'middle'
+    ;(f.locations.find((l) => l.file === 'the-yard.json')!.data as { tier: string }).tier = 'middle'
     expect(problemsOf(f)).toEqual(
       expect.arrayContaining([
         'mara is of unknown species "dragon"',

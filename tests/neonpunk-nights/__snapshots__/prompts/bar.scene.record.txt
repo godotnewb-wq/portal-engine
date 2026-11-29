@@ -530,6 +530,28 @@
       "kesh": "neutral"
     },
     "departed": [],
+    "presence": {
+      "vex": [
+        {
+          "joined": 0
+        }
+      ],
+      "brask": [
+        {
+          "joined": 0
+        }
+      ],
+      "oria-senn": [
+        {
+          "joined": 0
+        }
+      ],
+      "kesh": [
+        {
+          "joined": 0
+        }
+      ]
+    },
     "ended": false,
     "baseline": {
       "vex": {
@@ -1090,6 +1112,28 @@
       "kesh": "neutral"
     },
     "departed": [],
+    "presence": {
+      "vex": [
+        {
+          "joined": 0
+        }
+      ],
+      "brask": [
+        {
+          "joined": 0
+        }
+      ],
+      "oria-senn": [
+        {
+          "joined": 0
+        }
+      ],
+      "kesh": [
+        {
+          "joined": 0
+        }
+      ]
+    },
     "ended": false,
     "baseline": {
       "vex": {
@@ -1658,6 +1702,28 @@
       "kesh": "neutral"
     },
     "departed": [],
+    "presence": {
+      "vex": [
+        {
+          "joined": 0
+        }
+      ],
+      "brask": [
+        {
+          "joined": 0
+        }
+      ],
+      "oria-senn": [
+        {
+          "joined": 0
+        }
+      ],
+      "kesh": [
+        {
+          "joined": 0
+        }
+      ]
+    },
     "ended": false,
     "baseline": {
       "vex": {

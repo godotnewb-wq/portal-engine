@@ -97,7 +97,7 @@ export function buildRelationshipPrompt(content: Pack, state: GameState, id: str
     user: [
       about(content, state, c, others, 'relationship'),
       `Place: ${location.name}, ${location.district}.`,
-      `The scene:\n${transcript(content, state) || '(Nothing much was said.)'}`
+      `The scene:\n${transcript(content, state, id) || '(Nothing much was said.)'}`
     ].join('\n\n')
   }
 }
