@@ -404,23 +404,21 @@ export function parseSummary(r: Ruleset, reply: string): Summary {
   const level = (x: unknown) => LEVELS.find((l) => l === text(x).toLowerCase()) ?? 'normal'
   // One memory in the shape before milestone 4b ("memory", "level") is read as a list of one; its reason stands in as why.
   const written: WrittenMemory[] = Array.isArray(given['memories'])
-    ? given['memories']
-        .filter(isObject)
-        .flatMap((m) =>
-          text(m['text'])
-            ? [
-                {
-                  text: text(m['text']),
-                  level: level(m['level']),
-                  why: text(m['why']),
-                  ...(Array.isArray(m['topics']) && {
-                    topics: m['topics'].filter((x): x is string => typeof x === 'string').map((x) => x.trim())
-                  }),
-                  ...(Array.isArray(m['about']) && { about: m['about'].filter((x): x is string => typeof x === 'string') })
-                }
-              ]
-            : []
-        )
+    ? given['memories'].filter(isObject).flatMap((m) =>
+        text(m['text'])
+          ? [
+              {
+                text: text(m['text']),
+                level: level(m['level']),
+                why: text(m['why']),
+                ...(Array.isArray(m['topics']) && {
+                  topics: m['topics'].filter((x): x is string => typeof x === 'string').map((x) => x.trim())
+                }),
+                ...(Array.isArray(m['about']) && { about: m['about'].filter((x): x is string => typeof x === 'string') })
+              }
+            ]
+          : []
+      )
     : text(given['memory'])
       ? [{ text: text(given['memory']), level: level(given['level']), why: level(given['level']) === 'core' ? text(given['reason']) : '' }]
       : []
