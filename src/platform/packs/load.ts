@@ -15,7 +15,13 @@ const json = (path: string, problems: string[], name: string): unknown => {
   }
 }
 
-const text = (path: string): string => (existsSync(path) ? readFileSync(path, 'utf8') : '')
+/**
+ * A pack's text with Unix line ends. A pack checked out on Windows has CRLF line ends, and the prompts built from its
+ * Markdown would carry them: unlike the prompts the tests and the bench check, and different bytes to a prompt cache.
+ */
+const readText = (path: string): string => readFileSync(path, 'utf8').replace(/\r\n?/g, '\n')
+
+const text = (path: string): string => (existsSync(path) ? readText(path) : '')
 
 function dir(root: string, sub: string, problems: string[]): { file: string; data: unknown }[] {
   const path = join(root, sub)
@@ -36,7 +42,7 @@ function codexFiles(root: string): { path: string; text: string }[] {
       return statSync(path).isDirectory() ? walk(path) : name.endsWith('.md') ? [path] : []
     })
   return walk(base)
-    .map((path) => ({ path: relative(base, path).split(/[\\/]/).join('/'), text: readFileSync(path, 'utf8') }))
+    .map((path) => ({ path: relative(base, path).split(/[\\/]/).join('/'), text: readText(path) }))
     .sort((a, b) => a.path.localeCompare(b.path))
 }
 
