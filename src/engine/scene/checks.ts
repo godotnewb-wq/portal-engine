@@ -1,8 +1,8 @@
 import type { Beat, GameState } from '@engine/state'
 import { checkNames, nameIndex, withProseNames, type NameIndex } from '@engine/codex'
 import type { Pack } from '@engine/pack'
-import type { ParsedReply, Speaker } from './beats'
-import type { BeatPlan } from './planShape'
+import { type ParsedReply, type Speaker } from './beats'
+import { type BeatPlan } from './planShape'
 import { BEATS, OVERUSED_PHRASES, SCENE_LENGTH } from './style'
 
 export type ProblemKind =

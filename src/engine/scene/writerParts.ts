@@ -3,11 +3,11 @@ import { firstName } from '@engine/core'
 import { tagWord, type VoiceCard } from '@engine/characters'
 import type { GameState } from '@engine/state'
 import { characterById, locationById, type Pack } from '@engine/pack'
-import type { Speaker } from './beats'
-import { speakerName } from './director'
+import { type Speaker } from './beats'
 import { secretCandidates } from './bookkeeper'
-import { presentCast, type BeatPlan } from './planShape'
+import { type BeatPlan } from './planShape'
 import { knowersOf } from '@engine/memory'
+import { listed, presentCast } from './sceneText'
 
 /** Everyone a beat or tag may name in this scene: the cast present, the walk-ons, and the player. */
 export function sceneSpeakers(content: Pack, state: GameState): Speaker[] {
@@ -28,9 +28,6 @@ export function sceneSpeakers(content: Pack, state: GameState): Speaker[] {
   const player: Speaker = { id: 'player', names: [state.player.name, 'you', 'player'], kind: 'player' }
   return [...cast, ...walkOns, player]
 }
-
-/** "Ada", "Ada and Ben", "Ada, Ben and Cy". */
-const listed = (names: string[]): string => (names.length <= 1 ? (names[0] ?? '') : `${names.slice(0, -1).join(', ')} and ${names.at(-1)}`)
 
 /**
  * Who knows each secret in play this turn, for the writer (milestone 4c, decision L, 2026-11-18, user): one line per
@@ -53,20 +50,6 @@ export function knowledgeLines(content: Pack, state: GameState, plan: BeatPlan):
     const who = `${knowing.length === 0 ? 'Nobody here knows it.' : knowing.length === 1 ? `Only ${name(knowing[0]!)} knows it here.` : `${listed(knowing.map(name))} know it.`} ${listed(unaware.map(name))} ${unaware.length === 1 ? "doesn't" : "don't"}, so ${them} may ask about it, guess or deny it, but never say it as something known.`
     return [`- ${name(secret.holder)}'s secret, ${given.get(secret.id)}. ${who}`]
   })
-}
-
-/**
- * What someone said this scene as if they knew it, about a secret they couldn't know, and nobody has confirmed since
- * (milestone 4c, decision L): their claim, never a fact. Later prompts carry it as a claim so others can doubt or deny
- * it, rather than treating the line as unsaid or as true. Narration and the player don't make claims.
- */
-export function claimLines(content: Pack, state: GameState): string[] {
-  const scene = state.scene!
-  return scene.turns.flatMap((t, i) =>
-    (t.records?.leaks ?? [])
-      .filter((l) => l.by !== 'narration' && l.by !== 'player' && !scene.told.includes(l.secret))
-      .map((l) => `- ${speakerName(content, l.by)} said, as if they knew it, "${l.words}" (turn ${i + 1}). Nobody has confirmed it.`)
-  )
 }
 
 /**

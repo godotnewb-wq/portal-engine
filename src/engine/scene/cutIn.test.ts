@@ -5,9 +5,10 @@ import { fixture, yardScene } from '@tests/fixture'
 import { runTurn, type TurnLlm } from './runTurn'
 import { applyTurn, cutTurn } from './turn'
 import { planBookkeeping } from './bookkeeper'
-import { cutIn, turnText } from './director'
+import { cutIn } from './context'
 import { buildSceneWriterPrompt } from './sceneWriter'
 import { cutTrace } from './trace'
+import { turnText } from './sceneText'
 
 // Cutting in between beats (Milestone 5 task 8c; decided 2026-11-24, user): what the player never saw never happened.
 

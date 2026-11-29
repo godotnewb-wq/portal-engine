@@ -1,9 +1,11 @@
 import { z } from 'zod'
 import type { CheckResult, Difficulty, Ruleset, Skill } from '@engine/rules'
 import { feelingLabel, type Feeling } from '@engine/characters'
-import type { Scene } from '@engine/state'
+import type { Beat, Bookkeeping, Scene } from '@engine/state'
 import { characterById, type Pack } from '@engine/pack'
-import type { ScenePlan } from './scenePlan'
+import { type ScenePlan } from './scenePlan'
+import type { Tags } from './beats'
+import { presentCast } from './sceneText'
 
 /**
  * What the director's plan is once checked (director writer §4): its types, its limits, and the helpers that read
@@ -219,9 +221,6 @@ export function difficultyNamed(r: Ruleset, written: string): Difficulty | undef
   return r.difficulties.find((d) => normalize(d.word) === asked)?.word
 }
 
-/** Who is here now: the persistent cast minus anyone who left. */
-export const presentCast = (scene: Scene): string[] => scene.cast.filter((id) => !scene.departed.includes(id))
-
 /** Who is meant: an id, a full name or a first name, for someone present. */
 export function presentId(content: Pack, scene: Scene, written: string): string | undefined {
   const asked = normalize(written)
@@ -234,12 +233,25 @@ export function presentId(content: Pack, scene: Scene, written: string): string 
 /** Words in quotes: double quotes, or single quotes around a phrase (an apostrophe inside a word doesn't count). */
 export const QUOTED_WORDS = /["“”]|(?:^|[\s(—–-])'[^']+'(?=$|[\s.,;:!?)—–-])/
 
-/** How many turns since each present character last had a speaking slot (the whole scene if never). */
-export function silence(scene: Scene): Record<string, number> {
-  const result: Record<string, number> = {}
-  for (const id of presentCast(scene)) {
-    const last = scene.turns.findLastIndex((t) => t.speakers.includes(id))
-    result[id] = last < 0 ? scene.turns.length : scene.turns.length - 1 - last
-  }
-  return result
+export interface TurnWritten {
+  id: string
+  log?: string
+  input: string
+  plan: BeatPlan
+  beats: Beat[]
+  tags: Tags
+  /** The dice's state after the plan's checks were rolled. */
+  dice: number
+  /** Memories the briefs brought in as optional detail this turn (milestone 4b). */
+  memories?: string[]
+  /** Codex entries the conversation brought up this turn (the triggered layer), for tagging memories (milestone 4b). */
+  topics?: string[]
+  /** Held secrets that were active this turn, for dormancy (milestone 4b): kept, shown in full, or brought up. */
+  secrets?: { id: string; how: 'kept' | 'full' | 'keyword' | 'context' }[]
+  /** The turn's records, when they are already known (tests, tools); left out, the plan's stand in until the bookkeeper answers. */
+  records?: Bookkeeping
+  /** The pressures the `scene` pipeline played live (Milestone 5, task 1), kept on the turn as `live`. */
+  live?: { who: string; kind: 'goal' | 'secret' | 'tie'; ref: string }[]
+  /** Set by `cutTurn`: the player cut in after `after` of the `of` beats written (Milestone 5 task 8c). */
+  cut?: { after: number; of: number }
 }

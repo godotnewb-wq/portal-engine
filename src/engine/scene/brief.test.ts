@@ -4,11 +4,11 @@ import type { GameState, Turn } from '@engine/state'
 import { fixture, yardScene } from '@tests/fixture'
 import { contentWords, selectDetails } from './brief'
 import { scenePlan } from '@tests/scenePlan'
-import { buildBriefs } from './director'
 import { buildSceneDirectorPrompt } from './sceneDirector'
 import { buildSceneWriterPrompt } from './sceneWriter'
-import { speakerTies } from './writer'
-import type { BeatPlan } from './planShape'
+import { speakerTies } from './writerParts'
+import { type BeatPlan } from './planShape'
+import { buildBriefs } from './sheets'
 
 // Director briefs (director writer §7, milestone 4a task 7): what every character present carries always, and what
 // optional detail is chosen, by rule, for this turn.

@@ -2,12 +2,14 @@ import type { Ruleset } from '@engine/rules'
 import { firstName, type Prompt } from '@engine/core'
 import { characterById, type Pack } from '@engine/pack'
 import type { GameState } from '@engine/state'
-import type { Briefs } from './brief'
-import { buildBriefs, directorContext, sceneSoFar, shadeNames, whereSceneStands } from './director'
+import { type Briefs } from './brief'
+import { directorContext, sceneSoFar, shadeNames, whereSceneStands } from './context'
 import { gatherScene, type Gathered, type PoolFact } from './gather'
 import { turnLore, type TurnLore } from './lore'
-import { MAX_CHECKS, MAX_SPEAKERS, presentCast } from './planShape'
+import { MAX_CHECKS, MAX_SPEAKERS } from './planShape'
 import { APPROACHES, MOMENT_WORDS } from './scenePlan'
+import { buildBriefs } from './sheets'
+import { presentCast } from './sceneText'
 
 /**
  * The `scene` pipeline's director: a game master, not a playwright (scene system redesign §4; Milestone 5 plan, task 2).

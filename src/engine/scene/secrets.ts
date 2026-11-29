@@ -4,7 +4,7 @@ import type { Character, Secret } from '@engine/characters'
 import { characterById, type Pack } from '@engine/pack'
 import type { GameState } from '@engine/state'
 import { knowersOf } from '@engine/memory'
-import { presentCast } from './planShape'
+import { presentCast } from './sceneText'
 
 /**
  * How each held secret appears on the director's sheet (lore injection.md §7.1, milestone 3.5): every

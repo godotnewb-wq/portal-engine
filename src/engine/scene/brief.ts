@@ -6,7 +6,7 @@ import { characterById, locationById, type Pack } from '@engine/pack'
 import { meterWords, type Ruleset } from '@engine/rules'
 import { absenceWords, carrying, type GameState, type Relation } from '@engine/state'
 import { learnedSecrets, recall } from '@engine/memory'
-import { presentCast } from './planShape'
+import { presentCast } from './sceneText'
 
 /**
  * The director's briefs (director writer §7, milestone 4a). Every character present gets a compact, always-on brief:

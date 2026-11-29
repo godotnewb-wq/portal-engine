@@ -4,12 +4,11 @@ import { readFeeling, shadeList } from '@engine/characters'
 import { characterById, type Pack } from '@engine/pack'
 import { knowersOf, learnedSecrets } from '@engine/memory'
 import type { Beat, Bookkeeping, GameState } from '@engine/state'
-import { speakerName, turnText } from './director'
 import { NEW_FACT_WORDS } from './plan'
-import { presentCast } from './planShape'
 import { canSay, sceneFacts } from './facts'
 import { statesFact } from './phrases'
-import type { TurnWritten } from './turn'
+import { presentCast, speakerName, turnText } from './sceneText'
+import { type TurnWritten } from './planShape'
 
 /**
  * The bookkeeper (milestone 4c; milestone-4 plan Part 4c, decisions J–L, 2026-11-18, user): one call after each turn

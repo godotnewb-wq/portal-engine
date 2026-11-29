@@ -3,10 +3,11 @@ import { BookkeepingSchema, MemorySchema, type GameState, type Turn } from '@eng
 import { buildMemoryPrompt } from '@engine/relationships'
 import { fixture, yardScene } from '@tests/fixture'
 import { scenePlan } from '@tests/scenePlan'
-import type { BeatPlan } from './planShape'
+import { type BeatPlan } from './planShape'
 import { buildSceneDirectorPrompt } from './sceneDirector'
 import { buildSceneWriterPrompt } from './sceneWriter'
-import { claimLines, knowledgeLines } from './writer'
+import { knowledgeLines } from './writerParts'
+import { claimLines } from './context'
 
 // Milestone 4c task 3 (decision L, 2026-11-18, user): the writer is told who knows what; a leak is carried as the
 // speaker's claim; the director is told a plan gives nobody knowledge; the trim.

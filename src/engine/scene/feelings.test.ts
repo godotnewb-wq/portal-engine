@@ -10,7 +10,7 @@ import { audienceOf, watchingWalkOns, readingDifficulty, shown } from './feeling
 import { settlePlan } from './plan'
 import { buildSceneWriterPrompt } from './sceneWriter'
 import { applyTurn } from './turn'
-import { sceneSpeakers } from './writer'
+import { sceneSpeakers } from './writerParts'
 
 // Milestone 4b, task 2: felt vs. shown (npc design §7; decided 2026-11-13).
 const R = fixture.ruleset

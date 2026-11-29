@@ -14,9 +14,8 @@ import { firstName } from '@engine/core'
 import { characterById, knowerOf, locationById, type Pack } from '@engine/pack'
 import { loreBudgets, type LoreBudgetOverrides, type LoreBudgets } from '@engine/rules'
 import type { GameState } from '@engine/state'
-import { RECENT_TURNS } from './director'
-import { presentCast } from './planShape'
 import { secretDisplay, type SecretShown } from './secrets'
+import { RECENT_TURNS, presentCast } from './sceneText'
 
 /** The lore one turn's prompts carry (lore injection.md §5), worked out once and shared by both calls. */
 export interface TurnLore {

@@ -3,7 +3,8 @@ import { gateMet, wordsMet, type Character, type Meters } from '@engine/characte
 import { type GameState } from '@engine/state'
 import { characterById, type Pack } from '@engine/pack'
 import { dice, type Dice } from '@engine/core'
-import { presentCast, type BeatPlan } from './planShape'
+import { type BeatPlan } from './planShape'
+import { presentCast } from './sceneText'
 
 /**
  * Someone without a stat block (a recurring NPC, until tier templates exist) rolls as an average adult: every

@@ -1,11 +1,11 @@
 import type { Beat, Bookkeeping, GameState, RolledCheck, Turn } from '@engine/state'
-import type { Tags } from './beats'
+import { type Tags } from './beats'
 import { characterById, type Pack } from '@engine/pack'
 import { firstName } from '@engine/core'
-import { RECENT_TURNS, turnText } from './director'
 import { planBookkeeping } from './bookkeeper'
 import { MINUTES_PER_TURN } from '@engine/time'
-import { presentCast, type BeatPlan } from './planShape'
+import { type BeatPlan, type TurnWritten } from './planShape'
+import { RECENT_TURNS, presentCast, turnText } from './sceneText'
 
 /** The running summary keeps its most recent part; older detail lives in end-of-scene memories. */
 export const SUMMARY_CHARS = 2000
@@ -24,29 +24,6 @@ export function keepEnds(text: string, max: number): string {
   const gapAt = text.indexOf(GAP)
   const start = (gapAt >= 0 && gapAt <= head ? text.slice(0, gapAt) : text.slice(0, head)).trimEnd()
   return `${start}${GAP}${text.slice(-(max - start.length - GAP.length)).trimStart()}`
-}
-
-export interface TurnWritten {
-  id: string
-  log?: string
-  input: string
-  plan: BeatPlan
-  beats: Beat[]
-  tags: Tags
-  /** The dice's state after the plan's checks were rolled. */
-  dice: number
-  /** Memories the briefs brought in as optional detail this turn (milestone 4b). */
-  memories?: string[]
-  /** Codex entries the conversation brought up this turn (the triggered layer), for tagging memories (milestone 4b). */
-  topics?: string[]
-  /** Held secrets that were active this turn, for dormancy (milestone 4b): kept, shown in full, or brought up. */
-  secrets?: { id: string; how: 'kept' | 'full' | 'keyword' | 'context' }[]
-  /** The turn's records, when they are already known (tests, tools); left out, the plan's stand in until the bookkeeper answers. */
-  records?: Bookkeeping
-  /** The pressures the `scene` pipeline played live (Milestone 5, task 1), kept on the turn as `live`. */
-  live?: { who: string; kind: 'goal' | 'secret' | 'tie'; ref: string }[]
-  /** Set by `cutTurn`: the player cut in after `after` of the `of` beats written (Milestone 5 task 8c). */
-  cut?: { after: number; of: number }
 }
 
 /** What the bookkeeper may say a check's result did in the kept beats of a cut turn for the check to stand (task 8c). */

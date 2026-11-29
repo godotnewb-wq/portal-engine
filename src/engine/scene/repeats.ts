@@ -2,9 +2,9 @@ import { firstName } from '@engine/core'
 import type { Character } from '@engine/characters'
 import type { Beat, Scene } from '@engine/state'
 import { characterById, type Pack } from '@engine/pack'
-import type { ParsedReply } from './beats'
-import type { Problem } from './checks'
-import { presentCast } from './planShape'
+import { type ParsedReply } from './beats'
+import { type Problem } from './checks'
+import { presentCast } from './sceneText'
 
 /**
  * The repetition tracker (director writer.md §8; scene system redesign.md §5.4). Round 0 found slang in

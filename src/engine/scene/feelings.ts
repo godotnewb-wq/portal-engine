@@ -5,7 +5,8 @@ import type { GameState, Scene } from '@engine/state'
 import { factionChain } from '@engine/world'
 import { characterById, type Pack } from '@engine/pack'
 import { feelingsToward } from './resolve'
-import { presentCast, type BeatPlan, type PlannedCheck } from './planShape'
+import { type BeatPlan, type PlannedCheck } from './planShape'
+import { presentCast } from './sceneText'
 
 /**
  * Felt vs. shown (npc design §7, milestone 4b). The director decides what a character feels; the game works out how

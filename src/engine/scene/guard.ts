@@ -1,7 +1,7 @@
 import { characterById, type Pack } from '@engine/pack'
 import { firstName } from '@engine/core'
 import type { GameState } from '@engine/state'
-import { presentCast } from './planShape'
+import { presentCast } from './sceneText'
 
 /**
  * The child guard (director writer §5, decided 2026-11-06): when a character whose age stage the ruleset counts as a

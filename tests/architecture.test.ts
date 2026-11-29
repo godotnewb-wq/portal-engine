@@ -172,6 +172,23 @@ describe('import rules (architecture §7)', () => {
     expect(cyclesIn(graph)).toEqual([])
   })
 
+  it('files within a system have no import cycles at run time', () => {
+    // A type-only import is erased when the code runs, so it can't make a cycle there; the plan's shape still has one
+    // such import back to the scene plan until the scene plan is the turn's plan (Milestone 6 task 0b.6).
+    const graph = new Map<string, Set<string>>()
+    const pathOf = (path: string) =>
+      rel(/\.tsx?$/.test(path) ? path : (code.find((f) => f === `${path}.ts` || f === `${path}.tsx`) ?? path))
+    for (const f of source.filter((f) => layerOf(f) !== 'app')) {
+      for (const { spec, typeOnly } of importsOf(f)) {
+        if (typeOnly || !spec.startsWith('.')) continue
+        const to = target(f, spec)
+        if (to.system === systemOf(f) && to.path) graph.set(rel(f), new Set([...(graph.get(rel(f)) ?? []), pathOf(to.path)]))
+      }
+    }
+    expect(graph.size).toBeGreaterThan(20)
+    expect(cyclesIn(graph)).toEqual([])
+  })
+
   it('the renderer, which runs in a browser, imports platform code only as types', () => {
     expect(broken(rendererTypesOnly)).toEqual([])
   })

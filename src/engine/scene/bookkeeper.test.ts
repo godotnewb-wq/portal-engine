@@ -11,7 +11,7 @@ import {
   type WrittenBookkeeping,
   type WrittenSecret
 } from './bookkeeper'
-import type { BeatPlan, PlannedCheck } from './planShape'
+import { type BeatPlan, type PlannedCheck } from './planShape'
 
 // The bookkeeper (milestone 4c task 1; milestone-4 plan Part 4c, decisions J–L): the model judges how a secret came up,
 // the game decides who could say it and whether anyone learns it.

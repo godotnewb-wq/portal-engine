@@ -3,7 +3,7 @@ import { fixture, yardScene } from '@tests/fixture'
 import { checkNames } from '@engine/codex'
 import { parseReply } from './beats'
 import { loreProblems, packNames } from './checks'
-import { sceneSpeakers } from './writer'
+import { sceneSpeakers } from './writerParts'
 
 // The writer's lore checks (lore injection.md §11): canon names. The secret-leak check was removed 2026-11-12.
 const state = yardScene()

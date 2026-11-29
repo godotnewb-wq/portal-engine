@@ -5,13 +5,13 @@ import { recall } from '@engine/memory'
 import { modifier, rankOf } from '@engine/rules'
 import { characterById, locationById, type Pack } from '@engine/pack'
 import type { GameState } from '@engine/state'
-import type { Briefs } from './brief'
-import { buildBriefs } from './director'
+import { type Briefs } from './brief'
 import { canSay, sceneFacts, toldPlayer } from './facts'
 import { knowerIn, turnLore, type TurnLore } from './lore'
-import { presentCast } from './planShape'
 import { statsOf } from './resolve'
 import { secretDisplay, touchOf, type SecretScan } from './secrets'
+import { buildBriefs } from './sheets'
+import { presentCast } from './sceneText'
 
 /**
  * What the `scene` pipeline's game gathers before the director plans (scene system redesign §4 "The game", §5;

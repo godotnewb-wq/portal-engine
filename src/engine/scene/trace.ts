@@ -1,16 +1,17 @@
-import type { Usage } from './repeats'
+import { type Usage } from './repeats'
 import type { CallTrace } from '@engine/core'
 import { feelingLabel, type Feeling, type Meters } from '@engine/characters'
 import type { Beat, GameState } from '@engine/state'
 import type { Degree, Edge } from '@engine/rules'
 import type { Pack } from '@engine/pack'
-import type { Tags } from './beats'
-import type { Problem } from './checks'
-import { presentCast, type BeatPlan } from './planShape'
+import { type Tags } from './beats'
+import { type Problem } from './checks'
+import { type BeatPlan } from './planShape'
 import { feelingsNow, shown, type Shown } from './feelings'
-import type { LoreTrace } from './lore'
-import type { Pipeline } from './pipeline'
-import type { BriefTrace } from './brief'
+import { type LoreTrace } from './lore'
+import { type Pipeline } from './pipeline'
+import { type BriefTrace } from './brief'
+import { presentCast } from './sceneText'
 
 /**
  * Everything one turn did, for the logs (milestone 2, A1): the engine builds it, the platform writes it. Calls are
@@ -102,7 +103,7 @@ export type ShownTrace = Omit<Shown, 'shows'>
 
 /**
  * Everyone present with a feeling, as it showed once the turn's plan applied: the same numbers the writer's brief
- * gives in words (`writer.ts`).
+ * gives in words (`sceneWriter.ts`).
  */
 export function shownTraces(content: Pack, state: GameState, plan: Pick<BeatPlan, 'speakers' | 'reactions' | 'walk_ons'>): ShownTrace[] {
   const felt = feelingsNow(state, plan)

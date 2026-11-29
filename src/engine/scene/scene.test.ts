@@ -9,7 +9,7 @@ import { resolvePlan } from './resolve'
 import { runTurn, type TurnLlm } from './runTurn'
 import { buildSceneDirectorPrompt } from './sceneDirector'
 import { buildSceneWriterPrompt } from './sceneWriter'
-import { sceneSpeakers } from './writer'
+import { sceneSpeakers } from './writerParts'
 
 /** A plan in the fixture's own vocabulary: skills by name, its difficulty words. */
 const PLAN = {

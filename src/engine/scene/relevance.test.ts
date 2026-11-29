@@ -8,7 +8,7 @@ import { settlePlan } from './plan'
 import { recentlyUsed, repeatProblems, usageOf } from './repeats'
 import { buildSceneWriterPrompt } from './sceneWriter'
 import { applyTurn } from './turn'
-import { sceneSpeakers } from './writer'
+import { sceneSpeakers } from './writerParts'
 
 // Redesign step 2 (scene system redesign.md §5): what is live each turn, and how strongly. Which secrets, ties and aims
 // can press is the scene plan's (scenePlan.test.ts, gather.test.ts); these are the rules every plan shares.

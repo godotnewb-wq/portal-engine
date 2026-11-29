@@ -5,10 +5,10 @@ import type { Beat, GameState } from '@engine/state'
 import { parseReply, type ParsedReply } from './beats'
 import { loreProblems } from './checks'
 import { childGuard } from './guard'
-import { presentCast } from './planShape'
 import { OVERUSED_PHRASES } from './style'
-import type { TurnLlm } from './runTurn'
-import { buildRewritePrompt, sceneSpeakers } from './writer'
+import { type TurnLlm } from './runTurn'
+import { buildRewritePrompt, sceneSpeakers } from './writerParts'
+import { presentCast } from './sceneText'
 
 /**
  * The scene's opening (Milestone 5 task 8, decided 2026-11-24, user): an establishing shot written when a scene opens,

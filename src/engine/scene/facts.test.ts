@@ -1,8 +1,8 @@
 import { describe, expect, it } from 'vitest'
 import { fixture, yardScene } from '@tests/fixture'
 import { scenePlan } from '@tests/scenePlan'
-import { turnText } from './director'
 import { canSay, sceneFacts } from './facts'
+import { turnText } from './sceneText'
 
 // What the scene's facts are and who may say them (director writer review, option B, 2026-11-07), and two rules the
 // director's plan shares with the one before it (moved here from the situation plan's tests, Milestone 5 task 9).
