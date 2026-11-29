@@ -2,7 +2,7 @@ import { mentions, tokensOf } from '@engine/codex'
 import { firstName } from '@engine/core'
 import { caresAbout, feelingWords, nature, tagWord, type Character, type TieTag } from '@engine/characters'
 import { shown } from './feelings'
-import { characterById, locationById, type Pack } from '@engine/pack'
+import { characterById, locationById, placeIdOf, type Pack } from '@engine/pack'
 import { meterWords, type Ruleset } from '@engine/rules'
 import { absenceWords, carrying, type GameState, type Relation } from '@engine/state'
 import { learnedSecrets, recall } from '@engine/memory'
@@ -315,7 +315,7 @@ function tieWordsSaid(content: Pack, state: GameState, x: Candidate, text: strin
 /** Whether the scene's place is one of a character's haunts. */
 function hauntsHere(content: Pack, state: GameState, id: string): boolean {
   const location = locationById(content, state.scene!.locationId)
-  const codexId = location?.parent ? `${location.parent}.${location.id}` : location?.id
+  const codexId = (location && placeIdOf(location)) ?? location?.id
   return !!characterById(content, id)?.haunts.some((h) => h.location === codexId)
 }
 

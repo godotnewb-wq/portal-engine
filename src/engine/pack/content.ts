@@ -313,8 +313,22 @@ export function packProblems(pack: Pack): string[] {
   return problems
 }
 
-export const characterById = (pack: Pack, id: string): Character | undefined => pack.characters.find((c) => c.id === id)
-export const locationById = (pack: Pack, id: string): Location | undefined => pack.locations.find((l) => l.id === id)
+/**
+ * The pack's characters and scene files by id, built the first time a pack is looked into. A pack is read-only once
+ * loaded, so the index never goes stale; held weakly, it goes when the pack does.
+ */
+const indexes = new WeakMap<Pack, { characters: Map<string, Character>; locations: Map<string, Location> }>()
+function indexOf(pack: Pack) {
+  let index = indexes.get(pack)
+  if (!index) {
+    index = { characters: new Map(pack.characters.map((c) => [c.id, c])), locations: new Map(pack.locations.map((l) => [l.id, l])) }
+    indexes.set(pack, index)
+  }
+  return index
+}
+
+export const characterById = (pack: Pack, id: string): Character | undefined => indexOf(pack).characters.get(id)
+export const locationById = (pack: Pack, id: string): Location | undefined => indexOf(pack).locations.get(id)
 
 /**
  * The world's names, as a card or a line might use them: the codex's names and aliases, places, factions, the cast and the
