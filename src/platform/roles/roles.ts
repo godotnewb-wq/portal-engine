@@ -8,16 +8,17 @@ import type { CallMeta, LlmReply, Prompt } from '@engine/core'
 
 /** Gathers what the LLM client reports during a call, to hand to the engine with the reply. */
 function collector() {
-  const info: CallInfo = {}
+  const info: CallInfo & { retries?: NonNullable<CallInfo['retry']>[] } = {}
   const onInfo = (more: CallInfo) => {
     if (more.usage) info.usage = more.usage
     if (more.jsonRetried) info.jsonRetried = true
+    if (more.retry) (info.retries ??= []).push(more.retry)
   }
   return { info, onInfo }
 }
 
 /** The call's metadata for the turn trace: which profile and model answered, never the key or headers. */
-function metaOf(settings: Settings, routed: RoutedReply, info: CallInfo): CallMeta {
+function metaOf(settings: Settings, routed: RoutedReply, info: ReturnType<typeof collector>['info']): CallMeta {
   const profile = settings[routed.profileId]
   return {
     profile: routed.profileId,
@@ -25,6 +26,7 @@ function metaOf(settings: Settings, routed: RoutedReply, info: CallInfo): CallMe
     temperature: profile.temperature,
     ...(info.usage && { usage: info.usage }),
     ...(info.jsonRetried && { jsonRetried: true }),
+    ...(info.retries && { retries: info.retries }),
     ...(routed.declined && { declined: routed.declined })
   }
 }
@@ -41,7 +43,7 @@ export const SCORER_MIN_TOKENS = 3000
 export const BOOKKEEPER_MIN_TOKENS = 1500
 
 /** A JSON call through a role's profile, with its metadata. `minTokens` raises the profile's reply limit if it is lower. */
-async function judged(settings: Settings, role: LlmRole, prompt: Prompt, minTokens?: number) {
+async function judged(settings: Settings, role: LlmRole, prompt: Prompt, minTokens?: number, signal?: AbortSignal) {
   const { info, onInfo } = collector()
   const maxTokens = minTokens ? Math.max(settings[role].maxTokens, minTokens) : undefined
   const routed = await complete(settings, role, {
@@ -49,21 +51,25 @@ async function judged(settings: Settings, role: LlmRole, prompt: Prompt, minToke
     messages: [{ role: 'user', content: prompt.user }],
     json: true,
     onInfo,
-    ...(maxTokens && { maxTokens })
+    ...(maxTokens && { maxTokens }),
+    ...(signal && { signal })
   })
   return { text: routed.reply, meta: metaOf(settings, routed, info) }
 }
 
-/** The scene pipeline's calls through the configured profiles: the director asks for JSON, the writer streams. */
-export function turnLlm(settings: Settings): TurnLlm {
+/**
+ * The scene pipeline's calls through the configured profiles: the director asks for JSON, the writer streams. A
+ * `signal` cancels them (Milestone 6 task 0b.8): the session's, when the player quits or leaves the pack.
+ */
+export function turnLlm(settings: Settings, signal?: AbortSignal): TurnLlm {
   return {
-    direct: (prompt) => judged(settings, 'director', prompt, DIRECTOR_MIN_TOKENS),
+    direct: (prompt) => judged(settings, 'director', prompt, DIRECTOR_MIN_TOKENS, signal),
     async write(prompt, onDelta, onRestart) {
       const { info, onInfo } = collector()
       const routed = await stream(
         settings,
         'writer',
-        { system: prompt.system, messages: [{ role: 'user', content: prompt.user }], onInfo },
+        { system: prompt.system, messages: [{ role: 'user', content: prompt.user }], onInfo, ...(signal && { signal }) },
         onDelta,
         onRestart
       )
@@ -76,8 +82,8 @@ export function turnLlm(settings: Settings): TurnLlm {
  * The bookkeeper's call after each turn (milestone 4c): JSON, through its own profile, else the summary's, else the
  * writer's.
  */
-export function bookkeeperLlm(settings: Settings): (prompt: Prompt) => Promise<{ text: string; meta: CallMeta }> {
-  return (prompt) => judged(settings, 'bookkeeper', prompt, BOOKKEEPER_MIN_TOKENS)
+export function bookkeeperLlm(settings: Settings, signal?: AbortSignal): (prompt: Prompt) => Promise<{ text: string; meta: CallMeta }> {
+  return (prompt) => judged(settings, 'bookkeeper', prompt, BOOKKEEPER_MIN_TOKENS, signal)
 }
 
 /**
@@ -88,8 +94,8 @@ export function bookkeeperLlm(settings: Settings): (prompt: Prompt) => Promise<{
 export const bookkeeperWaitMs = (settings: Settings): number => settings[profileFor(settings, 'bookkeeper')].timeoutSeconds * 1000
 
 /** The end-of-scene calls (a witness's relationship call and memory call) and consolidation: low temperature, JSON. */
-export function summaryLlm(settings: Settings): Summarize {
-  return (prompt) => judged(settings, 'summary', prompt, SUMMARY_MIN_TOKENS)
+export function summaryLlm(settings: Settings, signal?: AbortSignal): Summarize {
+  return (prompt) => judged(settings, 'summary', prompt, SUMMARY_MIN_TOKENS, signal)
 }
 
 /** The AI scorer's call (milestone 2, A5): JSON, after play only. */

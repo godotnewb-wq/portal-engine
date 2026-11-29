@@ -141,6 +141,33 @@ describe('a game session', () => {
     expect(saved.get('1' as SlotId)!.scene!.turns[0]!.records?.source).toBe('bookkeeper')
   })
 
+  it('cancels the calls in flight when aborted, and goes on afterwards', async () => {
+    const harnessed = harness()
+    let signal: AbortSignal | undefined
+    const session = new GameSession({
+      pack: fixture,
+      llm: (s) => {
+        signal = s
+        return {
+          turn: {
+            direct: () => new Promise((_resolve, reject) => s.addEventListener('abort', () => reject(s.reason))),
+            write: async () => ''
+          },
+          summarize: async () => ''
+        }
+      },
+      saves: { save: () => ({}) as SaveSummary, load: () => harnessed.session.state! }
+    })
+    const before = session.resume(yardScene(13))
+    const turn = session.turn('Is there a second ledger, Mara?')
+    while (!signal) await new Promise((resolve) => setTimeout(resolve, 0))
+    session.abort('The game was closed.')
+    await expect(turn).rejects.toThrow('The game was closed.')
+    expect(signal!.aborted).toBe(true)
+    expect(session.state).toEqual(before)
+    expect(session.running).toBe(false)
+  })
+
   it('runs one request at a time', async () => {
     const { session } = harness()
     session.resume(yardScene(13))

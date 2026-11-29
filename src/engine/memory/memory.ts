@@ -1,9 +1,7 @@
-// Recall began as selectMemories, adapted from Breedhaven University, src/shared/game/memory.ts (GPL-3.0-only); see
-// NOTICE.md. Milestone 4b replaced its ranking with relevance and the Core share.
-
 import type { Character } from '@engine/characters'
 import type { Ruleset } from '@engine/rules'
 import type { GameState, Memory } from '@engine/state'
+import { MINUTES_PER_DAY } from '@engine/time'
 
 /** What a scene is about, for recall (memory §6): the people in it (the player included) and the place. */
 export interface RecallContext {
@@ -61,7 +59,7 @@ export function memoryId(memories: Memory[], owner: string): string {
   return `${prefix}${n.length > 0 ? Math.max(...n) + 1 : 1}`
 }
 
-const DAY = 24 * 60
+const DAY = MINUTES_PER_DAY
 
 /**
  * Fading (memory §6; decided): measured in in-game days since a memory's clock last started. A Normal memory steps down

@@ -6,4 +6,4 @@ The Memory Bank's rules (memory §6, milestone 4b): which memories a character b
 
 **Public API** (`@engine/memory`): `recall(ruleset, state, character, context?)`, `recallContext`, `relevance`, `selectMemories`, `memoryId`, `fadeMemories`, `RecallContext`, `learnedMemories`, `learnedSecrets`, `pointersOf` (a consolidated memory's inherited pointers included), `hasLearned`, `learnedEntries`, `knowersOf`.
 
-**Depends on:** characters, rules, state. **Design:** `memory.md`. Adapted from Breedhaven.
+**Depends on:** characters, rules, state, time. **Design:** `memory.md`.

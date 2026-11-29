@@ -1,45 +1,52 @@
 import { contextBridge, ipcRenderer } from 'electron'
 import { IPC, type RendererApi, type SceneEvent } from '../ipc'
 
+/** A request to main on a channel, with whatever the renderer passes. */
+const send =
+  (channel: string) =>
+  (...args: unknown[]) =>
+    ipcRenderer.invoke(channel, ...args)
+
+/** The renderer's whole API (`ipc.ts`): one request per channel, and listening for a running request's events. */
 const api: RendererApi = {
-  listPacks: () => ipcRenderer.invoke(IPC.listPacks),
-  choosePack: (key) => ipcRenderer.invoke(IPC.choosePack, key),
-  openPacksFolder: () => ipcRenderer.invoke(IPC.openPacksFolder),
-  getPackFolders: () => ipcRenderer.invoke(IPC.getPackFolders),
-  setPackFolders: (folders) => ipcRenderer.invoke(IPC.setPackFolders, folders),
-  chooseFolder: () => ipcRenderer.invoke(IPC.chooseFolder),
-  getSettings: () => ipcRenderer.invoke(IPC.getSettings),
-  saveSettings: (update) => ipcRenderer.invoke(IPC.saveSettings, update),
-  getLoreBudgets: () => ipcRenderer.invoke(IPC.getLoreBudgets),
-  setLoreBudgets: (budgets) => ipcRenderer.invoke(IPC.setLoreBudgets, budgets),
-  listModels: (request) => ipcRenderer.invoke(IPC.listModels, request),
-  testConnection: (profileId) => ipcRenderer.invoke(IPC.testConnection, profileId),
-  newGame: () => ipcRenderer.invoke(IPC.newGame),
-  enterScene: () => ipcRenderer.invoke(IPC.enterScene),
-  nextDay: () => ipcRenderer.invoke(IPC.nextDay),
-  sceneTurn: (request) => ipcRenderer.invoke(IPC.sceneTurn, request),
-  sceneSettle: (turnId) => ipcRenderer.invoke(IPC.sceneSettle, turnId),
-  leaveScene: () => ipcRenderer.invoke(IPC.leaveScene),
-  sceneTies: () => ipcRenderer.invoke(IPC.sceneTies),
-  answerTie: (accepted) => ipcRenderer.invoke(IPC.answerTie, accepted),
-  sceneEnd: () => ipcRenderer.invoke(IPC.sceneEnd),
-  listSaves: () => ipcRenderer.invoke(IPC.listSaves),
-  saveGame: (request) => ipcRenderer.invoke(IPC.saveGame, request),
-  loadGame: (slotId) => ipcRenderer.invoke(IPC.loadGame, slotId),
-  deleteSave: (slotId) => ipcRenderer.invoke(IPC.deleteSave, slotId),
-  beginLog: (from) => ipcRenderer.invoke(IPC.beginLog, from),
-  endLog: () => ipcRenderer.invoke(IPC.endLog),
-  getLogging: () => ipcRenderer.invoke(IPC.getLogging),
-  setLogging: (on) => ipcRenderer.invoke(IPC.setLogging, on),
-  openLogsFolder: () => ipcRenderer.invoke(IPC.openLogsFolder),
-  flag: (input) => ipcRenderer.invoke(IPC.flag, input),
-  flagsFor: (turns) => ipcRenderer.invoke(IPC.flagsFor, turns),
-  turnDetails: (session, turnId) => ipcRenderer.invoke(IPC.turnDetails, session, turnId),
-  callText: (session, callId) => ipcRenderer.invoke(IPC.callText, session, callId),
-  onSceneEvent: (listener) => {
-    const heard = (_event: unknown, sceneEvent: SceneEvent) => listener(sceneEvent)
-    ipcRenderer.on(IPC.sceneEvent, heard)
-    return () => ipcRenderer.removeListener(IPC.sceneEvent, heard)
+  listPacks: send(IPC.listPacks),
+  choosePack: send(IPC.choosePack),
+  openPacksFolder: send(IPC.openPacksFolder),
+  getPackFolders: send(IPC.getPackFolders),
+  setPackFolders: send(IPC.setPackFolders),
+  chooseFolder: send(IPC.chooseFolder),
+  getSettings: send(IPC.getSettings),
+  saveSettings: send(IPC.saveSettings),
+  getLoreBudgets: send(IPC.getLoreBudgets),
+  setLoreBudgets: send(IPC.setLoreBudgets),
+  listModels: send(IPC.listModels),
+  testConnection: send(IPC.testConnection),
+  newGame: send(IPC.newGame),
+  enterScene: send(IPC.enterScene),
+  nextDay: send(IPC.nextDay),
+  sceneTurn: send(IPC.sceneTurn),
+  sceneSettle: send(IPC.sceneSettle),
+  leaveScene: send(IPC.leaveScene),
+  sceneTies: send(IPC.sceneTies),
+  answerTie: send(IPC.answerTie),
+  sceneEnd: send(IPC.sceneEnd),
+  listSaves: send(IPC.listSaves),
+  saveGame: send(IPC.saveGame),
+  loadGame: send(IPC.loadGame),
+  deleteSave: send(IPC.deleteSave),
+  beginLog: send(IPC.beginLog),
+  endLog: send(IPC.endLog),
+  getLogging: send(IPC.getLogging),
+  setLogging: send(IPC.setLogging),
+  openLogsFolder: send(IPC.openLogsFolder),
+  flag: send(IPC.flag),
+  flagsFor: send(IPC.flagsFor),
+  turnDetails: send(IPC.turnDetails),
+  callText: send(IPC.callText),
+  onSceneEvent: (listener: (event: SceneEvent) => void) => {
+    const relay = (_event: unknown, sceneEvent: SceneEvent) => listener(sceneEvent)
+    ipcRenderer.on(IPC.sceneEvent, relay)
+    return () => void ipcRenderer.removeListener(IPC.sceneEvent, relay)
   }
 }
 

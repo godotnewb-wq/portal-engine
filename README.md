@@ -57,4 +57,4 @@ Settings, saves and user packs live in the app-data folder, `Portal Engine` (Win
 
 ## License
 
-GPL-3.0-only (includes code adapted from Breedhaven University; see `NOTICE.md`). Pack content may carry its own license, stated in its `pack.json`.
+GPL-3.0-only. Pack content may carry its own license, stated in its `pack.json`.

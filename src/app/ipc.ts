@@ -11,41 +11,41 @@ import type { LoreBudgetOverrides } from '@engine/rules'
 
 /** IPC channel names, shared by main and preload. */
 export const IPC = {
-  listPacks: 'packs:list',
-  choosePack: 'packs:choose',
-  openPacksFolder: 'packs:open-folder',
-  getPackFolders: 'settings:pack-folders',
-  setPackFolders: 'settings:set-pack-folders',
-  chooseFolder: 'settings:choose-folder',
-  getSettings: 'settings:get',
-  getLoreBudgets: 'settings:lore-budgets',
-  setLoreBudgets: 'settings:set-lore-budgets',
-  saveSettings: 'settings:save',
-  listModels: 'settings:list-models',
-  testConnection: 'settings:test',
-  newGame: 'game:new',
-  enterScene: 'game:enter-scene',
-  nextDay: 'game:next-day',
-  sceneTurn: 'scene:turn',
-  sceneSettle: 'scene:settle',
-  sceneEvent: 'scene:event',
-  leaveScene: 'scene:leave',
-  sceneTies: 'scene:ties',
-  answerTie: 'scene:answer-tie',
-  sceneEnd: 'scene:end',
-  listSaves: 'saves:list',
-  saveGame: 'saves:save',
-  loadGame: 'saves:load',
-  deleteSave: 'saves:delete',
-  beginLog: 'logs:begin',
-  endLog: 'logs:end',
-  getLogging: 'logs:get-enabled',
-  setLogging: 'logs:set-enabled',
-  openLogsFolder: 'logs:open-folder',
-  flag: 'logs:flag',
-  flagsFor: 'logs:flags-for',
-  turnDetails: 'logs:turn-details',
-  callText: 'logs:call-text'
+  listPacks: 'portal/packs/list',
+  choosePack: 'portal/packs/choose',
+  openPacksFolder: 'portal/packs/open-folder',
+  getPackFolders: 'portal/settings/pack-folders',
+  setPackFolders: 'portal/settings/set-pack-folders',
+  chooseFolder: 'portal/settings/choose-folder',
+  getSettings: 'portal/settings/get',
+  getLoreBudgets: 'portal/settings/lore-budgets',
+  setLoreBudgets: 'portal/settings/set-lore-budgets',
+  saveSettings: 'portal/settings/save',
+  listModels: 'portal/settings/list-models',
+  testConnection: 'portal/settings/test',
+  newGame: 'portal/game/new',
+  enterScene: 'portal/game/enter-scene',
+  nextDay: 'portal/game/next-day',
+  sceneTurn: 'portal/scene/turn',
+  sceneSettle: 'portal/scene/settle',
+  sceneEvent: 'portal/scene/event',
+  leaveScene: 'portal/scene/leave',
+  sceneTies: 'portal/scene/ties',
+  answerTie: 'portal/scene/answer-tie',
+  sceneEnd: 'portal/scene/end',
+  listSaves: 'portal/saves/list',
+  saveGame: 'portal/saves/save',
+  loadGame: 'portal/saves/load',
+  deleteSave: 'portal/saves/delete',
+  beginLog: 'portal/logs/begin',
+  endLog: 'portal/logs/end',
+  getLogging: 'portal/logs/get-enabled',
+  setLogging: 'portal/logs/set-enabled',
+  openLogsFolder: 'portal/logs/open-folder',
+  flag: 'portal/logs/flag',
+  flagsFor: 'portal/logs/flags-for',
+  turnDetails: 'portal/logs/turn-details',
+  callText: 'portal/logs/call-text'
 } as const
 
 /** A turn: what the player said or did, and where they cut in on the last turn, if they did (checked in main, `requests.ts`). */
@@ -116,61 +116,61 @@ export type ChoosePackResponse = { ok: true; pack: Pack } | { ok: false; error: 
 /** What the preload script exposes to the renderer as `window.api`. */
 export interface RendererApi {
   /** Looks for packs again and lists every one found, sound or not (architecture §9). */
-  listPacks(): Promise<PackListing[]>
+  listPacks: () => Promise<PackListing[]>
   /** Plays the pack in that folder; saves and scenes then belong to it. */
-  choosePack(key: string): Promise<ChoosePackResponse>
+  choosePack: (key: string) => Promise<ChoosePackResponse>
   /** Opens the user packs folder in the file manager, creating it if needed. Returns its path. */
-  openPacksFolder(): Promise<string>
-  getPackFolders(): Promise<string[]>
-  setPackFolders(folders: string[]): Promise<string[]>
+  openPacksFolder: () => Promise<string>
+  getPackFolders: () => Promise<string[]>
+  setPackFolders: (folders: string[]) => Promise<string[]>
   /** Asks the player to pick a folder; null if they cancel. */
-  chooseFolder(): Promise<string | null>
-  getSettings(): Promise<SettingsView>
-  saveSettings(update: SettingsUpdate): Promise<SettingsView>
+  chooseFolder: () => Promise<string | null>
+  getSettings: () => Promise<SettingsView>
+  saveSettings: (update: SettingsUpdate) => Promise<SettingsView>
   /** The lore budgets set over every pack's defaults; a field left out uses the pack's (milestone 3, task 10). */
-  getLoreBudgets(): Promise<LoreBudgetOverrides>
+  getLoreBudgets: () => Promise<LoreBudgetOverrides>
   /** Saves them, cleaned; returns what was kept. They apply from the next turn. */
-  setLoreBudgets(budgets: LoreBudgetOverrides): Promise<LoreBudgetOverrides>
-  listModels(request: ListModelsRequest): Promise<ListModelsResponse>
-  testConnection(profileId: LlmProfileId): Promise<TestConnectionResult>
+  setLoreBudgets: (budgets: LoreBudgetOverrides) => Promise<LoreBudgetOverrides>
+  listModels: (request: ListModelsRequest) => Promise<ListModelsResponse>
+  testConnection: (profileId: LlmProfileId) => Promise<TestConnectionResult>
   /** A new game on the pack's start, its first scene opened (Milestone 5 task 8: where everyone is, before the player speaks). */
-  newGame(): Promise<StateResponse>
+  newGame: () => Promise<StateResponse>
   /** Between scenes: a new scene at the pack's start, opened. */
-  enterScene(): Promise<StateResponse>
+  enterScene: () => Promise<StateResponse>
   /** Between scenes: the next morning, the daily upkeep, and older memories on one subject merged (memory §7). */
-  nextDay(): Promise<NextDayResponse>
-  sceneTurn(request: SceneTurnRequest): Promise<SceneTurnResponse>
+  nextDay: () => Promise<NextDayResponse>
+  sceneTurn: (request: SceneTurnRequest) => Promise<SceneTurnResponse>
   /** The player has read the last turn to its last beat (Milestone 5 task 8c): its bookkeeper can start. */
-  sceneSettle(turnId: string): Promise<void>
+  sceneSettle: (turnId: string) => Promise<void>
   /** Closes a scene where nothing was said, with no calls. */
-  leaveScene(): Promise<StateResponse>
+  leaveScene: () => Promise<StateResponse>
   /** The first half of a scene's end (milestone 4c): every witness's relationship call, and the ties settled from them. */
-  sceneTies(): Promise<SceneTiesResponse>
+  sceneTies: () => Promise<SceneTiesResponse>
   /** The player's answer to the first relationship change waiting on them ("Before you go…"). */
-  answerTie(accepted: boolean): Promise<StateResponse>
+  answerTie: (accepted: boolean) => Promise<StateResponse>
   /** The second half, after the player's answers: every witness's memory call, in parallel, and the close. */
-  sceneEnd(): Promise<SceneEndResponse>
-  listSaves(): Promise<SaveSummary[]>
-  saveGame(request: SaveRequest): Promise<SaveResponse>
+  sceneEnd: () => Promise<SceneEndResponse>
+  listSaves: () => Promise<SaveSummary[]>
+  saveGame: (request: SaveRequest) => Promise<SaveResponse>
   /** Loads a slot, refusing a save that no longer fits the content. */
-  loadGame(slotId: SlotId): Promise<LoadResponse>
-  deleteSave(slotId: SlotId): Promise<void>
+  loadGame: (slotId: SlotId) => Promise<LoadResponse>
+  deleteSave: (slotId: SlotId) => Promise<void>
   /** A game was started or loaded: a log session begins (milestone 2, A2). Returns its id, or null with logging off. */
-  beginLog(from: string): Promise<string | null>
+  beginLog: (from: string) => Promise<string | null>
   /** Back at the title screen: the session ends. */
-  endLog(): Promise<void>
-  getLogging(): Promise<boolean>
-  setLogging(on: boolean): Promise<boolean>
+  endLog: () => Promise<void>
+  getLogging: () => Promise<boolean>
+  setLogging: (on: boolean) => Promise<boolean>
   /** Opens this pack's logs folder (or all logs, before a pack is chosen); returns its path. */
-  openLogsFolder(): Promise<string>
+  openLogsFolder: () => Promise<string>
   /** Saves (or, with `flag: null`, clears) a flag on a beat or turn. */
-  flag(input: FlagInput): Promise<FlagRecord | null>
+  flag: (input: FlagInput) => Promise<FlagRecord | null>
   /** The flags standing on these logged turns. */
-  flagsFor(turns: { session: string; turnId: string }[]): Promise<FlagRecord[]>
+  flagsFor: (turns: { session: string; turnId: string }[]) => Promise<FlagRecord[]>
   /** A logged turn's details, read back from its session, with the bookkeeper's record once it has answered. */
-  turnDetails(session: string, turnId: string): Promise<TurnDetails | null>
+  turnDetails: (session: string, turnId: string) => Promise<TurnDetails | null>
   /** A logged call's prompt and reply, read back from its session (milestone 4d, the Calls tabs). */
-  callText(session: string, callId: string): Promise<CallText | null>
+  callText: (session: string, callId: string) => Promise<CallText | null>
   /** Listens for a running request's events; returns a function that stops listening. */
   onSceneEvent(listener: (event: SceneEvent) => void): () => void
 }

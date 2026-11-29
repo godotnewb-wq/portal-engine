@@ -81,7 +81,8 @@ export interface SessionHooks {
 
 export interface SessionOptions {
   pack: Pack
-  llm: () => SessionLlm
+  /** The calls, made with the session's signal, which `abort` fires. */
+  llm: (signal: AbortSignal) => SessionLlm
   saves: SessionSaves
   hooks?: SessionHooks
   /** The player's lore budgets, read for each turn (milestone 3, task 10). */
@@ -123,6 +124,8 @@ export class GameSession {
   private recording: { turnId: string; done: Promise<Recorded>; settled: boolean } | null = null
   /** Saves are written in order, so an older state is never written over a newer one. */
   private saving: Promise<unknown> = Promise.resolve()
+  /** Cancels the calls in flight (`abort`); replaced after each use, so the session can go on. */
+  private stop = new AbortController()
 
   constructor(private readonly options: SessionOptions) {}
 
@@ -176,7 +179,7 @@ export class GameSession {
       const scene = state.scene
       if (!scene) throw new Error('No scene in progress.')
       try {
-        const opened = await establishScene(this.pack, state, this.options.llm().turn.write)
+        const opened = await establishScene(this.pack, state, this.llm().turn.write)
         this.options.hooks?.opening?.(opened.trace, { location: scene.locationId, cast: scene.cast })
         this.current = opened.state
       } catch (error) {
@@ -229,7 +232,7 @@ export class GameSession {
       const turnId = `${scene.id}-${scene.turns.length + 1}`
       let outcome: TurnOutcome
       try {
-        outcome = await runTurn(this.pack, state, said, this.options.llm().turn, emit, {
+        outcome = await runTurn(this.pack, state, said, this.llm().turn, emit, {
           turnId,
           ...(log && { log }),
           ...(budgets && { loreBudgets: budgets }),
@@ -257,7 +260,7 @@ export class GameSession {
     const held = this.pending
     if (!held || held.settled || (turnId !== undefined && held.turnId !== turnId)) return
     held.settled = true
-    const { bookkeeper } = this.options.llm()
+    const { bookkeeper } = this.llm()
     if (!bookkeeper) return
     const { before, written } = held
     const done = bookkeepWithin(
@@ -315,7 +318,7 @@ export class GameSession {
     return this.exclusive(async () => {
       this.settle()
       const state = await this.recorded(this.game(), emit)
-      const judged = await judgeScene(this.pack, state, this.options.llm().summarize)
+      const judged = await judgeScene(this.pack, state, this.llm().summarize)
       if (judged.trace.calls.length > 0) this.options.hooks?.ties?.(judged.trace)
       this.current = judged.state
       this.changed()
@@ -338,7 +341,7 @@ export class GameSession {
       const state = await this.recorded(this.game(), emit)
       let ended: Awaited<ReturnType<typeof endScene>>
       try {
-        ended = await endScene(this.pack, state, this.options.llm().summarize)
+        ended = await endScene(this.pack, state, this.llm().summarize)
       } catch (error) {
         this.failed('scene-end', error, { ...(state.scene && { sceneId: state.scene.id }) })
         throw error
@@ -362,7 +365,7 @@ export class GameSession {
       const morning = nextDay(this.pack, this.game())
       this.current = morning
       try {
-        const night = await consolidate(this.pack, morning, this.options.llm().summarize)
+        const night = await consolidate(this.pack, morning, this.llm().summarize)
         if (night.trace.groups.length > 0) this.options.hooks?.consolidation?.(night.trace)
         this.current = night.state
         this.changed()
@@ -392,7 +395,20 @@ export class GameSession {
     return write
   }
 
+  /**
+   * Cancels every call in flight, the bookkeeper's included (Milestone 6 task 0b.8): the player quit or left the pack.
+   * A request it stops fails with `why`; the game stays as it was before that request.
+   */
+  abort(why = 'Stopped.'): void {
+    this.stop.abort(new Error(why))
+    this.stop = new AbortController()
+  }
+
   // ---- Inside -------------------------------------------------------------------------------------------------------
+
+  private llm(): SessionLlm {
+    return this.options.llm(this.stop.signal)
+  }
 
   private failed(where: 'turn' | 'scene-end' | 'app', error: unknown, at: { sceneId?: string; turnId?: string }): void {
     this.options.hooks?.error?.(where, (error as Error).message, { ...at, ...(error instanceof TracedError && { calls: error.calls }) })
@@ -462,7 +478,7 @@ export class GameSession {
     held.settled = true
     this.recording = null
     this.options.hooks?.cut?.({ sceneId: held.before.scene!.id, turnId: written.id, ...written.cut })
-    const { bookkeeper } = this.options.llm()
+    const { bookkeeper } = this.llm()
     this.pending = { ...held, written }
     if (!bookkeeper) return applyTurn(this.pack, held.before, written)
     emit({ type: 'catching-up' })

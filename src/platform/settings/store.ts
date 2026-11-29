@@ -1,129 +1,140 @@
-// Adapted from Breedhaven University, src/main/settings/store.ts (GPL-3.0-only). See NOTICE.md.
-
-import { mkdirSync, readFileSync, writeFileSync } from 'node:fs'
+import { mkdirSync, readFileSync, renameSync, writeFileSync } from 'node:fs'
 import { dirname } from 'node:path'
-import { LLM_PROFILE_IDS, SettingsSchema, type LlmProfile, type Settings, type SettingsUpdate } from '@llm'
+import { LLM_PROFILE_IDS, SettingsSchema, type Settings, type SettingsUpdate } from '@llm'
 import { cleanLoreBudgets, type LoreBudgetOverrides } from '@engine/rules'
 
-/** Encrypts API keys at rest. Backed by Electron's safeStorage in the app. */
+/** Keeps API keys encrypted on disk; the app backs it with Electron's `safeStorage`. */
 export interface KeyCipher {
-  encrypt(plain: string): string
-  decrypt(stored: string): string
+  /** The key as kept on disk. */
+  encrypt: (key: string) => string
+  /** The key again, or a throw if it was sealed elsewhere. */
+  decrypt: (sealed: string) => string
 }
 
-type StoredProfile = Omit<LlmProfile, 'apiKey'> & { apiKey: string; apiKeyEncrypted: boolean }
+/** What the settings file holds besides the profiles. */
+interface Extras {
+  /** More folders to look for packs in (architecture §9), for authors working outside the app-data folder. */
+  packFolders: string[]
+  /** Whether play is logged (milestone 2, A2); on until the game is public, so playtests always leave a record. */
+  logging: boolean
+  /** The player's lore budgets over every pack's own (milestone 3, task 10); a field left out uses the pack's. */
+  loreBudgets: LoreBudgetOverrides
+}
+
+const NO_EXTRAS: Extras = { packFolders: [], logging: true, loreBudgets: {} }
 
 /**
- * Persists settings as JSON: the LLM profiles, the extra folders to look for packs in, and the lore budgets the
- * player set over the packs' own. Without a cipher, API keys are written in plain text.
+ * The settings file, JSON. Each profile sits under its id with its key encrypted when a cipher is given
+ * (`apiKeyEncrypted` says which), beside the pack folders, the logging switch and the lore budgets. A file that is
+ * missing or can't be read starts from the defaults; a key encrypted elsewhere (another machine or account) reads as
+ * none and has to be typed again; a lore budget out of bounds is brought back in.
  */
 export class SettingsStore {
   private settings: Settings
-  private packFolders: string[] = []
-  /** Whether play is logged (milestone 2, A2). On until the game is public, so playtests always leave evidence. */
-  private logging = true
-  /** Lore budgets over every pack's defaults (milestone 3, task 10); a field left out uses the pack's. */
-  private loreBudgets: LoreBudgetOverrides = {}
+  private extras: Extras
 
   constructor(
     private readonly path: string,
+    /** Without one, keys are kept in plain text. */
     private readonly cipher?: KeyCipher
   ) {
-    this.settings = this.read()
+    const read = this.read()
+    this.settings = read.settings
+    this.extras = read.extras
   }
 
   get(): Settings {
     return this.settings
   }
 
-  /** Extra folders to look for packs in (architecture §9), for pack authors working outside the app-data folder. */
-  getPackFolders(): string[] {
-    return this.packFolders
-  }
-
-  getLogging(): boolean {
-    return this.logging
-  }
-
-  setLogging(on: boolean): boolean {
-    this.logging = on
-    this.write()
-    return this.logging
-  }
-
-  getLoreBudgets(): LoreBudgetOverrides {
-    return this.loreBudgets
-  }
-
-  /** Saves the player's lore budgets, cleaned (numbers only, rounded, within bounds). Returns what was kept. */
-  setLoreBudgets(raw: unknown): LoreBudgetOverrides {
-    this.loreBudgets = cleanLoreBudgets(raw).overrides
-    this.write()
-    return this.loreBudgets
-  }
-
-  setPackFolders(folders: string[]): string[] {
-    this.packFolders = [...new Set(folders.map((f) => f.trim()).filter((f) => f.length > 0))]
-    this.write()
-    return this.packFolders
-  }
-
-  update(update: SettingsUpdate): Settings {
-    const next: Record<string, unknown> = {}
-    for (const id of LLM_PROFILE_IDS) {
-      const { apiKey, ...rest } = update[id]
-      next[id] = { ...rest, apiKey: apiKey ?? this.settings[id].apiKey }
-    }
-    this.settings = SettingsSchema.parse(next)
+  /** Takes the settings screen's profiles; a key it leaves out stays as saved, an empty one is cleared. */
+  update(changes: SettingsUpdate): Settings {
+    const next = Object.fromEntries(
+      LLM_PROFILE_IDS.map((id) => [id, { ...changes[id], apiKey: changes[id].apiKey ?? this.settings[id].apiKey }])
+    )
+    this.settings = SettingsSchema.parse(next) // checked again, as if read
     this.write()
     return this.settings
   }
 
-  private read(): Settings {
-    let raw: Record<string, Partial<StoredProfile> | undefined>
-    try {
-      raw = JSON.parse(readFileSync(this.path, 'utf8'))
-      const folders = (raw as { packFolders?: unknown }).packFolders
-      if (Array.isArray(folders)) this.packFolders = folders.filter((f): f is string => typeof f === 'string')
-      const logging = (raw as { logging?: unknown }).logging
-      if (typeof logging === 'boolean') this.logging = logging
-      // A hand-edited value out of bounds is brought back in rather than refused.
-      this.loreBudgets = cleanLoreBudgets((raw as { loreBudgets?: unknown }).loreBudgets).overrides
-    } catch {
-      // Missing or unreadable file: start from defaults.
-      return SettingsSchema.parse({})
-    }
-    const profiles: Record<string, unknown> = {}
-    for (const id of LLM_PROFILE_IDS) {
-      if (!raw[id]) continue
-      const { apiKeyEncrypted, ...profile } = raw[id]
-      if (apiKeyEncrypted) profile.apiKey = this.decrypt(profile.apiKey ?? '')
-      profiles[id] = profile
-    }
-    const parsed = SettingsSchema.safeParse(profiles)
-    return parsed.success ? parsed.data : SettingsSchema.parse({})
+  getPackFolders(): string[] {
+    return this.extras.packFolders
   }
 
-  private decrypt(stored: string): string {
+  /** Keeps the folders given, trimmed, without blanks or repeats. */
+  setPackFolders(folders: string[]): string[] {
+    return this.change('packFolders', [...new Set(folders.map((f) => f.trim()))].filter(Boolean))
+  }
+
+  getLogging(): boolean {
+    return this.extras.logging
+  }
+
+  setLogging(on: boolean): boolean {
+    return this.change('logging', on)
+  }
+
+  getLoreBudgets(): LoreBudgetOverrides {
+    return this.extras.loreBudgets
+  }
+
+  /** Keeps the budgets given, cleaned: numbers only, rounded, within bounds. Returns what was kept. */
+  setLoreBudgets(raw: unknown): LoreBudgetOverrides {
+    return this.change('loreBudgets', cleanLoreBudgets(raw).overrides)
+  }
+
+  private change<K extends keyof Extras>(key: K, value: Extras[K]): Extras[K] {
+    this.extras = { ...this.extras, [key]: value }
+    this.write()
+    return value
+  }
+
+  private read(): { settings: Settings; extras: Extras } {
+    let file: Record<string, unknown>
     try {
-      return this.cipher ? this.cipher.decrypt(stored) : ''
+      const parsed: unknown = JSON.parse(readFileSync(this.path, 'utf8'))
+      if (!parsed || typeof parsed !== 'object') throw new Error('not an object')
+      file = parsed as Record<string, unknown>
     } catch {
-      // Key was encrypted on another machine or user account; it has to be re-entered.
+      return { settings: SettingsSchema.parse({}), extras: NO_EXTRAS }
+    }
+    const folders = Array.isArray(file['packFolders']) ? file['packFolders'].filter((f): f is string => typeof f === 'string') : []
+    const extras: Extras = {
+      packFolders: folders,
+      logging: typeof file['logging'] === 'boolean' ? file['logging'] : NO_EXTRAS.logging,
+      loreBudgets: cleanLoreBudgets(file['loreBudgets']).overrides
+    }
+    const profiles: Record<string, unknown> = {}
+    for (const id of LLM_PROFILE_IDS.values()) {
+      const stored = file[id]
+      if (!stored || typeof stored !== 'object') continue
+      const { apiKeyEncrypted, apiKey, ...rest } = stored as Record<string, unknown>
+      const key = typeof apiKey === 'string' ? apiKey : ''
+      profiles[id] = { ...rest, apiKey: apiKeyEncrypted === true ? this.openKey(key) : key }
+    }
+    const settings = SettingsSchema.safeParse(profiles)
+    return { settings: settings.success ? settings.data : SettingsSchema.parse({}), extras }
+  }
+
+  private openKey(stored: string): string {
+    if (!this.cipher) return ''
+    try {
+      return this.cipher.decrypt(stored)
+    } catch {
       return ''
     }
   }
 
   private write(): void {
-    const stored: Record<string, StoredProfile> = {}
-    for (const id of LLM_PROFILE_IDS) {
-      const profile = this.settings[id]
-      const encrypt = this.cipher !== undefined && profile.apiKey.length > 0
-      stored[id] = { ...profile, apiKey: encrypt ? this.cipher!.encrypt(profile.apiKey) : profile.apiKey, apiKeyEncrypted: encrypt }
+    const file: Record<string, unknown> = { ...this.extras }
+    for (const [id, profile] of LLM_PROFILE_IDS.map((x) => [x, this.settings[x]] as const)) {
+      const { apiKey, ...rest } = profile
+      const sealed = !!this.cipher && apiKey !== ''
+      file[id] = { ...rest, apiKey: sealed ? this.cipher!.encrypt(apiKey) : apiKey, apiKeyEncrypted: sealed }
     }
-    mkdirSync(dirname(this.path), { recursive: true })
-    writeFileSync(
-      this.path,
-      JSON.stringify({ ...stored, packFolders: this.packFolders, logging: this.logging, loreBudgets: this.loreBudgets }, null, 2)
-    )
+    mkdirSync(dirname(this.path), { recursive: true }) // the app-data folder, on first run
+    // Written beside the file and moved into place, so a crash midway can't leave the settings half written.
+    writeFileSync(`${this.path}.tmp`, JSON.stringify(file, null, 2))
+    renameSync(`${this.path}.tmp`, this.path)
   }
 }

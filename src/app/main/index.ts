@@ -34,28 +34,29 @@ const savesDir = (packId: string): string => join(app.getPath('userData'), 'save
 /** Play logs, a folder per pack: never inside the pack, which is read-only. */
 const logsRoot = (): string => join(app.getPath('userData'), 'logs')
 
-function keyCipher(): KeyCipher | undefined {
-  if (!safeStorage.isEncryptionAvailable()) return undefined
-  return {
-    encrypt: (plain) => safeStorage.encryptString(plain).toString('base64'),
-    decrypt: (stored) => safeStorage.decryptString(Buffer.from(stored, 'base64'))
-  }
-}
+/** API keys sealed with the operating system's keychain through `safeStorage`, as base64 text; none where it can't. */
+const osKeyCipher = (): KeyCipher | undefined =>
+  safeStorage.isEncryptionAvailable()
+    ? {
+        encrypt: (text) => Buffer.from(safeStorage.encryptString(text)).toString('base64'),
+        decrypt: (sealed) => safeStorage.decryptString(Buffer.from(sealed, 'base64'))
+      }
+    : undefined
 
-function createWindow(): void {
-  const win = new BrowserWindow({
+/** The game's window: the renderer from the dev server when electron-vite runs one, else from the build. */
+function openWindow(): BrowserWindow {
+  const window = new BrowserWindow({
+    title: 'Portal Engine',
+    backgroundColor: '#0d0b12',
     width: 1280,
     height: 800,
     minWidth: 960,
     minHeight: 600,
-    backgroundColor: '#0d0b12',
-    title: 'Portal Engine',
-    webPreferences: { preload: join(__dirname, '../preload/index.js'), sandbox: false, contextIsolation: true }
+    webPreferences: { contextIsolation: true, sandbox: false, preload: join(__dirname, '../preload/index.js') }
   })
-  // electron-vite sets ELECTRON_RENDERER_URL when running the dev server.
-  const devUrl = process.env['ELECTRON_RENDERER_URL']
-  if (devUrl) win.loadURL(devUrl)
-  else win.loadFile(join(__dirname, '../renderer/index.html'))
+  const dev = process.env['ELECTRON_RENDERER_URL']
+  void (dev ? window.loadURL(dev) : window.loadFile(join(__dirname, '../renderer/index.html')))
+  return window
 }
 
 /** Set once the app is ready: ends the open log session. */
@@ -67,7 +68,7 @@ const profileId = (value: unknown): LlmProfileId => {
 }
 
 app.whenReady().then(() => {
-  const settings = new SettingsStore(join(app.getPath('userData'), 'settings.json'), keyCipher())
+  const settings = new SettingsStore(join(app.getPath('userData'), 'settings.json'), osKeyCipher())
 
   // The packs found at the last scan, and the one being played. Everything a game does goes through `playing`.
   let found: { listings: PackListing[]; packs: Map<string, Pack> } = { listings: [], packs: new Map() }
@@ -92,6 +93,8 @@ app.whenReady().then(() => {
       const listing = found.listings.find((l) => l.key === key)
       return { ok: false, error: listing ? `This pack can't be played: ${listing.problems.join('; ')}` : 'That pack is no longer there.' }
     }
+    // Calls still running for the pack left behind are cancelled (Milestone 6 task 0b.8).
+    playing?.session.abort('The game was closed.')
     playing?.logs.end()
     const logs = new PlayLogs(
       join(logsRoot(), pack.manifest.id),
@@ -105,7 +108,7 @@ app.whenReady().then(() => {
   })
   ipcMain.handle(IPC.openPacksFolder, async () => {
     const dir = userPacksDir()
-    mkdirSync(dir, { recursive: true })
+    mkdirSync(dir, { recursive: true }) // the folder may not exist before the first pack is added
     await shell.openPath(dir)
     return dir
   })
@@ -118,7 +121,8 @@ app.whenReady().then(() => {
     return result.canceled ? null : (result.filePaths[0] ?? null)
   })
 
-  ipcMain.handle(IPC.getSettings, () => toView(settings.get()))
+  const settingsView = () => toView(settings.get())
+  ipcMain.handle(IPC.getSettings, settingsView)
   ipcMain.handle(IPC.getLoreBudgets, () => settings.getLoreBudgets())
   ipcMain.handle(IPC.setLoreBudgets, (_event, budgets: unknown) => settings.setLoreBudgets(budgets))
   ipcMain.handle(IPC.saveSettings, (_event, update: unknown) => toView(settings.update(SettingsUpdateSchema.parse(update))))
@@ -131,26 +135,29 @@ app.whenReady().then(() => {
     }
   })
   ipcMain.handle(IPC.testConnection, async (_event, id: unknown): Promise<TestConnectionResult> => {
-    const profile = settings.get()[profileId(id)]
-    if (!isConfigured(profile)) return { ok: false, detail: 'Set an endpoint and a model first.' }
-    try {
-      const reply = await chatCompletion(profile, {
-        system: 'Reply with one short sentence.',
-        messages: [{ role: 'user', content: 'Say hello.' }],
-        maxTokens: 60,
-        timeoutMs: 30_000
-      })
-      return { ok: true, detail: reply }
-    } catch (error) {
-      return { ok: false, detail: (error as Error).message }
+    const chosen = settings.get()[profileId(id)]
+    if (!isConfigured(chosen)) return { ok: false, detail: 'Set an endpoint and a model first.' }
+    const hello = {
+      system: 'Answer in one short sentence.',
+      messages: [{ role: 'user' as const, content: 'Hello?' }],
+      maxTokens: 60,
+      timeoutMs: 30_000
     }
+    return chatCompletion(chosen, hello).then(
+      (detail) => ({ ok: true, detail }),
+      (error: Error) => ({ ok: false, detail: error.message })
+    )
   })
 
   // The game being played: one session per chosen pack (Milestone 6 task 0b.7). It holds the game state and everything
   // provisional about it; these handlers only turn requests into its actions and its results into responses.
-  const llmNow = (): SessionLlm => {
+  const llmNow = (signal: AbortSignal): SessionLlm => {
     const now = settings.get()
-    return { turn: turnLlm(now), bookkeeper: { call: bookkeeperLlm(now), waitMs: bookkeeperWaitMs(now) }, summarize: summaryLlm(now) }
+    return {
+      turn: turnLlm(now, signal),
+      bookkeeper: { call: bookkeeperLlm(now, signal), waitMs: bookkeeperWaitMs(now) },
+      summarize: summaryLlm(now, signal)
+    }
   }
   /** Each turn's details as its log wrote them, by turn id, for the turn's response. */
   const logged = new Map<string, TurnDetails | null>()
@@ -309,12 +316,14 @@ app.whenReady().then(() => {
     typeof session === 'string' && typeof callId === 'string' ? current().logs.call(session, callId) : null
   )
 
-  closeLogs = () => playing?.logs.end()
+  closeLogs = () => {
+    playing?.session.abort('The game was closed.')
+    playing?.logs.end()
+  }
 
-  createWindow()
-  app.on('activate', () => {
-    if (BrowserWindow.getAllWindows().length === 0) createWindow()
-  })
+  openWindow()
+  // macOS keeps the app running with no window; clicking its icon opens one again.
+  app.on('activate', () => void (BrowserWindow.getAllWindows().length > 0 || openWindow()))
 })
 
 app.on('before-quit', () => {
@@ -322,6 +331,5 @@ app.on('before-quit', () => {
   closeLogs?.()
 })
 
-app.on('window-all-closed', () => {
-  if (process.platform !== 'darwin') app.quit()
-})
+// Closing the last window quits, except on macOS, where apps stay open until quit from the menu.
+app.on('window-all-closed', () => process.platform === 'darwin' || app.quit())

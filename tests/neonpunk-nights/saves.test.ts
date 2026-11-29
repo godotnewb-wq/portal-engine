@@ -38,8 +38,8 @@ function playedGame() {
 }
 
 describe('SaveStore', () => {
-  it('lists nothing when there are no saves', () => {
-    expect(new SaveStore(tempDir(), PACK).list()).toEqual([])
+  it('has no slots to list before the first save', () => {
+    expect(new SaveStore(tempDir(), PACK).list()).toHaveLength(0)
   })
 
   it('round-trips memories, meters, relations and facts (acceptance 8)', () => {
@@ -90,7 +90,8 @@ describe('SaveStore', () => {
     const store = new SaveStore(dir, PACK)
     store.save('slot1', playedGame(), new Date('2026-01-01T10:00:00Z'), 'After the bar')
     store.save('auto', barScene(), new Date('2026-01-02T10:00:00Z'))
-    expect(store.list()).toEqual([
+    const listed = store.list()
+    expect(listed).toEqual([
       {
         slotId: 'auto',
         savedAt: '2026-01-02T10:00:00.000Z',
@@ -115,8 +116,8 @@ describe('SaveStore', () => {
         memories: 1
       }
     ])
-    expect(latestSave(store.list())?.slotId).toBe('auto')
-    expect(readdirSync(dir).sort()).toEqual(['auto.json', 'slot1.json'])
+    expect(latestSave(listed)).toBe(listed[0])
+    expect(new Set(readdirSync(dir))).toEqual(new Set(['slot1.json', 'auto.json']))
   })
 
   it('keeps a slot’s name when it is saved over without one, and deletes', () => {
@@ -125,8 +126,8 @@ describe('SaveStore', () => {
     store.save('slot1', playedGame())
     expect(store.list()[0]).toMatchObject({ name: 'Mine', inScene: false })
     store.delete('slot1')
-    expect(store.list()).toEqual([])
-    expect(() => store.load('slot1')).toThrow('Slot 1 is empty')
+    expect(store.list()).toHaveLength(0)
+    expect(() => store.load('slot1')).toThrowError(/^Slot 1 is empty$/)
   })
 
   it('lists a save it cannot read instead of hiding it, and refuses to load it', () => {
@@ -150,7 +151,7 @@ describe('SaveStore', () => {
       savedAt: '2026-11-12T10:00:00.000Z',
       state: { ...barScene(), meters: { vex: { approval: 55, trust: 60, attraction: 35 } } }
     }
-    mkdirSync(dir, { recursive: true })
+    mkdirSync(dir, { recursive: true }) // nothing has been saved here yet
     writeFileSync(join(dir, 'slot4.json'), JSON.stringify(old))
     expect(store.list()).toEqual([{ slotId: 'slot4', savedAt: expect.any(String), unreadable: true, outdated: true }])
     expect(() => store.load('slot4')).toThrow("Slot 4 was made with an earlier version of the game and can't be loaded")

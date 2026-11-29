@@ -4,7 +4,7 @@ import { MetersSchema, TieTagSchema } from '@engine/characters'
 import { PlayerSchema } from '@engine/characters'
 import { SceneSchema } from './scene'
 
-/** How long a memory is kept in mind (Breedhaven's Core / Normal / Fleeting). */
+/** How long a memory is kept in mind: Core for good, Normal until it fades, Fleeting soon gone (memory §2). */
 export const MemoryLevelSchema = z.enum(['core', 'normal', 'fleeting'])
 
 /**

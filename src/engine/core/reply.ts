@@ -15,6 +15,8 @@ export interface CallMeta {
   jsonRetried?: boolean
   /** The first profile declined, and this is why; another profile wrote the reply. */
   declined?: string
+  /** Passing failures the call was retried after (Milestone 6 task 0b.8): why, and how long it waited each time. */
+  retries?: { why: string; waitedMs: number }[]
 }
 
 /** A reply as the engine's LLM callers return it: the text, or the text with what the platform knows about the call. */

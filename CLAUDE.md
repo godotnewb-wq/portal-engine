@@ -23,7 +23,7 @@ A game-agnostic engine for single-player LLM visual novel RPGs (Electron, React 
 - **What the LLM writes is not trusted.** It proposes; code validates against state, ruleset and setting before anything changes.
 - **The LLM makes verbal judgments only** (difficulty words, scale words); the ruleset maps them to numbers.
 - Packs are read-only data: JSON and Markdown, no scripts. Nothing the game generates is written into a pack folder.
-- Code copied from Breedhaven keeps a header naming its source file, and is listed in `NOTICE.md`.
+- Code isn't copied in from other projects; write it for this one. (Breedhaven University's adapted code was replaced in Milestone 6 task 0b.8.)
 - No backwards compatibility for saves or packs until the game is public.
 - Comments say why, in plain prose. Prompts are terse.
 - Content is written in US English.

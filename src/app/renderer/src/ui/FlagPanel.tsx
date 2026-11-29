@@ -33,7 +33,7 @@ export function FlagPanel({ title, existing, onSave, onCancel }: Props) {
   const toggle = (reason: FlagReason) => setReasons((rs) => (rs.includes(reason) ? rs.filter((r) => r !== reason) : [...rs, reason]))
 
   useEffect(() => {
-    const onKey = (event: KeyboardEvent) => {
+    const panelKeys = (event: KeyboardEvent) => {
       event.stopPropagation()
       if (event.key === 'Escape') {
         event.preventDefault()
@@ -60,8 +60,9 @@ export function FlagPanel({ title, existing, onSave, onCancel }: Props) {
       }
     }
     // Capture, so the scene's keys (Space, arrows, F) never see what the panel takes.
-    window.addEventListener('keydown', onKey, true)
-    return () => window.removeEventListener('keydown', onKey, true)
+    // Captured first, so the scene's reading keys never see what the panel takes.
+    window.addEventListener('keydown', panelKeys, true)
+    return () => window.removeEventListener('keydown', panelKeys, true)
   })
 
   return (

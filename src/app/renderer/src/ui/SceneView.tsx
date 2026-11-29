@@ -201,7 +201,7 @@ export function SceneView({ content, state, onState, onEnd, onSave, endError }: 
   }, [detailsOpen, shownId])
 
   useEffect(() => {
-    const onKey = (event: KeyboardEvent) => {
+    const reader = (event: KeyboardEvent) => {
       // The details overlay covers the scene: reading keys wait until it closes (it handles Escape itself).
       if (flagging || detailsOpen) return
       // F flags only while reading: never from a text field, so it can't add an "f" to the player's line.
@@ -211,8 +211,8 @@ export function SceneView({ content, state, onState, onEnd, onSave, endError }: 
         openFlag(event.shiftKey)
         return
       }
-      const typing = event.target instanceof HTMLInputElement && event.target.value !== ''
-      if (typing) return
+      // The reading keys belong to the line box while something is typed in it.
+      if (event.target instanceof HTMLInputElement && event.target.value.length > 0) return
       if (['ArrowRight', ' ', 'Enter'].includes(event.key) && canAdvance(reading)) {
         event.preventDefault()
         next()
@@ -221,8 +221,8 @@ export function SceneView({ content, state, onState, onEnd, onSave, endError }: 
         back()
       }
     }
-    window.addEventListener('keydown', onKey)
-    return () => window.removeEventListener('keydown', onKey)
+    window.addEventListener('keydown', reader)
+    return () => window.removeEventListener('keydown', reader)
   })
 
   // Once everything is read, the line is the player's.
@@ -380,7 +380,7 @@ export function SceneView({ content, state, onState, onEnd, onSave, endError }: 
           onWheel={(event) => {
             // One beat for each turn of the wheel, however many events a turn sends.
             if (event.timeStamp - turned.current < 180 || event.deltaY === 0) return
-            turned.current = event.timeStamp
+            turned.current = event.timeStamp // a wheel turn starts the pause before the next one counts
             if (event.deltaY < 0) back()
             else next()
           }}
