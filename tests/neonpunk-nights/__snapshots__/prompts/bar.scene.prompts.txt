@@ -13,7 +13,8 @@ Return only this JSON object:
   "details": [{"who","text"}],
   "stakes": "...",
   "walk_ons": [{"id","line"}],
-  "avoid": [], "leaves": [], "end_scene": false
+  "avoid": [], "leaves": [], "end_scene": false,
+  "time": "..."
 }
 
 - People are in the moment. What someone says and does comes from what just happened: what was said to them, who is there, how they feel right now. Their aims, secrets and ties are part of them and press only when the moment touches them.
@@ -29,12 +30,13 @@ Return only this JSON object:
 - stakes: what this turn could settle or change, and what a check result would change. Not what will happen: the writer finds that in the moment.
 - A plan gives nobody knowledge. Someone may ask about another's secret, guess, suspect or deny it; a secret is confirmed only by its holder, by someone who knows it, or by what is shown on screen.
 - walk_ons: only when the player speaks to them, or they have news that changes things. leaves: characters who walk out. end_scene: true only at a natural close. avoid: phrases the writer should keep off, if any.
+- time: how long this turn takes in the story, one of: a moment, a few minutes, a while, half an hour, an hour (shortest first). A few lines of talk take a moment or a few minutes; longer only when the player waits, works, searches, eats, or the talk runs on.
 - Relationship tags (what people are to each other) change only after the scene, from what happened in it: play out a wedding, a breakup or a hiring, and never plan the tag change.
 - Never decide, say or do anything for the player.
 - Shades by family: grief: mourning, sorrow, loss, regret, longing; fear: nervousness, worry, dread, panic, jealousy; anger: jealousy, irritation, frustration, resentment, bitterness, contempt, disgust, feeling betrayed, rage; shame: regret, disgust, embarrassment, guilt, humiliation; hurt: jealousy, bitterness, feeling betrayed, slighted, disappointment, rejected; affection: longing, fondness, admiration, tenderness, protectiveness; joy: relief, delight, hope, pride, excitement, elation; gratitude: appreciation, thankfulness, indebtedness; surprise (in the moment only): startle, amazement, shock.
 
 Example. The player sits down at the table and asks Ada, a dock clerk, whether the night boat came in; Ben, who owes Ada money, is at the table. Nothing touches a secret.
-{"player_action": {"doing": "sits down at the table and asks Ada about the night boat", "uncertain": false}, "checks": [], "focus": ["ada", "ben"], "moments": [{"who": "ada", "lands": "a plain question about her own ledger; she likes being asked", "wants": "to get the time right", "pressure": "background"}, {"who": "ben", "lands": "the boat means Ada will be paid tonight, and so will he be asked", "wants": "to stay out of it", "pressure": "background"}], "pressures": [{"who": "ben", "kind": "tie", "with": "ada"}], "draws_on": [{"who": "ada", "facts": ["ada.k2"]}], "stakes": "whether the player learns when the boat docked, and whether Ben's debt comes up", "walk_ons": [], "avoid": [], "leaves": [], "end_scene": false}
+{"player_action": {"doing": "sits down at the table and asks Ada about the night boat", "uncertain": false}, "checks": [], "focus": ["ada", "ben"], "moments": [{"who": "ada", "lands": "a plain question about her own ledger; she likes being asked", "wants": "to get the time right", "pressure": "background"}, {"who": "ben", "lands": "the boat means Ada will be paid tonight, and so will he be asked", "wants": "to stay out of it", "pressure": "background"}], "pressures": [{"who": "ben", "kind": "tie", "with": "ada"}], "draws_on": [{"who": "ada", "facts": ["ada.k2"]}], "stakes": "whether the player learns when the boat docked, and whether Ben's debt comes up", "walk_ons": [], "avoid": [], "leaves": [], "end_scene": false, "time": "a moment"}
 
 # World: Spire City
 Spire City is a megacity on Faeworld, built in a spiral around the chasm where the Aether, the world's magic, wells up. Species are tendencies, never templates for an individual.
@@ -171,6 +173,14 @@ Toward the player: approval: no settled opinion; trust: undecided; interest: ind
 Secret [kesh.bent-the-book] (in short): Once broke procedure on a stalled car, and a passenger was hurt. Won't tell the player yet.
 Lying tell: Can't keep a figure straight, and corrects herself
 ----- user -----
+# Now
+Tuesday, 21:00, late evening.
+
+# Why each person is here
+- Vex: with the player.
+- Brask: with the player.
+- Oria: her booth in the back, on nights she wants to be found.
+
 # The scene opens now.
 
 # Nothing has been said on screen yet.
@@ -315,6 +325,14 @@ With strangers Kesh is courteous and exact: she gives times to the minute and di
 # Where you are
 The Sump Lantern. A low-ceilinged bar built into a decommissioned pump hall. Aether-cooled pipes run overhead and sweat onto the tables; the light is a green-gold glow from a cracked conduit nobody has the money to fix. Couriers, mechanics and people waiting for work drink here, and fixers keep booths in the back.
 
+# Now
+Tuesday, 21:00, late evening.
+
+# Why each person is here
+- Vex: with you.
+- Brask: with you.
+- Oria: her booth in the back, on nights she wants to be found.
+
 # The place's details (about one each turn, worked into what happens)
 - condensation dripping from an Aether-cooled pipe overhead
 - a cracked conduit throwing green-gold light that flickers when the grid surges
@@ -378,7 +396,8 @@ Return only this JSON object:
   "details": [{"who","text"}],
   "stakes": "...",
   "walk_ons": [{"id","line"}],
-  "avoid": [], "leaves": [], "end_scene": false
+  "avoid": [], "leaves": [], "end_scene": false,
+  "time": "..."
 }
 
 - People are in the moment. What someone says and does comes from what just happened: what was said to them, who is there, how they feel right now. Their aims, secrets and ties are part of them and press only when the moment touches them.
@@ -394,12 +413,13 @@ Return only this JSON object:
 - stakes: what this turn could settle or change, and what a check result would change. Not what will happen: the writer finds that in the moment.
 - A plan gives nobody knowledge. Someone may ask about another's secret, guess, suspect or deny it; a secret is confirmed only by its holder, by someone who knows it, or by what is shown on screen.
 - walk_ons: only when the player speaks to them, or they have news that changes things. leaves: characters who walk out. end_scene: true only at a natural close. avoid: phrases the writer should keep off, if any.
+- time: how long this turn takes in the story, one of: a moment, a few minutes, a while, half an hour, an hour (shortest first). A few lines of talk take a moment or a few minutes; longer only when the player waits, works, searches, eats, or the talk runs on.
 - Relationship tags (what people are to each other) change only after the scene, from what happened in it: play out a wedding, a breakup or a hiring, and never plan the tag change.
 - Never decide, say or do anything for the player.
 - Shades by family: grief: mourning, sorrow, loss, regret, longing; fear: nervousness, worry, dread, panic, jealousy; anger: jealousy, irritation, frustration, resentment, bitterness, contempt, disgust, feeling betrayed, rage; shame: regret, disgust, embarrassment, guilt, humiliation; hurt: jealousy, bitterness, feeling betrayed, slighted, disappointment, rejected; affection: longing, fondness, admiration, tenderness, protectiveness; joy: relief, delight, hope, pride, excitement, elation; gratitude: appreciation, thankfulness, indebtedness; surprise (in the moment only): startle, amazement, shock.
 
 Example. The player sits down at the table and asks Ada, a dock clerk, whether the night boat came in; Ben, who owes Ada money, is at the table. Nothing touches a secret.
-{"player_action": {"doing": "sits down at the table and asks Ada about the night boat", "uncertain": false}, "checks": [], "focus": ["ada", "ben"], "moments": [{"who": "ada", "lands": "a plain question about her own ledger; she likes being asked", "wants": "to get the time right", "pressure": "background"}, {"who": "ben", "lands": "the boat means Ada will be paid tonight, and so will he be asked", "wants": "to stay out of it", "pressure": "background"}], "pressures": [{"who": "ben", "kind": "tie", "with": "ada"}], "draws_on": [{"who": "ada", "facts": ["ada.k2"]}], "stakes": "whether the player learns when the boat docked, and whether Ben's debt comes up", "walk_ons": [], "avoid": [], "leaves": [], "end_scene": false}
+{"player_action": {"doing": "sits down at the table and asks Ada about the night boat", "uncertain": false}, "checks": [], "focus": ["ada", "ben"], "moments": [{"who": "ada", "lands": "a plain question about her own ledger; she likes being asked", "wants": "to get the time right", "pressure": "background"}, {"who": "ben", "lands": "the boat means Ada will be paid tonight, and so will he be asked", "wants": "to stay out of it", "pressure": "background"}], "pressures": [{"who": "ben", "kind": "tie", "with": "ada"}], "draws_on": [{"who": "ada", "facts": ["ada.k2"]}], "stakes": "whether the player learns when the boat docked, and whether Ben's debt comes up", "walk_ons": [], "avoid": [], "leaves": [], "end_scene": false, "time": "a moment"}
 
 # World: Spire City
 Spire City is a megacity on Faeworld, built in a spiral around the chasm where the Aether, the world's magic, wells up. Species are tendencies, never templates for an individual.
@@ -542,6 +562,14 @@ Toward the player: approval: no settled opinion; trust: undecided; interest: ind
 Secret [kesh.bent-the-book] (in short): Once broke procedure on a stalled car, and a passenger was hurt. Won't tell the player yet.
 Lying tell: Can't keep a figure straight, and corrects herself
 ----- user -----
+# Now
+Tuesday, 21:01, late evening.
+
+# Why each person is here
+- Vex: with the player.
+- Brask: with the player.
+- Oria: her booth in the back, on nights she wants to be found.
+
 # Last turns
 Rook: So, Oria, who is the client, really?
 Water ticks from the cooled pipe onto the table's edge.
@@ -684,6 +712,14 @@ With strangers Kesh is courteous and exact: she gives times to the minute and di
 # Where you are
 The Sump Lantern. A low-ceilinged bar built into a decommissioned pump hall. Aether-cooled pipes run overhead and sweat onto the tables; the light is a green-gold glow from a cracked conduit nobody has the money to fix. Couriers, mechanics and people waiting for work drink here, and fixers keep booths in the back.
 
+# Now
+Tuesday, 21:01, late evening.
+
+# Why each person is here
+- Vex: with you.
+- Brask: with you.
+- Oria: her booth in the back, on nights she wants to be found.
+
 # The place's details (about one each turn, worked into what happens)
 - a cracked conduit throwing green-gold light that flickers when the grid surges
 - chalked tallies of who owes the bar what, on a slate by the taps
@@ -753,7 +789,8 @@ Return only this JSON object:
   "details": [{"who","text"}],
   "stakes": "...",
   "walk_ons": [{"id","line"}],
-  "avoid": [], "leaves": [], "end_scene": false
+  "avoid": [], "leaves": [], "end_scene": false,
+  "time": "..."
 }
 
 - People are in the moment. What someone says and does comes from what just happened: what was said to them, who is there, how they feel right now. Their aims, secrets and ties are part of them and press only when the moment touches them.
@@ -769,12 +806,13 @@ Return only this JSON object:
 - stakes: what this turn could settle or change, and what a check result would change. Not what will happen: the writer finds that in the moment.
 - A plan gives nobody knowledge. Someone may ask about another's secret, guess, suspect or deny it; a secret is confirmed only by its holder, by someone who knows it, or by what is shown on screen.
 - walk_ons: only when the player speaks to them, or they have news that changes things. leaves: characters who walk out. end_scene: true only at a natural close. avoid: phrases the writer should keep off, if any.
+- time: how long this turn takes in the story, one of: a moment, a few minutes, a while, half an hour, an hour (shortest first). A few lines of talk take a moment or a few minutes; longer only when the player waits, works, searches, eats, or the talk runs on.
 - Relationship tags (what people are to each other) change only after the scene, from what happened in it: play out a wedding, a breakup or a hiring, and never plan the tag change.
 - Never decide, say or do anything for the player.
 - Shades by family: grief: mourning, sorrow, loss, regret, longing; fear: nervousness, worry, dread, panic, jealousy; anger: jealousy, irritation, frustration, resentment, bitterness, contempt, disgust, feeling betrayed, rage; shame: regret, disgust, embarrassment, guilt, humiliation; hurt: jealousy, bitterness, feeling betrayed, slighted, disappointment, rejected; affection: longing, fondness, admiration, tenderness, protectiveness; joy: relief, delight, hope, pride, excitement, elation; gratitude: appreciation, thankfulness, indebtedness; surprise (in the moment only): startle, amazement, shock.
 
 Example. The player sits down at the table and asks Ada, a dock clerk, whether the night boat came in; Ben, who owes Ada money, is at the table. Nothing touches a secret.
-{"player_action": {"doing": "sits down at the table and asks Ada about the night boat", "uncertain": false}, "checks": [], "focus": ["ada", "ben"], "moments": [{"who": "ada", "lands": "a plain question about her own ledger; she likes being asked", "wants": "to get the time right", "pressure": "background"}, {"who": "ben", "lands": "the boat means Ada will be paid tonight, and so will he be asked", "wants": "to stay out of it", "pressure": "background"}], "pressures": [{"who": "ben", "kind": "tie", "with": "ada"}], "draws_on": [{"who": "ada", "facts": ["ada.k2"]}], "stakes": "whether the player learns when the boat docked, and whether Ben's debt comes up", "walk_ons": [], "avoid": [], "leaves": [], "end_scene": false}
+{"player_action": {"doing": "sits down at the table and asks Ada about the night boat", "uncertain": false}, "checks": [], "focus": ["ada", "ben"], "moments": [{"who": "ada", "lands": "a plain question about her own ledger; she likes being asked", "wants": "to get the time right", "pressure": "background"}, {"who": "ben", "lands": "the boat means Ada will be paid tonight, and so will he be asked", "wants": "to stay out of it", "pressure": "background"}], "pressures": [{"who": "ben", "kind": "tie", "with": "ada"}], "draws_on": [{"who": "ada", "facts": ["ada.k2"]}], "stakes": "whether the player learns when the boat docked, and whether Ben's debt comes up", "walk_ons": [], "avoid": [], "leaves": [], "end_scene": false, "time": "a moment"}
 
 # World: Spire City
 Spire City is a megacity on Faeworld, built in a spiral around the chasm where the Aether, the world's magic, wells up. Species are tendencies, never templates for an individual.
@@ -912,6 +950,14 @@ Toward the player: approval: no settled opinion; trust: undecided; interest: ind
 Secret [kesh.bent-the-book] (in short): Once broke procedure on a stalled car, and a passenger was hurt. Won't tell the player yet.
 Lying tell: Can't keep a figure straight, and corrects herself
 ----- user -----
+# Now
+Tuesday, 21:02, late evening.
+
+# Why each person is here
+- Vex: with the player.
+- Brask: with the player.
+- Oria: her booth in the back, on nights she wants to be found.
+
 # Last turns
 Rook: So, Oria, who is the client, really?
 Water ticks from the cooled pipe onto the table's edge.
@@ -1057,6 +1103,14 @@ With strangers Kesh is courteous and exact: she gives times to the minute and di
 ----- user -----
 # Where you are
 The Sump Lantern. A low-ceilinged bar built into a decommissioned pump hall. Aether-cooled pipes run overhead and sweat onto the tables; the light is a green-gold glow from a cracked conduit nobody has the money to fix. Couriers, mechanics and people waiting for work drink here, and fixers keep booths in the back.
+
+# Now
+Tuesday, 21:02, late evening.
+
+# Why each person is here
+- Vex: with you.
+- Brask: with you.
+- Oria: her booth in the back, on nights she wants to be found.
 
 # The place's details (about one each turn, worked into what happens)
 - a cracked conduit throwing green-gold light that flickers when the grid surges
@@ -1213,6 +1267,14 @@ With strangers Kesh is courteous and exact: she gives times to the minute and di
 ----- user -----
 # Where you are
 The Sump Lantern. A low-ceilinged bar built into a decommissioned pump hall. Aether-cooled pipes run overhead and sweat onto the tables; the light is a green-gold glow from a cracked conduit nobody has the money to fix. Couriers, mechanics and people waiting for work drink here, and fixers keep booths in the back.
+
+# Now
+Tuesday, 21:02, late evening.
+
+# Why each person is here
+- Vex: with you.
+- Brask: with you.
+- Oria: her booth in the back, on nights she wants to be found.
 
 # The place's details (about one each turn, worked into what happens)
 - a cracked conduit throwing green-gold light that flickers when the grid surges

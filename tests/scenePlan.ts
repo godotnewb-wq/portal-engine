@@ -45,6 +45,7 @@ export const turnPlan = (over: Partial<TurnPlan> = {}): TurnPlan => ({
   leaves: [],
   end_scene: false,
   avoid: [],
+  time: { word: 'a moment', minutes: 1 },
   speakers: [],
   ...over
 })

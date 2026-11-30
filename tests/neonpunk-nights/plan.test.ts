@@ -111,7 +111,7 @@ describe('silence and the fallback', () => {
   it('counts silence from the start of the scene, and puts everyone here in focus when nobody has spoken', () => {
     const state = barScene()
     expect(silence(state.scene!)).toEqual({ vex: 0, brask: 0, 'oria-senn': 0 })
-    const fallback = sceneView(sceneFallback(state, gatherScene(content, state, 'So, Oria, who is the client?')))
+    const fallback = sceneView(sceneFallback(content, state, gatherScene(content, state, 'So, Oria, who is the client?')))
     expect(fallback.speakers.map((s) => s.id).sort()).toEqual(['brask', 'oria-senn', 'vex'])
   })
 
@@ -126,7 +126,7 @@ describe('silence and the fallback', () => {
         checks: []
       }
     ]
-    expect(sceneFallback(state, gatherScene(content, state, 'And?')).focus).toEqual(['vex'])
+    expect(sceneFallback(content, state, gatherScene(content, state, 'And?')).focus).toEqual(['vex'])
   })
 })
 

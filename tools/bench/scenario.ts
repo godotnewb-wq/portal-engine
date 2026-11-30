@@ -18,7 +18,7 @@ import type { GameState, Memory, Relation } from '@engine/state'
 import { characterById, type Pack } from '@engine/pack'
 import { BeatSchema, createInitialState, MemoryLevelSchema, startScene, stateProblems, tagsToward, TurnSchema } from '@engine/state'
 import { applyRecords, RECENT_TURNS, SUMMARY_CHARS, turnText } from '@engine/scene'
-import { MINUTES_PER_DAY, MINUTES_PER_TURN, dayOf } from '@engine/time'
+import { MINUTES_PER_DAY, dayOf } from '@engine/time'
 
 export const ExpectedCheckSchema = z.object({ turn: z.number().int().positive(), who: IdSchema, skill: IdSchema })
 export type ExpectedCheck = z.infer<typeof ExpectedCheckSchema>
@@ -469,7 +469,8 @@ export function scenarioState(content: Pack, scenario: Scenario): GameState {
   // player had heard nothing). Authored history has no records and goes in as it is.
   let played_ = {
     ...state,
-    time: state.time + turns.length * MINUTES_PER_TURN,
+    // Each history turn takes the time it took in play, or the shortest duration word if it was written by hand.
+    time: state.time + turns.reduce((m, t) => m + (t.time?.minutes ?? played.ruleset.clock.durations[0]!.minutes), 0),
     scene: { ...state.scene!, turns: [] as typeof turns, summary, ...(scenario.opening && { opening: scenario.opening }) }
   }
   for (const t of turns) {

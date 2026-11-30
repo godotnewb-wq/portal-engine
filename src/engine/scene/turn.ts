@@ -3,7 +3,6 @@ import { type Tags } from './beats'
 import { characterById, type Pack } from '@engine/pack'
 import { firstName } from '@engine/core'
 import { planBookkeeping } from './bookkeeper'
-import { MINUTES_PER_TURN } from '@engine/time'
 import { type TurnPlan, type TurnWritten } from './planShape'
 import { RECENT_TURNS, presentCast, turnText } from './sceneText'
 
@@ -230,7 +229,8 @@ export function applyTurn(content: Pack, state: GameState, written: TurnWritten)
     player: written.input,
     beats: written.beats,
     checks: rolled.filter((c) => !voided.has(c.id)),
-    speakers: written.plan.speakers.map((s) => s.id)
+    speakers: written.plan.speakers.map((s) => s.id),
+    time: written.plan.time
   }
   const kept = written.plan.speakers.flatMap((s) => s.kept ?? [])
   if (kept.length > 0) turn.kept = kept
@@ -278,7 +278,8 @@ export function applyTurn(content: Pack, state: GameState, written: TurnWritten)
     {
       ...state,
       secretActivity,
-      time: state.time + MINUTES_PER_TURN,
+      // The director's word for how long the turn took, in the ruleset's minutes (Milestone 6 task 2).
+      time: state.time + written.plan.time.minutes,
       dice: written.dice,
       scene: {
         ...scene,

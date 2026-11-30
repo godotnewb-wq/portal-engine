@@ -98,10 +98,14 @@ export const RulesetSchema = z.object({
   /** Relationship tags (relationships §3). */
   ties: TiesRulesSchema,
   /**
-   * The day (milestone 4b, until milestone 6's clock): the minute of the day a new day starts (08:00 is 480, *tune*).
-   * Next day moves the clock to it, and the daily upkeep runs at each rollover.
+   * The clock (time and travel §2). `morning`: the minute of the day the player wakes after sleep (08:00 is 480,
+   * *tune*). `durations`: the words the director says a turn took in, shortest first, each with its minutes (Milestone 6
+   * task 2): the LLM says the word, the game moves the clock. A missing or unknown word counts as the shortest.
    */
-  clock: z.object({ morning: z.number().int().min(0).max(1439) }).default({ morning: 480 }),
+  clock: z.object({
+    morning: z.number().int().min(0).max(1439),
+    durations: z.array(z.object({ word: z.string().min(1), minutes: z.number().int().min(1) })).min(1)
+  }),
   /** The party (party §4): how many companions the player can have at once. */
   party: z.object({ max: z.number().int().min(0) }).default({ max: 3 }),
   /**
@@ -251,6 +255,17 @@ export function rulesetProblems(r: Ruleset): string[] {
     r.wordScale.map((w) => w.word)
   )
   unique('pressure word', r.pressures)
+  unique(
+    'duration word',
+    r.clock.durations.map((d) => d.word)
+  )
+  r.clock.durations.forEach((d, i) => {
+    const before = r.clock.durations[i - 1]
+    if (before && d.minutes <= before.minutes)
+      problems.push(
+        `clock.durations: "${d.word}" (${d.minutes} min) isn't longer than "${before.word}" (${before.minutes} min); list them shortest first`
+      )
+  })
   for (const s of r.skills) if (!attributes.includes(s.attribute)) problems.push(`skill "${s.id}" uses unknown attribute "${s.attribute}"`)
   if (r.assists.bonus[0] !== 0) problems.push('assists.bonus[0] is for no helpers and must be 0')
   for (const m of meters) if (!(m in r.relations.start)) problems.push(`relations.start has no value for meter "${m}"`)

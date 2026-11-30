@@ -177,6 +177,14 @@ export interface ScenePlan {
   end_scene: boolean
   /** Phrases the writer should keep off, the director's avoid list (redesign §6.4). */
   avoid: string[]
+  /** How long the turn took in the story: the director's duration word and the ruleset's minutes for it (Milestone 6 task 2). */
+  time: TurnTime
+}
+
+/** A turn's length in the story: the duration word and its minutes from the ruleset. */
+export interface TurnTime {
+  word: string
+  minutes: number
 }
 
 /**

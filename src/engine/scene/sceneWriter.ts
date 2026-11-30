@@ -16,6 +16,7 @@ import { FUNCTION_WORDS, OWNED_PHRASE_WORDS, plainWords, runs, wholeWords } from
 import { OVERUSED_PHRASES, SCENE_LENGTH } from './style'
 import { knowledgeLines, speakerTies, voiceCard } from './writerParts'
 import { RECENT_TURNS, presentCast, turnText } from './sceneText'
+import { nowText, whyHereLines } from './when'
 
 /**
  * The `scene` pipeline's writer: the scene's author (scene system redesign §4, §6; Milestone 5 plan, task 3). It writes
@@ -257,8 +258,11 @@ export function buildSceneWriterPrompt(content: Pack, state: GameState, plan: Tu
   const details = placeDetails(location.texture, scene)
   const listed = (names: string[]) => (names.length <= 1 ? (names[0] ?? '') : `${names.slice(0, -1).join(', ')} and ${names.at(-1)}`)
 
+  const why = whyHereLines(content, state, 'you')
   const user = [
     `# Where you are\n${location.name}. ${location.description}`,
+    `# Now\n${nowText(content, state)}`,
+    why.length > 0 && `# Why each person is here\n${why.join('\n')}`,
     details.length > 0 &&
       `# The place's details (about one each turn, worked into what happens)\n${details.map((d) => `- ${d}`).join('\n')}`,
     told.length > 0

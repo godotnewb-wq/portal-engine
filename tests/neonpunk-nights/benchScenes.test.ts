@@ -36,7 +36,13 @@ const twoScenes = (over: Record<string, unknown> = {}): Scenario =>
   })
 
 /** The writer prompt's line for one character: what they feel and how much shows. */
-const feltLine = (prompt: string, name: string) => prompt.split('\n').find((l) => l.startsWith(`- ${name}: `)) ?? ''
+// A person's line in the writer's material, past "Why each person is here", whose lines start the same way.
+const feltLine = (prompt: string, name: string) =>
+  prompt
+    .split(/\n(?=# )/)
+    .filter((section) => !section.startsWith('# Why each person is here'))
+    .flatMap((section) => section.split('\n'))
+    .find((l) => l.startsWith(`- ${name}: `)) ?? ''
 const writerPrompt = (run: Awaited<ReturnType<typeof runScenario>>, turnId: string) =>
   run.turns.find((t) => t.turnId === turnId)!.calls.find((c) => c.role === 'writer')!.prompt.user
 const directorPrompt = (run: Awaited<ReturnType<typeof runScenario>>, turnId: string) =>

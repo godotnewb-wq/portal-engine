@@ -37,6 +37,10 @@
     "leaves": [],
     "end_scene": false,
     "avoid": [],
+    "time": {
+      "word": "a breath",
+      "minutes": 1
+    },
     "speakers": [
       {
         "id": "mara",
@@ -304,6 +308,10 @@
     "leaves": [],
     "end_scene": false,
     "avoid": [],
+    "time": {
+      "word": "a breath",
+      "minutes": 1
+    },
     "speakers": [
       {
         "id": "mara",
@@ -589,6 +597,10 @@
     ],
     "end_scene": true,
     "avoid": [],
+    "time": {
+      "word": "a breath",
+      "minutes": 1
+    },
     "speakers": [
       {
         "id": "mara",

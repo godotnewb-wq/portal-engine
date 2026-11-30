@@ -249,6 +249,11 @@ function TurnTab({
           )}
           {plan.leaves.length > 0 && <p className="muted">Leaves: {plan.leaves.map(nameOf).join(', ')}</p>}
           {plan.scene.end_scene && <p className="muted">Ends the scene.</p>}
+          {plan.scene.time && (
+            <p className="muted">
+              Took {plan.scene.time.word} ({plan.scene.time.minutes} min, the director&rsquo;s word for how long the turn took).
+            </p>
+          )}
         </section>
       )}
       {!plan.scene && (

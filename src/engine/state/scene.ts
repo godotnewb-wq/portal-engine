@@ -110,6 +110,11 @@ export const TurnSchema = z.object({
   /** Who had a speaking slot, for rotating focus. */
   speakers: z.array(z.string()).default([]),
   /**
+   * How long the turn took in the story (Milestone 6 task 2): the director's duration word and the ruleset's minutes
+   * for it. Absent on a turn made outside the turn pipeline (a test, a scenario's history).
+   */
+  time: z.object({ word: z.string(), minutes: z.number().int().min(0) }).optional(),
+  /**
    * The secrets validly kept this turn, by fact id (`<character>.<secret>`): first in line to be shown in full next
    * turn. Absent when nobody kept one.
    */

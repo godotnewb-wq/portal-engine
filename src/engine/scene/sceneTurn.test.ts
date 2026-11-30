@@ -232,7 +232,7 @@ describe('the scene writer’s checks (fixes from the first scored run)', () => 
   })
 
   it('measures a scene in words, not in the beats the cutter makes, and never cuts it', () => {
-    const plan = sceneView(sceneFallback(state, gatherScene(fixture, state, 'Evening.')))
+    const plan = sceneView(sceneFallback(fixture, state, gatherScene(fixture, state, 'Evening.')))
     const short = Array.from({ length: 8 }, (_, i) => `Mara: "Count ${i}." She ticks it.`).join('\n')
     const parsedShort = parseReply(short, speakers)
     expect(parsedShort.beats).toHaveLength(16)

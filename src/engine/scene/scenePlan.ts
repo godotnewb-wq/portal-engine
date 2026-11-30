@@ -3,6 +3,7 @@ import type { Feeling } from '@engine/characters'
 import { firstName } from '@engine/core'
 import { characterById, type Pack } from '@engine/pack'
 import type { GameState } from '@engine/state'
+import type { Ruleset } from '@engine/rules'
 import { justSaid, type Gathered, type LiveRecord, type TieOption } from './gather'
 import { feltNow, NEW_FACT_WORDS, playerChecks, RawFeelsSchema, validateChecks, validateLeaves, validateWalkOns } from './plan'
 import { sceneFacts } from './facts'
@@ -21,7 +22,8 @@ import {
   type Moment,
   type PoolFact,
   type ScenePlan,
-  type TurnPlan
+  type TurnPlan,
+  type TurnTime
 } from './planShape'
 
 /**
@@ -46,7 +48,9 @@ export const RawScenePlanSchema = z.object({
   walk_ons: list(z.object({ id: z.string(), line: z.string() })),
   leaves: oneOrList(z.string()),
   end_scene: z.boolean().catch(false),
-  avoid: oneOrList(z.string())
+  avoid: oneOrList(z.string()),
+  /** How long the turn took in the story, as one of the ruleset's duration words (Milestone 6 task 2). */
+  time: text
 })
 export type RawScenePlan = z.infer<typeof RawScenePlanSchema>
 
@@ -109,6 +113,7 @@ function tieFor(content: Pack, state: GameState, options: TieOption[], written: 
  *   and is never the topic on its own: redesign §5.3).
  * - **Facts:** only from the character's gathered pool.
  * - **Checks, walk-ons, departures:** `validateChecks`, `playerChecks`, `validateWalkOns`, `validateLeaves`.
+ * - **Time:** one of the ruleset's duration words (`turnTime`); anything else counts as the shortest.
  */
 export function validateScenePlan(
   content: Pack,
@@ -331,10 +336,29 @@ export function validateScenePlan(
       walk_ons,
       leaves: validateLeaves(content, state, raw.leaves, fix),
       end_scene: raw.end_scene,
-      avoid: raw.avoid.map((a) => a.trim()).filter(Boolean)
+      avoid: raw.avoid.map((a) => a.trim()).filter(Boolean),
+      time: turnTime(r, raw.time, fix)
     },
     corrections
   }
+}
+
+/**
+ * How long a turn took (time and travel §2, Milestone 6 task 2): the director's word, matched to the ruleset's
+ * durations without regard to case or a final full stop. A missing word is the shortest without comment; an unknown
+ * one is the shortest too, and corrected, since the LLM judges in words and the game owns the minutes.
+ */
+export function turnTime(r: Pick<Ruleset, 'clock'>, written: string, fix: (why: string) => void = () => {}): TurnTime {
+  const shortest = r.clock.durations[0]!
+  const said = written
+    .trim()
+    .toLowerCase()
+    .replace(/[.!]+$/, '')
+  if (!said) return { word: shortest.word, minutes: shortest.minutes }
+  const found = r.clock.durations.find((d) => d.word.toLowerCase() === said)
+  if (!found) fix(`time "${written.trim()}" isn't a duration word; took ${shortest.word}`)
+  const d = found ?? shortest
+  return { word: d.word, minutes: d.minutes }
 }
 
 /** The pressures played live, as the turn keeps them (`Turn.live`), so the next turns' gathering sees them. */
@@ -367,7 +391,7 @@ export function sceneView(plan: ScenePlan): TurnPlan {
  * The plan when the director's reply can't be read: the game's own, at no extra call. Whoever spoke last turn, else everyone present up to the cap, is in focus, wanting to answer what
  * was asked; nothing is live and nothing is drawn on.
  */
-export function sceneFallback(state: GameState, gathered: Gathered): ScenePlan {
+export function sceneFallback(content: Pack, state: GameState, gathered: Gathered): ScenePlan {
   const scene = state.scene!
   const last = scene.turns.at(-1)?.speakers ?? []
   const present = Object.keys(gathered.options)
@@ -388,7 +412,8 @@ export function sceneFallback(state: GameState, gathered: Gathered): ScenePlan {
     walk_ons: [],
     leaves: [],
     end_scene: false,
-    avoid: []
+    avoid: [],
+    time: turnTime(content.ruleset, '')
   }
 }
 

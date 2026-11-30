@@ -246,7 +246,10 @@ function turnSection(
     const plan = [
       // A scene plan reads as itself, not through the view the rest of the pipeline uses (Milestone 5 task 4).
       ...(p.scene
-        ? scenePlanLines(p.scene, name).map((l) => `- ${l}`)
+        ? [
+            ...scenePlanLines(p.scene, name).map((l) => `- ${l}`),
+            ...(p.scene.time ? [`- Took ${p.scene.time.word} (${p.scene.time.minutes} min)`] : [])
+          ]
         : [
             ...exchange.map((_, i) => `- line ${lineText(exchange, i, name)}`),
             ...p.speakers.map(

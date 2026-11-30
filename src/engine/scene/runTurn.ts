@@ -133,7 +133,7 @@ export async function runTurn(
     const raw = parseScenePlan(await call('director', directorPrompt, () => llm.direct(directorPrompt)))
     const checked = raw
       ? validateScenePlan(content, state, raw, gathered, input)
-      : { plan: sceneFallback(state, gathered), corrections: [] }
+      : { plan: sceneFallback(content, state, gathered), corrections: [] }
     const directed = !!raw
     const validated: { plan: TurnPlan; corrections: string[] } = { plan: sceneView(checked.plan), corrections: checked.corrections }
     const resolved = resolvePlan(content, state, validated.plan, options)

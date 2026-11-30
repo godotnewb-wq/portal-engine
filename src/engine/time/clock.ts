@@ -7,9 +7,6 @@ import { MINUTES_PER_DAY } from './calendar'
  * ruleset's `clock.morning` is only the time the player wakes after sleep.
  */
 
-/** In-game minutes a turn of talk takes (*tune*). Milestone 6 task 2 replaces it with the director's duration word. */
-export const MINUTES_PER_TURN = 3
-
 /** How old something is, in calendar days crossed (midnights), as prompts word it ("4 days ago"). */
 export const daysSince = (from: number, now: number): number =>
   Math.max(0, Math.floor(now / MINUTES_PER_DAY) - Math.floor(from / MINUTES_PER_DAY))

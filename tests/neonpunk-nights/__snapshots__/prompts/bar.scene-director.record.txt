@@ -308,7 +308,11 @@
     "walk_ons": [],
     "leaves": [],
     "end_scene": false,
-    "avoid": []
+    "avoid": [],
+    "time": {
+      "word": "a moment",
+      "minutes": 1
+    }
   },
   "corrections": []
 }

@@ -8,6 +8,7 @@ import { willingHelpers } from './resolve'
 import { childGuard } from './guard'
 import { type Briefs } from './brief'
 import { presentCast, RECENT_TURNS, silence, speakerName, turnText } from './sceneText'
+import { nowText, whyHereLines } from './when'
 
 /**
  * The shades by family for the director, words only (milestone 4c trim): the usual intensities are left to the game,
@@ -24,7 +25,7 @@ export const shadeNames = (r: Ruleset): string =>
     )
     .join('; ')
 
-/** What both directors are shown about the world, the place and the people, after their rules (director writer §7). */
+/** What the director is shown about the world, the place and the people, after their rules (director writer §7). */
 export function directorContext(content: Pack, state: GameState, lore: TurnLore, briefs: Briefs): string[] {
   const scene = state.scene!
   const location = locationById(content, scene.locationId)!
@@ -51,8 +52,8 @@ export function directorContext(content: Pack, state: GameState, lore: TurnLore,
 }
 
 /**
- * What both directors are told about where the scene stands, before their own sections and the player's words: earlier
- * in the scene, the last turns, what has been said and claimed, who has spoken, the player's backing, lore come up.
+ * What the director is told about where the scene stands, before its own sections and the player's words: the time and
+ * why each person is here, earlier in the scene, the last turns, what has been said and claimed, who has spoken, the player's backing, lore come up.
  */
 export function sceneSoFar(content: Pack, state: GameState, lore: TurnLore): { before: string[]; after: string[] } {
   const scene = state.scene!
@@ -68,7 +69,12 @@ export function sceneSoFar(content: Pack, state: GameState, lore: TurnLore): { b
   const backing = state.party
     .filter((id) => present.includes(id))
     .map((id) => `${speakerName(content, id)} ${willing.includes(id) ? 'would back the player up.' : "won't lift a finger."}`)
+  const why = whyHereLines(content, state, 'the player')
   const before = [
+    // The time and why each person is here (Milestone 6 task 2), in the user message: it changes every turn, and the
+    // system prompt stays the same so a provider can cache it.
+    `# Now\n${nowText(content, state)}`,
+    why.length > 0 && `# Why each person is here\n${why.join('\n')}`,
     // Where everyone was when the scene opened (Milestone 5 task 8), so the plan keeps people where they are.
     scene.opening && scene.opening.length > 0 && `# How the scene opened\n${scene.opening.map((b) => b.text).join('\n')}`,
     scene.summary && `# Earlier in the scene\n${scene.summary}`,

@@ -69,6 +69,10 @@ export function clockLabel(startDate: string, time: number): string {
 /** The weekday in words, capitalized, for prompts ("Tuesday"). */
 export const dayName = (day: Day): string => day[0]!.toUpperCase() + day.slice(1)
 
+/** The time for prompts (Milestone 6 task 2): "Tuesday, 21:40, late evening". */
+export const whenWords = (startDate: string, time: number): string =>
+  `${dayName(weekdayOf(startDate, time))}, ${timeOfDay(time)}, ${periodAt(time)}`
+
 /**
  * The named periods of the day, the engine's for every pack (time and travel §2, decided 2026-11-29): used in prompts
  * and to pick a place's texture by period, never shown to the player. Each runs from its hour to the next one's; the

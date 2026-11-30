@@ -69,7 +69,11 @@
     "walk_ons": [],
     "leaves": [],
     "end_scene": false,
-    "avoid": []
+    "avoid": [],
+    "time": {
+      "word": "a breath",
+      "minutes": 1
+    }
   },
   "corrections": []
 }
@@ -220,7 +224,11 @@
     "walk_ons": [],
     "leaves": [],
     "end_scene": false,
-    "avoid": []
+    "avoid": [],
+    "time": {
+      "word": "a breath",
+      "minutes": 1
+    }
   },
   "corrections": []
 }

@@ -511,5 +511,14 @@
   "pressures": ["background", "pressing", "urgent"],
   "narration": { "departure": "{name} leaves." },
   "bookkeeper": { "newDetails": 3 },
-  "clock": { "morning": 480 }
+  "clock": {
+    "morning": 480,
+    "durations": [
+      { "word": "a moment", "minutes": 1 },
+      { "word": "a few minutes", "minutes": 5 },
+      { "word": "a while", "minutes": 20 },
+      { "word": "half an hour", "minutes": 30 },
+      { "word": "an hour", "minutes": 60 }
+    ]
+  }
 }

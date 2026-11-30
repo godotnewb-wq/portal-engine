@@ -7,6 +7,7 @@ import type { Beat, Bookkeeping, GameState } from '@engine/state'
 import { NEW_FACT_WORDS } from './plan'
 import { canSay, sceneFacts } from './facts'
 import { statesFact } from './phrases'
+import { nowText } from './when'
 import { presentCast, speakerName, turnText } from './sceneText'
 import { type TurnWritten } from './planShape'
 
@@ -187,6 +188,8 @@ export function buildBookkeeperPrompt(content: Pack, before: GameState, written:
     system: task(content, content.ruleset.bookkeeper.newDetails),
     user: [
       `Present: ${[...present, `and the player, ${player} (${before.player.pronouns})`].join(', ')}.`,
+      // The time (Milestone 6 task 2), so time words in the prose ("this late", "at this hour") read against it.
+      `Now: ${nowText(content, before)}`,
       `Secrets to watch:\n${candidates.length > 0 ? candidates.map((c) => `- [${c.id}] ${firstName(characterById(content, c.holder)!.name)}'s secret: ${c.hidden}. In full: ${c.text}`).join('\n') : '(none)'}`,
       `Facts the writer could use:\n${pool.size > 0 ? [...pool].map(([id, f]) => `- [${id}] ${f.text}`).join('\n') : '(none)'}`,
       // The attempt, never its result: asked whether the prose kept a result it was told, the bookkeeper said yes to

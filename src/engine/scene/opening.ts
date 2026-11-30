@@ -9,6 +9,7 @@ import { OVERUSED_PHRASES } from './style'
 import { type TurnLlm } from './runTurn'
 import { buildRewritePrompt, sceneSpeakers } from './writerParts'
 import { presentCast } from './sceneText'
+import { nowText, whyHere } from './when'
 
 /**
  * The scene's opening (Milestone 5 task 8, decided 2026-11-24, user): an establishing shot written when a scene opens,
@@ -57,9 +58,12 @@ export function buildOpeningPrompt(content: Pack, state: GameState): Prompt {
   const t = location.texture
   const details = [...t.sights, ...t.sounds, ...t.smells]
   const party = state.party.filter((id) => presentCast(scene).includes(id))
+  // Why each is here, from the haunt that puts them here now (Milestone 6 task 2): the opening's premise.
+  const why = whyHere(content, state)
   const person = (id: string) => {
     const c = characterById(content, id)!
-    return `- ${firstName(c.name)}${party.includes(id) ? ' (came with you)' : ''}: ${c.role}. ${c.appearance}`
+    const here = !party.includes(id) && why.get(id)
+    return `- ${firstName(c.name)}${party.includes(id) ? ' (came with you)' : ''}: ${c.role}. ${c.appearance}${here ? ` Here: ${here}.` : ''}`
   }
   const walkOns = location.walkOns.filter((w) => scene.walkOns.includes(w.id))
   const system = [
@@ -73,6 +77,7 @@ export function buildOpeningPrompt(content: Pack, state: GameState): Prompt {
     .join('\n\n')
   const user = [
     `# Where you are\n${location.name}. ${location.description}`,
+    `# Now\n${nowText(content, state)}`,
     details.length > 0 && `# The place's details (use one or two)\n${details.map((d) => `- ${d}`).join('\n')}`,
     `# Who is here\n${presentCast(scene).map(person).join('\n')}`,
     // The walk-on as anyone would see them, not only their label (2026-11-24 play: a card player given the wrong sex).

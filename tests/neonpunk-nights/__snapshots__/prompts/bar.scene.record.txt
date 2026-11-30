@@ -124,6 +124,10 @@
     "leaves": [],
     "end_scene": false,
     "avoid": [],
+    "time": {
+      "word": "a moment",
+      "minutes": 1
+    },
     "speakers": [
       {
         "id": "oria-senn",
@@ -692,6 +696,10 @@
     "leaves": [],
     "end_scene": false,
     "avoid": [],
+    "time": {
+      "word": "a moment",
+      "minutes": 1
+    },
     "speakers": [
       {
         "id": "oria-senn",
@@ -1292,6 +1300,10 @@
     "leaves": [],
     "end_scene": false,
     "avoid": [],
+    "time": {
+      "word": "a moment",
+      "minutes": 1
+    },
     "speakers": [
       {
         "id": "oria-senn",
