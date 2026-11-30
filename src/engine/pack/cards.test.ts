@@ -9,7 +9,7 @@ const mara = characterById(fixture, 'mara')!
 const tobin = characterById(fixture, 'tobin')!
 const check = (c: Partial<Character>) => cardProblems(R, fixture.codex, { ...mara, ...c } as Character)
 const haunt = (from: string, to: string, days?: 'weekdays' | 'weekends' | string[]) => ({
-  location: 'location.upper',
+  location: 'location.upper.lamp-hill.lamp-street',
   from,
   to,
   note: 'x',
@@ -91,15 +91,21 @@ describe('cardProblems', () => {
     expect(check({ motives: [m('coin', 'contract'), m('coin', 'the debt')] })).toEqual([])
   })
 
-  it('needs haunts at codex locations, on real days, without overlaps', () => {
+  it('needs haunts at codex places (never a region or tier), on real days, without overlaps', () => {
     expect(
       check({
-        haunts: [{ ...haunt('09:00', '12:00'), location: 'location.nowhere' }, haunt('11:00', '13:00'), haunt('20:00', '20:00', ['funday'])]
+        haunts: [
+          { ...haunt('09:00', '12:00'), location: 'location.nowhere' },
+          haunt('11:00', '13:00'),
+          haunt('20:00', '20:00', ['funday']),
+          { ...haunt('14:00', '15:00'), location: 'location.upper' }
+        ]
       })
     ).toEqual([
-      'mara: haunt 1 is at "location.nowhere", which isn\'t a codex location',
+      'mara: haunt 1 is at "location.nowhere", which isn\'t a codex place',
       'mara: haunt 3 starts and ends at 20:00',
       'mara: haunt 3 names unknown day "funday"',
+      'mara: haunt 4 is at "location.upper", a region or tier; a haunt names a place (layer 3)',
       'mara: haunts 1 and 2 overlap'
     ])
   })

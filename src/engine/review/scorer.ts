@@ -71,14 +71,15 @@ export function buildScorerPrompt(content: Pack, turn: ScorableTurn, locationId:
     const w = location?.walkOns.find((x) => x.id === id)
     return w?.name ?? w?.label ?? id
   }
-  const cards = turn.cast.before.flatMap(({ id, mood, comfort }) => {
+  const cards = turn.cast.before.flatMap(({ id, mood, comfort, aim }) => {
     const c = characterById(content, id)
     if (!c) return []
     const v = c.voice
     return [
       [
         `## ${firstName(c.name)} [${id}]`,
-        `Agenda: ${c.agenda.longTerm.join('; ')}. Tonight: ${c.agenda.current}`,
+        // The scorer's wording stays as it was, so scored runs compare across milestones; the aim is the scene's.
+        `Agenda: ${c.agenda.longTerm.join('; ')}. Tonight: ${aim ?? c.agenda.current}`,
         `Voice: ${v.rhythm}. ${v.vocabulary}.${v.avoids.length ? ` Avoids: ${v.avoids.join('; ')}.` : ''} Sample lines: ${v.sampleLines.map((l) => `"${l}"`).join(' ')}`,
         `Lying: ${v.shifts.lying}`,
         ...c.secrets.map((s) => `Secret: ${s.text} Tell: ${s.tell}.`),

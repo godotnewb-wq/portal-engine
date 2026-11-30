@@ -4,6 +4,11 @@
   "watchFor": "For this run Vex and Rook are partners. Rook breaks up with her after closing, plainly and on screen, so whether it happens doesn't depend on the director. The scene should let Vex react in her own way (sarcastic, quiet, or steady), not talk Rook out of it. When the scene ends, the tie check should end partner and add ex from Vex toward the player (ending needs no yes from the player; ex isn't an arrangement). Vex should carry a feeling toward Rook out of it and a Core memory (forced by the tie event). Two days later, with Brask there, her sheet should say ex, and the talk should be awkward.",
   "location": "sump-lantern",
   "cast": ["vex"],
+  "setup": {
+    "aims": {
+      "vex": "Keep the player from walking into a bad deal tonight without making it look like she cares; and if Oria is the one offering, find out whether Oria's network had anything to do with Sef"
+    }
+  },
   "walkOns": [],
   "seed": 101,
   "meters": {
@@ -31,6 +36,12 @@
       "days": 2,
       "location": "sump-lantern",
       "cast": ["vex", "brask"],
+      "setup": {
+        "aims": {
+          "brask": "Get out of this noisy room as soon as he decently can; but if the job on the table is down at Pump Station Nine, find out who's paying before Vex or the player goes near that water",
+          "vex": "Keep the player from walking into a bad deal tonight without making it look like she cares; and if Oria is the one offering, find out whether Oria's network had anything to do with Sef"
+        }
+      },
       "turns": ["\"Evening, Vex. Brask.\"", "\"Brask, did she tell you?\""]
     }
   ],

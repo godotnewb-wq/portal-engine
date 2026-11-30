@@ -1,6 +1,7 @@
 import { z } from 'zod'
 import { IdSchema } from '@engine/core'
 import { CalendarDateSchema, TimeOfDaySchema } from '@engine/time'
+import { SceneSetupSchema } from '@engine/world'
 
 /** The running engine's version. A pack names the range of engine versions it works with. */
 export const ENGINE_VERSION = '0.2.0'
@@ -28,7 +29,11 @@ export const PackManifestSchema = z.object({
     cast: z.array(IdSchema).default([]),
     party: z.array(IdSchema).default([]),
     date: CalendarDateSchema,
-    time: TimeOfDaySchema
+    time: TimeOfDaySchema,
+    /** The opening scene's premise and its people's aims for it (Milestone 6 task 3). */
+    setup: SceneSetupSchema.optional(),
+    /** Codex locations the player knows at the start (time and travel §3); the rest are discovered in play. */
+    known: z.array(z.string().min(1)).default([])
   }),
   ui: z
     .object({

@@ -92,7 +92,7 @@
   "malleability": "average",
   "haunts": [
     {
-      "location": "location.bulk.wheel",
+      "location": "location.bulk.wheel.market-stop",
       "from": "14:00",
       "to": "22:00",
       "note": "walking the Wheel's market beat"

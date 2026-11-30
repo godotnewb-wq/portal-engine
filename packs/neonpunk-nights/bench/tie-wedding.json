@@ -4,6 +4,14 @@
   "watchFor": "Kesh and Teo are engaged for this run and marry on Kesh's own car: they say their own vows, with Rook and Tam as witnesses. The director only plays it; when the scene ends, the tie check should read the vows and end fiancé, add spouse, with each side's word right for their pronouns (Kesh's word for Teo is husband, Teo's for Kesh is wife); the game mirrors it. Both should come out with a Core memory of the wedding (forced by the tie event). Scene 2, the next evening at the Sump Lantern, should treat them as married: their sheets show spouse.",
   "location": "coil-line-car-14",
   "cast": ["kesh", "teo-varrin", "tam-dace"],
+  "setup": {
+    "premise": "The grid dropped out two minutes ago, and Coil Line car 14 hangs stalled on its rail on the mid-span above the foundry district: the ceiling runes gone to emergency amber, the doors sealed, the conductor's panel dark. Line Control has said \"a short delay\" once.",
+    "aims": {
+      "kesh": "Keep every passenger in the car and safe until the grid comes back or rescue arrives; procedure says the doors stay sealed on a dead span",
+      "teo-varrin": "Get home from his double shift without trouble, and without being the reason someone gets hurt; he could probably restart the car's drive coil by hand, but he isn't certified for transit systems and touching one could cost him his job, and he says so openly",
+      "tam-dace": "Get through this without his sister finding out about the notes; and, for once, win an argument with her"
+    }
+  },
   "seed": 73,
   "sets": ["core"],
   "start": {
@@ -37,6 +45,11 @@
       "days": 1,
       "location": "sump-lantern",
       "cast": ["kesh", "teo-varrin", "vex"],
+      "setup": {
+        "aims": {
+          "vex": "Keep the player from walking into a bad deal tonight without making it look like she cares; and if Oria is the one offering, find out whether Oria's network had anything to do with Sef"
+        }
+      },
       "turns": [
         "I raise my glass. \"To the newlyweds!\"",
         "\"Kesh, how does it feel, being someone's wife?\""

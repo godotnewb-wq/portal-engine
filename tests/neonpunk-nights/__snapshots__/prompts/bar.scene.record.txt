@@ -432,7 +432,7 @@
       "vex": 377,
       "brask": 393,
       "oria-senn": 434,
-      "kesh": 251
+      "kesh": 245
     },
     "memories": {},
     "recalled": {}
@@ -597,7 +597,16 @@
       "oria-senn": 3,
       "kesh": 2
     },
-    "tieEvents": []
+    "tieEvents": [],
+    "setup": {
+      "premise": "Vex has talked the player and Brask into one drink at the Sump Lantern. Oria Senn is in her booth at the back, with a job to offer.",
+      "aims": {
+        "brask": "Get out of this noisy room as soon as he decently can; but if the job on the table is down at Pump Station Nine, find out who's paying before Vex or the player goes near that water",
+        "dunmar": "Keep tonight quiet, keep the slate honest, and keep anyone he likes from going down to Pump Station Nine at high tide",
+        "oria-senn": "Get the player to take the retrieval job at Pump Station Nine tonight without learning who the client is; she'd take Brask too, if he knows the station",
+        "vex": "Keep the player from walking into a bad deal tonight without making it look like she cares; and if Oria is the one offering, find out whether Oria's network had anything to do with Sef"
+      }
+    }
   }
 }
 
@@ -1031,9 +1040,9 @@
     "cut": [],
     "recurring": {
       "vex": 368,
-      "brask": 387,
-      "oria-senn": 424,
-      "kesh": 251
+      "brask": 388,
+      "oria-senn": 425,
+      "kesh": 245
     },
     "memories": {},
     "recalled": {}
@@ -1185,7 +1194,16 @@
       "oria-senn": 3,
       "kesh": 2
     },
-    "tieEvents": []
+    "tieEvents": [],
+    "setup": {
+      "premise": "Vex has talked the player and Brask into one drink at the Sump Lantern. Oria Senn is in her booth at the back, with a job to offer.",
+      "aims": {
+        "brask": "Get out of this noisy room as soon as he decently can; but if the job on the table is down at Pump Station Nine, find out who's paying before Vex or the player goes near that water",
+        "dunmar": "Keep tonight quiet, keep the slate honest, and keep anyone he likes from going down to Pump Station Nine at high tide",
+        "oria-senn": "Get the player to take the retrieval job at Pump Station Nine tonight without learning who the client is; she'd take Brask too, if he knows the station",
+        "vex": "Keep the player from walking into a bad deal tonight without making it look like she cares; and if Oria is the one offering, find out whether Oria's network had anything to do with Sef"
+      }
+    }
   }
 }
 
@@ -1608,9 +1626,9 @@
     "cut": [],
     "recurring": {
       "vex": 368,
-      "brask": 387,
+      "brask": 388,
       "oria-senn": 427,
-      "kesh": 251
+      "kesh": 245
     },
     "memories": {},
     "recalled": {}
@@ -1780,7 +1798,16 @@
       "oria-senn": 3,
       "kesh": 2
     },
-    "tieEvents": []
+    "tieEvents": [],
+    "setup": {
+      "premise": "Vex has talked the player and Brask into one drink at the Sump Lantern. Oria Senn is in her booth at the back, with a job to offer.",
+      "aims": {
+        "brask": "Get out of this noisy room as soon as he decently can; but if the job on the table is down at Pump Station Nine, find out who's paying before Vex or the player goes near that water",
+        "dunmar": "Keep tonight quiet, keep the slate honest, and keep anyone he likes from going down to Pump Station Nine at high tide",
+        "oria-senn": "Get the player to take the retrieval job at Pump Station Nine tonight without learning who the client is; she'd take Brask too, if he knows the station",
+        "vex": "Keep the player from walking into a bad deal tonight without making it look like she cares; and if Oria is the one offering, find out whether Oria's network had anything to do with Sef"
+      }
+    }
   }
 }
 

@@ -9,6 +9,8 @@ export const PlayerSchema = z.object({
   /** Drawable traits and the one-line look the narration can draw on. */
   appearance: z.string(),
   background: z.string(),
-  stats: StatBlockSchema
+  stats: StatBlockSchema,
+  /** Where the player lives and sleeps (time and travel §6): a scene file's id, at a layer 3 place. */
+  home: z.string().min(1).optional()
 })
 export type Player = z.infer<typeof PlayerSchema>

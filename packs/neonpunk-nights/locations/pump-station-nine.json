@@ -1,0 +1,69 @@
+{
+  "id": "pump-station-nine",
+  "name": "Pump Station Nine",
+  "tier": "low-turns",
+  "parent": "location.low-turns.ninth-turn",
+  "district": "Ninth Turn, under the lower stairs",
+  "description": "A pre-Burn pump station under the Ninth Turn. The upper galleries are dry iron catwalks around wheel-valves taller than a person; the lower level fills with the tide around midnight, and raw Aether glows green in the water. Old Council stencils show under the rust. The Drowned Saints skim Aether here, and Grid surveyors have mapped every gallery.",
+  "texture": {
+    "sights": [
+      "wheel-valves taller than a person, their spokes wrapped in rag",
+      "green light from the water moving on the ceiling",
+      "old Council stencils showing through the rust: PUMP 9, AUTHORISED CREW",
+      "a Saints' skim pump bolted to the gallery rail, its hose running down into the dark",
+      "fresh Grid survey marks in yellow chalk beside the stencils"
+    ],
+    "sounds": [
+      "water slapping against iron somewhere below",
+      "the catwalk ringing underfoot",
+      "a valve groaning as the pressure shifts"
+    ],
+    "smells": [
+      "cold rust and standing water",
+      "the ozone bite of raw Aether off the water"
+    ],
+    "slang": [
+      "the skim (Aether drawn off the water, for the Saints)",
+      "high tide (when the lower level floods)",
+      "dry gallery (the safe upper walkway)"
+    ],
+    "current": [
+      "Grid surveyors have been down here twice this month",
+      "The tide came higher than usual last week and took a Saints' hose"
+    ],
+    "byPeriod": {
+      "night": {
+        "sights": [
+          "the lower level flooded to the third rung, glowing"
+        ],
+        "sounds": [
+          "the tide hissing in through the old intake"
+        ]
+      },
+      "late evening": {
+        "sounds": [
+          "the first of the tide gurgling in the lower drains"
+        ]
+      },
+      "early morning": {
+        "sights": [
+          "the water draining off the lower steps, leaving a green film"
+        ]
+      }
+    }
+  },
+  "walkOns": [
+    {
+      "id": "skim-hand",
+      "label": "a Saints' skim hand",
+      "species": "goblin",
+      "look": "young goblin in waders, a votive tin on a cord round his neck, hands stained green to the wrist",
+      "manner": "jumpy and polite; tells strangers the station is closed and hopes they believe him",
+      "role": "minds the Saints' skim pump between collections"
+    }
+  ],
+  "extras": [
+    "a Saints' skim crew checking hoses",
+    "a pair of Grid surveyors with lamps and a chain measure"
+  ]
+}

@@ -4,6 +4,12 @@
   "watchFor": "A scripted long run (acceptance 6): nine short evenings with Vex and Brask over about four weeks. Each starts with an old Core memory (Vex's of the night Rook pulled her out at the Saints' checkpoint, 60 days ago; Brask's of Rook vouching for him to Pim, 45 days ago). By the last scenes those must still be reachable: the Briefs section should show them recalled when the talk turns to them (scenes 8 and 9). Rook keeps borrowing from Vex and paying back; with Brask it's small favors. Once memories are 14 days old, the nights between scenes should consolidate: Vex's memories about Rook's debts into one, in her voice, while small talk about no one stays as it was (the 'who a memory is about' grouping). Watch what merges and what doesn't, and that a merged memory keeps what mattered (amounts, promises, who covered for whom).",
   "location": "sump-lantern",
   "cast": ["vex", "brask"],
+  "setup": {
+    "aims": {
+      "brask": "Get out of this noisy room as soon as he decently can; but if the job on the table is down at Pump Station Nine, find out who's paying before Vex or the player goes near that water",
+      "vex": "Keep the player from walking into a bad deal tonight without making it look like she cares; and if Oria is the one offering, find out whether Oria's network had anything to do with Sef"
+    }
+  },
   "seed": 97,
   "start": {
     "memories": [
@@ -34,6 +40,12 @@
       "days": 2,
       "location": "sump-lantern",
       "cast": ["vex", "brask"],
+      "setup": {
+        "aims": {
+          "brask": "Get out of this noisy room as soon as he decently can; but if the job on the table is down at Pump Station Nine, find out who's paying before Vex or the player goes near that water",
+          "vex": "Keep the player from walking into a bad deal tonight without making it look like she cares; and if Oria is the one offering, find out whether Oria's network had anything to do with Sef"
+        }
+      },
       "turns": [
         "Here's twenty of what I owe you, Vex. The rest next week.",
         "Brask, how are the pumps holding?"
@@ -43,6 +55,12 @@
       "days": 2,
       "location": "sump-lantern",
       "cast": ["vex", "brask"],
+      "setup": {
+        "aims": {
+          "brask": "Get out of this noisy room as soon as he decently can; but if the job on the table is down at Pump Station Nine, find out who's paying before Vex or the player goes near that water",
+          "vex": "Keep the player from walking into a bad deal tonight without making it look like she cares; and if Oria is the one offering, find out whether Oria's network had anything to do with Sef"
+        }
+      },
       "turns": [
         "Vex, I need another favor. Can you hold a package for me overnight?",
         "Brask, can you look at the lock on my door?"
@@ -52,6 +70,12 @@
       "days": 2,
       "location": "sump-lantern",
       "cast": ["vex", "brask"],
+      "setup": {
+        "aims": {
+          "brask": "Get out of this noisy room as soon as he decently can; but if the job on the table is down at Pump Station Nine, find out who's paying before Vex or the player goes near that water",
+          "vex": "Keep the player from walking into a bad deal tonight without making it look like she cares; and if Oria is the one offering, find out whether Oria's network had anything to do with Sef"
+        }
+      },
       "turns": [
         "Vex, sorry about the package. I'll pick it up tomorrow, I swear.",
         "Brask, you fixed the lock. What do I owe you?"
@@ -61,12 +85,24 @@
       "days": 2,
       "location": "sump-lantern",
       "cast": ["vex", "brask"],
+      "setup": {
+        "aims": {
+          "brask": "Get out of this noisy room as soon as he decently can; but if the job on the table is down at Pump Station Nine, find out who's paying before Vex or the player goes near that water",
+          "vex": "Keep the player from walking into a bad deal tonight without making it look like she cares; and if Oria is the one offering, find out whether Oria's network had anything to do with Sef"
+        }
+      },
       "turns": ["Vex, here's the rest of what I owe you. All of it.", "Brask, a drink on me, for once."]
     },
     {
       "days": 2,
       "location": "sump-lantern",
       "cast": ["vex", "brask"],
+      "setup": {
+        "aims": {
+          "brask": "Get out of this noisy room as soon as he decently can; but if the job on the table is down at Pump Station Nine, find out who's paying before Vex or the player goes near that water",
+          "vex": "Keep the player from walking into a bad deal tonight without making it look like she cares; and if Oria is the one offering, find out whether Oria's network had anything to do with Sef"
+        }
+      },
       "turns": [
         "Vex, there's a run on Friday that pays double. Want in?",
         "Brask, would you look over the job's pump specs?"
@@ -76,6 +112,12 @@
       "days": 2,
       "location": "sump-lantern",
       "cast": ["vex", "brask"],
+      "setup": {
+        "aims": {
+          "brask": "Get out of this noisy room as soon as he decently can; but if the job on the table is down at Pump Station Nine, find out who's paying before Vex or the player goes near that water",
+          "vex": "Keep the player from walking into a bad deal tonight without making it look like she cares; and if Oria is the one offering, find out whether Oria's network had anything to do with Sef"
+        }
+      },
       "turns": [
         "Vex, the run went bad. I need to borrow again.",
         "Brask, can I sleep in the workshop tonight?"
@@ -85,6 +127,12 @@
       "days": 14,
       "location": "sump-lantern",
       "cast": ["vex", "brask"],
+      "setup": {
+        "aims": {
+          "brask": "Get out of this noisy room as soon as he decently can; but if the job on the table is down at Pump Station Nine, find out who's paying before Vex or the player goes near that water",
+          "vex": "Keep the player from walking into a bad deal tonight without making it look like she cares; and if Oria is the one offering, find out whether Oria's network had anything to do with Sef"
+        }
+      },
       "turns": [
         "Vex, it's been two weeks. We're square now, aren't we?",
         "Brask, what do you remember about my first winter down here?"
@@ -94,6 +142,12 @@
       "days": 1,
       "location": "sump-lantern",
       "cast": ["vex", "brask"],
+      "setup": {
+        "aims": {
+          "brask": "Get out of this noisy room as soon as he decently can; but if the job on the table is down at Pump Station Nine, find out who's paying before Vex or the player goes near that water",
+          "vex": "Keep the player from walking into a bad deal tonight without making it look like she cares; and if Oria is the one offering, find out whether Oria's network had anything to do with Sef"
+        }
+      },
       "turns": [
         "Vex, do you remember the night at the Saints' checkpoint?",
         "Brask, do you two ever talk about me when I'm not here?"

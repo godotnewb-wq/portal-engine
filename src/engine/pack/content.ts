@@ -10,6 +10,7 @@ import {
 } from '@engine/characters'
 import { rankCap, RulesetSchema, rulesetProblems, type Ruleset, type StatBlock } from '@engine/rules'
 import {
+  MAX_LOCATION_LAYER,
   buildCodex,
   canonNames,
   codexProblems,
@@ -299,6 +300,24 @@ export function packProblems(pack: Pack): string[] {
   if (!pack.locations.some((l) => l.id === start.location))
     problems.push(`pack.json: the opening scene is at unknown location "${start.location}"`)
   for (const id of start.cast) if (!characters.has(id)) problems.push(`pack.json: the opening cast names unknown character "${id}"`)
+  for (const id of Object.keys(start.setup?.aims ?? {}))
+    if (!start.cast.includes(id)) problems.push(`pack.json: the opening setup gives an aim to "${id}", who isn't in the opening cast`)
+  const codexLocations = new Set(pack.codex.filter((e) => e.kind === 'location').map((e) => e.id))
+  for (const id of start.known)
+    if (!codexLocations.has(id)) problems.push(`pack.json: the player starts knowing "${id}", which isn't a codex location`)
+  // Every place can host a scene (Milestone 6 task 3; time and travel §5): each layer 3 codex location has a scene file.
+  // A scene file's place is its region and its own id (`placeIdOf`, which lives with the places and imports this file).
+  const placeOf = (l: Location) => (l.parent ? `${l.parent}.${l.id}` : undefined)
+  const withScene = new Set(pack.locations.map(placeOf))
+  for (const e of pack.codex)
+    if (e.kind === 'location' && e.layer === MAX_LOCATION_LAYER && !withScene.has(e.id))
+      problems.push(`codex: the place "${e.id}" has no scene file in locations/`)
+  const home = pack.player.home
+  if (home !== undefined) {
+    const at = pack.locations.find((l) => l.id === home)
+    if (!at) problems.push(`player.json: home "${home}" isn't a scene file`)
+    else if (!codexLocations.has(placeOf(at) ?? '')) problems.push(`player.json: home "${home}" isn't at a codex place`)
+  }
   const max = pack.ruleset.party.max
   if (start.party.length > max) problems.push(`pack.json: the starting party has ${start.party.length} members; the ruleset allows ${max}`)
   for (const id of start.party) {

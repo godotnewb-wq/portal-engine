@@ -24,7 +24,7 @@
   "age": "grown",
   "haunts": [
     { "location": "location.lower.east-gate.the-yard", "from": "08:00", "to": "18:00", "days": "weekdays", "note": "at the tally desk" },
-    { "location": "location.upper", "from": "19:00", "to": "22:00", "note": "walks the clean streets after work" }
+    { "location": "location.upper.lamp-hill.lamp-street", "from": "19:00", "to": "22:00", "note": "walks the clean streets after work" }
   ],
   "tells": ["Gives exact numbers", "Straightens her ledger"],
   "layers": {

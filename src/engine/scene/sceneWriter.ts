@@ -1,8 +1,9 @@
 import { knows, writerStage } from '@engine/codex'
+import { textureAt } from '@engine/world'
 import { firstName, keyWords, nameWords, sharedRun, type Prompt } from '@engine/core'
 import { characterById, knowerOf, locationById, worldNames, type Pack } from '@engine/pack'
 import type { Degree } from '@engine/rules'
-import type { GameState, Scene } from '@engine/state'
+import { aimOf, type GameState, type Scene } from '@engine/state'
 import { type ParsedReply } from './beats'
 import { type Problem } from './checks'
 import { claimLines, cutIn, whereSceneStands } from './context'
@@ -16,7 +17,7 @@ import { FUNCTION_WORDS, OWNED_PHRASE_WORDS, plainWords, runs, wholeWords } from
 import { OVERUSED_PHRASES, SCENE_LENGTH } from './style'
 import { knowledgeLines, speakerTies, voiceCard } from './writerParts'
 import { RECENT_TURNS, presentCast, turnText } from './sceneText'
-import { nowText, whyHereLines } from './when'
+import { nowText, premiseOf, whyHereLines } from './when'
 
 /**
  * The `scene` pipeline's writer: the scene's author (scene system redesign §4, §6; Milestone 5 plan, task 3). It writes
@@ -156,8 +157,8 @@ function undercurrent(content: Pack, who: string, p: LivePressure, tell?: string
   // (2026-11-24 play: a mechanic naming the place a fixer's job was in before she'd said it).
   const own = ` It is ${self}'s own: nobody else here knows it.`
   return level >= words.length - 1
-    ? ` Underneath, tonight's aim drives what ${self} does: ${clip(p.text)}.${own}`
-    : ` Underneath, tonight's aim is on ${self}'s mind and may come up if it fits: ${clip(p.text)}.${own}`
+    ? ` Underneath, ${self}'s aim drives what ${self} does: ${clip(p.text)}.${own}`
+    : ` Underneath, ${self}'s aim is on ${self}'s mind and may come up if it fits: ${clip(p.text)}.${own}`
 }
 
 /** The writer's brief from the turn's plan (redesign §6.2). */
@@ -255,13 +256,14 @@ export function buildSceneWriterPrompt(content: Pack, state: GameState, plan: Tu
   )
   const stands = whereSceneStands(scene)
   const doing = plan.player_action?.doing?.trim()
-  const details = placeDetails(location.texture, scene)
+  const details = placeDetails(textureAt(location.texture, state.time), scene)
   const listed = (names: string[]) => (names.length <= 1 ? (names[0] ?? '') : `${names.slice(0, -1).join(', ')} and ${names.at(-1)}`)
 
   const why = whyHereLines(content, state, 'you')
   const user = [
     `# Where you are\n${location.name}. ${location.description}`,
     `# Now\n${nowText(content, state)}`,
+    premiseOf(state) && `# The situation\n${premiseOf(state)}`,
     why.length > 0 && `# Why each person is here\n${why.join('\n')}`,
     details.length > 0 &&
       `# The place's details (about one each turn, worked into what happens)\n${details.map((d) => `- ${d}`).join('\n')}`,
@@ -404,7 +406,7 @@ export function ownedProblems(content: Pack, state: GameState, parsed: ParsedRep
   const privateMaterial = [
     ...present.flatMap((id) => {
       const c = characterById(content, id)
-      return c ? [{ owner: id, about: [id], text: c.agenda.current }] : []
+      return c ? [{ owner: id, about: [id], text: aimOf(content, state, id) }] : []
     }),
     ...state.relations
       .filter((r) => present.includes(r.from) && r.note)
@@ -432,7 +434,7 @@ export function ownedProblems(content: Pack, state: GameState, parsed: ParsedRep
       })
       return
     }
-    // Another person's aim for tonight, or their note about someone, in the words the brief gives it (2026-11-24 play:
+    // Another person's aim, or their note about someone, in the words the brief gives it (2026-11-24 play:
     // what the writer sees for everyone came out of someone it doesn't belong to). Word for word only: a rewording
     // isn't caught here, and the style guide's rule on what each person knows does the rest.
     for (const m of privateMaterial) {

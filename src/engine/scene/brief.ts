@@ -4,13 +4,13 @@ import { caresAbout, feelingWords, nature, tagWord, type Character, type TieTag 
 import { shown } from './feelings'
 import { characterById, locationById, placeIdOf, type Pack } from '@engine/pack'
 import { meterWords, type Ruleset } from '@engine/rules'
-import { absenceWords, carrying, type GameState, type Relation } from '@engine/state'
+import { absenceWords, aimOf, carrying, type GameState, type Relation } from '@engine/state'
 import { learnedSecrets, recall } from '@engine/memory'
 import { presentCast } from './sceneText'
 
 /**
  * The director's briefs (director writer §7, milestone 4a). Every character present gets a compact, always-on brief:
- * who they are, a portrayal cue, their nature and what they care about in a line each, tonight's concern, mood, held
+ * who they are, a portrayal cue, their nature and what they care about in a line each, what they want now, mood, held
  * secrets (milestone 3.5's display, unchanged), feelings and ties toward the player and the others here, and, for a
  * Major Character, a close-ties line. Everything else on the card is optional detail, chosen by rule for this turn:
  * knowledge, long-term goals, contradictions, history notes, ties to people who aren't here and motives. Candidates
@@ -467,7 +467,7 @@ export function recurringLines(content: Pack, state: GameState, c: Character, ti
     `Cue: ${firstSentence(c.portrait)}`,
     natureLine && `Nature: ${natureLine}`,
     cares && `Cares about: ${cares}`,
-    `Tonight: ${c.agenda.current}`,
+    `Wants now: ${aimOf(content, state, c.id)}`,
     moodLine(content, state, c.id),
     ...carriedLines(content, state, c.id, present),
     meters &&

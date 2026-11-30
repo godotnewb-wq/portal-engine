@@ -3,14 +3,10 @@ import { placeOfLocation, places } from '@engine/pack'
 import { content } from './support'
 
 describe('the Neonpunk Nights map', () => {
-  it('has twelve places, two of them with scene files so far', () => {
-    expect(places(content)).toHaveLength(12)
-    expect(
-      places(content)
-        .filter((p) => p.location)
-        .map((p) => p.location!.id)
-        .sort()
-    ).toEqual(['coil-line-car-14', 'sump-lantern'])
+  it("has thirteen places, the twelve authored ones and Rook's home, every one with a scene file (Milestone 6 task 3)", () => {
+    expect(places(content)).toHaveLength(13)
+    expect(places(content).every((p) => p.location)).toBe(true)
+    expect(content.player.home).toBe('noodle-counter-room')
     expect(content.locations.every((l) => placeOfLocation(content, l.id))).toBe(true)
   })
 })

@@ -1,5 +1,6 @@
 import { z } from 'zod'
 import { IdSchema } from '@engine/core'
+import { PERIOD_IDS, periodAt, type Period } from '@engine/time'
 
 /** A walk-on: one line of each, voiced by the narrator, never given a speaking slot (npc design §2). */
 export const SceneCardSchema = z.object({
@@ -17,15 +18,49 @@ export type SceneCard = z.infer<typeof SceneCardSchema>
  * Specific details the director picks 2–3 of per beat, so description is rooted in the pack's world and not generic
  * fantasy (director writer §8).
  */
+const PeriodDetailsSchema = z
+  .object({ sights: z.array(z.string()).default([]), sounds: z.array(z.string()).default([]), smells: z.array(z.string()).default([]) })
+  .strict()
+
 export const TextureCardSchema = z.object({
   sights: z.array(z.string()).min(1),
   sounds: z.array(z.string()).min(1),
   smells: z.array(z.string()).min(1),
   slang: z.array(z.string()).default([]),
   /** What's going on here lately; the world turn will write these later. */
-  current: z.array(z.string()).default([])
+  current: z.array(z.string()).default([]),
+  /**
+   * Details that hold only in some periods of the day (time and travel §5, Milestone 6 task 3): "night", the band two
+   * stairs down; "morning", chairs up on the tables. The lists above hold at every hour; `textureAt` adds the period's.
+   */
+  byPeriod: z.partialRecord(z.enum(PERIOD_IDS as [Period, ...Period[]]), PeriodDetailsSchema).default({})
 })
 export type TextureCard = z.infer<typeof TextureCardSchema>
+
+/** A place's details at a time: the ones that always hold, then the period's (Milestone 6 task 3). */
+export function textureAt(texture: TextureCard, time: number): { sights: string[]; sounds: string[]; smells: string[] } {
+  const now = texture.byPeriod[periodAt(time)]
+  return {
+    sights: [...texture.sights, ...(now?.sights ?? [])],
+    sounds: [...texture.sounds, ...(now?.sounds ?? [])],
+    smells: [...texture.smells, ...(now?.smells ?? [])]
+  }
+}
+
+/**
+ * A scene's setup (time and travel §6, decided 2026-11-29): a premise in words and aims for named characters, given to
+ * the opening, the director and the writer. The pack's opening scene has one (`pack.json` `start.setup`), and so can a
+ * bench scenario: that's where a staged scene's situation lives (a car stalled between stops, a job to offer), so the
+ * cards fit any day. A scene in play outside the opening has none.
+ */
+export const SceneSetupSchema = z
+  .object({
+    premise: z.string().min(1).optional(),
+    /** By character id: what they want in this scene, in place of their card's current aim. */
+    aims: z.record(IdSchema, z.string().min(1)).default({})
+  })
+  .strict()
+export type SceneSetup = z.infer<typeof SceneSetupSchema>
 
 export const LocationSchema = z.object({
   id: IdSchema,

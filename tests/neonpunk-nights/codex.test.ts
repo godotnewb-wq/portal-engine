@@ -26,7 +26,8 @@ describe('the Neonpunk Nights codex', () => {
     ])
     expect(of('current')).toHaveLength(5)
     expect(entryById(content.codex, 'background.the-stillness')?.label).toBe('The Stillness')
-    expect(content.codex).toHaveLength(85)
+    // 85, and Rook's home since Milestone 6 task 3.
+    expect(content.codex).toHaveLength(86)
   })
 
   it('names Faeworld, and leaves topics and the two plural categories unnamed (milestone 3.5, task 4)', () => {
@@ -85,7 +86,7 @@ describe('the Neonpunk Nights codex', () => {
     for (const id of top) expect(entryById(content.codex, `faction.${id}`)?.stage).toBeTruthy()
   })
 
-  it('lays the sandbox out as the map tree: four regions and twelve places, the two playable ones linked to their regions', () => {
+  it('lays the sandbox out as the map tree: four regions and thirteen places, each with its scene file (Milestone 6 task 3)', () => {
     const at = (layer: number) => content.codex.filter((e) => e.kind === 'location' && e.layer === layer).map((e) => e.id)
     expect(at(1)).toHaveLength(5)
     expect(at(2).sort()).toEqual([
@@ -94,11 +95,9 @@ describe('the Neonpunk Nights codex', () => {
       'location.low-turns.ninth-turn',
       'location.low-turns.seep'
     ])
-    expect(at(3)).toHaveLength(12)
-    expect(content.locations.map((l) => [l.id, l.parent])).toEqual([
-      ['coil-line-car-14', 'location.bulk.kilnworks'],
-      ['sump-lantern', 'location.low-turns.ninth-turn']
-    ])
+    expect(at(3)).toHaveLength(13)
+    // Every place has its scene file, parented to its region.
+    expect(content.locations.map((l) => `${l.parent}.${l.id}`).sort()).toEqual([...at(3)].sort())
     expect(locationChain(content.codex, 'location.low-turns.ninth-turn.sump-lantern').map((e) => e.title)).toEqual([
       'The Sump Lantern',
       'The Ninth Turn',

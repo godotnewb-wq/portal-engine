@@ -4,7 +4,7 @@ import { tagWord, type Character } from '@engine/characters'
 import { recall } from '@engine/memory'
 import { modifier, rankOf } from '@engine/rules'
 import { characterById, locationById, type Pack } from '@engine/pack'
-import type { GameState } from '@engine/state'
+import { aimOf, type GameState } from '@engine/state'
 import { type Briefs } from './brief'
 import { canSay, sceneFacts, toldPlayer } from './facts'
 import { knowerIn, turnLore, type TurnLore } from './lore'
@@ -41,7 +41,7 @@ export interface TieOption {
   how: TieReach
 }
 
-/** Tonight's aim and how hard it presses now: the card's starting word until the director has moved it. */
+/** Their aim and how hard it presses now: the card's starting word until the director has moved it. */
 export interface GoalOption {
   text: string
   strength: string
@@ -212,12 +212,15 @@ export function readersOf(content: Pack, state: GameState, holder: string): Read
     .slice(0, MAX_READERS)
 }
 
-/** Tonight's aim at its current strength: where the director left it this scene, else the card's word, else the weakest. */
+/**
+ * Their aim at its current strength: the scene setup's aim or the card's (`aimOf`), pressing where the director left
+ * it this scene, else at the card's word, else the weakest.
+ */
 export function goalOption(content: Pack, state: GameState, c: Character): GoalOption {
   const words = content.ruleset.pressures
   const start = c.agenda.pressure ? Math.max(0, words.indexOf(c.agenda.pressure)) : 0
   const level = state.scene!.pressures[c.id] ?? start
-  return { text: c.agenda.current, strength: words[level]!, level }
+  return { text: aimOf(content, state, c.id), strength: words[level]!, level }
 }
 
 /** What was live for each character present in the last turns, from `Turn.live`, and from `kept` in turns `situation` made. */

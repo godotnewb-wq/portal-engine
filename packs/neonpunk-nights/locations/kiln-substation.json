@@ -1,0 +1,73 @@
+{
+  "id": "kiln-substation",
+  "name": "The Kiln Substation",
+  "tier": "bulk",
+  "parent": "location.bulk.kilnworks",
+  "district": "the Kilnworks",
+  "description": "The substation that feeds the Kilnworks and the Wheel; when the Bulk goes dark, it goes dark from here. Meter-men and line crews in green-banded coats come and go. A deep hum runs through the street, and a Garden Guard spiral keeps being scrubbed off its gate. A schedule is pinned inside the guard hut, face to the wall.",
+  "texture": {
+    "sights": [
+      "green-banded Grid coats on the hooks by the gate",
+      "a half-scrubbed chalk spiral on the gate",
+      "the guard hut, a sheet pinned inside it face to the wall",
+      "transformers behind mesh, their housings warm to the touch",
+      "a line crew's cart loaded with cable drums"
+    ],
+    "sounds": [
+      "the deep hum that runs through the street",
+      "a shift boss calling out the day's cuts",
+      "a relay slamming somewhere inside"
+    ],
+    "smells": [
+      "hot insulation and machine oil",
+      "ozone near the transformers"
+    ],
+    "slang": [
+      "the schedule (which districts go dark, and when)",
+      "a cut (a meter shut off)",
+      "green-bands (Grid line crews)"
+    ],
+    "current": [
+      "Someone has been leaking the blackout times",
+      "The Garden Guard spiral was back on the gate this morning"
+    ],
+    "byPeriod": {
+      "morning": {
+        "sights": [
+          "crews signing out their carts at the gate"
+        ],
+        "sounds": [
+          "the shift boss reading out the day's cuts"
+        ]
+      },
+      "afternoon": {
+        "sights": [
+          "meter-men coming back with their books"
+        ]
+      },
+      "night": {
+        "sights": [
+          "one lamp in the guard hut, the yard empty"
+        ],
+        "sounds": [
+          "the hum louder with the street quiet"
+        ]
+      }
+    }
+  },
+  "walkOns": [
+    {
+      "id": "gate-guard",
+      "label": "the gate guard",
+      "species": "human",
+      "look": "older man in a Grid coat two sizes too big, a thermos under his arm",
+      "manner": "bored, by the book, and glad of anyone to talk to as long as they stay outside the line",
+      "role": "keeps the substation gate"
+    }
+  ],
+  "extras": [
+    "meter-men heading out on rounds",
+    "a line crew loading a cart",
+    "a Grid clerk with a satchel of forms"
+  ]
+}

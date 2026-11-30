@@ -10,7 +10,14 @@ describe('prompt snapshots: the scene director, Neonpunk Nights', () => {
     const played = sceneDirector(content, [
       {
         heading: 'who is the client',
-        state: startScene(content, createInitialState(content, 11), 'sump-lantern', ['vex', 'brask', 'oria-senn', 'dunmar']),
+        state: startScene(
+          content,
+          createInitialState(content, 11),
+          'sump-lantern',
+          ['vex', 'brask', 'oria-senn', 'dunmar'],
+          undefined,
+          content.manifest.start.setup
+        ),
         input: "So, Oria, who's the client, really?",
         reply: {
           player_action: { doing: 'asks Oria who the client really is', uncertain: false },

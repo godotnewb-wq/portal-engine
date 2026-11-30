@@ -1,5 +1,6 @@
 import { feelingProblem, type Character, type Haunt } from '@engine/characters'
 import { DAYS, windowsOverlap } from '@engine/time'
+import { MAX_LOCATION_LAYER } from '@engine/codex'
 import { GATED_ACTIONS, type Ruleset } from '@engine/rules'
 import type { CodexEntry } from '@engine/codex'
 
@@ -24,13 +25,17 @@ export function cardProblems(r: Ruleset, codex: CodexEntry[], c: Character): str
   }
 
   if (c.age !== undefined) bad('age', c.age, p.ages.stages)
-  if (c.agenda.pressure !== undefined) bad("tonight's pressure", c.agenda.pressure, r.pressures)
+  if (c.agenda.pressure !== undefined) bad("the aim's pressure", c.agenda.pressure, r.pressures)
   const mood = feelingProblem(r, c.mood)
   if (mood) problems.push(`${c.id}: default mood: ${mood}`)
 
-  const places = new Set(codex.filter((e) => e.kind === 'location').map((e) => e.id))
+  // Only places are inhabited (time and travel §3): a haunt names a layer 3 location, never a region or a tier.
+  const places = new Set(codex.filter((e) => e.kind === 'location' && e.layer === MAX_LOCATION_LAYER).map((e) => e.id))
+  const regions = new Set(codex.filter((e) => e.kind === 'location' && e.layer !== MAX_LOCATION_LAYER).map((e) => e.id))
   c.haunts.forEach((h, i) => {
-    if (!places.has(h.location)) problems.push(`${c.id}: haunt ${i + 1} is at "${h.location}", which isn't a codex location`)
+    if (regions.has(h.location))
+      problems.push(`${c.id}: haunt ${i + 1} is at "${h.location}", a region or tier; a haunt names a place (layer ${MAX_LOCATION_LAYER})`)
+    else if (!places.has(h.location)) problems.push(`${c.id}: haunt ${i + 1} is at "${h.location}", which isn't a codex place`)
     if (h.from === h.to) problems.push(`${c.id}: haunt ${i + 1} starts and ends at ${h.from}`)
     if (Array.isArray(h.days))
       for (const d of h.days)

@@ -21,6 +21,13 @@ export const FIGURE =
  */
 export const VOICE_DEVICE =
   /\bat the end\b|\bfragments?\b|\bfor everything\b|\ball (?:exclamations|questions|jokes|riddles)\b|\btwists?\b|\b(?:riddles?|maxims?|aphorisms?|epigrams?|punchlines?|quips?|one-liners?)\b|\b(?:every|each) (?:line|sentence)\b|\b(?:prices|numbers|names|questions|jokes) first\b|\bquestions that are\b/i
+/**
+ * Words that tie a line to one night or one moment (Milestone 6 task 3; npc design §3, "A card fits any day"): a card
+ * is met at its haunts on any day, so what one staged scene needs goes in that scene's setup.
+ */
+export const ONE_NIGHT =
+  /\b(?:tonight|tonight's|this evening|this morning|this afternoon|in (?:half an|an|a few) (?:hour|hours|minutes?)|right now|on this car|this car)\b/i
+
 /** "talk about A, B and C", "talk about A or B": a portrait sentence listing topics (two or more after "talk about"). */
 export const TOPIC_LIST = /\btalk(?:s|ing)?\s+about\b[^.;]*?(?:,|\band\b|\bor\b)/i
 
@@ -57,6 +64,16 @@ const clip = (t: string) => (t.length > 80 ? `${t.slice(0, 77)}…` : t)
  */
 export function cardShapeProblems(c: Character, names: readonly string[] = []): string[] {
   const problems: string[] = []
+  for (const [field, text] of [
+    ['the current aim', c.agenda.current],
+    ['the role', c.role]
+  ] as const) {
+    const hit = text.match(ONE_NIGHT)
+    if (hit)
+      problems.push(
+        `${c.id}: ${field} "${clip(text)}" is tied to one night or moment ("${hit[0]}"): write it to fit any day at their haunts, and put what one scene needs in that scene's setup`
+      )
+  }
   if (c.occupation && !c.work)
     problems.push(`${c.id}: has an occupation ("${c.occupation}") but no work: give its domain words and when it comes up in talk`)
   if (c.work) {

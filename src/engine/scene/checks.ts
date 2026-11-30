@@ -259,7 +259,11 @@ export function packNames(content: Pack, extraPeople: string[] = []): NameIndex 
     ]
     const prose = [
       ...content.codex.flatMap((e) => [e.summary, e.full]),
-      ...content.locations.flatMap((l) => [l.description, ...Object.values(l.texture).flat(), ...l.extras])
+      ...content.locations.flatMap((l) => {
+        const { byPeriod, ...always } = l.texture
+        const periods = Object.values(byPeriod).flatMap((p) => [...p.sights, ...p.sounds, ...p.smells])
+        return [l.description, ...Object.values(always).flat(), ...periods, ...l.extras]
+      })
     ]
     index = withProseNames(nameIndex(content.codex, content.setting, people, content.vocabulary.genericWords), prose)
     indexes.set(content, index)

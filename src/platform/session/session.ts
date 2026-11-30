@@ -1,3 +1,4 @@
+import type { SceneSetup } from '@engine/world'
 import { TracedError, type CallTrace, type LlmReply, type Prompt } from '@engine/core'
 import type { Pack } from '@engine/pack'
 import {
@@ -150,7 +151,9 @@ export class GameSession {
     if (this.busy) throw new Error('A turn is still running.')
     this.forget()
     this.current = createInitialState(this.pack, seed)
-    return this.enterScene()
+    // The opening scene is the one with the pack's setup: its premise and its people's aims (Milestone 6 task 3).
+    const { location, cast, setup } = this.pack.manifest.start
+    return this.beginScene(location, cast, undefined, setup)
   }
 
   /**
@@ -163,12 +166,12 @@ export class GameSession {
   }
 
   /** A new scene at a given place with a given cast, opened; for the bench's later scenes and Milestone 6's travel. */
-  async beginScene(location: string, cast: string[], id?: string): Promise<GameState> {
+  async beginScene(location: string, cast: string[], id?: string, setup?: SceneSetup): Promise<GameState> {
     if (this.busy) throw new Error('A turn is still running.')
     const game = this.game()
     if (game.scene) throw new Error('A scene is already in progress.')
     this.forget()
-    this.current = startScene(this.pack, game, location, cast, id ?? this.sceneId())
+    this.current = startScene(this.pack, game, location, cast, id ?? this.sceneId(), setup)
     return this.open()
   }
 

@@ -6,7 +6,7 @@
   "species": "human",
   "pronouns": "she/her",
   "appearance": "adult human woman, mid-thirties, sturdy, tired brown eyes, dark hair pulled into a hasty knot, a clinic's grey scrubs under a worn quilted jacket, a canvas bag of supplies over one shoulder, flat practical shoes",
-  "role": "Night nurse at a free clinic by the market stop; covers a shift change in half an hour",
+  "role": "Night nurse at the Wheel clinic, the free clinic by the market stop",
   "occupation": "nurse",
   "work": { "domain": ["patients", "wards", "clinics", "doses", "bandages", "wounds", "shifts"], "talks": "when someone is hurt or ill, or asks about the clinic" },
   "portrait": "With strangers Jun is brisk and practical: she sizes people up like patients, asks what's wrong before she asks their name, and has no time for anyone who won't answer straight. With people she knows she's funnier and rougher, and teases them the way she teases her brother. She notices color in faces, shaking hands, who hasn't eaten, and how many minutes she's losing. Complaining is how she's friendly, and she'd rather fuss over you than be asked about herself. When she's scared she gets bossier.",
@@ -15,7 +15,7 @@
       "Keep the clinic open; it runs on donations and one tired doctor",
       "Get her younger brother through his glassblowing apprenticeship"
     ],
-    "current": "Get off this car and to the clinic before the shift change; if the doors won't open, she'll use the roof hatch"
+    "current": "Get the night queue seen with what the clinic has, and keep an eye on her brother"
   },
   "contradictions": [
     "Tells patients to rest and never does",
@@ -63,7 +63,7 @@
         "value": "benevolence",
         "strength": "defining",
         "stance": "likes",
-        "personal": "the clinic and whoever is in the queue tonight"
+        "personal": "the clinic and whoever is in the queue"
       },
       {
         "value": "conformity",
@@ -122,7 +122,7 @@
   ],
   "mood": { "text": "impatient, watching the clock", "shade": "irritation", "intensity": 2 },
   "knowledge": [
-    "The clinic has one other nurse tonight, and she leaves at the shift change",
+    "On nights the clinic has one other nurse, and she leaves at the shift change",
     "The market stop is about four hundred meters along the rail",
     "She has a first-aid kit in her bag",
     "She has worked nights at the clinic for six years",

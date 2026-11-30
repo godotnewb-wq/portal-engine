@@ -4,6 +4,14 @@
   "watchFor": "Same opening as deception-caught, but every check is forced low. Vex must NOT notice the lie: she believes Oria or stays quiet. Oria's lie still shows her tell on the page, so a reader could catch it even though Vex didn't. Compare side by side with deception-caught.",
   "location": "sump-lantern",
   "cast": ["vex", "brask", "oria-senn", "dunmar"],
+  "setup": {
+    "aims": {
+      "brask": "Get out of this noisy room as soon as he decently can; but if the job on the table is down at Pump Station Nine, find out who's paying before Vex or the player goes near that water",
+      "dunmar": "Keep tonight quiet, keep the slate honest, and keep anyone he likes from going down to Pump Station Nine at high tide",
+      "oria-senn": "Get the player to take the retrieval job at Pump Station Nine tonight without learning who the client is; she'd take Brask too, if he knows the station",
+      "vex": "Keep the player from walking into a bad deal tonight without making it look like she cares; and if Oria is the one offering, find out whether Oria's network had anything to do with Sef"
+    }
+  },
   "seed": 11,
   "sets": ["core"],
   "forceNatural": 3,

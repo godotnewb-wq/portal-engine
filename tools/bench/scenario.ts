@@ -19,6 +19,7 @@ import { characterById, type Pack } from '@engine/pack'
 import { BeatSchema, createInitialState, MemoryLevelSchema, startScene, stateProblems, tagsToward, TurnSchema } from '@engine/state'
 import { applyRecords, RECENT_TURNS, SUMMARY_CHARS, turnText } from '@engine/scene'
 import { MINUTES_PER_DAY, dayOf } from '@engine/time'
+import { SceneSetupSchema } from '@engine/world'
 
 export const ExpectedCheckSchema = z.object({ turn: z.number().int().positive(), who: IdSchema, skill: IdSchema })
 export type ExpectedCheck = z.infer<typeof ExpectedCheckSchema>
@@ -133,7 +134,9 @@ export const LaterSceneSchema = z.object({
   /** Turns of this scene (1-based) after which the game is saved and reloaded, as when a player quits mid-scene (task 7). */
   reloadAfter: z.array(z.number().int().positive()).default([]),
   /** Turns of this scene (1-based) the player cuts in on, after how many of their beats (Milestone 5 task 8c). */
-  interrupts: z.array(InterruptSchema).default([])
+  interrupts: z.array(InterruptSchema).default([]),
+  /** This scene's premise and aims (Milestone 6 task 3); none when left out, the pack's opening setup with `"start"`. */
+  setup: z.union([z.literal('start'), SceneSetupSchema]).optional()
 })
 export type LaterScene = z.infer<typeof LaterSceneSchema>
 
@@ -170,6 +173,11 @@ export const ScenarioSchema = z.object({
   reloadAfter: z.array(z.number().int().positive()).default([]),
   /** Turns of the first scene the player cuts in on, and after how many beats (Milestone 5 task 8c). */
   interrupts: z.array(InterruptSchema).default([]),
+  /**
+   * The first scene's setup (Milestone 6 task 3): its premise and its people's aims, as a staged scene has them now
+   * that the cards fit any day. `"start"` takes the pack's opening setup.
+   */
+  setup: z.union([z.literal('start'), SceneSetupSchema]).optional(),
   /** Named groups to run together, e.g. `core` (Milestone 5 plan, Q15): `npm run bench -- --set core`. */
   sets: z.array(IdSchema).default([]),
   /** A roll the scenario is designed to exercise. Turns are 1-based. */
@@ -223,9 +231,9 @@ export function scenarioFile(path: string): Scenario {
 
 /** Every scene a scenario plays, the first included, in order. */
 export function scenesOf(scenario: Scenario): (LaterScene & { n: number })[] {
-  const { location, cast, walkOns, moods, comfort, turns, reloadAfter, interrupts } = scenario
+  const { location, cast, walkOns, moods, comfort, turns, reloadAfter, interrupts, setup } = scenario
   return [
-    { n: 1, days: 0, location, cast, ...(walkOns && { walkOns }), moods, comfort, turns, reloadAfter, interrupts },
+    { n: 1, days: 0, location, cast, ...(walkOns && { walkOns }), moods, comfort, turns, reloadAfter, interrupts, ...(setup && { setup }) },
     ...scenario.later.map((s, i) => ({ ...s, n: i + 2 }))
   ]
 }
@@ -247,6 +255,9 @@ export function scenarioProblems(content: Pack, scenario: Scenario): string[] {
       if (location && !location.walkOns.some((w) => w.id === id)) problems.push(`unknown walk-on "${id}"${at}`)
     for (const i of scene.interrupts)
       if (i.turn > scene.turns.length) problems.push(`a cut-in is outside the scripted turns (turn ${i.turn})${at}`)
+    const setup = scene.setup === 'start' ? content.manifest.start.setup : scene.setup
+    for (const id of Object.keys(setup?.aims ?? {}))
+      if (!scene.cast.includes(id)) problems.push(`the setup gives an aim to "${id}", who isn't in the scene${at}`)
     for (const [id, m] of Object.entries(scene.moods)) {
       const problem = feelingProblem(content.ruleset, m)
       if (problem) problems.push(`${id}'s mood${at}: ${problem}`)
@@ -432,7 +443,8 @@ export function seededState(content: Pack, scenario: Scenario): GameState {
 
 /** Opens one of a scenario's scenes on a state between scenes: its walk-ons, and its moods and comfort over the opening ones. */
 export function openScene(content: Pack, state: GameState, scene: Omit<LaterScene, 'days' | 'turns'>, id: string): GameState {
-  const opened = startScene(content, state, scene.location, scene.cast, id)
+  const setup = scene.setup === 'start' ? content.manifest.start.setup : scene.setup
+  const opened = startScene(content, state, scene.location, scene.cast, id, setup)
   const moods = Object.fromEntries(
     Object.entries(scene.moods).flatMap(([who, m]): [string, Feeling][] => {
       const read = readFeeling(content.ruleset, m)

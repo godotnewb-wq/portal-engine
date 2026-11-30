@@ -1,0 +1,70 @@
+{
+  "id": "market-stop",
+  "name": "The Market Stop",
+  "tier": "bulk",
+  "parent": "location.bulk.wheel",
+  "district": "the Wheel's rim, on the Coil Line",
+  "description": "The Coil Line platform on the Wheel's rim, about four hundred meters along the rail from the mid-span. Food stalls crowd the stairs and the ground below, the free clinic is a few doors along, and Wardens walk the market beat here more than anywhere in the Wheel.",
+  "texture": {
+    "sights": [
+      "food stalls packed under the platform stairs",
+      "the Coil Line's timetable board, half its lamps out",
+      "a Warden in a blue cap at the foot of the stairs",
+      "the clinic's queue reaching out to the stall fronts",
+      "a noodle shop with flats stacked above it"
+    ],
+    "sounds": [
+      "stallholders calling prices",
+      "a car humming in overhead",
+      "the platform bell for arrivals"
+    ],
+    "smells": [
+      "fried dough and pepper",
+      "hot coil grease from the rail"
+    ],
+    "slang": [
+      "the mid-span (the stretch of rail where cars stall)",
+      "a market bowl (whatever's cheapest at the stalls)",
+      "blue caps (the Wardens)"
+    ],
+    "current": [
+      "Cars keep stalling on the mid-span short of the platform",
+      "Wardens are checking papers at the stairs this week"
+    ],
+    "byPeriod": {
+      "morning": {
+        "sights": [
+          "stalls opening, shutters banging up"
+        ]
+      },
+      "afternoon": {
+        "sights": [
+          "the lunch crowd at the stalls, every bench taken"
+        ]
+      },
+      "night": {
+        "sights": [
+          "most stalls shuttered, the noodle shop still lit"
+        ],
+        "sounds": [
+          "a late car rattling in nearly empty"
+        ]
+      }
+    }
+  },
+  "walkOns": [
+    {
+      "id": "stallholder",
+      "label": "a dumpling stallholder",
+      "species": "goblin",
+      "look": "grey-haired goblin in a quilted vest, steam on her spectacles",
+      "manner": "sells hard, gossips harder, and gives the last dumpling to whoever looks hungriest",
+      "role": "runs the dumpling stall at the foot of the platform stairs"
+    }
+  ],
+  "extras": [
+    "commuters waiting for a car",
+    "shoppers at the stalls",
+    "a Warden on the market beat"
+  ]
+}

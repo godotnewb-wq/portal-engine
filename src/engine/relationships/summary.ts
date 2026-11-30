@@ -2,6 +2,7 @@ import { caresAbout, feelingWords, tagWord, type Character, type Meters } from '
 import { meterWords, type Ruleset } from '@engine/rules'
 import {
   absenceWords,
+  aimOf,
   carrying,
   type GameState,
   type Memory,
@@ -267,7 +268,7 @@ export function about(content: Pack, state: GameState, c: Character, others: Cha
   return [
     `About ${me} (${c.species}, ${c.pronouns}):`,
     `- ${c.portrait}`,
-    `- Wants: ${c.agenda.longTerm.join('; ')}. Tonight: ${c.agenda.current}`,
+    `- Wants: ${c.agenda.longTerm.join('; ')}. In this scene: ${aimOf(content, state, c.id)}`,
     caresAbout(r, c) && `- Values: ${caresAbout(r, c)}`,
     ...c.secrets.map((s) => `- Secret [${s.id}]: ${s.text}`),
     `- Before this scene, toward ${state.player.name}: ${meterWords(r, meters)}`,

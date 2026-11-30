@@ -1,0 +1,67 @@
+{
+  "id": "spiral-wall",
+  "name": "The Spiral Wall",
+  "tier": "low-turns",
+  "parent": "location.low-turns.seep",
+  "district": "the Seep, below the Ninth Turn",
+  "description": "A Garden Guard shrine in the Seep, where raw Aether weeps down a cracked wall in a slow spiral. Keepers tend it. People leave bread and cheap wire as offerings, and golems bring their rune-cores to be blessed. Wet chalk spirals cover every reachable stone, and the wall hums.",
+  "texture": {
+    "sights": [
+      "Aether running down the crack in a slow green spiral",
+      "wet chalk spirals on every stone a hand can reach",
+      "offerings on the ledge: heels of bread, twists of copper wire",
+      "a golem waiting in line with its chest plate open",
+      "a keeper's stool worn smooth in front of the wall"
+    ],
+    "sounds": [
+      "the low hum of the stone",
+      "water dripping into the offering basin",
+      "a keeper murmuring a blessing over a rune-core"
+    ],
+    "smells": [
+      "wet chalk",
+      "warm stone and the sharp edge of raw Aether"
+    ],
+    "slang": [
+      "the weep (the Aether coming down the wall)",
+      "blessed cores (rune-cores a keeper has touched)",
+      "unmetered (Aether nobody pays the Grid for)"
+    ],
+    "current": [
+      "The Grid has asked the Council for a meter on the Seep's source",
+      "More golems than usual are coming to have their cores blessed"
+    ],
+    "byPeriod": {
+      "early morning": {
+        "sights": [
+          "a short line of golems already waiting when the keepers arrive"
+        ]
+      },
+      "morning": {
+        "sounds": [
+          "the keepers chalking fresh spirals over yesterday's"
+        ]
+      },
+      "night": {
+        "sights": [
+          "the spiral glowing brighter in the dark, nobody tending it"
+        ]
+      }
+    }
+  },
+  "walkOns": [
+    {
+      "id": "waiting-golem",
+      "label": "a golem waiting for a blessing",
+      "species": "golem",
+      "look": "old dock golem, plating patched with mismatched panels, chest plate open on a dim rune-core",
+      "manner": "patient and very literal; answers exactly what it's asked",
+      "role": "waits its turn to have its core blessed"
+    }
+  ],
+  "extras": [
+    "Seep residents leaving bread on the ledge",
+    "a pair of golems comparing their cores",
+    "an off-shift keeper scrubbing old chalk"
+  ]
+}

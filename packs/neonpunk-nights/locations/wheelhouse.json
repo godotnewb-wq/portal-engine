@@ -1,0 +1,73 @@
+{
+  "id": "wheelhouse",
+  "name": "The Wheelhouse",
+  "tier": "bulk",
+  "parent": "location.bulk.wheel",
+  "district": "the Wheel, in the turntable's old control house",
+  "description": "The Couriers' Bulk dispatch, a cluttered office in the turntable's old control house. Dispatchers shout routes across it all night. The route board is chalked and wiped a hundred times a night, route sashes hang on hooks, and a sign over the door reads \"We carry. We don't ask.\"",
+  "texture": {
+    "sights": [
+      "the route board, chalked and wiped and chalked again",
+      "route sashes on hooks by the door",
+      "the sign over the door: WE CARRY. WE DON'T ASK.",
+      "sealed packets stacked in pigeonholes by route",
+      "the turntable's old levers, rusted in place, used as coat hooks"
+    ],
+    "sounds": [
+      "a dispatcher shouting a route across the room",
+      "runners arguing over who got the good run",
+      "chalk squeaking on the board"
+    ],
+    "smells": [
+      "chalk dust and wet boots",
+      "strong tea stewing on a hotplate"
+    ],
+    "slang": [
+      "a sealed run (a packet nobody opens)",
+      "off the board (a runner with no work tonight)",
+      "sash-and-sigil (a licensed Courier)"
+    ],
+    "current": [
+      "A runner was dropped off the board for asking what was in a packet",
+      "The Wheelhouse is short of runners for the Crown routes"
+    ],
+    "byPeriod": {
+      "evening": {
+        "sights": [
+          "runners crowding the board for the night's runs"
+        ],
+        "sounds": [
+          "the dispatcher reading out the night's first routes"
+        ]
+      },
+      "night": {
+        "sights": [
+          "half the hooks empty, runners out on routes"
+        ]
+      },
+      "morning": {
+        "sights": [
+          "the board wiped clean, one clerk sweeping"
+        ],
+        "sounds": [
+          "the place almost quiet"
+        ]
+      }
+    }
+  },
+  "walkOns": [
+    {
+      "id": "waiting-runner",
+      "label": "a runner waiting for a route",
+      "species": "deep-elf",
+      "look": "lean deep elf in a road-worn sash, boots laced to the knee, a scar across his knuckles",
+      "manner": "restless and dry-humored; knows every rumor about who got dropped and why",
+      "role": "a Courier off the board tonight, hoping for a run"
+    }
+  ],
+  "extras": [
+    "runners waiting for routes",
+    "a client handing over a sealed packet",
+    "dispatchers arguing over the board"
+  ]
+}

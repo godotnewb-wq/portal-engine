@@ -179,7 +179,15 @@ const SUMMARIES = {
 
 describe('prompt snapshots: Neonpunk Nights', () => {
   it('the crowded bar scene sends the same prompts and decides the same things', async () => {
-    const start = startScene(content, createInitialState(content, 11), 'sump-lantern', ['vex', 'brask', 'oria-senn', 'kesh'])
+    const start = startScene(
+      content,
+      createInitialState(content, 11),
+      'sump-lantern',
+      ['vex', 'brask', 'oria-senn', 'kesh'],
+      undefined,
+      content.manifest.start.setup
+    )
+    // The opening's setup (premise and the bar's aims), as a new game starts it.
     // Oria hires the player: an arrangement with the player, stated in her relationship call and asked of them before the memory calls.
     const played = await playScene(content, start, TURNS, SUMMARIES)
     await expect(played.prompts).toMatchFileSnapshot('./__snapshots__/prompts/bar.scene.prompts.txt')

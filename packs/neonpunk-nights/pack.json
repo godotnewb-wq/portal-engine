@@ -19,7 +19,33 @@
       "brask"
     ],
     "date": "2026-03-10",
-    "time": "21:00"
+    "time": "21:00",
+    "setup": {
+      "premise": "Vex has talked the player and Brask into one drink at the Sump Lantern. Oria Senn is in her booth at the back, with a job to offer.",
+      "aims": {
+        "brask": "Get out of this noisy room as soon as he decently can; but if the job on the table is down at Pump Station Nine, find out who's paying before Vex or the player goes near that water",
+        "dunmar": "Keep tonight quiet, keep the slate honest, and keep anyone he likes from going down to Pump Station Nine at high tide",
+        "oria-senn": "Get the player to take the retrieval job at Pump Station Nine tonight without learning who the client is; she'd take Brask too, if he knows the station",
+        "vex": "Keep the player from walking into a bad deal tonight without making it look like she cares; and if Oria is the one offering, find out whether Oria's network had anything to do with Sef"
+      }
+    },
+    "known": [
+      "location.crown",
+      "location.high-turns",
+      "location.bulk",
+      "location.low-turns",
+      "location.deepwell",
+      "location.low-turns.ninth-turn",
+      "location.low-turns.seep",
+      "location.bulk.wheel",
+      "location.bulk.kilnworks",
+      "location.low-turns.ninth-turn.sump-lantern",
+      "location.low-turns.ninth-turn.lower-stairs",
+      "location.low-turns.ninth-turn.pump-station-nine",
+      "location.low-turns.ninth-turn.noodle-counter-room",
+      "location.low-turns.seep.spiral-wall",
+      "location.low-turns.seep.kettle-court"
+    ]
   },
   "ui": {
     "title": "Neonpunk Nights",

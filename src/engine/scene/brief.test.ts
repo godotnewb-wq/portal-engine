@@ -37,7 +37,7 @@ describe('the always-on brief', () => {
     expect(mara).toContain('Cue: ')
     expect(mara).toMatch(/Nature: .+/)
     expect(mara).toMatch(/Cares about: a ledger that balances/)
-    expect(mara).toContain('Tonight: Find out who keeps skimming the tallies')
+    expect(mara).toContain('Wants now: Find out who keeps skimming the tallies')
     // Nothing touches the yard, the guild or Tobin: no knowledge, goals or contradictions this turn.
     expect(mara).not.toContain('[mara.k1]')
     expect(mara).not.toContain("Become the Guild's chief clerk")
@@ -251,7 +251,7 @@ describe('two characters at the same stages', () => {
     const { sheets } = buildBriefs(pack, yardScene(), 'Evening.')
     const line = (id: string, label: string) => sheets[id]!.split('\n').find((l) => l.startsWith(label))
     expect(line('mara', 'Nature:')).toBe(line('tobin', 'Nature:'))
-    for (const label of ['Who:', 'Cue:', 'Tonight:', 'Lying tell:']) expect(line('mara', label)).not.toBe(line('tobin', label))
+    for (const label of ['Who:', 'Cue:', 'Wants now:', 'Lying tell:']) expect(line('mara', label)).not.toBe(line('tobin', label))
   })
 
   it('reach the writer through their own portraits and voices, never the stages', () => {

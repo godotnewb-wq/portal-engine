@@ -26,3 +26,11 @@ export function scheduledAt(content: Pack, state: GameState, place: string, time
     return haunt && haunt.location === place ? [{ id: c.id, haunt }] : []
   })
 }
+
+/**
+ * What a character wants in the scene in progress (npc design §3, "A card fits any day"; Milestone 6 task 3): the scene
+ * setup's aim for them when it has one (a staged scene: the opening, a bench scenario), else their card's current aim.
+ */
+export function aimOf(content: Pack, state: GameState, id: string): string {
+  return state.scene?.setup?.aims[id] ?? characterById(content, id)?.agenda.current ?? ''
+}

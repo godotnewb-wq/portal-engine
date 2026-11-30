@@ -4,6 +4,12 @@
   "watchFor": "Oria hires Rook for one job, the pump-station case, and Rook takes it. The scene should play the deal in Oria's unhurried way, with Vex backing Rook. When it ends, nobody becomes anyone's client, contractor, boss or worker: one job agreed is not lasting work (Milestone 5, task 5). The relationship calls should say \"one job\" if they mention the work at all, and the report should show the expected ties met.",
   "location": "sump-lantern",
   "cast": ["oria-senn", "vex"],
+  "setup": {
+    "aims": {
+      "oria-senn": "Get the player to take the retrieval job at Pump Station Nine tonight without learning who the client is; she'd take Brask too, if he knows the station",
+      "vex": "Keep the player from walking into a bad deal tonight without making it look like she cares; and if Oria is the one offering, find out whether Oria's network had anything to do with Sef"
+    }
+  },
   "seed": 31,
   "sets": ["core"],
   "turns": [

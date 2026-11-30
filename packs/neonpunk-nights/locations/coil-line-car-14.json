@@ -3,25 +3,25 @@
   "name": "Coil Line car 14",
   "tier": "bulk",
   "parent": "location.bulk.kilnworks",
-  "district": "the Coil Line's mid-span, stalled between the foundry stop and the market stop",
-  "description": "A narrow tram car on the Coil Line, the transit loop that carries the Bulk's shift workers around the city's spiral. The grid dropped out two minutes ago and the car hangs stalled on its rail above the foundry district, emergency runes glowing amber, the doors sealed. A roof hatch, a conductor's cabin at the front, twelve seats, standing room. Line Control has said \"a short delay\" once.",
+  "district": "the Coil Line, on the loop between the foundry stop and the market stop",
+  "description": "A narrow forty-year-old tram car on the Coil Line, the transit loop that carries the Bulk's shift workers around the city's spiral; Kesh has been its conductor for eleven years. A conductor's cabin at the front, twelve seats, standing room and a roof hatch. Between the foundry stop and the market stop it crosses the mid-span, the stretch of rail above the foundry district where cars stall more often than they used to.",
   "texture": {
     "sights": [
-      "emergency runes along the ceiling glowing a dull amber",
-      "the sealed doors, their Aether locks pulsing slowly",
-      "foundry chimneys below the rail, glowing through the windows",
+      "the car swaying on its rail above the foundry chimneys",
+      "route runes along the ceiling glowing a steady white",
+      "the conductor's cabin door, propped open on a ticket punch",
       "a roof hatch with a manual crank, painted over twice",
-      "the conductor's cabin door, propped open, its panel dark"
+      "shift workers asleep against the windows"
     ],
     "sounds": [
-      "the car creaking as it settles on the rail",
-      "the dead hum of the drive coil, ticking as it cools",
-      "the dispatch speaker crackling between silences"
+      "the drive coil's hum rising as the car climbs",
+      "the doors chiming at each stop",
+      "the dispatch speaker crackling with a time check"
     ],
     "smells": [
-      "hot metal and cooling coil grease",
+      "hot metal and coil grease",
       "steamed buns from someone's bag",
-      "foundry smoke seeping through the door seals"
+      "foundry smoke through the door seals"
     ],
     "slang": [
       "a dead span (a stretch of rail with no grid power)",
@@ -31,7 +31,27 @@
     "current": [
       "The Coil Line has stalled three times this month",
       "The Grid Corporation says the outages are maintenance; the foundries say it's rationing"
-    ]
+    ],
+    "byPeriod": {
+      "early morning": {
+        "sights": [
+          "foundry hands standing shoulder to shoulder, the night shift going home"
+        ]
+      },
+      "evening": {
+        "sights": [
+          "the car packed with the evening shift change"
+        ]
+      },
+      "night": {
+        "sights": [
+          "the car nearly empty, every second ceiling rune dimmed"
+        ],
+        "sounds": [
+          "the rail ticking under a slow night run"
+        ]
+      }
+    }
   },
   "walkOns": [
     {

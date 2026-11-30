@@ -1,0 +1,70 @@
+{
+  "id": "wheel-clinic",
+  "name": "The Wheel Clinic",
+  "tier": "bulk",
+  "parent": "location.bulk.wheel",
+  "district": "the Wheel, by the market stop",
+  "description": "A free clinic by the market stop that runs on donations and one tired doctor. The queue goes out the door. A donation tin is chained to the desk, two curtained beds take whoever is worst off, and it smells of burn gel when there is any.",
+  "texture": {
+    "sights": [
+      "the queue out the door and along the stall fronts",
+      "a donation tin chained to the desk",
+      "two beds behind curtains that don't quite close",
+      "a shelf of half-empty jars, labels written by hand",
+      "a chalked list of who has been seen and who is waiting"
+    ],
+    "sounds": [
+      "someone coughing in the queue",
+      "the doctor's voice behind a curtain, low and even",
+      "the market noise every time the door opens"
+    ],
+    "smells": [
+      "carbolic and burn gel",
+      "wet coats in the waiting line"
+    ],
+    "slang": [
+      "burn gel (the clinic's most needed salve, often out)",
+      "the queue (everyone waiting, all night)",
+      "a tin shift (when nobody paid and the tin is empty)"
+    ],
+    "current": [
+      "The clinic ran out of burn gel twice this month",
+      "More foundry burns than usual since the blackouts started"
+    ],
+    "byPeriod": {
+      "night": {
+        "sights": [
+          "the night nurse moving down the queue with a lamp"
+        ],
+        "sounds": [
+          "the market quiet outside, the queue quieter"
+        ]
+      },
+      "late evening": {
+        "sights": [
+          "the queue longest after the foundry whistle"
+        ]
+      },
+      "morning": {
+        "sights": [
+          "the shift change: one nurse leaving, the doctor still there"
+        ]
+      }
+    }
+  },
+  "walkOns": [
+    {
+      "id": "waiting-patient",
+      "label": "a foundry hand in the queue",
+      "species": "human",
+      "look": "young woman with a bandaged hand held against her chest, ash still in her hair",
+      "manner": "stoic, embarrassed to be there, apologises for taking anyone's time",
+      "role": "waits her turn with a burn from the foundry"
+    }
+  ],
+  "extras": [
+    "people waiting in the queue",
+    "a mother rocking a feverish child",
+    "a man arguing that he was here first"
+  ]
+}

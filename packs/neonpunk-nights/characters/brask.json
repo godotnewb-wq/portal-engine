@@ -15,7 +15,7 @@
       "Save enough cinders to buy the workshop outright before the landlord sells the lease to the Aether Grid Corporation",
       "Get his designs for a cheap Aether filter taken seriously by someone with money, without that someone being the Grid"
     ],
-    "current": "Get out of this noisy room as soon as he decently can; but if the job on the table is down at Pump Station Nine, find out who's paying before Vex or the player goes near that water"
+    "current": "Keep the Turn's pumps and lifts running and the workshop paid for, and keep his friends away from Pump Station Nine's water"
   },
   "contradictions": [
     "Hates crowds but can't say no to a friend who asks him to come along",
@@ -157,7 +157,7 @@
     "The Aether Grid Corporation has been sending surveyors through the lower stairs and down to the stations",
     "He has never met Oria Senn but has heard that she always gets paid, and that nobody says what the jobs were",
     "He fixed the bar's ice chiller last winter and drinks free on Tuesdays",
-    "Vex brought him here tonight and promised it would be one drink",
+    "Vex drags him to the Sump Lantern now and then, always promising it will be one drink",
     "His filter design needs a ceramic core that costs more than he makes in a month"
   ],
   "secrets": [

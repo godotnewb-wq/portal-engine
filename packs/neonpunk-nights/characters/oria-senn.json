@@ -15,7 +15,7 @@
       "Clear her debt to the Aether Grid Corporation before they call it in",
       "Build a network that doesn't need any one patron, so no one can own her again"
     ],
-    "current": "Get the player to take the retrieval job at Pump Station Nine tonight without learning who the client is; she'd take Brask too, if he knows the station"
+    "current": "Find a crew for a retrieval job at Pump Station Nine without anyone learning who the client is"
   },
   "contradictions": [
     "Sells herself on discretion and independence while quietly working off a debt to the most powerful company in the city",
@@ -133,7 +133,7 @@
       ]
     },
     {
-      "location": "location.bulk.wheel",
+      "location": "location.bulk.wheel.market-stop",
       "from": "12:00",
       "to": "14:00",
       "note": "lunch at a different stall each day, meeting people who don't want to be seen in the High Turns",

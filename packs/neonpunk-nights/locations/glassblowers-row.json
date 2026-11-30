@@ -1,0 +1,70 @@
+{
+  "id": "glassblowers-row",
+  "name": "Glassblowers' Row",
+  "tier": "bulk",
+  "parent": "location.bulk.wheel",
+  "district": "the Wheel's inner rim",
+  "description": "The line of glassworks along the Wheel's inner rim, where apprentices start before dawn. Furnaces roar behind open doors, and glass floats in every color hang in the windows. Odile Marsh has the best furnace on the row.",
+  "texture": {
+    "sights": [
+      "glass floats in every color hanging in the windows",
+      "furnace mouths glowing behind open doors",
+      "apprentices carrying gathers of molten glass on long pipes",
+      "shards swept into heaps along the gutter",
+      "a meter box on every wall, sealed with Grid wax"
+    ],
+    "sounds": [
+      "the roar of the furnaces",
+      "glass ringing as it cools",
+      "a master shouting timings at an apprentice"
+    ],
+    "smells": [
+      "hot glass and soda ash",
+      "scorched wood from the paddles"
+    ],
+    "slang": [
+      "a gather (a gob of molten glass on the pipe)",
+      "the glory hole (the furnace mouth for reheating)",
+      "a float (a hanging glass ball, the row's best seller)"
+    ],
+    "current": [
+      "A Grid meter-man has been checking furnace feeds along the row",
+      "Two apprentices left for Grid jobs this month"
+    ],
+    "byPeriod": {
+      "early morning": {
+        "sights": [
+          "apprentices lighting the furnaces in the dark"
+        ],
+        "sounds": [
+          "the first furnace catching with a whump"
+        ]
+      },
+      "evening": {
+        "sights": [
+          "the furnaces banked, the row's windows lit by the floats"
+        ]
+      },
+      "night": {
+        "sights": [
+          "the row dark and quiet, the floats catching lamplight"
+        ]
+      }
+    }
+  },
+  "walkOns": [
+    {
+      "id": "journeyman",
+      "label": "a journeyman glassblower",
+      "species": "light-elf",
+      "look": "tall light elf with burn-flecked forearms and her hair tied up under a scarf",
+      "manner": "proud of the work and short with anyone who touches it",
+      "role": "works the furnace two doors down from Odile's"
+    }
+  ],
+  "extras": [
+    "apprentices carrying glass between shops",
+    "buyers haggling over floats",
+    "a meter-man checking seals"
+  ]
+}

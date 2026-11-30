@@ -1,6 +1,7 @@
 import { z } from 'zod'
 import { IdSchema } from '@engine/core'
 import { FeelingSchema, MetersSchema } from '@engine/characters'
+import { SceneSetupSchema } from '@engine/world'
 
 /** One click of the VN text box: a line of narration, or one character's line (director writer §2). */
 export const BeatSchema = z.discriminatedUnion('kind', [
@@ -239,6 +240,11 @@ export const SceneSchema = z.object({
    * failed, a bench scenario or a test), and the app then shows its plain opening.
    */
   opening: z.array(BeatSchema).optional(),
+  /**
+   * The scene's setup, if it has one (Milestone 6 task 3): a premise and aims for named characters, from the pack's
+   * opening scene or a bench scenario. A scene in play outside the opening has none.
+   */
+  setup: SceneSetupSchema.optional(),
   /** Running summary of what came before the last few turns. */
   summary: z.string().default(''),
   /** What each character feels as it stands now (milestone 4b): the card's default mood, then the director's `feels`. */

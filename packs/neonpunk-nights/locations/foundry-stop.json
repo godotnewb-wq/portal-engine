@@ -1,0 +1,73 @@
+{
+  "id": "foundry-stop",
+  "name": "The Foundry Stop",
+  "tier": "bulk",
+  "parent": "location.bulk.kilnworks",
+  "district": "the Kilnworks, at the foundry gates",
+  "description": "The Coil Line platform at the foundry gates, with a shift canteen under it that never closes. Ash settles on everything. The shift whistle cuts through every conversation, and crews argue at the canteen tables about whose district goes dark next.",
+  "texture": {
+    "sights": [
+      "ash on every rail, bench and shoulder",
+      "the canteen's long tables under the platform, the stove at one end",
+      "a chalkboard of the day's dishes, the prices rubbed out and raised",
+      "Coil Line cars sliding in overhead, sparks at the pickup",
+      "foundry gates glowing orange across the road"
+    ],
+    "sounds": [
+      "the shift whistle, loud enough to stop talk",
+      "a car braking on the rail overhead",
+      "crews arguing over bowls"
+    ],
+    "smells": [
+      "hot fat and boiled greens",
+      "ash and coal smoke"
+    ],
+    "slang": [
+      "the whistle (a shift's start or end)",
+      "going dark (a district losing power)",
+      "a canteen bowl (the cheapest hot meal in the Kilnworks)"
+    ],
+    "current": [
+      "The canteen is running a book on the Grid's blackout schedule, quietly",
+      "The foundries paid late again this week"
+    ],
+    "byPeriod": {
+      "early morning": {
+        "sights": [
+          "the night shift coming off, faces black with ash"
+        ],
+        "sounds": [
+          "the end-of-shift whistle and a rush on the stove"
+        ]
+      },
+      "evening": {
+        "sights": [
+          "the evening shift queuing for bowls before the whistle"
+        ]
+      },
+      "night": {
+        "sights": [
+          "half the canteen asleep over their bowls"
+        ],
+        "sounds": [
+          "the stove ticking, the platform empty above"
+        ]
+      }
+    }
+  },
+  "walkOns": [
+    {
+      "id": "canteen-hand",
+      "label": "a canteen hand",
+      "species": "goblin",
+      "look": "stocky goblin with ash in his eyebrows and a dish rag over one shoulder",
+      "manner": "talks shop with everyone and gossip with no one; wipes the same table twice when he's listening",
+      "role": "serves and clears at the canteen under the platform"
+    }
+  ],
+  "extras": [
+    "foundry hands between shifts",
+    "Coil Line staff on a break",
+    "a Grid line crew eating apart from the others"
+  ]
+}

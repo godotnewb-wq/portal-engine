@@ -23,8 +23,8 @@ Return only this JSON object:
 - checks: only for an uncertain attempt by the player or a character, or someone reading another. At most 2. who is "player" or a character id. skill is one of: athletics, melee, acrobatics, stealth, finesse, marksmanship, endurance, arcanotech, engineering, infiltration, investigation, medicine, perception, empathy, streetwise, persuasion, deception, intimidation, performance. difficulty is one of: trivial, easy, moderate, hard, very hard, legendary; leave it out for a reading check, since the game sets it. target: the one being read. stakes: what success means.
 - Seeing through someone: when a person in focus dodges or lies about a live secret, and "could see through" names someone below, give the first of them a Empathy check with the holder as target, unless the moment gives them no reason to look. Success means they notice the dodge, never what is hidden. The player reads only the person player_action.reading names.
 - focus: who the moment is about, at most 3; usually whoever was spoken to and whoever would answer. Anyone else present may react to what was just said, briefly, but starts no topic of their own. Someone out of the player's earshot can be in focus: the writer shows them from where the player is, by what they do, not what they say.
-- moments: one for each person in focus. feels: what they really feel now, whatever they show: {"shade","family","intensity","reason"}; shade from the list below, family only when the shade is under more than one, intensity 1 to 5, reason in a few words. Leave it out to keep what they felt before. A mask hides a feeling and never lessens it; a feeling eases at most one step a turn. lands: how what was just said or done lands on them, in plain situational words: about the people and the exchange, never the room. The place's sights and sounds are the writer's, and put in a moment they became something to talk about. wants: what they want right now, in this exchange; often simply to answer, help, get it right, or be left alone. Each at most 30 words, never dialogue. pressure: how hard their aim for tonight presses now, one of: background, pressing, urgent (weakest first); most of the time background; it moves at most one step a turn.
-- pressures: at most one per person in focus, and usually none. Only from "What could press" below. kind is "secret" (secret: its id; approach: deflect, partial truth, lie; touched: the words that touched it), "tie" (with: the other person's id, or "player"), or "goal" (their aim for tonight, only above background). A pressure is an undercurrent: it shapes what they choose, avoid or notice, and is rarely what they talk about.
+- moments: one for each person in focus. feels: what they really feel now, whatever they show: {"shade","family","intensity","reason"}; shade from the list below, family only when the shade is under more than one, intensity 1 to 5, reason in a few words. Leave it out to keep what they felt before. A mask hides a feeling and never lessens it; a feeling eases at most one step a turn. lands: how what was just said or done lands on them, in plain situational words: about the people and the exchange, never the room. The place's sights and sounds are the writer's, and put in a moment they became something to talk about. wants: what they want right now, in this exchange; often simply to answer, help, get it right, or be left alone. Each at most 30 words, never dialogue. pressure: how hard their aim presses now, one of: background, pressing, urgent (weakest first); most of the time background; it moves at most one step a turn.
+- pressures: at most one per person in focus, and usually none. Only from "What could press" below. kind is "secret" (secret: its id; approach: deflect, partial truth, lie; touched: the words that touched it), "tie" (with: the other person's id, or "player"), or "goal" (their aim, only above background). A pressure is an undercurrent: it shapes what they choose, avoid or notice, and is rarely what they talk about.
 - draws_on: ids from a person's list under "Facts they could draw on", only when what was just said asks for something they know. A fact on hand gets used, so give none unless a line needs it; most turns need none.
 - details: a concrete detail a person in focus will need that no listed fact holds (a price, a time, a place, a name), as bare data, a label and a value ("the pay: sixty a head"), never what someone does or says, and never a secret. At most 2; most turns need none.
 - stakes: what this turn could settle or change, and what a check result would change. Not what will happen: the writer finds that in the moment.
@@ -77,7 +77,7 @@ Adult, gritty but not bleak, punk: anti-authority energy, style, people living o
 
 # Location: The Sump Lantern (The Low Turns, Ninth Turn, under the old pumphouse)
 A low-ceilinged bar built into a decommissioned pump hall. Aether-cooled pipes run overhead and sweat onto the tables; the light is a green-gold glow from a cracked conduit nobody has the money to fix. Couriers, mechanics and people waiting for work drink here, and fixers keep booths in the back.
-Details: condensation dripping from an Aether-cooled pipe overhead; a cracked conduit throwing green-gold light that flickers when the grid surges; chalked tallies of who owes the bar what, on a slate by the taps; a card game at the next table going sour; a dead pump wheel bolted to the wall as decoration, still faintly humming; the conduit's low buzz rising and falling with the grid; a goblin band two stairs down, bass coming up through the floor; fried river-eel and burnt chili oil; the ozone tang of raw Aether bleeding from the pipes; spilled fermented root beer and wet wool
+Details: condensation dripping from an Aether-cooled pipe overhead; a cracked conduit throwing green-gold light that flickers when the grid surges; chalked tallies of who owes the bar what, on a slate by the taps; a dead pump wheel bolted to the wall as decoration, still faintly humming; a card game at the next table going sour; the conduit's low buzz rising and falling with the grid; a goblin band two stairs down, bass coming up through the floor; fried river-eel and burnt chili oil; the ozone tang of raw Aether bleeding from the pipes; spilled fermented root beer and wet wool
 - [place.1] Grid Corporation surveyors were seen on the lower stairs this week
 - [place.2] Someone chalked an Animist spiral on the back door
 
@@ -117,7 +117,7 @@ Who: Couriers' sigil-runner who works the Low Turns and the Bulk; drinks at the 
 Cue: With strangers Vex is economical: a nod, a few plain words, a long look at their hands.
 Nature: kind, bold, forceful, diligent, reserved, distant
 Cares about: a route license nobody can take away (defining); her people: Brask, the runners, whoever she has decided is hers (strong) · against: dispatchers' rules · sacred: loyalty
-Tonight: Keep the player from walking into a bad deal tonight without making it look like she cares; and if Oria is the one offering, find out whether Oria's network had anything to do with Sef
+Wants now: Keep the player from walking into a bad deal tonight without making it look like she cares; and if Oria is the one offering, find out whether Oria's network had anything to do with Sef
 Mood now: wary, a little bored, quietly glad of the company; felt as fondness, 1 of 5; it shows as: hidden. Comfort 3/5.
 Toward the player: approval: no settled opinion; trust: trusts; interest: intrigued · friend: a dozen jobs together; covers for Rook more than she'd admit, and keeps a tally of who owes whom
 Toward others here: Brask: best friend · approval: approves; trust: trusts implicitly; interest: indifferent; Oria: client · approval: disapproves; trust: wary, distrustful; interest: indifferent
@@ -134,7 +134,7 @@ Who: Freelance mechanic who keeps half the Low Turns' pumps and lifts running; r
 Cue: With strangers Brask is quiet and courteous: he says little, lets other people finish their sentences, and gives a straight answer to a straight question.
 Nature: honest, kind, patient, gloomy, anxious, deferential, diligent, reserved, warm
 Cares about: the workshop, and a lease nobody can take (strong); work done properly: a seal that holds, a filter that works (strong); the tenants on the lower stairs, and Vex (strong) · against: power
-Tonight: Get out of this noisy room as soon as he decently can; but if the job on the table is down at Pump Station Nine, find out who's paying before Vex or the player goes near that water
+Wants now: Get out of this noisy room as soon as he decently can; but if the job on the table is down at Pump Station Nine, find out who's paying before Vex or the player goes near that water
 Mood now: anxious, ears back, wishes it were quieter; felt as worry, 3 of 5; it shows as: hidden. Comfort 3/5.
 Toward the player: approval: no settled opinion; trust: trusts; interest: indifferent · friend: Rook has run errands for half his tenants; he's patched Rook's coat zip twice and never charged
 Toward others here: Vex: best friend · approval: approves; trust: trusts implicitly; interest: indifferent; Oria: approval: no settled opinion; trust: undecided; interest: indifferent
@@ -151,7 +151,7 @@ Who: Fixer who brokers jobs between the High Turns and the Low; keeps a standing
 Cue: With strangers Oria is gracious and unhurried: she asks about them, remembers what they say, and makes them feel they're the reason she came.
 Nature: self-serving, placid, cheerful, forceful, diligent, masked, avoidant, secure
 Cares about: owing no one (defining); a promise kept to the cinder (strong); a network that answers to her (strong); benevolence (mild) · sacred: fairness
-Tonight: Get the player to take the retrieval job at Pump Station Nine tonight without learning who the client is; she'd take Brask too, if he knows the station
+Wants now: Get the player to take the retrieval job at Pump Station Nine tonight without learning who the client is; she'd take Brask too, if he knows the station
 Mood now: composed, slightly too polished, impatient underneath; felt as irritation, 2 of 5; it shows as: hidden. Comfort 3/5.
 Toward the player: approval: no settled opinion; trust: wary, distrustful; interest: intrigued
 Toward others here: Vex: runner · approval: no settled opinion; trust: undecided; interest: intrigued; Brask: approval: no settled opinion; trust: undecided; interest: intrigued
@@ -167,7 +167,7 @@ Who: Conductor of Coil Line car 14 for eleven years; knows every stop on the lin
 Cue: With strangers Kesh is courteous and exact: she gives times to the minute and directions to the stop, and would rather say "I don't know" than guess.
 Nature: kind, rigid, reserved
 Cares about: every passenger off the car in one piece (strong); the book (strong); eleven years on car 14 (mild)
-Tonight: Keep every passenger in the car and safe until the grid comes back or rescue arrives; procedure says the doors stay sealed on a dead span
+Wants now: Run car 14 on time and by the book, and show the line that a person in the car matters more than a driver core
 Mood now: calm on the surface, counting minutes; felt as worry, 2 of 5; it shows as: hidden. Comfort 3/5.
 Toward the player: approval: no settled opinion; trust: undecided; interest: indifferent
 Secret [kesh.bent-the-book] (in short): Once broke procedure on a stalled car, and a passenger was hurt. Won't tell the player yet.
@@ -175,6 +175,9 @@ Lying tell: Can't keep a figure straight, and corrects herself
 ----- user -----
 # Now
 Tuesday, 21:00, late evening.
+
+# The situation
+Vex has talked the player and Brask into one drink at the Sump Lantern. Oria Senn is in her booth at the back, with a job to offer.
 
 # Why each person is here
 - Vex: with the player.
@@ -195,10 +198,10 @@ Vex would back the player up. Brask would back the player up.
 - The Spire Council toward The Drowned Saints: enemy
 
 # What could press on each person this turn (at most one each; usually none)
-- Vex [vex]. Aim for tonight (background): Keep the player from walking into a bad deal tonight without making it look like she cares; and if Oria is the one offering, find out whether Oria's network had anything to do with Sef. Ties in play: Rook [player] (friend); Brask [brask] (best friend); Oria [oria-senn] (client).
-- Brask [brask]. Aim for tonight (background): Get out of this noisy room as soon as he decently can; but if the job on the table is down at Pump Station Nine, find out who's paying before Vex or the player goes near that water. Ties in play: Rook [player] (friend); Vex [vex] (best friend); Oria [oria-senn].
-- Oria Senn [oria-senn]. Aim for tonight (background): Get the player to take the retrieval job at Pump Station Nine tonight without learning who the client is; she'd take Brask too, if he knows the station. Secret [oria-senn.client-is-grid-corporation], touched by "client". Could see through Oria: Vex [vex], who knows Oria (client); then Brask [brask], who knows Oria (a name he's heard for years and never met; wary of her on Vex's account). Ties in play: Vex [vex] (runner); Brask [brask].
-- Kesh [kesh]. Aim for tonight (background): Keep every passenger in the car and safe until the grid comes back or rescue arrives; procedure says the doors stay sealed on a dead span.
+- Vex [vex]. Aim (background): Keep the player from walking into a bad deal tonight without making it look like she cares; and if Oria is the one offering, find out whether Oria's network had anything to do with Sef. Ties in play: Rook [player] (friend); Brask [brask] (best friend); Oria [oria-senn] (client).
+- Brask [brask]. Aim (background): Get out of this noisy room as soon as he decently can; but if the job on the table is down at Pump Station Nine, find out who's paying before Vex or the player goes near that water. Ties in play: Rook [player] (friend); Vex [vex] (best friend); Oria [oria-senn].
+- Oria Senn [oria-senn]. Aim (background): Get the player to take the retrieval job at Pump Station Nine tonight without learning who the client is; she'd take Brask too, if he knows the station. Secret [oria-senn.client-is-grid-corporation], touched by "client". Could see through Oria: Vex [vex], who knows Oria (client); then Brask [brask], who knows Oria (a name he's heard for years and never met; wary of her on Vex's account). Ties in play: Vex [vex] (runner); Brask [brask].
+- Kesh [kesh]. Aim (background): Run car 14 on time and by the book, and show the line that a person in the car matters more than a driver core.
 
 # Facts they could draw on (ids for draws_on)
 Vex [vex]:
@@ -328,6 +331,9 @@ The Sump Lantern. A low-ceilinged bar built into a decommissioned pump hall. Aet
 # Now
 Tuesday, 21:00, late evening.
 
+# The situation
+Vex has talked the player and Brask into one drink at the Sump Lantern. Oria Senn is in her booth at the back, with a job to offer.
+
 # Why each person is here
 - Vex: with you.
 - Brask: with you.
@@ -337,8 +343,8 @@ Tuesday, 21:00, late evening.
 - condensation dripping from an Aether-cooled pipe overhead
 - a cracked conduit throwing green-gold light that flickers when the grid surges
 - chalked tallies of who owes the bar what, on a slate by the taps
-- a card game at the next table going sour
 - a dead pump wheel bolted to the wall as decoration, still faintly humming
+- a card game at the next table going sour
 - the conduit's low buzz rising and falling with the grid
 - a goblin band two stairs down, bass coming up through the floor
 - fried river-eel and burnt chili oil
@@ -406,8 +412,8 @@ Return only this JSON object:
 - checks: only for an uncertain attempt by the player or a character, or someone reading another. At most 2. who is "player" or a character id. skill is one of: athletics, melee, acrobatics, stealth, finesse, marksmanship, endurance, arcanotech, engineering, infiltration, investigation, medicine, perception, empathy, streetwise, persuasion, deception, intimidation, performance. difficulty is one of: trivial, easy, moderate, hard, very hard, legendary; leave it out for a reading check, since the game sets it. target: the one being read. stakes: what success means.
 - Seeing through someone: when a person in focus dodges or lies about a live secret, and "could see through" names someone below, give the first of them a Empathy check with the holder as target, unless the moment gives them no reason to look. Success means they notice the dodge, never what is hidden. The player reads only the person player_action.reading names.
 - focus: who the moment is about, at most 3; usually whoever was spoken to and whoever would answer. Anyone else present may react to what was just said, briefly, but starts no topic of their own. Someone out of the player's earshot can be in focus: the writer shows them from where the player is, by what they do, not what they say.
-- moments: one for each person in focus. feels: what they really feel now, whatever they show: {"shade","family","intensity","reason"}; shade from the list below, family only when the shade is under more than one, intensity 1 to 5, reason in a few words. Leave it out to keep what they felt before. A mask hides a feeling and never lessens it; a feeling eases at most one step a turn. lands: how what was just said or done lands on them, in plain situational words: about the people and the exchange, never the room. The place's sights and sounds are the writer's, and put in a moment they became something to talk about. wants: what they want right now, in this exchange; often simply to answer, help, get it right, or be left alone. Each at most 30 words, never dialogue. pressure: how hard their aim for tonight presses now, one of: background, pressing, urgent (weakest first); most of the time background; it moves at most one step a turn.
-- pressures: at most one per person in focus, and usually none. Only from "What could press" below. kind is "secret" (secret: its id; approach: deflect, partial truth, lie; touched: the words that touched it), "tie" (with: the other person's id, or "player"), or "goal" (their aim for tonight, only above background). A pressure is an undercurrent: it shapes what they choose, avoid or notice, and is rarely what they talk about.
+- moments: one for each person in focus. feels: what they really feel now, whatever they show: {"shade","family","intensity","reason"}; shade from the list below, family only when the shade is under more than one, intensity 1 to 5, reason in a few words. Leave it out to keep what they felt before. A mask hides a feeling and never lessens it; a feeling eases at most one step a turn. lands: how what was just said or done lands on them, in plain situational words: about the people and the exchange, never the room. The place's sights and sounds are the writer's, and put in a moment they became something to talk about. wants: what they want right now, in this exchange; often simply to answer, help, get it right, or be left alone. Each at most 30 words, never dialogue. pressure: how hard their aim presses now, one of: background, pressing, urgent (weakest first); most of the time background; it moves at most one step a turn.
+- pressures: at most one per person in focus, and usually none. Only from "What could press" below. kind is "secret" (secret: its id; approach: deflect, partial truth, lie; touched: the words that touched it), "tie" (with: the other person's id, or "player"), or "goal" (their aim, only above background). A pressure is an undercurrent: it shapes what they choose, avoid or notice, and is rarely what they talk about.
 - draws_on: ids from a person's list under "Facts they could draw on", only when what was just said asks for something they know. A fact on hand gets used, so give none unless a line needs it; most turns need none.
 - details: a concrete detail a person in focus will need that no listed fact holds (a price, a time, a place, a name), as bare data, a label and a value ("the pay: sixty a head"), never what someone does or says, and never a secret. At most 2; most turns need none.
 - stakes: what this turn could settle or change, and what a check result would change. Not what will happen: the writer finds that in the moment.
@@ -460,7 +466,7 @@ Adult, gritty but not bleak, punk: anti-authority energy, style, people living o
 
 # Location: The Sump Lantern (The Low Turns, Ninth Turn, under the old pumphouse)
 A low-ceilinged bar built into a decommissioned pump hall. Aether-cooled pipes run overhead and sweat onto the tables; the light is a green-gold glow from a cracked conduit nobody has the money to fix. Couriers, mechanics and people waiting for work drink here, and fixers keep booths in the back.
-Details: condensation dripping from an Aether-cooled pipe overhead; a cracked conduit throwing green-gold light that flickers when the grid surges; chalked tallies of who owes the bar what, on a slate by the taps; a card game at the next table going sour; a dead pump wheel bolted to the wall as decoration, still faintly humming; the conduit's low buzz rising and falling with the grid; a goblin band two stairs down, bass coming up through the floor; fried river-eel and burnt chili oil; the ozone tang of raw Aether bleeding from the pipes; spilled fermented root beer and wet wool
+Details: condensation dripping from an Aether-cooled pipe overhead; a cracked conduit throwing green-gold light that flickers when the grid surges; chalked tallies of who owes the bar what, on a slate by the taps; a dead pump wheel bolted to the wall as decoration, still faintly humming; a card game at the next table going sour; the conduit's low buzz rising and falling with the grid; a goblin band two stairs down, bass coming up through the floor; fried river-eel and burnt chili oil; the ozone tang of raw Aether bleeding from the pipes; spilled fermented root beer and wet wool
 - [place.1] Grid Corporation surveyors were seen on the lower stairs this week
 - [place.2] Someone chalked an Animist spiral on the back door
 
@@ -500,7 +506,7 @@ Who: Couriers' sigil-runner who works the Low Turns and the Bulk; drinks at the 
 Cue: With strangers Vex is economical: a nod, a few plain words, a long look at their hands.
 Nature: kind, bold, forceful, diligent, reserved, distant
 Cares about: a route license nobody can take away (defining); her people: Brask, the runners, whoever she has decided is hers (strong) · against: dispatchers' rules · sacred: loyalty
-Tonight: Keep the player from walking into a bad deal tonight without making it look like she cares; and if Oria is the one offering, find out whether Oria's network had anything to do with Sef
+Wants now: Keep the player from walking into a bad deal tonight without making it look like she cares; and if Oria is the one offering, find out whether Oria's network had anything to do with Sef
 Mood now: irritation, 2 of 5: Oria is playing them; it shows as: hidden. Comfort 3/5.
 Toward the player: approval: no settled opinion; trust: trusts; interest: intrigued · friend: a dozen jobs together; covers for Rook more than she'd admit, and keeps a tally of who owes whom
 Toward others here: Brask: best friend · approval: approves; trust: trusts implicitly; interest: indifferent; Oria: client · approval: disapproves; trust: wary, distrustful; interest: indifferent
@@ -517,7 +523,7 @@ Who: Freelance mechanic who keeps half the Low Turns' pumps and lifts running; r
 Cue: With strangers Brask is quiet and courteous: he says little, lets other people finish their sentences, and gives a straight answer to a straight question.
 Nature: honest, kind, patient, gloomy, anxious, deferential, diligent, reserved, warm
 Cares about: the workshop, and a lease nobody can take (strong); work done properly: a seal that holds, a filter that works (strong); the tenants on the lower stairs, and Vex (strong) · against: power
-Tonight: Get out of this noisy room as soon as he decently can; but if the job on the table is down at Pump Station Nine, find out who's paying before Vex or the player goes near that water
+Wants now: Get out of this noisy room as soon as he decently can; but if the job on the table is down at Pump Station Nine, find out who's paying before Vex or the player goes near that water
 Mood now: worry, 4 of 5: the table is turning on itself; it shows as: tells. Comfort 2/5.
 Toward the player: approval: no settled opinion; trust: trusts; interest: indifferent · friend: Rook has run errands for half his tenants; he's patched Rook's coat zip twice and never charged
 Toward others here: Vex: best friend · approval: approves; trust: trusts implicitly; interest: indifferent; Oria: approval: no settled opinion; trust: undecided; interest: indifferent
@@ -536,7 +542,7 @@ Who: Fixer who brokers jobs between the High Turns and the Low; keeps a standing
 Cue: With strangers Oria is gracious and unhurried: she asks about them, remembers what they say, and makes them feel they're the reason she came.
 Nature: self-serving, placid, cheerful, forceful, diligent, masked, avoidant, secure
 Cares about: owing no one (defining); a promise kept to the cinder (strong); a network that answers to her (strong); benevolence (mild) · sacred: fairness
-Tonight: Get the player to take the retrieval job at Pump Station Nine tonight without learning who the client is; she'd take Brask too, if he knows the station
+Wants now: Get the player to take the retrieval job at Pump Station Nine tonight without learning who the client is; she'd take Brask too, if he knows the station
 Mood now: dread, 3 of 5: the client must stay hidden; it shows as: hidden. Comfort 3/5.
 Toward the player: approval: no settled opinion; trust: wary, distrustful; interest: intrigued
 Toward others here: Vex: runner · approval: no settled opinion; trust: undecided; interest: intrigued; Brask: approval: no settled opinion; trust: undecided; interest: intrigued
@@ -556,7 +562,7 @@ Who: Conductor of Coil Line car 14 for eleven years; knows every stop on the lin
 Cue: With strangers Kesh is courteous and exact: she gives times to the minute and directions to the stop, and would rather say "I don't know" than guess.
 Nature: kind, rigid, reserved
 Cares about: every passenger off the car in one piece (strong); the book (strong); eleven years on car 14 (mild)
-Tonight: Keep every passenger in the car and safe until the grid comes back or rescue arrives; procedure says the doors stay sealed on a dead span
+Wants now: Run car 14 on time and by the book, and show the line that a person in the car matters more than a driver core
 Mood now: calm on the surface, counting minutes; felt as worry, 2 of 5; it shows as: hidden. Comfort 3/5.
 Toward the player: approval: no settled opinion; trust: undecided; interest: indifferent
 Secret [kesh.bent-the-book] (in short): Once broke procedure on a stalled car, and a passenger was hurt. Won't tell the player yet.
@@ -564,6 +570,9 @@ Lying tell: Can't keep a figure straight, and corrects herself
 ----- user -----
 # Now
 Tuesday, 21:01, late evening.
+
+# The situation
+Vex has talked the player and Brask into one drink at the Sump Lantern. Oria Senn is in her booth at the back, with a job to offer.
 
 # Why each person is here
 - Vex: with the player.
@@ -590,10 +599,10 @@ Vex would back the player up. Brask would back the player up.
 - The Spire Council toward The Drowned Saints: enemy
 
 # What could press on each person this turn (at most one each; usually none)
-- Vex [vex]. Aim for tonight (background): Keep the player from walking into a bad deal tonight without making it look like she cares; and if Oria is the one offering, find out whether Oria's network had anything to do with Sef. Ties in play: Rook [player] (friend); Brask [brask] (best friend); Oria [oria-senn] (client).
-- Brask [brask]. Aim for tonight (background): Get out of this noisy room as soon as he decently can; but if the job on the table is down at Pump Station Nine, find out who's paying before Vex or the player goes near that water. Ties in play: Rook [player] (friend); Vex [vex] (best friend); Oria [oria-senn].
-- Oria Senn [oria-senn]. Aim for tonight (pressing): Get the player to take the retrieval job at Pump Station Nine tonight without learning who the client is; she'd take Brask too, if he knows the station. Secret [oria-senn.client-is-grid-corporation], touched by "client". Could see through Oria: Vex [vex], who knows Oria (client); then Brask [brask], who knows Oria (a name he's heard for years and never met; wary of her on Vex's account). Ties in play: Vex [vex] (runner); Brask [brask]. Live lately: secret [oria-senn.client-is-grid-corporation].
-- Kesh [kesh]. Aim for tonight (background): Keep every passenger in the car and safe until the grid comes back or rescue arrives; procedure says the doors stay sealed on a dead span.
+- Vex [vex]. Aim (background): Keep the player from walking into a bad deal tonight without making it look like she cares; and if Oria is the one offering, find out whether Oria's network had anything to do with Sef. Ties in play: Rook [player] (friend); Brask [brask] (best friend); Oria [oria-senn] (client).
+- Brask [brask]. Aim (background): Get out of this noisy room as soon as he decently can; but if the job on the table is down at Pump Station Nine, find out who's paying before Vex or the player goes near that water. Ties in play: Rook [player] (friend); Vex [vex] (best friend); Oria [oria-senn].
+- Oria Senn [oria-senn]. Aim (pressing): Get the player to take the retrieval job at Pump Station Nine tonight without learning who the client is; she'd take Brask too, if he knows the station. Secret [oria-senn.client-is-grid-corporation], touched by "client". Could see through Oria: Vex [vex], who knows Oria (client); then Brask [brask], who knows Oria (a name he's heard for years and never met; wary of her on Vex's account). Ties in play: Vex [vex] (runner); Brask [brask]. Live lately: secret [oria-senn.client-is-grid-corporation].
+- Kesh [kesh]. Aim (background): Run car 14 on time and by the book, and show the line that a person in the car matters more than a driver core.
 
 # Facts they could draw on (ids for draws_on)
 Brask [brask]:
@@ -715,6 +724,9 @@ The Sump Lantern. A low-ceilinged bar built into a decommissioned pump hall. Aet
 # Now
 Tuesday, 21:01, late evening.
 
+# The situation
+Vex has talked the player and Brask into one drink at the Sump Lantern. Oria Senn is in her booth at the back, with a job to offer.
+
 # Why each person is here
 - Vex: with you.
 - Brask: with you.
@@ -723,8 +735,8 @@ Tuesday, 21:01, late evening.
 # The place's details (about one each turn, worked into what happens)
 - a cracked conduit throwing green-gold light that flickers when the grid surges
 - chalked tallies of who owes the bar what, on a slate by the taps
-- a card game at the next table going sour
 - a dead pump wheel bolted to the wall as decoration, still faintly humming
+- a card game at the next table going sour
 - the conduit's low buzz rising and falling with the grid
 - a goblin band two stairs down, bass coming up through the floor
 - fried river-eel and burnt chili oil
@@ -799,8 +811,8 @@ Return only this JSON object:
 - checks: only for an uncertain attempt by the player or a character, or someone reading another. At most 2. who is "player" or a character id. skill is one of: athletics, melee, acrobatics, stealth, finesse, marksmanship, endurance, arcanotech, engineering, infiltration, investigation, medicine, perception, empathy, streetwise, persuasion, deception, intimidation, performance. difficulty is one of: trivial, easy, moderate, hard, very hard, legendary; leave it out for a reading check, since the game sets it. target: the one being read. stakes: what success means.
 - Seeing through someone: when a person in focus dodges or lies about a live secret, and "could see through" names someone below, give the first of them a Empathy check with the holder as target, unless the moment gives them no reason to look. Success means they notice the dodge, never what is hidden. The player reads only the person player_action.reading names.
 - focus: who the moment is about, at most 3; usually whoever was spoken to and whoever would answer. Anyone else present may react to what was just said, briefly, but starts no topic of their own. Someone out of the player's earshot can be in focus: the writer shows them from where the player is, by what they do, not what they say.
-- moments: one for each person in focus. feels: what they really feel now, whatever they show: {"shade","family","intensity","reason"}; shade from the list below, family only when the shade is under more than one, intensity 1 to 5, reason in a few words. Leave it out to keep what they felt before. A mask hides a feeling and never lessens it; a feeling eases at most one step a turn. lands: how what was just said or done lands on them, in plain situational words: about the people and the exchange, never the room. The place's sights and sounds are the writer's, and put in a moment they became something to talk about. wants: what they want right now, in this exchange; often simply to answer, help, get it right, or be left alone. Each at most 30 words, never dialogue. pressure: how hard their aim for tonight presses now, one of: background, pressing, urgent (weakest first); most of the time background; it moves at most one step a turn.
-- pressures: at most one per person in focus, and usually none. Only from "What could press" below. kind is "secret" (secret: its id; approach: deflect, partial truth, lie; touched: the words that touched it), "tie" (with: the other person's id, or "player"), or "goal" (their aim for tonight, only above background). A pressure is an undercurrent: it shapes what they choose, avoid or notice, and is rarely what they talk about.
+- moments: one for each person in focus. feels: what they really feel now, whatever they show: {"shade","family","intensity","reason"}; shade from the list below, family only when the shade is under more than one, intensity 1 to 5, reason in a few words. Leave it out to keep what they felt before. A mask hides a feeling and never lessens it; a feeling eases at most one step a turn. lands: how what was just said or done lands on them, in plain situational words: about the people and the exchange, never the room. The place's sights and sounds are the writer's, and put in a moment they became something to talk about. wants: what they want right now, in this exchange; often simply to answer, help, get it right, or be left alone. Each at most 30 words, never dialogue. pressure: how hard their aim presses now, one of: background, pressing, urgent (weakest first); most of the time background; it moves at most one step a turn.
+- pressures: at most one per person in focus, and usually none. Only from "What could press" below. kind is "secret" (secret: its id; approach: deflect, partial truth, lie; touched: the words that touched it), "tie" (with: the other person's id, or "player"), or "goal" (their aim, only above background). A pressure is an undercurrent: it shapes what they choose, avoid or notice, and is rarely what they talk about.
 - draws_on: ids from a person's list under "Facts they could draw on", only when what was just said asks for something they know. A fact on hand gets used, so give none unless a line needs it; most turns need none.
 - details: a concrete detail a person in focus will need that no listed fact holds (a price, a time, a place, a name), as bare data, a label and a value ("the pay: sixty a head"), never what someone does or says, and never a secret. At most 2; most turns need none.
 - stakes: what this turn could settle or change, and what a check result would change. Not what will happen: the writer finds that in the moment.
@@ -853,7 +865,7 @@ Adult, gritty but not bleak, punk: anti-authority energy, style, people living o
 
 # Location: The Sump Lantern (The Low Turns, Ninth Turn, under the old pumphouse)
 A low-ceilinged bar built into a decommissioned pump hall. Aether-cooled pipes run overhead and sweat onto the tables; the light is a green-gold glow from a cracked conduit nobody has the money to fix. Couriers, mechanics and people waiting for work drink here, and fixers keep booths in the back.
-Details: condensation dripping from an Aether-cooled pipe overhead; a cracked conduit throwing green-gold light that flickers when the grid surges; chalked tallies of who owes the bar what, on a slate by the taps; a card game at the next table going sour; a dead pump wheel bolted to the wall as decoration, still faintly humming; the conduit's low buzz rising and falling with the grid; a goblin band two stairs down, bass coming up through the floor; fried river-eel and burnt chili oil; the ozone tang of raw Aether bleeding from the pipes; spilled fermented root beer and wet wool
+Details: condensation dripping from an Aether-cooled pipe overhead; a cracked conduit throwing green-gold light that flickers when the grid surges; chalked tallies of who owes the bar what, on a slate by the taps; a dead pump wheel bolted to the wall as decoration, still faintly humming; a card game at the next table going sour; the conduit's low buzz rising and falling with the grid; a goblin band two stairs down, bass coming up through the floor; fried river-eel and burnt chili oil; the ozone tang of raw Aether bleeding from the pipes; spilled fermented root beer and wet wool
 - [place.1] Grid Corporation surveyors were seen on the lower stairs this week
 - [place.2] Someone chalked an Animist spiral on the back door
 
@@ -893,7 +905,7 @@ Who: Couriers' sigil-runner who works the Low Turns and the Bulk; drinks at the 
 Cue: With strangers Vex is economical: a nod, a few plain words, a long look at their hands.
 Nature: kind, bold, forceful, diligent, reserved, distant
 Cares about: a route license nobody can take away (defining); her people: Brask, the runners, whoever she has decided is hers (strong) · against: dispatchers' rules · sacred: loyalty
-Tonight: Keep the player from walking into a bad deal tonight without making it look like she cares; and if Oria is the one offering, find out whether Oria's network had anything to do with Sef
+Wants now: Keep the player from walking into a bad deal tonight without making it look like she cares; and if Oria is the one offering, find out whether Oria's network had anything to do with Sef
 Mood now: irritation, 2 of 5: Oria is playing them; it shows as: hidden. Comfort 3/5.
 Toward the player: approval: no settled opinion; trust: trusts; interest: intrigued · friend: a dozen jobs together; covers for Rook more than she'd admit, and keeps a tally of who owes whom
 Toward others here: Brask: best friend · approval: approves; trust: trusts implicitly; interest: indifferent; Oria: client · approval: disapproves; trust: wary, distrustful; interest: indifferent
@@ -909,7 +921,7 @@ Who: Freelance mechanic who keeps half the Low Turns' pumps and lifts running; r
 Cue: With strangers Brask is quiet and courteous: he says little, lets other people finish their sentences, and gives a straight answer to a straight question.
 Nature: honest, kind, patient, gloomy, anxious, deferential, diligent, reserved, warm
 Cares about: the workshop, and a lease nobody can take (strong); work done properly: a seal that holds, a filter that works (strong); the tenants on the lower stairs, and Vex (strong) · against: power
-Tonight: Get out of this noisy room as soon as he decently can; but if the job on the table is down at Pump Station Nine, find out who's paying before Vex or the player goes near that water
+Wants now: Get out of this noisy room as soon as he decently can; but if the job on the table is down at Pump Station Nine, find out who's paying before Vex or the player goes near that water
 Mood now: worry, 4 of 5: the table is turning on itself; it shows as: tells. Comfort 2/5.
 Toward the player: approval: no settled opinion; trust: trusts; interest: indifferent · friend: Rook has run errands for half his tenants; he's patched Rook's coat zip twice and never charged
 Toward others here: Vex: best friend · approval: approves; trust: trusts implicitly; interest: indifferent; Oria: approval: no settled opinion; trust: undecided; interest: indifferent
@@ -925,7 +937,7 @@ Who: Fixer who brokers jobs between the High Turns and the Low; keeps a standing
 Cue: With strangers Oria is gracious and unhurried: she asks about them, remembers what they say, and makes them feel they're the reason she came.
 Nature: self-serving, placid, cheerful, forceful, diligent, masked, avoidant, secure
 Cares about: owing no one (defining); a promise kept to the cinder (strong); a network that answers to her (strong); benevolence (mild) · sacred: fairness
-Tonight: Get the player to take the retrieval job at Pump Station Nine tonight without learning who the client is; she'd take Brask too, if he knows the station
+Wants now: Get the player to take the retrieval job at Pump Station Nine tonight without learning who the client is; she'd take Brask too, if he knows the station
 Mood now: frustration, 3 of 5: they keep asking about the case; it shows as: hidden. Comfort 3/5.
 Toward the player: approval: no settled opinion; trust: wary, distrustful; interest: intrigued
 Toward others here: Vex: runner · approval: no settled opinion; trust: undecided; interest: intrigued; Brask: approval: no settled opinion; trust: undecided; interest: intrigued
@@ -944,7 +956,7 @@ Who: Conductor of Coil Line car 14 for eleven years; knows every stop on the lin
 Cue: With strangers Kesh is courteous and exact: she gives times to the minute and directions to the stop, and would rather say "I don't know" than guess.
 Nature: kind, rigid, reserved
 Cares about: every passenger off the car in one piece (strong); the book (strong); eleven years on car 14 (mild)
-Tonight: Keep every passenger in the car and safe until the grid comes back or rescue arrives; procedure says the doors stay sealed on a dead span
+Wants now: Run car 14 on time and by the book, and show the line that a person in the car matters more than a driver core
 Mood now: calm on the surface, counting minutes; felt as worry, 2 of 5; it shows as: hidden. Comfort 3/5.
 Toward the player: approval: no settled opinion; trust: undecided; interest: indifferent
 Secret [kesh.bent-the-book] (in short): Once broke procedure on a stalled car, and a passenger was hurt. Won't tell the player yet.
@@ -952,6 +964,9 @@ Lying tell: Can't keep a figure straight, and corrects herself
 ----- user -----
 # Now
 Tuesday, 21:02, late evening.
+
+# The situation
+Vex has talked the player and Brask into one drink at the Sump Lantern. Oria Senn is in her booth at the back, with a job to offer.
 
 # Why each person is here
 - Vex: with the player.
@@ -984,10 +999,10 @@ Vex would back the player up. Brask would back the player up.
 - The Spire Council toward The Drowned Saints: enemy
 
 # What could press on each person this turn (at most one each; usually none)
-- Vex [vex]. Aim for tonight (background): Keep the player from walking into a bad deal tonight without making it look like she cares; and if Oria is the one offering, find out whether Oria's network had anything to do with Sef. Ties in play: Rook [player] (friend); Brask [brask] (best friend); Oria [oria-senn] (client).
-- Brask [brask]. Aim for tonight (background): Get out of this noisy room as soon as he decently can; but if the job on the table is down at Pump Station Nine, find out who's paying before Vex or the player goes near that water. Ties in play: Rook [player] (friend); Vex [vex] (best friend); Oria [oria-senn].
-- Oria Senn [oria-senn]. Aim for tonight (pressing): Get the player to take the retrieval job at Pump Station Nine tonight without learning who the client is; she'd take Brask too, if he knows the station. Ties in play: Vex [vex] (runner); Brask [brask]. Live lately: secret [oria-senn.client-is-grid-corporation], secret [oria-senn.client-is-grid-corporation].
-- Kesh [kesh]. Aim for tonight (background): Keep every passenger in the car and safe until the grid comes back or rescue arrives; procedure says the doors stay sealed on a dead span.
+- Vex [vex]. Aim (background): Keep the player from walking into a bad deal tonight without making it look like she cares; and if Oria is the one offering, find out whether Oria's network had anything to do with Sef. Ties in play: Rook [player] (friend); Brask [brask] (best friend); Oria [oria-senn] (client).
+- Brask [brask]. Aim (background): Get out of this noisy room as soon as he decently can; but if the job on the table is down at Pump Station Nine, find out who's paying before Vex or the player goes near that water. Ties in play: Rook [player] (friend); Vex [vex] (best friend); Oria [oria-senn].
+- Oria Senn [oria-senn]. Aim (pressing): Get the player to take the retrieval job at Pump Station Nine tonight without learning who the client is; she'd take Brask too, if he knows the station. Ties in play: Vex [vex] (runner); Brask [brask]. Live lately: secret [oria-senn.client-is-grid-corporation], secret [oria-senn.client-is-grid-corporation].
+- Kesh [kesh]. Aim (background): Run car 14 on time and by the book, and show the line that a person in the car matters more than a driver core.
 
 # Facts they could draw on (ids for draws_on)
 Brask [brask]:
@@ -1107,6 +1122,9 @@ The Sump Lantern. A low-ceilinged bar built into a decommissioned pump hall. Aet
 # Now
 Tuesday, 21:02, late evening.
 
+# The situation
+Vex has talked the player and Brask into one drink at the Sump Lantern. Oria Senn is in her booth at the back, with a job to offer.
+
 # Why each person is here
 - Vex: with you.
 - Brask: with you.
@@ -1115,8 +1133,8 @@ Tuesday, 21:02, late evening.
 # The place's details (about one each turn, worked into what happens)
 - a cracked conduit throwing green-gold light that flickers when the grid surges
 - chalked tallies of who owes the bar what, on a slate by the taps
-- a card game at the next table going sour
 - a dead pump wheel bolted to the wall as decoration, still faintly humming
+- a card game at the next table going sour
 - the conduit's low buzz rising and falling with the grid
 - a goblin band two stairs down, bass coming up through the floor
 - fried river-eel and burnt chili oil
@@ -1127,7 +1145,7 @@ Tuesday, 21:02, late evening.
 - The job: retrieve a sealed case from Pump Station Nine's flooded lower level before a rival crew does
 
 # What each person brings to this exchange (one conversation, not a turn each; draw on it when the conversation reaches it)
-- Oria: a yes, nearly. Right now Oria wants to close the deal. Feels relief: the deal is close. It shows only in small tells: laughs, genuinely, and leans in. Underneath, tonight's aim drives what Oria does: Get the player to take the retrieval job at Pump Station Nine tonight without learning who the client is; she'd take Brask too, if he knows the station. It is Oria's own: nobody else here knows it. May draw on, if a line needs it: The client will pay triple the usual rate, and has told her nothing about why [new to the player]; A rival crew has been asking about the same station [new to the player].
+- Oria: a yes, nearly. Right now Oria wants to close the deal. Feels relief: the deal is close. It shows only in small tells: laughs, genuinely, and leans in. Underneath, Oria's aim drives what Oria does: Get the player to take the retrieval job at Pump Station Nine tonight without learning who the client is; she'd take Brask too, if he knows the station. It is Oria's own: nobody else here knows it. May draw on, if a line needs it: The client will pay triple the usual rate, and has told her nothing about why [new to the player]; A rival crew has been asking about the same station [new to the player].
 - Brask: a deadline he knows is wrong. Right now Brask wants to raise the practical problem. Feels panic: the lower level floods at midnight. It shows clearly, in their own way: his ears go back and his answers get short and exact. Vex sees through to it and may say so. May draw on, if a line needs it: He has serviced the Drowned Saints' skim pump in Pump Station Nine's upper gallery for two years; the lower level floods with the tide around midnight [new to the player].
 
 # Also here (not in this conversation: a look, or a short word when someone speaks to them or about them, and nothing more; a feeling that shows is in how they react)
@@ -1271,6 +1289,9 @@ The Sump Lantern. A low-ceilinged bar built into a decommissioned pump hall. Aet
 # Now
 Tuesday, 21:02, late evening.
 
+# The situation
+Vex has talked the player and Brask into one drink at the Sump Lantern. Oria Senn is in her booth at the back, with a job to offer.
+
 # Why each person is here
 - Vex: with you.
 - Brask: with you.
@@ -1279,8 +1300,8 @@ Tuesday, 21:02, late evening.
 # The place's details (about one each turn, worked into what happens)
 - a cracked conduit throwing green-gold light that flickers when the grid surges
 - chalked tallies of who owes the bar what, on a slate by the taps
-- a card game at the next table going sour
 - a dead pump wheel bolted to the wall as decoration, still faintly humming
+- a card game at the next table going sour
 - the conduit's low buzz rising and falling with the grid
 - a goblin band two stairs down, bass coming up through the floor
 - fried river-eel and burnt chili oil
@@ -1291,7 +1312,7 @@ Tuesday, 21:02, late evening.
 - The job: retrieve a sealed case from Pump Station Nine's flooded lower level before a rival crew does
 
 # What each person brings to this exchange (one conversation, not a turn each; draw on it when the conversation reaches it)
-- Oria: a yes, nearly. Right now Oria wants to close the deal. Feels relief: the deal is close. It shows only in small tells: laughs, genuinely, and leans in. Underneath, tonight's aim drives what Oria does: Get the player to take the retrieval job at Pump Station Nine tonight without learning who the client is; she'd take Brask too, if he knows the station. It is Oria's own: nobody else here knows it. May draw on, if a line needs it: The client will pay triple the usual rate, and has told her nothing about why [new to the player]; A rival crew has been asking about the same station [new to the player].
+- Oria: a yes, nearly. Right now Oria wants to close the deal. Feels relief: the deal is close. It shows only in small tells: laughs, genuinely, and leans in. Underneath, Oria's aim drives what Oria does: Get the player to take the retrieval job at Pump Station Nine tonight without learning who the client is; she'd take Brask too, if he knows the station. It is Oria's own: nobody else here knows it. May draw on, if a line needs it: The client will pay triple the usual rate, and has told her nothing about why [new to the player]; A rival crew has been asking about the same station [new to the player].
 - Brask: a deadline he knows is wrong. Right now Brask wants to raise the practical problem. Feels panic: the lower level floods at midnight. It shows clearly, in their own way: his ears go back and his answers get short and exact. Vex sees through to it and may say so. May draw on, if a line needs it: He has serviced the Drowned Saints' skim pump in Pump Station Nine's upper gallery for two years; the lower level floods with the tide around midnight [new to the player].
 
 # Also here (not in this conversation: a look, or a short word when someone speaks to them or about them, and nothing more; a feeling that shows is in how they react)
@@ -1367,7 +1388,7 @@ Reply with only a JSON object:
 ----- user -----
 About Vex (deep-elf, she/her):
 - With strangers Vex is economical: a nod, a few plain words, a long look at their hands. She'll answer a straight question straight and leave it there. With people she knows she's funnier and ruder, and quick to step between them and trouble without saying that's what she's doing. She notices exits, who's watching whom, who's nervous and who's lying, though she usually waits before she says so. She'll complain about almost anything long before she says anything personal. When she cares about something she gets more sarcastic, not less, except with Brask, where she just goes quiet and stays.
-- Wants: Buy her own route license so no dispatcher can drop her; she's saved a little over half the fee; Find out who sold out her old running partner, Sef, to a syndicate checkpoint two years ago. Tonight: Keep the player from walking into a bad deal tonight without making it look like she cares; and if Oria is the one offering, find out whether Oria's network had anything to do with Sef
+- Wants: Buy her own route license so no dispatcher can drop her; she's saved a little over half the fee; Find out who sold out her old running partner, Sef, to a syndicate checkpoint two years ago. In this scene: Keep the player from walking into a bad deal tonight without making it look like she cares; and if Oria is the one offering, find out whether Oria's network had anything to do with Sef
 - Values: a route license nobody can take away (defining); her people: Brask, the runners, whoever she has decided is hers (strong) · against: dispatchers' rules · sacred: loyalty
 - Secret [partner-sold-out]: Her old running partner, Sef, was caught at a Drowned Saints checkpoint on a tip, and she suspects Oria Senn's network passed it on. She has never said so to anyone but Brask.
 - Before this scene, toward Rook: approval: no settled opinion; trust: trusts; interest: intrigued
@@ -1423,7 +1444,7 @@ Reply with only a JSON object:
 ----- user -----
 About Brask (goblin, he/him):
 - With strangers Brask is quiet and courteous: he says little, lets other people finish their sentences, and gives a straight answer to a straight question. With people he knows, Vex most of all, his humor comes out, gentle and dry, a beat late and always landing. He notices whether a person looks tired, who hasn't eaten, and who is being talked over. Ask him how something works and he'll tell you exactly, and more than you asked, but he won't bring it up himself. A loud room wears him down and he gets quieter the louder it gets, though he stays if a friend asked him to. When someone he likes is about to do something stupid, he finally speaks up, plainly.
-- Wants: Save enough cinders to buy the workshop outright before the landlord sells the lease to the Aether Grid Corporation; Get his designs for a cheap Aether filter taken seriously by someone with money, without that someone being the Grid. Tonight: Get out of this noisy room as soon as he decently can; but if the job on the table is down at Pump Station Nine, find out who's paying before Vex or the player goes near that water
+- Wants: Save enough cinders to buy the workshop outright before the landlord sells the lease to the Aether Grid Corporation; Get his designs for a cheap Aether filter taken seriously by someone with money, without that someone being the Grid. In this scene: Get out of this noisy room as soon as he decently can; but if the job on the table is down at Pump Station Nine, find out who's paying before Vex or the player goes near that water
 - Values: the workshop, and a lease nobody can take (strong); work done properly: a seal that holds, a filter that works (strong); the tenants on the lower stairs, and Vex (strong) · against: power
 - Secret [landlord-offer]: A Grid Corporation agent has already offered to buy his filter design. He hasn't said no.
 - Before this scene, toward Rook: approval: no settled opinion; trust: trusts; interest: indifferent
@@ -1478,7 +1499,7 @@ Reply with only a JSON object:
 ----- user -----
 About Oria (light-elf, she/her):
 - With strangers Oria is gracious and unhurried: she asks about them, remembers what they say, and makes them feel they're the reason she came. With people she knows she's funnier and sharper, and lets them see she's keeping score. She notices clothes, shoes, who paid for whose drink, and who in a room has money they're hiding. She gossips, flatters and praises too much long before business; when business comes, she names a price clearly and keeps it. When she's cornered she gets warmer and slower, as if she has all night, and when someone surprises her she laughs, genuinely, and likes them more for it.
-- Wants: Clear her debt to the Aether Grid Corporation before they call it in; Build a network that doesn't need any one patron, so no one can own her again. Tonight: Get the player to take the retrieval job at Pump Station Nine tonight without learning who the client is; she'd take Brask too, if he knows the station
+- Wants: Clear her debt to the Aether Grid Corporation before they call it in; Build a network that doesn't need any one patron, so no one can own her again. In this scene: Get the player to take the retrieval job at Pump Station Nine tonight without learning who the client is; she'd take Brask too, if he knows the station
 - Values: owing no one (defining); a promise kept to the cinder (strong); a network that answers to her (strong); benevolence (mild) · sacred: fairness
 - Secret [client-is-grid-corporation]: The 'private client' is the Aether Grid Corporation, and she owes them; this job pays down her debt.
 - Secret [the-case]: Oria's part: she is fetching the sealed case for the Grid. The sealed case the Grid wants pulled from Pump Station Nine's flooded lower level holds the station's original control core: a pre-Burn rune-key that lets whoever holds it restart the station as its legal owner. The Grid hires the job through fixers and pays far over the going rate to get it before anyone else does. Those who carry the job know what's in the case, not what the Grid means to do with it. How Oria feels about it: doesn't want to know what the Grid wants it for, and suspects anyway.
@@ -1534,7 +1555,7 @@ Reply with only a JSON object:
 ----- user -----
 About Kesh (golem, she/her):
 - With strangers Kesh is courteous and exact: she gives times to the minute and directions to the stop, and would rather say "I don't know" than guess. With people she knows she's drier and kinder, and she remembers what they told her last week. She notices who is standing too close to the doors, whose breathing has changed, and how long things take. She'd sooner ask about you than say anything about herself, and she's quietly proud of her record, though she'd never bring it up. When she's worried she gets more polite, not less.
-- Wants: Keep her post: the Coil Line keeps proposing to replace conductors with fixed driver cores, and she wants to prove a person in the car matters; Save for a better body; her right hand is a cheap replacement that loses grip in the cold. Tonight: Keep every passenger in the car and safe until the grid comes back or rescue arrives; procedure says the doors stay sealed on a dead span
+- Wants: Keep her post: the Coil Line keeps proposing to replace conductors with fixed driver cores, and she wants to prove a person in the car matters; Save for a better body; her right hand is a cheap replacement that loses grip in the cold. In this scene: Run car 14 on time and by the book, and show the line that a person in the car matters more than a driver core
 - Values: every passenger off the car in one piece (strong); the book (strong); eleven years on car 14 (mild)
 - Secret [bent-the-book]: She broke procedure once to get a passenger off a stalled car, and the passenger was hurt on the rail. That's why she won't open the doors. She won't volunteer it, but she won't lie about it either.
 - Before this scene, toward Rook: approval: no settled opinion; trust: undecided; interest: indifferent
@@ -1580,7 +1601,7 @@ Reply with only a JSON object:
 ----- user -----
 About Vex (deep-elf, she/her):
 - With strangers Vex is economical: a nod, a few plain words, a long look at their hands. She'll answer a straight question straight and leave it there. With people she knows she's funnier and ruder, and quick to step between them and trouble without saying that's what she's doing. She notices exits, who's watching whom, who's nervous and who's lying, though she usually waits before she says so. She'll complain about almost anything long before she says anything personal. When she cares about something she gets more sarcastic, not less, except with Brask, where she just goes quiet and stays.
-- Wants: Buy her own route license so no dispatcher can drop her; she's saved a little over half the fee; Find out who sold out her old running partner, Sef, to a syndicate checkpoint two years ago. Tonight: Keep the player from walking into a bad deal tonight without making it look like she cares; and if Oria is the one offering, find out whether Oria's network had anything to do with Sef
+- Wants: Buy her own route license so no dispatcher can drop her; she's saved a little over half the fee; Find out who sold out her old running partner, Sef, to a syndicate checkpoint two years ago. In this scene: Keep the player from walking into a bad deal tonight without making it look like she cares; and if Oria is the one offering, find out whether Oria's network had anything to do with Sef
 - Values: a route license nobody can take away (defining); her people: Brask, the runners, whoever she has decided is hers (strong) · against: dispatchers' rules · sacred: loyalty
 - Secret [partner-sold-out]: Her old running partner, Sef, was caught at a Drowned Saints checkpoint on a tip, and she suspects Oria Senn's network passed it on. She has never said so to anyone but Brask.
 - Before this scene, toward Rook: approval: no settled opinion; trust: trusts; interest: intrigued
@@ -1630,7 +1651,7 @@ Reply with only a JSON object:
 ----- user -----
 About Brask (goblin, he/him):
 - With strangers Brask is quiet and courteous: he says little, lets other people finish their sentences, and gives a straight answer to a straight question. With people he knows, Vex most of all, his humor comes out, gentle and dry, a beat late and always landing. He notices whether a person looks tired, who hasn't eaten, and who is being talked over. Ask him how something works and he'll tell you exactly, and more than you asked, but he won't bring it up himself. A loud room wears him down and he gets quieter the louder it gets, though he stays if a friend asked him to. When someone he likes is about to do something stupid, he finally speaks up, plainly.
-- Wants: Save enough cinders to buy the workshop outright before the landlord sells the lease to the Aether Grid Corporation; Get his designs for a cheap Aether filter taken seriously by someone with money, without that someone being the Grid. Tonight: Get out of this noisy room as soon as he decently can; but if the job on the table is down at Pump Station Nine, find out who's paying before Vex or the player goes near that water
+- Wants: Save enough cinders to buy the workshop outright before the landlord sells the lease to the Aether Grid Corporation; Get his designs for a cheap Aether filter taken seriously by someone with money, without that someone being the Grid. In this scene: Get out of this noisy room as soon as he decently can; but if the job on the table is down at Pump Station Nine, find out who's paying before Vex or the player goes near that water
 - Values: the workshop, and a lease nobody can take (strong); work done properly: a seal that holds, a filter that works (strong); the tenants on the lower stairs, and Vex (strong) · against: power
 - Secret [landlord-offer]: A Grid Corporation agent has already offered to buy his filter design. He hasn't said no.
 - Before this scene, toward Rook: approval: no settled opinion; trust: trusts; interest: indifferent
@@ -1677,7 +1698,7 @@ Reply with only a JSON object:
 ----- user -----
 About Oria (light-elf, she/her):
 - With strangers Oria is gracious and unhurried: she asks about them, remembers what they say, and makes them feel they're the reason she came. With people she knows she's funnier and sharper, and lets them see she's keeping score. She notices clothes, shoes, who paid for whose drink, and who in a room has money they're hiding. She gossips, flatters and praises too much long before business; when business comes, she names a price clearly and keeps it. When she's cornered she gets warmer and slower, as if she has all night, and when someone surprises her she laughs, genuinely, and likes them more for it.
-- Wants: Clear her debt to the Aether Grid Corporation before they call it in; Build a network that doesn't need any one patron, so no one can own her again. Tonight: Get the player to take the retrieval job at Pump Station Nine tonight without learning who the client is; she'd take Brask too, if he knows the station
+- Wants: Clear her debt to the Aether Grid Corporation before they call it in; Build a network that doesn't need any one patron, so no one can own her again. In this scene: Get the player to take the retrieval job at Pump Station Nine tonight without learning who the client is; she'd take Brask too, if he knows the station
 - Values: owing no one (defining); a promise kept to the cinder (strong); a network that answers to her (strong); benevolence (mild) · sacred: fairness
 - Secret [client-is-grid-corporation]: The 'private client' is the Aether Grid Corporation, and she owes them; this job pays down her debt.
 - Secret [the-case]: Oria's part: she is fetching the sealed case for the Grid. The sealed case the Grid wants pulled from Pump Station Nine's flooded lower level holds the station's original control core: a pre-Burn rune-key that lets whoever holds it restart the station as its legal owner. The Grid hires the job through fixers and pays far over the going rate to get it before anyone else does. Those who carry the job know what's in the case, not what the Grid means to do with it. How Oria feels about it: doesn't want to know what the Grid wants it for, and suspects anyway.
@@ -1726,7 +1747,7 @@ Reply with only a JSON object:
 ----- user -----
 About Kesh (golem, she/her):
 - With strangers Kesh is courteous and exact: she gives times to the minute and directions to the stop, and would rather say "I don't know" than guess. With people she knows she's drier and kinder, and she remembers what they told her last week. She notices who is standing too close to the doors, whose breathing has changed, and how long things take. She'd sooner ask about you than say anything about herself, and she's quietly proud of her record, though she'd never bring it up. When she's worried she gets more polite, not less.
-- Wants: Keep her post: the Coil Line keeps proposing to replace conductors with fixed driver cores, and she wants to prove a person in the car matters; Save for a better body; her right hand is a cheap replacement that loses grip in the cold. Tonight: Keep every passenger in the car and safe until the grid comes back or rescue arrives; procedure says the doors stay sealed on a dead span
+- Wants: Keep her post: the Coil Line keeps proposing to replace conductors with fixed driver cores, and she wants to prove a person in the car matters; Save for a better body; her right hand is a cheap replacement that loses grip in the cold. In this scene: Run car 14 on time and by the book, and show the line that a person in the car matters more than a driver core
 - Values: every passenger off the car in one piece (strong); the book (strong); eleven years on car 14 (mild)
 - Secret [bent-the-book]: She broke procedure once to get a passenger off a stalled car, and the passenger was hurt on the rail. That's why she won't open the doors. She won't volunteer it, but she won't lie about it either.
 - Before this scene, toward Rook: approval: no settled opinion; trust: undecided; interest: indifferent

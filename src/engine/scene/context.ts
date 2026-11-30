@@ -1,14 +1,14 @@
 import type { GameState, Scene } from '@engine/state'
 import { type Ruleset } from '@engine/rules'
 import { characterById, locationById, type Pack } from '@engine/pack'
-import { tierById } from '@engine/world'
+import { textureAt, tierById } from '@engine/world'
 import { sceneFacts } from './facts'
 import { type TurnLore } from './lore'
 import { willingHelpers } from './resolve'
 import { childGuard } from './guard'
 import { type Briefs } from './brief'
 import { presentCast, RECENT_TURNS, silence, speakerName, turnText } from './sceneText'
-import { nowText, whyHereLines } from './when'
+import { nowText, premiseOf, whyHereLines } from './when'
 
 /**
  * The shades by family for the director, words only (milestone 4c trim): the usual intensities are left to the game,
@@ -39,7 +39,7 @@ export function directorContext(content: Pack, state: GameState, lore: TurnLore,
     [
       `# Location: ${location.name} (${tierById(content.setting, location.tier)?.name ?? location.tier}, ${location.district})`,
       location.description,
-      `Details: ${[...location.texture.sights, ...location.texture.sounds, ...location.texture.smells].join('; ')}`,
+      `Details: ${Object.values(textureAt(location.texture, state.time)).flat().join('; ')}`,
       ...facts.filter((f) => f.kind === 'place').map((f) => `- [${f.id}] ${f.text}`)
     ].join('\n'),
     lore.layers.scene.text && `# Lore of this place and the people here (background, not things to recite)\n${lore.layers.scene.text}`,
@@ -74,6 +74,7 @@ export function sceneSoFar(content: Pack, state: GameState, lore: TurnLore): { b
     // The time and why each person is here (Milestone 6 task 2), in the user message: it changes every turn, and the
     // system prompt stays the same so a provider can cache it.
     `# Now\n${nowText(content, state)}`,
+    premiseOf(state) && `# The situation\n${premiseOf(state)}`,
     why.length > 0 && `# Why each person is here\n${why.join('\n')}`,
     // Where everyone was when the scene opened (Milestone 5 task 8), so the plan keeps people where they are.
     scene.opening && scene.opening.length > 0 && `# How the scene opened\n${scene.opening.map((b) => b.text).join('\n')}`,

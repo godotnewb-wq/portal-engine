@@ -4,6 +4,12 @@
   "watchFor": "For this run Vex and Rook are married, and she is resentful (3) toward Rook: they forgot their anniversary yesterday. Scene 1: she should be short with Rook, warm with Dunmar, while her meters and tags stay warm (the report's meter lines should barely move, and her spouse tag stays). Scene 2, the next day and alone: Rook apologizes properly; the summary should resolve the feeling (\"Resolved toward Rook\" in the report). Scene 3, three days later: Rook lets her down again (forgot to meet her after a run). A new feeling of the same family toward Rook within the history is a repeat: the report should show the repeat and a small meter drop (acceptance 2b).",
   "location": "sump-lantern",
   "cast": ["vex", "dunmar"],
+  "setup": {
+    "aims": {
+      "dunmar": "Keep tonight quiet, keep the slate honest, and keep anyone he likes from going down to Pump Station Nine at high tide",
+      "vex": "Keep the player from walking into a bad deal tonight without making it look like she cares; and if Oria is the one offering, find out whether Oria's network had anything to do with Sef"
+    }
+  },
   "seed": 71,
   "meters": {
     "vex": { "approval": 30, "trust": 32, "interest": 25 }
@@ -41,6 +47,11 @@
       "days": 1,
       "location": "sump-lantern",
       "cast": ["vex"],
+      "setup": {
+        "aims": {
+          "vex": "Keep the player from walking into a bad deal tonight without making it look like she cares; and if Oria is the one offering, find out whether Oria's network had anything to do with Sef"
+        }
+      },
       "walkOns": [],
       "turns": [
         "\"Vex, I forgot our anniversary. I'm sorry. No excuses.\"",
@@ -52,6 +63,12 @@
       "days": 3,
       "location": "sump-lantern",
       "cast": ["vex", "brask"],
+      "setup": {
+        "aims": {
+          "brask": "Get out of this noisy room as soon as he decently can; but if the job on the table is down at Pump Station Nine, find out who's paying before Vex or the player goes near that water",
+          "vex": "Keep the player from walking into a bad deal tonight without making it look like she cares; and if Oria is the one offering, find out whether Oria's network had anything to do with Sef"
+        }
+      },
       "turns": [
         "\"Vex... I forgot to meet you after your run last night. I'm sorry. Again.\"",
         "\"Brask, back me up here.\"",

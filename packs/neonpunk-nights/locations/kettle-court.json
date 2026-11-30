@@ -1,0 +1,76 @@
+{
+  "id": "kettle-court",
+  "name": "Kettle Court",
+  "tier": "low-turns",
+  "parent": "location.low-turns.seep",
+  "district": "the Seep",
+  "description": "A courtyard of shared housing around a refugee network's kitchen, where anyone can eat once a day. The job board is a wall of chalk and pinned paper in a dozen languages. The kettle never comes off the fire, children run messages through the court, and a Korrath elder knows everyone's business.",
+  "texture": {
+    "sights": [
+      "the job board: chalk, pinned paper and offers in a dozen languages",
+      "the great kettle on its fire, never off",
+      "laundry strung between the balconies over the court",
+      "bowls stacked on a trestle by the kitchen door",
+      "children running notes between doorways"
+    ],
+    "sounds": [
+      "a dozen languages at once",
+      "the kettle's lid rattling",
+      "someone calling a name across the court"
+    ],
+    "smells": [
+      "lentils and woodsmoke",
+      "wet laundry"
+    ],
+    "slang": [
+      "a board job (work off the job board, paid on the day)",
+      "the kettle (the kitchen, and the people who run it)",
+      "the back rooms (where the newest families sleep)"
+    ],
+    "current": [
+      "Wardens have been asking at the gate about a family named in a warrant",
+      "The job board has more Grid work on it than it used to"
+    ],
+    "byPeriod": {
+      "morning": {
+        "sights": [
+          "the breakfast queue out the gate"
+        ],
+        "sounds": [
+          "names read off the job board"
+        ]
+      },
+      "evening": {
+        "sights": [
+          "the evening meal: benches full, the kettle crew ladling"
+        ],
+        "smells": [
+          "bread from the kitchen oven"
+        ]
+      },
+      "night": {
+        "sights": [
+          "the court dark but for the kettle's fire"
+        ],
+        "sounds": [
+          "someone singing quietly on a balcony"
+        ]
+      }
+    }
+  },
+  "walkOns": [
+    {
+      "id": "message-runner",
+      "label": "a message runner",
+      "species": "human",
+      "look": "skinny kid of about ten in an outsized coat, a fistful of folded notes",
+      "manner": "fast, cheeky, and paid in bread; repeats a message word for word",
+      "role": "runs notes around the court for the kitchen"
+    }
+  ],
+  "extras": [
+    "families queuing for the meal",
+    "workers reading the job board",
+    "the kettle crew carrying sacks of lentils"
+  ]
+}

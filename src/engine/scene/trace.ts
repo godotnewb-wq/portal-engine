@@ -128,6 +128,8 @@ export interface CastSnapshot {
   /** Toward the player. */
   meters?: Meters
   departed?: boolean
+  /** Their aim in this scene when its setup gives one (Milestone 6 task 3), so the scorer reads the aim the scene had. */
+  aim?: string
 }
 
 export interface CheckTrace {
@@ -179,7 +181,8 @@ export function castSnapshot(state: GameState): CastSnapshot[] {
     comfort: scene.comfort[id] ?? 3,
     expression: scene.expressions[id] ?? 'neutral',
     ...(state.meters[id] && { meters: state.meters[id] }),
-    ...(scene.departed.includes(id) && { departed: true })
+    ...(scene.departed.includes(id) && { departed: true }),
+    ...(scene.setup?.aims[id] && { aim: scene.setup.aims[id] })
   }))
 }
 

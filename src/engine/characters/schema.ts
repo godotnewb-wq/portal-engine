@@ -207,7 +207,7 @@ export const CharacterSchema = z.object({
    */
   portrait: z.string(),
   /**
-   * `pressure`: how hard tonight's aim presses when a scene opens, as one of the ruleset's pressure words (Milestone 5
+   * `pressure`: how hard the current aim presses when a scene opens, as one of the ruleset's pressure words (Milestone 5
    * plan, Q5); the weakest when left out. The `scene` pipeline starts from it; the director moves it a step a turn.
    */
   agenda: z.object({ longTerm: z.array(z.string()).min(1), current: z.string(), pressure: z.string().min(1).optional() }),

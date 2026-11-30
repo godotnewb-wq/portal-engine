@@ -8,6 +8,13 @@
     "brask",
     "dunmar"
   ],
+  "setup": {
+    "aims": {
+      "brask": "Get out of this noisy room as soon as he decently can; but if the job on the table is down at Pump Station Nine, find out who's paying before Vex or the player goes near that water",
+      "dunmar": "Keep tonight quiet, keep the slate honest, and keep anyone he likes from going down to Pump Station Nine at high tide",
+      "vex": "Keep the player from walking into a bad deal tonight without making it look like she cares; and if Oria is the one offering, find out whether Oria's network had anything to do with Sef"
+    }
+  },
   "seed": 36,
   "turns": [
     "A couple of toughs were hanging around the Lower Stairs. I didn’t recognize them.",

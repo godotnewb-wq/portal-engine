@@ -1,6 +1,7 @@
 import { writerStage } from '@engine/codex'
 import { firstName, traced, TracedError, type CallTrace, type Prompt } from '@engine/core'
 import { characterById, locationById, type Pack } from '@engine/pack'
+import { textureAt } from '@engine/world'
 import type { Beat, GameState } from '@engine/state'
 import { parseReply, type ParsedReply } from './beats'
 import { loreProblems } from './checks'
@@ -9,7 +10,7 @@ import { OVERUSED_PHRASES } from './style'
 import { type TurnLlm } from './runTurn'
 import { buildRewritePrompt, sceneSpeakers } from './writerParts'
 import { presentCast } from './sceneText'
-import { nowText, whyHere } from './when'
+import { nowText, premiseOf, whyHere } from './when'
 
 /**
  * The scene's opening (Milestone 5 task 8, decided 2026-11-24, user): an establishing shot written when a scene opens,
@@ -55,7 +56,7 @@ export interface OpeningTrace {
 export function buildOpeningPrompt(content: Pack, state: GameState): Prompt {
   const scene = state.scene!
   const location = locationById(content, scene.locationId)!
-  const t = location.texture
+  const t = textureAt(location.texture, state.time)
   const details = [...t.sights, ...t.sounds, ...t.smells]
   const party = state.party.filter((id) => presentCast(scene).includes(id))
   // Why each is here, from the haunt that puts them here now (Milestone 6 task 2): the opening's premise.
@@ -78,6 +79,7 @@ export function buildOpeningPrompt(content: Pack, state: GameState): Prompt {
   const user = [
     `# Where you are\n${location.name}. ${location.description}`,
     `# Now\n${nowText(content, state)}`,
+    premiseOf(state) && `# The situation\n${premiseOf(state)}`,
     details.length > 0 && `# The place's details (use one or two)\n${details.map((d) => `- ${d}`).join('\n')}`,
     `# Who is here\n${presentCast(scene).map(person).join('\n')}`,
     // The walk-on as anyone would see them, not only their label (2026-11-24 play: a card player given the wrong sex).

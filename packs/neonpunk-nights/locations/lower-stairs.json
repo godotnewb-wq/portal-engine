@@ -1,0 +1,79 @@
+{
+  "id": "lower-stairs",
+  "name": "The Lower Stairs",
+  "tier": "low-turns",
+  "parent": "location.low-turns.ninth-turn",
+  "district": "Ninth Turn, from the pumphouse down to the water",
+  "description": "The switchback stair from the old pumphouse down to the water, lined with workshops, noodle counters and lift shafts. Brask's workshop is two stairs below the Sump Lantern. The Drowned Saints take their tithe at the landing halfway down. Water runs under the steps, and only one of the lifts still goes down.",
+  "texture": {
+    "sights": [
+      "votive tins nailed to the rail, some with coins in them",
+      "a lift cage with a hand-painted sign: DOWN ONLY",
+      "steam from a noodle counter rolling up the stairs",
+      "pipes along the wall bleeding green-gold at the joints",
+      "Brask's workshop door propped open on a coil of wire"
+    ],
+    "sounds": [
+      "water running under the steps",
+      "a workshop radio playing two stairs down",
+      "the one working lift clanking on its chain"
+    ],
+    "smells": [
+      "noodle broth and chili oil",
+      "hot solder from a workshop",
+      "damp stone"
+    ],
+    "slang": [
+      "the landing (where the Saints take their tithe)",
+      "down-only (the lift, and anyone going to the water)",
+      "two stairs down (close enough to shout)"
+    ],
+    "current": [
+      "Grid surveyors have been measuring the stair seals",
+      "Someone keeps stealing the votive tins' coins, and the Saints are asking who"
+    ],
+    "byPeriod": {
+      "morning": {
+        "sights": [
+          "shutters going up on the workshops one by one"
+        ],
+        "sounds": [
+          "someone hosing down the noodle counter's step"
+        ]
+      },
+      "afternoon": {
+        "sights": [
+          "a queue at the noodle counter, mostly dockworkers"
+        ]
+      },
+      "late evening": {
+        "sights": [
+          "a Saints deacon at the landing with the tithe box"
+        ],
+        "sounds": [
+          "the Sump Lantern's noise coming down the stairwell"
+        ]
+      },
+      "night": {
+        "sights": [
+          "the workshop shutters down, only the landing lamp lit"
+        ]
+      }
+    }
+  },
+  "walkOns": [
+    {
+      "id": "noodle-cook",
+      "label": "the noodle cook",
+      "species": "human",
+      "look": "heavyset man in a sweat-dark apron, ladle in hand, a burn scar up one forearm",
+      "manner": "talks while he works and never stops working; remembers orders, not names",
+      "role": "runs the noodle counter next to Brask's workshop"
+    }
+  ],
+  "extras": [
+    "dockworkers going down to the water",
+    "a mechanic carrying a pump part up two stairs",
+    "children racing the lift down the steps"
+  ]
+}

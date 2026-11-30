@@ -8,5 +8,6 @@
     "level": 1,
     "attributes": { "might": 10, "agility": 14, "vigor": 12, "intellect": 12, "insight": 13, "presence": 14 },
     "skills": { "streetwise": 2, "persuasion": 1, "perception": 1, "deception": 1, "finesse": 1, "empathy": 1 }
-  }
+  },
+  "home": "noodle-counter-room"
 }

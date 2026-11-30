@@ -115,10 +115,10 @@ export interface Usage {
 const aimWords = (aim: string) => [...new Set(aim.toLowerCase().match(/\p{L}{5,}/gu) ?? [])]
 
 /**
- * Counts a turn's use of slang, of the speaker's aim for the scene (two or more of its longer words in one line, the
+ * Counts a turn's use of slang, of the speaker's aim for the scene (the scene setup's `aims`, else the card's; two or more of its longer words in one line, the
  * measure round 0 used), and of gestures, so the metrics can tell whether relevance in code works.
  */
-export function usageOf(content: Pack, beats: Beat[]): Usage {
+export function usageOf(content: Pack, beats: Beat[], aims: Record<string, string> = {}): Usage {
   const usage: Usage = { slang: [], aim: [], gestures: [] }
   const cast = new Map<string, Character>()
   const char = (id: string) => (cast.has(id) ? cast.get(id) : (cast.set(id, characterById(content, id)!), cast.get(id)))
@@ -129,7 +129,8 @@ export function usageOf(content: Pack, beats: Beat[]): Usage {
       const terms = slangIn(c, b.text)
       if (terms.length > 0) usage.slang.push({ beat: i + 1, speaker: c.id, terms })
       const line = b.text.toLowerCase()
-      if (aimWords(c.agenda.current).filter((w) => line.includes(w)).length >= 2) usage.aim.push({ beat: i + 1, speaker: c.id })
+      if (aimWords(aims[c.id] ?? c.agenda.current).filter((w) => line.includes(w)).length >= 2)
+        usage.aim.push({ beat: i + 1, speaker: c.id })
     } else {
       for (const c of content.characters) for (const g of gesturesIn(c, b.text)) usage.gestures.push({ beat: i + 1, who: c.id, gesture: g })
     }

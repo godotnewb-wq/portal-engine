@@ -10,12 +10,10 @@
       "condensation dripping from an Aether-cooled pipe overhead",
       "a cracked conduit throwing green-gold light that flickers when the grid surges",
       "chalked tallies of who owes the bar what, on a slate by the taps",
-      "a card game at the next table going sour",
       "a dead pump wheel bolted to the wall as decoration, still faintly humming"
     ],
     "sounds": [
-      "the conduit's low buzz rising and falling with the grid",
-      "a goblin band two stairs down, bass coming up through the floor"
+      "the conduit's low buzz rising and falling with the grid"
     ],
     "smells": [
       "fried river-eel and burnt chili oil",
@@ -30,7 +28,51 @@
     "current": [
       "Grid Corporation surveyors were seen on the lower stairs this week",
       "Someone chalked an Animist spiral on the back door"
-    ]
+    ],
+    "byPeriod": {
+      "afternoon": {
+        "sights": [
+          "chairs still upside down on half the tables, Dunmar not yet in"
+        ],
+        "sounds": [
+          "the drip from the pipes loud in the empty room"
+        ]
+      },
+      "evening": {
+        "sights": [
+          "a card game at the next table going sour"
+        ],
+        "sounds": [
+          "the room filling as the shifts come off"
+        ]
+      },
+      "late evening": {
+        "sights": [
+          "a card game at the next table going sour"
+        ],
+        "sounds": [
+          "a goblin band two stairs down, bass coming up through the floor"
+        ]
+      },
+      "night": {
+        "sounds": [
+          "a goblin band two stairs down, bass coming up through the floor"
+        ],
+        "sights": [
+          "the last regulars at the bar, the slate being totted up"
+        ]
+      },
+      "early morning": {
+        "sights": [
+          "the shutters down, a mop bucket by the door"
+        ]
+      },
+      "morning": {
+        "sights": [
+          "the shutters half down, the bar closed till evening"
+        ]
+      }
+    }
   },
   "walkOns": [
     {

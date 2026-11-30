@@ -1,6 +1,7 @@
 import type { GameState, Relation } from './schema'
 import type { Scene } from './scene'
 import { characterById, locationById, type Pack } from '@engine/pack'
+import type { SceneSetup } from '@engine/world'
 import { defaultFeeling, type Feeling } from '@engine/characters'
 import { openingMood } from './days'
 import { minutesOf } from '@engine/time'
@@ -45,7 +46,14 @@ function arrival(content: Pack, state: GameState, id: string, company: string[])
  * (milestone 4b). `id` names the
  * scene in logs; the app passes a unique one, and the default (from the game clock) is enough for tests and the bench.
  */
-export function startScene(content: Pack, state: GameState, locationId: string, cast: string[], id = `scene-${state.time}`): GameState {
+export function startScene(
+  content: Pack,
+  state: GameState,
+  locationId: string,
+  cast: string[],
+  id = `scene-${state.time}`,
+  setup?: SceneSetup
+): GameState {
   const location = locationById(content, locationId)
   if (!location) throw new Error(`Unknown location "${locationId}"`)
   const arriving = cast.map((who) => arrival(content, state, who, cast))
@@ -70,7 +78,8 @@ export function startScene(content: Pack, state: GameState, locationId: string, 
     pendingTies: [],
     answered: [],
     peaks: Object.fromEntries(arriving.flatMap((a): [string, number][] => (a.mood ? [[a.id, a.mood.intensity]] : []))),
-    tieEvents: []
+    tieEvents: [],
+    ...(setup && { setup })
   }
   return { ...state, scene }
 }

@@ -18,7 +18,7 @@
       "Keep her post: the Coil Line keeps proposing to replace conductors with fixed driver cores, and she wants to prove a person in the car matters",
       "Save for a better body; her right hand is a cheap replacement that loses grip in the cold"
     ],
-    "current": "Keep every passenger in the car and safe until the grid comes back or rescue arrives; procedure says the doors stay sealed on a dead span"
+    "current": "Run car 14 on time and by the book, and show the line that a person in the car matters more than a driver core"
   },
   "contradictions": [
     "Follows the rulebook to the letter, and has quietly broken it twice to get a sick passenger off a car",
@@ -101,7 +101,7 @@
   "malleability": "stubborn",
   "haunts": [
     {
-      "location": "location.bulk.kilnworks.foundry-stop",
+      "location": "location.bulk.kilnworks.coil-line-car-14",
       "from": "21:00",
       "to": "05:00",
       "note": "car 14's night run, Kilnworks to the Wheel and back",
