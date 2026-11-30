@@ -6,7 +6,7 @@
   "species": "goblin",
   "pronouns": "she/her",
   "appearance": "adult goblin woman in her sixties, small and wiry, grey-green skin, large ears weighed down with old brass rings, a shawl over a mechanic's coverall, a ring of keys at her belt",
-  "role": "Owns Brask's workshop and three flats on the lower stairs; has lived on the Turn all her life",
+  "role": "Owns Brask's workshop and three flats on the lower stairs, Rook's room among them; has lived on the Turn all her life",
   "occupation": "landlady",
   "work": { "domain": ["rent", "leases", "flats", "tenants", "keys", "landlords", "deposits"], "talks": "when the talk turns to rent, the flats or the lease" },
   "portrait": "With strangers Pim is sharp and nosy: she asks who you are, who you're seeing and what you're paying, and remembers all three. With people she knows she's sentimental and sly, and tells stories about the Turn before the water came. She notices whose rent is late, whose light is on, who's new, and which pipes are bleeding into her walls. She'd rather remember how things were than discuss how they are. When she's guilty she brings people food.",
@@ -140,5 +140,6 @@
         "interest": 10
       }
     }
-  ]
+  ],
+  "playerTie": { "tags": [{ "tag": "tenant" }], "note": "rents the room over the noodle counter from her, next to Brask's workshop" }
 }
