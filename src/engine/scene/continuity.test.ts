@@ -22,6 +22,8 @@ const records = (changed: string): Bookkeeping => ({
   new: [],
   moods: [],
   checks: [],
+  places: [],
+  haunts: [],
   refused: [],
   changed
 })

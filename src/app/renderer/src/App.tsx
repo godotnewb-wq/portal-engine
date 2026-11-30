@@ -209,7 +209,7 @@ export function App() {
         content={content}
         reports={reports}
         {...(endDetails && { details: endDetails })}
-        {...(state && { clock: clockOf(state) })}
+        {...(state && { clock: clockOf(state), state })}
         againLabel={`Back to ${again}`}
         onAgain={() => enterScene(() => window.api.enterScene())}
         onNextDay={() => void sleepOn()}

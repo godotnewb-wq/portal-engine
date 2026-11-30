@@ -1,17 +1,18 @@
 import type { GameState, Relation } from './schema'
 import type { Scene } from './scene'
-import { characterById, locationById, type Pack } from '@engine/pack'
+import { characterById, locationById, placeOfLocation, type Pack } from '@engine/pack'
 import type { SceneSetup } from '@engine/world'
 import { defaultFeeling, type Feeling } from '@engine/characters'
 import { openingMood } from './days'
 import { minutesOf } from '@engine/time'
+import { discover, seenThere } from './discovery'
 
 /** A new game: the test player, everyone's starting feelings, the dice seeded, the clock at the pack's start. */
 export function createInitialState(content: Pack, seed: number): GameState {
   const relations: Relation[] = content.characters.flatMap((c) =>
     c.relations.map((r) => ({ from: c.id, to: r.to, tags: r.tags, note: r.note, meters: r.meters }))
   )
-  return {
+  const state: GameState = {
     player: content.player,
     // The first day, at the hour the pack opens on (time and travel §2).
     time: minutesOf(content.manifest.start.time),
@@ -29,8 +30,13 @@ export function createInitialState(content: Pack, seed: number): GameState {
     secretActivity: {},
     lastSeen: {},
     facts: {},
+    // What the player knows of the map at the start (time and travel §3), with their home's place.
+    discovered: [],
+    knownHaunts: {},
     scene: null
   }
+  const home = content.player.home ? placeOfLocation(content, content.player.home)?.id : undefined
+  return discover(state, [...content.manifest.start.known, ...(home ? [home] : [])])
 }
 
 /** What a character brings into a scene: the mood they arrive in, comfort afresh, a neutral face and their meters. */
@@ -81,7 +87,9 @@ export function startScene(
     tieEvents: [],
     ...(setup && { setup })
   }
-  return { ...state, scene }
+  // Being here discovers the place, and meeting someone at their haunt makes it known (Milestone 6 task 4).
+  const place = placeOfLocation(content, locationId)?.id
+  return seenThere(content, discover({ ...state, scene }, place ? [place] : []), cast, locationId)
 }
 
 /**
@@ -96,7 +104,7 @@ export function joinScene(content: Pack, state: GameState, id: string): GameStat
   const here = scene.cast.filter((x) => !scene.departed.includes(x))
   if (here.includes(id)) return state
   const a = arrival(content, state, id, [...here, id])
-  return {
+  const joined: GameState = {
     ...state,
     scene: {
       ...scene,
@@ -110,6 +118,7 @@ export function joinScene(content: Pack, state: GameState, id: string): GameStat
       presence: { ...scene.presence, [id]: [...(scene.presence[id] ?? []), { joined: scene.turns.length }] }
     }
   }
+  return seenThere(content, joined, [id], scene.locationId)
 }
 
 /** Whether a character was here for a turn, by its index in the scene: always, for someone with no record of stays. */
@@ -166,6 +175,13 @@ export function stateProblems(content: Pack, state: GameState): string[] {
   }
   for (const id of Object.keys(state.lastSeen)) unknown('last seen', id)
   for (const id of Object.keys(state.facts)) unknown('facts', id)
+  const locations = new Set(content.codex.filter((e) => e.kind === 'location').map((e) => e.id))
+  for (const id of state.discovered) if (!locations.has(id)) problems.push(`it has discovered unknown location "${id}"`)
+  for (const [id, indices] of Object.entries(state.knownHaunts)) {
+    unknown('a known haunt', id)
+    const count = characterById(content, id)?.haunts.length ?? 0
+    if (indices.some((i) => i >= count)) problems.push(`it knows a haunt of "${id}" their card doesn't have`)
+  }
   const scene = state.scene
   if (scene) {
     const location = locationById(content, scene.locationId)

@@ -1,7 +1,7 @@
 import { isSuccess } from '@engine/rules'
-import { firstName, traced, type CallTrace, type LlmReply, type Prompt } from '@engine/core'
+import { firstName, namesCharacter, traced, type CallTrace, type LlmReply, type Prompt } from '@engine/core'
 import { readFeeling, shadeList } from '@engine/characters'
-import { characterById, type Pack } from '@engine/pack'
+import { characterById, placeNamed, placeOfLocation, type Pack } from '@engine/pack'
 import { knowersOf, learnedSecrets } from '@engine/memory'
 import type { Beat, Bookkeeping, GameState } from '@engine/state'
 import { NEW_FACT_WORDS } from './plan'
@@ -70,6 +70,9 @@ export interface WrittenBookkeeping {
   changed: string
   moods: Record<string, unknown>[]
   checks: Record<string, unknown>[]
+  /** Places a line told the player of, and where and when someone can be found, by name (Milestone 6 task 4). */
+  places: { name: string; at: unknown; words: string }[]
+  haunts: { who: string; place: string; at: unknown; words: string }[]
 }
 
 /** The bookkeeper's call for one turn, for the logs: the call, the records the game kept, and why it fell back if it did. */
@@ -157,7 +160,7 @@ function task(content: Pack, limit: number): string {
   return `You keep the records for one turn of a visual-novel RPG scene. You read what was written and report what it did on screen. You don't judge whether anything was allowed; the game does that.
 
 Reply with only a JSON object:
-{"secrets": [{"id": "...", "at": 1, "how": "stated", "words": "...", "answers": "player"}], "facts": [{"id": "...", "at": 1, "words": "..."}], "new": [{"text": "...", "at": 1}], "changed": "...", "moods": [{"id": "...", "shade": "...", "family": "...", "intensity": 1}], "checks": [{"id": "...", "shown": "doesn't happen", "at": 1, "words": "..."}]}
+{"secrets": [{"id": "...", "at": 1, "how": "stated", "words": "...", "answers": "player"}], "facts": [{"id": "...", "at": 1, "words": "..."}], "new": [{"text": "...", "at": 1}], "changed": "...", "moods": [{"id": "...", "shade": "...", "family": "...", "intensity": 1}], "checks": [{"id": "...", "shown": "doesn't happen", "at": 1, "words": "..."}], "places": [{"name": "...", "at": 1, "words": "..."}], "haunts": [{"who": "...", "place": "...", "at": 1, "words": "..."}]}
 
 - secrets: each secret from the list whose hidden part this turn's lines or narration touched, in the order it happened. Each is listed by what is hidden, then in full. Only the hidden part counts: the background around it (a job, a place, a price, who is involved, what people there already know) is not the secret, and talk about it is none of these. id: from the list. at: "player" for the player's words, or the number of the line. words: the words that did it, copied exactly from that line. how is one of:
   - "stated": the whole hidden part said as true and known, outright or by confirming it ("Yes, that's what's in it", answering a question about it). Then answers: what it confirms, "player", an earlier line's number, or "earlier" for the turn before. A denial, or a line that says or implies the opposite, is never "stated", and neither is saying one doesn't know or won't say.
@@ -172,6 +175,8 @@ Reply with only a JSON object:
 - changed: one sentence on what is actually different after this turn; "" if nothing is.
 - moods: each character present whose feeling the prose shows: where it seemed to land, as a shade from the list below (family only when the shade is listed under more than one) and intensity 1 to 5. Leave out anyone it doesn't show.
 - checks: for each check below, whether what "If it works" describes happens in the lines: shown is "happens", "at a cost" (it happens, at a price the lines show), "doesn't happen" (the person misses it, fails, or is turned down) or "unclear" (the lines don't show either way). Judge that person's attempt only: someone else's dodge landing is the attempt failing. at and words: the line that shows it, copied exactly; for "unclear", none.
+- places: each place a line names as somewhere real the player could go, other than where the scene is: name as the line gives it, at the line's number, words copied exactly from that line. Most turns name none: [].
+- haunts: each time a line tells the player where someone can usually be found, and when ("she's at the clinic most nights"): who by name, the place as named, at and words as above. Most turns have none: [].
 - Shades by family (usual intensity): ${shadeList(r)}.`
 }
 
@@ -231,7 +236,9 @@ export function parseBookkeeping(reply: string): WrittenBookkeeping | undefined 
     new: objects(raw['new']).map((o) => ({ text: str(o['text']), at: o['at'] })),
     changed: str(raw['changed']),
     moods: objects(raw['moods']),
-    checks: objects(raw['checks'])
+    checks: objects(raw['checks']),
+    places: objects(raw['places']).map((o) => ({ name: str(o['name']), at: o['at'], words: str(o['words']) })),
+    haunts: objects(raw['haunts']).map((o) => ({ who: str(o['who']), place: str(o['place']), at: o['at'], words: str(o['words']) }))
   }
 }
 
@@ -289,6 +296,8 @@ export function checkBookkeeping(content: Pack, before: GameState, written: Turn
     new: [],
     moods: [],
     checks: [],
+    places: [],
+    haunts: [],
     refused
   }
   const candidates = new Map(secretCandidates(content, before).map((c) => [c.id, c]))
@@ -441,6 +450,41 @@ export function checkBookkeeping(content: Pack, before: GameState, written: Turn
       })
     }
   }
+  // Places and haunts (Milestone 6 task 4): a name in the bookkeeper's words, found in the line it gives, matched by
+  // code to the pack. The player's own words tell them nothing they don't know.
+  const sceneAt = placeOfLocation(content, scene.locationId)?.id
+  const heardIn = (what: string, at: unknown, words: string): number | undefined => {
+    const line = readAt(at, written.beats)
+    if (line === undefined || line === 'player')
+      refused.push(`${what}: ${line === 'player' ? "the player's words" : `no such line (${str(at) || 'none given'})`}`)
+    else if (!quoted(words, lineOf(line))) refused.push(`${what}: "${words}" isn't in line ${line}`)
+    else return line
+    return undefined
+  }
+  for (const p of raw.places) {
+    const what = `place "${p.name}"`
+    const at = heardIn(what, p.at, p.words)
+    if (at === undefined) continue
+    const place = placeNamed(content, p.name)
+    if (!place) refused.push(`${what}: not one of the pack's places`)
+    else if (place.id !== sceneAt && !records.places.some((x) => x.place === place.id))
+      records.places.push({ place: place.id, at, words: p.words })
+  }
+  for (const h of raw.haunts) {
+    const what = `haunt of ${h.who || '(no one)'} at "${h.place}"`
+    const at = heardIn(what, h.at, h.words)
+    if (at === undefined) continue
+    const who = content.characters.filter((c) => namesCharacter(h.who, c))
+    const place = placeNamed(content, h.place)
+    if (who.length !== 1) refused.push(`${what}: ${who.length === 0 ? 'no one by that name' : 'more than one person by that name'}`)
+    else if (!place) refused.push(`${what}: not one of the pack's places`)
+    else {
+      const haunts = who[0]!.haunts.flatMap((x, i) => (x.location === place.id ? [i] : []))
+      if (haunts.length === 0) refused.push(`${what}: ${who[0]!.id} has no haunt there`)
+      else if (!records.haunts.some((x) => x.who === who[0]!.id && x.place === place.id))
+        records.haunts.push({ who: who[0]!.id, place: place.id, haunts, at, words: h.words })
+    }
+  }
   return records
 }
 
@@ -463,6 +507,8 @@ export function planBookkeeping(_content: Pack, before: GameState, written: Turn
     new: [],
     moods: [],
     checks: [],
+    places: [],
+    haunts: [],
     refused: [],
     unaudited: true
   }

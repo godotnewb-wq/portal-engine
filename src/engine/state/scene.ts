@@ -93,6 +93,15 @@ export const BookkeepingSchema = z.object({
       })
     )
     .default([]),
+  /**
+   * Places a line told the player of (Milestone 6 task 4; time and travel §3), by codex id, matched by code from the
+   * bookkeeper's words; they are discovered when the records are applied.
+   */
+  places: z.array(z.object({ place: z.string(), at: z.number().int(), words: z.string() })).default([]),
+  /** Where and when someone can be found, told to the player (time and travel §7): the haunts it matched, by index. */
+  haunts: z
+    .array(z.object({ who: z.string(), place: z.string(), haunts: z.array(z.number().int()), at: z.number().int(), words: z.string() }))
+    .default([]),
   /** What the bookkeeper said that the game turned down, with why. */
   refused: z.array(z.string()).default([]),
   /** A plan-based record: the bookkeeper failed, timed out or couldn't be read, so its secrets weren't audited. */

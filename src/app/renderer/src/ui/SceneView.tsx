@@ -24,6 +24,7 @@ import {
 import { FlagPanel } from './FlagPanel'
 import { SpriteStage } from './SpriteStage'
 import { TurnDetails } from './TurnDetails'
+import { MapView } from './MapView'
 
 interface Props {
   content: Pack
@@ -85,6 +86,7 @@ export function SceneView({ content, state, onState, onEnd, onSave, endError }: 
   const [flags, setFlags] = useState<Map<string, FlagRecord>>(new Map())
   const [flagging, setFlagging] = useState<FlagTarget | null>(null)
   const [detailsOpen, setDetailsOpen] = useState(false)
+  const [mapOpen, setMapOpen] = useState(false)
   const [details, setDetails] = useState<Map<string, Details | null>>(new Map())
   const turnStart = useRef(0)
   const turned = useRef(0)
@@ -327,6 +329,9 @@ export function SceneView({ content, state, onState, onEnd, onSave, endError }: 
         >
           Details
         </Button>
+        <Button size="sm" variant="ghost" onClick={() => setMapOpen(true)} title="The places you know">
+          Map
+        </Button>
         <Button size="sm" variant="ghost" onClick={onSave} disabled={busy}>
           Save
         </Button>
@@ -343,6 +348,7 @@ export function SceneView({ content, state, onState, onEnd, onSave, endError }: 
 
       <div className="stage-wrap">
         <SpriteStage figures={figures} />
+        {mapOpen && <MapView content={content} state={state} onClose={() => setMapOpen(false)} />}
         {detailsOpen && (
           <TurnDetails
             nameOf={(id) => nameplate(content, state, { kind: 'dialogue', speaker: id, text: '' }) ?? id}

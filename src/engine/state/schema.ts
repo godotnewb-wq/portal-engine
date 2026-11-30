@@ -133,6 +133,16 @@ export const GameStateSchema = z.object({
   lastSeen: z.record(IdSchema, z.number().int()).default({}),
   /** Facts the player has learned, per character. */
   facts: z.record(IdSchema, z.array(z.string())).default({}),
+  /**
+   * The locations the player has discovered, by codex id (Milestone 6 task 4; time and travel §3): the pack's
+   * `start.known`, then what scenes tell them of and where they go. A place's region and tier come with it.
+   */
+  discovered: z.array(z.string()),
+  /**
+   * The haunts the player knows, per character, by the haunt's place in their card's list (time and travel §7): seen
+   * there in its window, or told. "Wait for" offers only these, and an unknown haunt is never shown.
+   */
+  knownHaunts: z.record(IdSchema, z.array(z.number().int().min(0))).default({}),
   scene: SceneSchema.nullable().default(null)
 })
 export type GameState = z.infer<typeof GameStateSchema>

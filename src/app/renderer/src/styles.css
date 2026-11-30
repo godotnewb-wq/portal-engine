@@ -979,3 +979,46 @@ label.check {
 .flag-note {
   width: 100%;
 }
+
+/* The World Map (Milestone 6 task 4). */
+.map-body {
+  display: flex;
+  flex-direction: column;
+  gap: 1rem;
+}
+.map-regions {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(16rem, 1fr));
+  gap: 0 1.5rem;
+}
+.map-tier h2 {
+  font-size: 1rem;
+  margin: 0 0 0.4rem;
+}
+.map-region h3 {
+  font-size: 0.85rem;
+  margin: 0.6rem 0 0.2rem;
+  opacity: 0.75;
+}
+.map-region ul,
+.map-haunts {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+}
+.map-place {
+  padding: 0.15rem 0;
+}
+.map-place.here .name {
+  font-weight: 600;
+}
+.map-place .tag {
+  font-size: 0.7rem;
+  margin-left: 0.4rem;
+  opacity: 0.7;
+}
+.map-haunts li {
+  font-size: 0.75rem;
+  opacity: 0.75;
+  padding-left: 0.75rem;
+}

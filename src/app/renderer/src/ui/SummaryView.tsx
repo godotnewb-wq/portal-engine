@@ -6,6 +6,8 @@ import { useState } from 'react'
 import type { SceneEndDetails } from '@platform/logs'
 import { Button } from './Button'
 import { SceneEndDetails as EndDetails } from './SceneEndDetails'
+import { MapView } from './MapView'
+import type { GameState } from '@engine/state'
 
 /** Which way a meter moved, without the number (relationships §1: the player sees bands, not values). */
 function Delta({ before, after }: { before: number; after: number }) {
@@ -44,6 +46,7 @@ export function SummaryView({
   reports,
   details,
   clock,
+  state,
   againLabel,
   onAgain,
   onNextDay,
@@ -54,6 +57,8 @@ export function SummaryView({
   details?: SceneEndDetails
   /** The in-game time now, so the player sees the clock move after the scene (and after sleep). */
   clock?: string
+  /** The game as it stands, for the World Map. */
+  state?: GameState
   againLabel: string
   onAgain: () => void
   onNextDay: () => void
@@ -61,12 +66,14 @@ export function SummaryView({
 }) {
   const name = (id: string) => firstName(characterById(content, id)?.name ?? id)
   const [open, setOpen] = useState(false)
+  const [mapOpen, setMapOpen] = useState(false)
   // The pack's relationship meters, in its order.
   const meters = content.ruleset.meters.list
   return (
     <div className="screen summary">
       <h1>After the scene</h1>
       {clock && <p className="clock">{clock}</p>}
+      {mapOpen && state && <MapView content={content} state={state} onClose={() => setMapOpen(false)} />}
       <div className="reports">
         {reports.map((r) => (
           <section key={r.id} className="report">
@@ -129,6 +136,11 @@ export function SummaryView({
         </Button>
         {/* Between scenes only (milestone 4b): the clock moves to the next morning and the daily upkeep runs. */}
         <Button onClick={onNextDay}>Next day</Button>
+        {state && (
+          <Button variant="ghost" onClick={() => setMapOpen(true)}>
+            Map
+          </Button>
+        )}
         <Button variant="ghost" onClick={onTitle}>
           Title
         </Button>

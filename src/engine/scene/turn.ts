@@ -1,4 +1,5 @@
 import type { Beat, Bookkeeping, GameState, RolledCheck, Scene, Turn } from '@engine/state'
+import { discover, knowHaunts } from '@engine/state'
 import { type Tags } from './beats'
 import { characterById, type Pack } from '@engine/pack'
 import { firstName } from '@engine/core'
@@ -196,8 +197,14 @@ export function applyRecords(state: GameState, records: Bookkeeping): GameState 
     ...(toldSecrets.length > 0 && { toldSecrets }),
     ...(toldFacts.length > 0 && { toldFacts })
   }
+  // What the player was told of the map (Milestone 6 task 4): discovering and knowing only add, so applying the same
+  // records again, or the bookkeeper's after the plan's, changes nothing twice.
+  const told = records.haunts.reduce(
+    (s, h) => knowHaunts(s, h.who, h.haunts),
+    discover(state, [...records.places.map((p) => p.place), ...records.haunts.map((h) => h.place)])
+  )
   return {
-    ...state,
+    ...told,
     scene: { ...scene, turns: [...scene.turns.slice(0, -1), recorded], told: [...before, ...toldSecrets, ...toldFacts], newFacts }
   }
 }

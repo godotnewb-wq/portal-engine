@@ -1,5 +1,6 @@
 import { describe, expect, it } from 'vitest'
-import { MemorySchema, type Beat, type GameState } from '@engine/state'
+import { BookkeepingSchema, MemorySchema, TurnSchema, type Beat, type GameState } from '@engine/state'
+import { applyRecords } from './turn'
 import { fixture, yardScene } from '@tests/fixture'
 import {
   bookkeep,
@@ -34,6 +35,8 @@ const reply = (secrets: Partial<WrittenSecret>[], more: Partial<WrittenBookkeepi
   changed: '',
   moods: [],
   checks: [],
+  places: [],
+  haunts: [],
   ...more
 })
 const check = (
@@ -464,5 +467,88 @@ describe('part of a secret (Q11)', () => {
     expect(r.new).toEqual([])
     const p = buildBookkeeperPrompt(fixture, yardScene(), turn(beats))
     expect(p.system).toContain('- "partial": part of the hidden part said as true and known, but not all of it')
+  })
+})
+
+// Discovery through the story (Milestone 6 task 4, decided 2026-11-29, user): the bookkeeper names a place or a haunt
+// in words; code finds the words in the line and matches the names to the pack.
+describe('the bookkeeper records places and haunts the prose told the player of', () => {
+  const beats = [say('tobin', 'Wren runs the night ferry off the Ferry Steps, ten till two.'), narrate('Rain drums on the Guild Yard.')]
+  const run = (more: Partial<WrittenBookkeeping>) => check(yardScene(), beats, [], {}, more)
+
+  it('matches a place by its name and a haunt by the person and the place', () => {
+    const records = run({
+      places: [{ name: 'the ferry steps', at: 1, words: 'the Ferry Steps' }],
+      haunts: [{ who: 'Wren', place: 'Ferry Steps', at: 1, words: 'Wren runs the night ferry off the Ferry Steps' }]
+    })
+    expect(records.places).toEqual([{ place: 'location.lower.riverside.ferry-steps', at: 1, words: 'the Ferry Steps' }])
+    expect(records.haunts).toEqual([
+      {
+        who: 'wren',
+        place: 'location.lower.riverside.ferry-steps',
+        haunts: [0],
+        at: 1,
+        words: 'Wren runs the night ferry off the Ferry Steps'
+      }
+    ])
+    expect(records.refused).toEqual([])
+  })
+
+  it("leaves out the scene's own place, and turns down an unknown name, the player's words, words not in the line and a haunt the card lacks", () => {
+    const records = run({
+      places: [
+        { name: 'The Guild Yard', at: 2, words: 'the Guild Yard' },
+        { name: 'the Moon Docks', at: 1, words: 'the night ferry' },
+        { name: 'the Ferry Steps', at: 'player', words: 'ferry' },
+        { name: 'the Ferry Steps', at: 2, words: 'the Ferry Steps' }
+      ],
+      haunts: [{ who: 'Tobin', place: 'the Ferry Steps', at: 1, words: 'the night ferry' }]
+    })
+    expect(records.places).toEqual([])
+    expect(records.haunts).toEqual([])
+    expect(records.refused).toEqual([
+      'place "the Moon Docks": not one of the pack\'s places',
+      'place "the Ferry Steps": the player\'s words',
+      'place "the Ferry Steps": "the Ferry Steps" isn\'t in line 2',
+      'haunt of Tobin at "the Ferry Steps": tobin has no haunt there'
+    ])
+  })
+
+  it('reads places and haunts from the reply', () => {
+    const raw = parseBookkeeping(
+      '{"secrets": [], "places": [{"name": "the Ferry Steps", "at": 1, "words": "x"}], "haunts": [{"who": "Wren", "place": "the Ferry Steps", "at": "1", "words": "y"}]}'
+    )
+    expect(raw?.places).toEqual([{ name: 'the Ferry Steps', at: 1, words: 'x' }])
+    expect(raw?.haunts).toEqual([{ who: 'Wren', place: 'the Ferry Steps', at: '1', words: 'y' }])
+    expect(parseBookkeeping('{"secrets": []}')?.places).toEqual([])
+  })
+
+  it('asks for them in its prompt', () => {
+    const prompt = buildBookkeeperPrompt(fixture, yardScene(), turn(beats))
+    expect(prompt.system).toMatch(/- places: each place a line names as somewhere real the player could go, other than where the scene is/)
+    expect(prompt.system).toMatch(/- haunts: each time a line tells the player where someone can usually be found, and when/)
+  })
+})
+
+describe('applying the records discovers the places and haunts', () => {
+  it('adds them to the map, and applying them again changes nothing', () => {
+    const scene = yardScene()
+    const state = { ...scene, scene: { ...scene.scene!, turns: [TurnSchema.parse({ id: 't1', player: 'Where now?', beats: [] })] } }
+    const records = BookkeepingSchema.parse({
+      source: 'bookkeeper',
+      places: [{ place: 'location.upper.lamp-hill.lamp-street', at: 1, words: 'Lamp Street' }],
+      haunts: [{ who: 'wren', place: 'location.lower.riverside.ferry-steps', haunts: [0], at: 1, words: 'Wren runs the night ferry' }]
+    })
+    const after = applyRecords(state, records)
+    expect(after.discovered).toEqual(
+      expect.arrayContaining([
+        'location.upper.lamp-hill.lamp-street',
+        'location.upper',
+        'location.lower.riverside.ferry-steps',
+        'location.lower.riverside'
+      ])
+    )
+    expect(after.knownHaunts).toEqual({ wren: [0] })
+    expect(applyRecords(after, records)).toEqual(after)
   })
 })
