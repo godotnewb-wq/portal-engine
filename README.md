@@ -57,4 +57,4 @@ Settings, saves and user packs live in the app-data folder, `Portal Engine` (Win
 
 ## License
 
-GPL-3.0-only. Pack content may carry its own license, stated in its `pack.json`.
+Apache-2.0 (see `LICENSE` and `NOTICE.md`). Pack content may carry its own license, stated in its `pack.json`; the Neonpunk Nights pack's content is all rights reserved.
