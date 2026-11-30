@@ -478,7 +478,7 @@
     "dropped": []
   },
   "scene": {
-    "id": "scene-1200",
+    "id": "scene-1260",
     "locationId": "sump-lantern",
     "cast": [
       "vex",
@@ -1060,7 +1060,7 @@
     ]
   },
   "scene": {
-    "id": "scene-1200",
+    "id": "scene-1260",
     "locationId": "sump-lantern",
     "cast": [
       "vex",
@@ -1651,7 +1651,7 @@
     "dropped": []
   },
   "scene": {
-    "id": "scene-1200",
+    "id": "scene-1260",
     "locationId": "sump-lantern",
     "cast": [
       "vex",
@@ -1855,7 +1855,7 @@
       "error": "the reply was not a JSON object"
     }
   ],
-  "sceneId": "scene-1200",
+  "sceneId": "scene-1260",
   "at": "1970-01-01T00:00:00.000Z",
   "stated": [
     {

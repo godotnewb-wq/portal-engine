@@ -26,7 +26,10 @@ describe('the Neonpunk Nights pack', () => {
     expect(content.manifest.start).toEqual({
       location: 'sump-lantern',
       cast: ['vex', 'brask', 'oria-senn', 'dunmar'],
-      party: ['vex', 'brask']
+      party: ['vex', 'brask'],
+      // A Tuesday at 21:00, when Oria and Dunmar are both at the bar (Milestone 6 plan, task 1).
+      date: '2026-03-10',
+      time: '21:00'
     })
     expect(content.ruleset.skills).toHaveLength(19)
     expect(content.ruleset.difficulties.map((d) => d.dc)).toEqual([5, 10, 15, 20, 25, 30])

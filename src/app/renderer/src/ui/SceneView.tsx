@@ -1,5 +1,6 @@
 import { useEffect, useMemo, useRef, useState, type FormEvent } from 'react'
 import type { GameState, Turn } from '@engine/state'
+import { clockOf } from '@engine/state'
 import { flagKey, type Flag, type FlagRecord } from '@engine/review'
 import type { TurnDetails as Details } from '@platform/logs'
 import { characterById, locationById, type Pack } from '@engine/pack'
@@ -313,6 +314,9 @@ export function SceneView({ content, state, onState, onEnd, onSave, endError }: 
       <header className="scene-bar">
         <span className="place">{location.name}</span>
         <span className="district">{location.district}</span>
+        <span className="clock" title="The time in the game">
+          {clockOf(state)}
+        </span>
         <span className="spacer" />
         {status && <span className="status">{status}</span>}
         <Button

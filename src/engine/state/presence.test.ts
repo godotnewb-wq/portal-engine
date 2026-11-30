@@ -11,8 +11,7 @@ const turn = (n: number, speaker = 'mara'): Turn => ({
   player: `Line ${n}.`,
   beats: [{ kind: 'dialogue', speaker, text: `Answer ${n}.` }],
   checks: [],
-  speakers: [speaker],
-  texture: []
+  speakers: [speaker]
 })
 const played = (state: GameState, n: number): GameState => ({
   ...state,

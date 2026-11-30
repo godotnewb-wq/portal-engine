@@ -1,5 +1,6 @@
 import { z } from 'zod'
 import { IdSchema } from '@engine/core'
+import { CalendarEventSchema } from '@engine/time'
 
 /**
  * Everyone's standing in a faction is one of four levels, the same in every pack (lore injection §7): connected but not
@@ -24,7 +25,7 @@ export const STANCE_LEVEL_COUNT = 5
 
 /**
  * A pack's world as data (architecture §5): its name, the tiers or regions places belong to, its peoples, factions
- * and currency. The engine names none of these; prompts and checks read them from here.
+ * and currency, and the dated events on its calendar. The engine names none of these; prompts and checks read them from here.
  */
 export const SettingSchema = z.object({
   /** What the world is called in prompts, e.g. a city's name. */
@@ -77,7 +78,12 @@ export const SettingSchema = z.object({
    * are written: a faction with none toward another has none, and nothing is mirrored from the other side.
    */
   stances: z.array(z.object({ from: IdSchema, toward: IdSchema, stance: z.string().min(1) })).default([]),
-  currency: z.object({ name: z.string(), note: z.string().default('') }).optional()
+  currency: z.object({ name: z.string(), note: z.string().default('') }).optional(),
+  /**
+   * Holidays, festivals and anniversaries on the engine calendar (time and travel §2, decided 2026-11-29). The prompts
+   * are told when today is one; what an event changes waits for the world turn (milestone 12).
+   */
+  calendar: z.array(CalendarEventSchema).default([])
 })
 export type Setting = z.infer<typeof SettingSchema>
 

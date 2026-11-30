@@ -32,7 +32,6 @@ const asTurn = (t: TurnRecord, log?: SessionLog): Turn => {
         line: c.line
       })),
     speakers: asLogged(t.director.plan).speakers.map((s) => s.id),
-    texture: asLogged(t.director.plan).texture,
     ...records,
     ...(t.interrupted && { interrupted: t.interrupted })
   }

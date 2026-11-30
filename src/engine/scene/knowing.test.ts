@@ -39,7 +39,6 @@ function leaked(state: GameState = yardScene()): GameState {
     beats: [{ kind: 'dialogue', speaker: 'mara', text: 'You let someone in after closing.' }],
     checks: [],
     speakers: ['mara'],
-    texture: [],
     records
   }
   return { ...state, scene: { ...state.scene!, turns: [turn] } }

@@ -2,6 +2,7 @@ import { z } from 'zod'
 import { IdSchema } from '@engine/core'
 import { MetersSchema, TieTagSchema } from '@engine/characters'
 import { PlayerSchema } from '@engine/characters'
+import { CalendarDateSchema } from '@engine/time'
 import { SceneSchema } from './scene'
 
 /** How long a memory is kept in mind: Core for good, Normal until it fades, Fleeting soon gone (memory §2). */
@@ -105,8 +106,10 @@ export type Relation = z.infer<typeof RelationSchema>
 
 export const GameStateSchema = z.object({
   player: PlayerSchema,
-  /** Minutes since the start of the game. */
+  /** Minutes since midnight on the game's first day (time and travel §2). */
   time: z.number().int().min(0),
+  /** The first day's date, which anchors the clock: the pack's `start.date` when the game began. */
+  startDate: CalendarDateSchema,
   /** The dice's state, so rolls carry on exactly after a reload. */
   dice: z.number().int(),
   /** Each character's meters toward the player. */

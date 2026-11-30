@@ -70,7 +70,7 @@ describe('run-only starting state', () => {
     })
     expect(scenarioProblems(content, s)).toEqual([])
     const state = seededState(content, s)
-    expect(state.time).toBe(20 * 60 + 45 * DAY)
+    expect(state.time).toBe(21 * 60 + 45 * DAY)
     // Mirrored: Teo takes the counterpart, and a card's own ties are kept elsewhere.
     expect(tagsToward(state, 'kesh', 'teo-varrin')).toEqual([{ tag: 'fiance', word: 'fiancé' }])
     expect(tagsToward(state, 'teo-varrin', 'kesh')).toEqual([{ tag: 'fiance' }])

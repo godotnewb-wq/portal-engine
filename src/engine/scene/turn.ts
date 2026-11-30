@@ -230,9 +230,7 @@ export function applyTurn(content: Pack, state: GameState, written: TurnWritten)
     player: written.input,
     beats: written.beats,
     checks: rolled.filter((c) => !voided.has(c.id)),
-    speakers: written.plan.speakers.map((s) => s.id),
-    // Always empty since the turn's plan is the scene plan; the field goes with save version 10 (Milestone 6 task 1).
-    texture: []
+    speakers: written.plan.speakers.map((s) => s.id)
   }
   const kept = written.plan.speakers.flatMap((s) => s.kept ?? [])
   if (kept.length > 0) turn.kept = kept

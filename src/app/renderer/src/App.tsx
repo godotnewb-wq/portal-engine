@@ -1,7 +1,7 @@
 import { useEffect, useState } from 'react'
 import type { GameState } from '@engine/state'
 import { locationById, type Pack } from '@engine/pack'
-import { tieQuestion } from '@engine/state'
+import { clockOf, tieQuestion } from '@engine/state'
 import type { WitnessReport } from '@engine/relationships'
 import { latestSave, type SaveSummary } from '@engine/state'
 import type { SceneEndDetails } from '@platform/logs'
@@ -209,6 +209,7 @@ export function App() {
         content={content}
         reports={reports}
         {...(endDetails && { details: endDetails })}
+        {...(state && { clock: clockOf(state) })}
         againLabel={`Back to ${again}`}
         onAgain={() => enterScene(() => window.api.enterScene())}
         onNextDay={() => void sleepOn()}

@@ -20,8 +20,7 @@ function playedGame() {
     player: 'Hi.',
     beats: [{ kind: 'narration', text: 'The pipe drips.' }],
     checks: [],
-    speakers: [],
-    texture: []
+    speakers: []
   })
   state.scene!.told.push('oria-senn.client-is-grid-corporation')
   return applySummaries(content, state, [
@@ -77,8 +76,7 @@ describe('SaveStore', () => {
       player: 'Hi.',
       beats: [{ kind: 'dialogue', speaker: 'vex', text: 'Hey.' }],
       checks: [],
-      speakers: ['vex'],
-      texture: []
+      speakers: ['vex']
     })
     state.scene!.comfort['brask'] = 2
     store.save('auto', state)
@@ -98,7 +96,8 @@ describe('SaveStore', () => {
         unreadable: false,
         packVersion: '0.1.0',
         playerName: 'Rook',
-        time: 1200,
+        time: 1260,
+        clock: 'Tue 10 Mar, 21:00',
         inScene: true,
         turns: 0,
         memories: 0
@@ -110,7 +109,8 @@ describe('SaveStore', () => {
         name: 'After the bar',
         packVersion: '0.1.0',
         playerName: 'Rook',
-        time: 1200,
+        time: 1260,
+        clock: 'Tue 10 Mar, 21:00',
         inScene: false,
         turns: 0,
         memories: 1

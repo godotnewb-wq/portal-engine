@@ -123,7 +123,6 @@ describe('silence and the fallback', () => {
         player: 'Go on.',
         beats: [{ kind: 'dialogue', speaker: 'vex', text: 'Fine.' }],
         speakers: ['vex'],
-        texture: [],
         checks: []
       }
     ]
@@ -149,7 +148,6 @@ describe('the scene director’s prompt', () => {
       player: 'Go on.',
       beats: [{ kind: 'dialogue' as const, speaker: 'vex', text: 'Fine.' }],
       speakers: ['vex'],
-      texture: [],
       checks: []
     }
     state.scene!.turns = [structuredClone(turn), structuredClone(turn)]

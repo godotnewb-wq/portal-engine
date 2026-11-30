@@ -3,16 +3,18 @@ import type { Scene } from './scene'
 import { characterById, locationById, type Pack } from '@engine/pack'
 import { defaultFeeling, type Feeling } from '@engine/characters'
 import { openingMood } from './days'
+import { minutesOf } from '@engine/time'
 
-/** A new game: the test player, everyone's starting feelings, the dice seeded. */
+/** A new game: the test player, everyone's starting feelings, the dice seeded, the clock at the pack's start. */
 export function createInitialState(content: Pack, seed: number): GameState {
   const relations: Relation[] = content.characters.flatMap((c) =>
     c.relations.map((r) => ({ from: c.id, to: r.to, tags: r.tags, note: r.note, meters: r.meters }))
   )
   return {
     player: content.player,
-    // Evening of the first day: 20:00.
-    time: 20 * 60,
+    // The first day, at the hour the pack opens on (time and travel §2).
+    time: minutesOf(content.manifest.start.time),
+    startDate: content.manifest.start.date,
     dice: seed >>> 0,
     meters: Object.fromEntries(content.characters.map((c) => [c.id, c.meters])),
     relations,

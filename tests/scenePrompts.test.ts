@@ -22,7 +22,6 @@ function afterATurn(): GameState {
     ],
     checks: [],
     speakers: ['tobin', 'mara'],
-    texture: [],
     records: BookkeepingSchema.parse({ source: 'bookkeeper', changed: 'Kit has noticed Mara guarding the tally book.' })
   })
   return state

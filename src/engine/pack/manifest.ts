@@ -1,5 +1,6 @@
 import { z } from 'zod'
 import { IdSchema } from '@engine/core'
+import { CalendarDateSchema, TimeOfDaySchema } from '@engine/time'
 
 /** The running engine's version. A pack names the range of engine versions it works with. */
 export const ENGINE_VERSION = '0.2.0'
@@ -16,12 +17,19 @@ export const PackManifestSchema = z.object({
   license: z.string().default(''),
   /** The engine versions this pack works with: "^0.2.0", ">=0.2.0 <1.0.0", "0.2.0" or "*". */
   engine: z.string().min(1),
-  /** Where a new game opens. */
   /**
-   * The opening scene. `party`: Major Characters already in the player's party at the start (npc design §2); they must
-   * be in the opening cast. Joining and leaving in play come with milestone 7.
+   * Where and when a new game opens: the opening scene. `party`: Major Characters already in the player's party at the
+   * start (npc design §2); they must be in the opening cast. Joining and leaving in play come with milestone 7. `date`
+   * and `time`: the first day's date and the hour the game opens (time and travel §2), chosen so the opening cast's
+   * haunts put them there.
    */
-  start: z.object({ location: IdSchema, cast: z.array(IdSchema).default([]), party: z.array(IdSchema).default([]) }),
+  start: z.object({
+    location: IdSchema,
+    cast: z.array(IdSchema).default([]),
+    party: z.array(IdSchema).default([]),
+    date: CalendarDateSchema,
+    time: TimeOfDaySchema
+  }),
   ui: z
     .object({
       /** The title screen's heading; the pack name if left out. */

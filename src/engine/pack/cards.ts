@@ -1,4 +1,5 @@
 import { feelingProblem, type Character, type Haunt } from '@engine/characters'
+import { DAYS, windowsOverlap } from '@engine/time'
 import { GATED_ACTIONS, type Ruleset } from '@engine/rules'
 import type { CodexEntry } from '@engine/codex'
 
@@ -32,7 +33,8 @@ export function cardProblems(r: Ruleset, codex: CodexEntry[], c: Character): str
     if (!places.has(h.location)) problems.push(`${c.id}: haunt ${i + 1} is at "${h.location}", which isn't a codex location`)
     if (h.from === h.to) problems.push(`${c.id}: haunt ${i + 1} starts and ends at ${h.from}`)
     if (Array.isArray(h.days))
-      for (const d of h.days) if (!DAYS.includes(d)) problems.push(`${c.id}: haunt ${i + 1} names unknown day "${d}"`)
+      for (const d of h.days)
+        if (!(DAYS as readonly string[]).includes(d)) problems.push(`${c.id}: haunt ${i + 1} names unknown day "${d}"`)
   })
   for (let i = 0; i < c.haunts.length; i++) {
     for (let j = i + 1; j < c.haunts.length; j++)
@@ -173,36 +175,8 @@ export function cardFormProblems(r: Ruleset, c: Character): string[] {
   return out
 }
 
-const DAYS = ['monday', 'tuesday', 'wednesday', 'thursday', 'friday', 'saturday', 'sunday']
-const WEEKDAYS = DAYS.slice(0, 5)
-
-/** The days a haunt applies to. */
-function daysOf(h: Haunt): string[] {
-  if (h.days === undefined) return DAYS
-  if (h.days === 'weekdays') return WEEKDAYS
-  if (h.days === 'weekends') return DAYS.slice(5)
-  return h.days
-}
-
-const minutes = (t: string) => Number(t.slice(0, 2)) * 60 + Number(t.slice(3))
-
 /**
- * Whether two haunts can be in force at once: a shared day and overlapping hours. A window that crosses midnight is
- * split in two, with its late part counted on the next day.
+ * Whether two haunts can be in force at once: a shared day and overlapping hours. A window that crosses midnight runs
+ * on into the next day (`engine/time`'s windows).
  */
-export function hauntsOverlap(a: Haunt, b: Haunt): boolean {
-  const spans = (h: Haunt) => {
-    const from = minutes(h.from)
-    const to = minutes(h.to)
-    // A zero-length window or an unknown day is reported on its own; it overlaps nothing.
-    const days = daysOf(h).filter((d) => DAYS.includes(d))
-    if (from === to) return []
-    if (from < to) return days.map((d) => ({ day: d, from, to }))
-    const next = (d: string) => DAYS[(DAYS.indexOf(d) + 1) % 7]!
-    return days.flatMap((d) => [
-      { day: d, from, to: 1440 },
-      { day: next(d), from: 0, to }
-    ])
-  }
-  return spans(a).some((x) => spans(b).some((y) => x.day === y.day && x.from < y.to && y.from < x.to))
-}
+export const hauntsOverlap = (a: Haunt, b: Haunt): boolean => windowsOverlap(a, b)

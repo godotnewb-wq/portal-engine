@@ -86,19 +86,27 @@ describe('buildPack', () => {
 
   it('refuses a pack for another engine, an opening scene that can’t start, and a missing primer', () => {
     const f = files()
-    f.manifest = { ...(f.manifest as object), engine: '^5.0.0', start: { location: 'nowhere', cast: ['ghost'] } }
+    const start = (f.manifest as { start: object }).start
+    f.manifest = { ...(f.manifest as object), engine: '^5.0.0', start: { ...start, location: 'nowhere', cast: ['ghost'] } }
     f.primer = ''
     expect(problemsOf(f)).toEqual(
       expect.arrayContaining([`pack.json: needs engine ^5.0.0; this is ${ENGINE_VERSION}`, 'setting/primer.md: missing or empty'])
     )
     const g = files()
-    g.manifest = { ...(g.manifest as object), start: { location: 'nowhere', cast: ['ghost'] } }
+    g.manifest = { ...(g.manifest as object), start: { ...start, location: 'nowhere', cast: ['ghost'] } }
     expect(problemsOf(g)).toEqual(
       expect.arrayContaining([
         'pack.json: the opening scene is at unknown location "nowhere"',
         'pack.json: the opening cast names unknown character "ghost"'
       ])
     )
+  })
+
+  it("needs the first day's date and the opening hour, and a date that exists", () => {
+    const f = files()
+    const start = (f.manifest as { start: object }).start
+    f.manifest = { ...(f.manifest as object), start: { ...start, date: '2026-02-30', time: '25:00' } }
+    expect(problemsOf(f)).toEqual(expect.arrayContaining(['pack.json: start.date: no such date', 'pack.json: start.time: a time is HH:MM']))
   })
 
   // Milestone 4a, task 3: the party is its own list, of Major Characters with stat blocks who open the game present.

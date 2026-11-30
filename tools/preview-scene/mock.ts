@@ -6,6 +6,7 @@ import { buildPack, type Pack, type PackFiles } from '@engine/pack'
 import type { PackListing } from '@platform/packs'
 import { mockLlm } from '../bench/mock'
 import type { GameState, SlotId } from '@engine/state'
+import { clockOf } from '@engine/state'
 import type { RendererApi, SceneEvent } from '@app/ipc'
 import type { TurnLlm } from '@engine/scene'
 import { GameSession } from '@platform/session'
@@ -276,6 +277,7 @@ const summaryOf = ({ slotId, savedAt, name, state }: { slotId: string; savedAt: 
   packVersion: content.manifest.version,
   playerName: state.player.name,
   time: state.time,
+  clock: clockOf(state),
   inScene: state.scene !== null,
   turns: state.scene?.turns.length ?? 0,
   memories: state.memories.length

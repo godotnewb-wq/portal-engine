@@ -38,8 +38,7 @@ function playedScene(): GameState {
         line: 'Vex — Empathy 17 vs 15: success'
       }
     ],
-    speakers: ['oria-senn', 'vex'],
-    texture: []
+    speakers: ['oria-senn', 'vex']
   })
   scene.departed.push('brask')
   return state

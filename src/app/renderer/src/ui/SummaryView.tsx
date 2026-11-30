@@ -43,6 +43,7 @@ export function SummaryView({
   content,
   reports,
   details,
+  clock,
   againLabel,
   onAgain,
   onNextDay,
@@ -51,6 +52,8 @@ export function SummaryView({
   content: Pack
   reports: WitnessReport[]
   details?: SceneEndDetails
+  /** The in-game time now, so the player sees the clock move after the scene (and after sleep). */
+  clock?: string
   againLabel: string
   onAgain: () => void
   onNextDay: () => void
@@ -63,6 +66,7 @@ export function SummaryView({
   return (
     <div className="screen summary">
       <h1>After the scene</h1>
+      {clock && <p className="clock">{clock}</p>}
       <div className="reports">
         {reports.map((r) => (
           <section key={r.id} className="report">

@@ -385,7 +385,7 @@ export function seededState(content: Pack, scenario: Scenario): GameState {
         reason: a.reason,
         since: ago(a.daysAgo),
         scene: 'before the scenario',
-        fadedOn: dayOf(r, time)
+        fadedOn: dayOf(time)
       }
     ]
   })

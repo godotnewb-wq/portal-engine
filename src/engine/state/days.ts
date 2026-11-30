@@ -22,7 +22,7 @@ export function towardName(content: Pack, state: GameState, toward: string): str
  */
 export function openingMood(content: Pack, state: GameState, id: string, cast: string[]): Feeling | undefined {
   const r = content.ruleset
-  const day = dayOf(r, state.time)
+  const day = dayOf(state.time)
   const here = (a: Aftermath) => !a.toward || a.toward === 'player' || cast.includes(a.toward)
   const best = state.aftermath
     .filter((a) => a.owner === id && here(a))
@@ -38,7 +38,7 @@ export function openingMood(content: Pack, state: GameState, id: string, cast: s
 /** A carried feeling in words for prompts: "sorrow, 3 of 5: his brother died (4 days ago)"; with `toward`, who it's toward first. */
 export function aftermathWords(content: Pack, state: GameState, a: Aftermath): string {
   const r = content.ruleset
-  const now = intensityOn(r, a, dayOf(r, state.time))
+  const now = intensityOn(r, a, dayOf(state.time))
   const who = a.toward ? `toward ${towardName(content, state, a.toward)}: ` : ''
   return `${who}${shadeWords(r, a)}, ${now} of 5${a.reason ? `: ${a.reason}` : ''} (${agoWords(daysSince(a.since, state.time))})`
 }
@@ -49,7 +49,7 @@ export function aftermathWords(content: Pack, state: GameState, a: Aftermath): s
  */
 export function carrying(content: Pack, state: GameState, id: string, people?: string[]): { general: string[]; toward: string[] } {
   const r = content.ruleset
-  const day = dayOf(r, state.time)
+  const day = dayOf(state.time)
   const active = state.aftermath.filter((a) => a.owner === id && intensityOn(r, a, day) > 0)
   return {
     general: active.filter((a) => !a.toward).map((a) => aftermathWords(content, state, a)),

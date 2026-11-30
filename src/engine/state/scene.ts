@@ -109,8 +109,6 @@ export const TurnSchema = z.object({
   checks: z.array(RolledCheckSchema).default([]),
   /** Who had a speaking slot, for rotating focus. */
   speakers: z.array(z.string()).default([]),
-  /** Location details the director used, so the next turns pick fresh ones. */
-  texture: z.array(z.string()).default([]),
   /**
    * The secrets validly kept this turn, by fact id (`<character>.<secret>`): first in line to be shown in full next
    * turn. Absent when nobody kept one.
@@ -249,11 +247,10 @@ export const SceneSchema = z.object({
   /**
    * When each character was here (Milestone 6 task 0b.9): for each stay, how many turns had been played when they
    * joined, and, once they left, how many when they were gone (the turn they left in counts as seen). The end-of-scene
-   * calls give each witness only those turns. Someone with no entry (a save from before) saw the whole scene.
+   * calls give each witness only those turns. Everyone who has been in the scene has an entry (required from save
+   * version 10).
    */
-  presence: z
-    .record(IdSchema, z.array(z.object({ joined: z.number().int().min(0), left: z.number().int().min(0).optional() })))
-    .default({}),
+  presence: z.record(IdSchema, z.array(z.object({ joined: z.number().int().min(0), left: z.number().int().min(0).optional() }))),
   /** The writer asked to close the scene. */
   ended: z.boolean().default(false),
   /** Meters at the start of the scene, to show what changed at its end. */

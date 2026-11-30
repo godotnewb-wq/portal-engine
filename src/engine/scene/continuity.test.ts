@@ -31,7 +31,6 @@ const turn = (n: number, changed?: string): Turn => ({
   beats: [{ kind: 'narration', text: `Beat ${n}.` }],
   checks: [],
   speakers: [],
-  texture: [],
   ...(changed !== undefined && { records: records(changed) })
 })
 function withTurns(changes: (string | undefined)[]): GameState {

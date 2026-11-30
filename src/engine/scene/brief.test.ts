@@ -24,7 +24,6 @@ const turn = (over: Partial<Turn> = {}): Turn => ({
   beats: [],
   checks: [],
   speakers: [],
-  texture: [],
   ...over
 })
 const withTurns = (state: GameState, ...turns: Turn[]): GameState => ({ ...state, scene: { ...state.scene!, turns } })

@@ -6,7 +6,7 @@
   "author": "Portal Engine",
   "license": "Apache-2.0",
   "engine": "^0.2.0",
-  "start": { "location": "the-yard", "cast": ["mara", "tobin"], "party": ["mara"] },
+  "start": { "location": "the-yard", "cast": ["mara", "tobin"], "party": ["mara"], "date": "2026-03-09", "time": "20:00" },
   "ui": { "title": "Test Fixture", "tagline": "Testhold · the yard" },
   "content": { "rating": "For testing", "notes": "" }
 }

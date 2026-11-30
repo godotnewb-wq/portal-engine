@@ -11,17 +11,10 @@ interface Props {
   onClose: () => void
 }
 
-/** In-game time as the slot list shows it: day and clock. Time counts minutes from the start of day one. */
-function clock(minutes: number): string {
-  const day = Math.floor(minutes / 1440) + 1
-  const m = minutes % 1440
-  return `Day ${day}, ${String(Math.floor(m / 60)).padStart(2, '0')}:${String(m % 60).padStart(2, '0')}`
-}
-
 function describe(summary: SaveSummary): string {
   if (summary.unreadable) return summary.outdated ? 'Made with an earlier version of the game; can’t be loaded' : 'Unreadable save'
   const where = summary.inScene ? `in a scene, ${summary.turns} turn${summary.turns === 1 ? '' : 's'} in` : 'between scenes'
-  return `${summary.playerName} · ${clock(summary.time)} · ${where} · ${summary.memories} memor${summary.memories === 1 ? 'y' : 'ies'}`
+  return `${summary.playerName} · ${summary.clock} · ${where} · ${summary.memories} memor${summary.memories === 1 ? 'y' : 'ies'}`
 }
 
 /**

@@ -1,13 +1,15 @@
 import { z } from 'zod'
 import { GameStateSchema } from './schema'
+import { clockLabel } from '@engine/time'
 
 /**
  * The save file's format version. It moves whenever a save from before couldn't be read as it stands, and older
  * saves are then refused with their own message (no backwards compatibility before release). Versions so far: 4 signed
  * meters and Interest, 5 the `major` tier and the party list, 6 relationship tags, 7 felt moods and reads, 8 the
- * Memory Bank, 9 who a memory is about.
+ * Memory Bank, 9 who a memory is about, 10 the calendar (the first day's date; who joined and left a scene, every
+ * time; no per-turn texture list).
  */
-export const SAVE_VERSION = 9
+export const SAVE_VERSION = 10
 
 /** The slots: the game's own autosave, then the player's numbered ones. Their ids are the save files' names. */
 export const [AUTO_SLOT_ID, MANUAL_SLOTS] = ['auto', 8] as const
@@ -48,6 +50,8 @@ export type SaveSummary = { savedAt: string; slotId: SlotId } & (
       packVersion: string
       playerName: string
       time: number
+      /** The in-game clock as the player sees it ("Tue 10 Mar, 21:40"). */
+      clock: string
       inScene: boolean
       turns: number
       memories: number
@@ -66,6 +70,7 @@ export function summaryOf(slotId: SlotId, file: SaveFile): SaveSummary {
     packVersion: file.pack.version,
     playerName: state.player.name,
     time: state.time,
+    clock: clockLabel(state.startDate, state.time),
     inScene: !!state.scene,
     turns: state.scene ? state.scene.turns.length : 0,
     memories: state.memories.length

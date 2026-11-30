@@ -15,8 +15,7 @@ function played(): GameState {
     player: 'Tobin?',
     beats: [{ kind: 'dialogue', speaker: 'tobin', text: 'I could not say.' }],
     checks: [],
-    speakers: ['tobin'],
-    texture: []
+    speakers: ['tobin']
   })
   return state
 }

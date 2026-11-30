@@ -25,7 +25,7 @@ const carried = (owner: string, over: Partial<Aftermath> = {}, state = yardScene
   reason: 'rain all week',
   since: state.time,
   scene: 'before',
-  fadedOn: dayOf(R, state.time),
+  fadedOn: dayOf(state.time),
   ...over
 })
 
@@ -69,7 +69,7 @@ describe('what a summary leaves a witness carrying', () => {
         reason: 'he lied',
         since: state.time,
         scene: state.scene!.id,
-        fadedOn: dayOf(R, state.time)
+        fadedOn: dayOf(state.time)
       },
       {
         owner: 'mara',
@@ -80,7 +80,7 @@ describe('what a summary leaves a witness carrying', () => {
         reason: '',
         since: state.time,
         scene: state.scene!.id,
-        fadedOn: dayOf(R, state.time)
+        fadedOn: dayOf(state.time)
       }
     ])
     expect(next.lastSeen).toEqual({ mara: state.time, tobin: state.time })

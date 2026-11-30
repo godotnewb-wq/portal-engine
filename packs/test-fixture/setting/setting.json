@@ -14,5 +14,9 @@
     { "id": "watch", "name": "The Ward Watch", "summary": "keeps order, badly" }
   ],
   "stances": [{ "from": "watch", "toward": "guild", "stance": "sour" }],
-  "currency": { "name": "pennies" }
+  "currency": { "name": "pennies" },
+  "calendar": [
+    { "name": "Market Day", "line": "Stalls fill the yard from dawn, and everyone is out buying.", "weekday": "saturday" },
+    { "name": "Founding Day", "line": "Testhold marks the day it was founded; the gates are hung with lamps.", "date": "03-14" }
+  ]
 }

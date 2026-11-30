@@ -21,16 +21,14 @@ const played = (state: GameState = yardScene()): GameState => {
         { kind: 'dialogue', speaker: 'tobin', text: YES }
       ],
       checks: [],
-      speakers: ['mara', 'tobin'],
-      texture: []
+      speakers: ['mara', 'tobin']
     },
     {
       id: 't2',
       player: "Mara, I'm finished here. Find another hand.",
       beats: [{ kind: 'narration', text: 'Mara shuts the tally book.' }],
       checks: [],
-      speakers: [],
-      texture: []
+      speakers: []
     }
   )
   return state

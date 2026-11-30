@@ -19,8 +19,7 @@ describe('reading the scene', () => {
         { kind: 'narration', text: 'Brask nods.' }
       ],
       checks: [],
-      speakers: ['vex'],
-      texture: []
+      speakers: ['vex']
     })
     const history = sceneHistory(content, state)
     expect(history.map((h) => h.turn)).toEqual([-1, -1, 0, 0])

@@ -39,7 +39,7 @@ export function carried(r: Ruleset, written: WrittenFeeling | undefined): Feelin
 
 /** Ends what has faded by today and brings the rest up to date; ended feelings toward someone go into the history. Old history is dropped. */
 export function fade(r: Ruleset, state: GameState): Pick<GameState, 'aftermath' | 'endedFeelings'> {
-  const day = dayOf(r, state.time)
+  const day = dayOf(state.time)
   const ended: EndedFeeling[] = []
   const aftermath = state.aftermath.flatMap((a) => {
     const now = intensityOn(r, a, day)
@@ -124,7 +124,7 @@ export function applyCarried(
   const r = content.ruleset
   const A = r.people.aftermath
   const now = state.time
-  const day = dayOf(r, now)
+  const day = dayOf(now)
   let { aftermath, endedFeelings, meters, relations } = world
   const report: CarriedReport = { toward: [], resolved: [], dropped: [] }
   const strength = (a: Aftermath) => intensityOn(r, a, day)

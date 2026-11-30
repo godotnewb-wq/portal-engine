@@ -55,7 +55,7 @@ describe('a kept secret’s tell', () => {
 })
 
 describe('the repetition tracker', () => {
-  const turn = (beats: Turn['beats']): Turn => ({ id: 'old', player: 'Hm.', beats, checks: [], speakers: [], texture: [] })
+  const turn = (beats: Turn['beats']): Turn => ({ id: 'old', player: 'Hm.', beats, checks: [], speakers: [] })
   const lately = withScene(yardScene(), {
     turns: [
       turn([

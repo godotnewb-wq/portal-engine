@@ -165,8 +165,17 @@ select {
   color: var(--muted);
   font-size: 0.85rem;
 }
+.scene-bar .clock {
+  color: var(--muted);
+  font-size: 0.85rem;
+  font-variant-numeric: tabular-nums;
+}
 .scene-bar .spacer {
   flex: 1;
+}
+.summary .clock {
+  color: var(--muted);
+  margin-top: -0.5rem;
 }
 
 .stage {

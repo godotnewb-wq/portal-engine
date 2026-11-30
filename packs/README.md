@@ -7,7 +7,7 @@ my-pack/
   pack.json              manifest
   cover.png              optional, shown in the picker
   ruleset/ruleset.json   the rules as data
-  setting/setting.json   the world: tiers, species, factions, currency
+  setting/setting.json   the world: tiers, species, factions, currency, calendar events
   setting/primer.md      the always-on world primer every scene prompt opens with
   setting/tone.md        tone and style notes for the writer
   setting/phrases.json   optional: the pack's own words (overused phrases, stance words, generic words)
@@ -27,7 +27,7 @@ my-pack/
 | `id` | lower-case words joined by hyphens; saves are kept per id |
 | `name`, `version`, `description`, `author`, `license` | `version` is `major.minor.patch` |
 | `engine` | the Portal Engine versions it works with, e.g. `"^0.2.0"` |
-| `start` | where a new game opens: `{ "location": "<location id>", "cast": ["<character id>", …], "party": ["<character id>", …] }`; `party` lists Major Characters already with the player, each in the cast and with a stat block |
+| `start` | where and when a new game opens: `{ "location": "<location id>", "cast": ["<character id>", …], "party": ["<character id>", …], "date": "YYYY-MM-DD", "time": "HH:MM" }`; `party` lists Major Characters already with the player, each in the cast and with a stat block; `date` is the first day's date and `time` the hour the game opens, chosen so the opening cast's haunts put them there |
 | `ui` | `title`, `tagline`, `cover` (a file in the pack) |
 | `content` | `rating`, `notes`, shown in the picker |
 
@@ -56,7 +56,7 @@ The engine supplies the mechanics; the ruleset their parameters and words. See `
 
 ## setting.json, primer.md, tone.md, phrases.json
 
-- `name` (and optional `world`), `tiers` (`id`, `name`, `feel`, `danger`), `species` (`id`, `name`, `drawable`, a placeholder `color`), `factions` (`id`, `name`, `summary`, and `parent` for a sub-group with an identity of its own), `stances`, `currency`.
+- `name` (and optional `world`), `tiers` (`id`, `name`, `feel`, `danger`), `species` (`id`, `name`, `drawable`, a placeholder `color`), `factions` (`id`, `name`, `summary`, and `parent` for a sub-group with an identity of its own), `stances`, `currency`, and `calendar`: dated events (`name`, `line` in words, and a `date`, `MM-DD` every year or `YYYY-MM-DD` once, or a `weekday`, with an optional `nth` of the month, 1–5 or `last`, and `month`). The prompts are told when today is one; what an event changes waits for the world turn.
 - `stances`: official stances between factions, one way: `{ "from", "toward", "stance" }`, `stance` being one of the pack's stance words. Write only the ones that matter; a faction with none toward another has none, and nothing is mirrored.
 - `phrases.json`: `overused` (phrases this world's prose over-uses), `stanceWords` (exactly five, warmest first, if there are stances), `stanceWarnings` (words that suggest codex prose is stating a stance; flagged as warnings) and `genericWords` (words the name check ignores when comparing names, like "the" or "council").
 - `primer.md`: a short paragraph of the world's essentials, in prompt-ready prose. Keep it under ~200 words. With a codex, it opens the stage before every entry's `stage` line, so keep to what no stage line says.
