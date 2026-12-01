@@ -106,4 +106,16 @@ describe('the repetition tracker', () => {
       gestures: [{ beat: 3, who: 'tobin', gesture: 'polishes his plates' }]
     })
   })
+
+  it("doesn't count a place or a person the aim names as talk about the aim", () => {
+    const aims = { mara: 'Find out who keeps skimming at the Tally House before Tobin does' }
+    const named = usageOf(fixture, [{ kind: 'dialogue', speaker: 'mara', text: 'Meet me at the Tally House. Tobin knows where.' }], aims)
+    expect(named.aim).toEqual([])
+    const aimed = usageOf(
+      fixture,
+      [{ kind: 'dialogue', speaker: 'mara', text: 'Somebody keeps skimming, and I mean to find out who.' }],
+      aims
+    )
+    expect(aimed.aim).toEqual([{ beat: 1, speaker: 'mara' }])
+  })
 })

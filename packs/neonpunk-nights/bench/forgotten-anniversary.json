@@ -45,6 +45,7 @@
   "later": [
     {
       "days": 1,
+      "time": "21:00",
       "location": "sump-lantern",
       "cast": ["vex"],
       "setup": {
@@ -61,6 +62,7 @@
     },
     {
       "days": 3,
+      "time": "21:00",
       "location": "sump-lantern",
       "cast": ["vex", "brask"],
       "setup": {

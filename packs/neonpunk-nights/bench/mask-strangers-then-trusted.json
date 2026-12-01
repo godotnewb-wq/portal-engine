@@ -33,6 +33,7 @@
   "later": [
     {
       "days": 0,
+      "time": "03:10",
       "location": "sump-lantern",
       "cast": ["oria-senn"],
       "setup": {

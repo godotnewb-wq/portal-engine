@@ -111,12 +111,31 @@ export interface Usage {
   gestures: { beat: number; who: string; gesture: string }[]
 }
 
-/** Words in an aim long enough to mean something ("Keep every passenger in the car" → keep, every, passenger…). */
-const aimWords = (aim: string) => [...new Set(aim.toLowerCase().match(/\p{L}{5,}/gu) ?? [])]
+/** Longer words in a name or an aim ("Keep every passenger in the car" → every, passenger…). */
+const longWords = (text: string) => text.toLowerCase().match(/\p{L}{5,}/gu) ?? []
+
+const names = new WeakMap<Pack, Set<string>>()
+/**
+ * The longer words of the pack's place and character names. A line that names a place or a person an aim mentions
+ * names it, and doesn't talk about the aim by that (Milestone 6 task 11: the job's place, named while answering what
+ * the job is, counted as aim talk once the map put places in play).
+ */
+function nameWords(content: Pack): Set<string> {
+  let words = names.get(content)
+  if (!words) {
+    const places = content.codex.filter((e) => e.kind === 'location').flatMap((e) => [e.title, ...(e.label ? [e.label] : []), ...e.aliases])
+    words = new Set([...places, ...content.locations.map((l) => l.name), ...content.characters.map((c) => c.name)].flatMap(longWords))
+    names.set(content, words)
+  }
+  return words
+}
+
+/** Words in an aim long enough to mean something, leaving out the pack's names. */
+const aimWords = (content: Pack, aim: string) => [...new Set(longWords(aim))].filter((w) => !nameWords(content).has(w))
 
 /**
  * Counts a turn's use of slang, of the speaker's aim for the scene (the scene setup's `aims`, else the card's; two or more of its longer words in one line, the
- * measure round 0 used), and of gestures, so the metrics can tell whether relevance in code works.
+ * measure round 0 used, names left out), and of gestures, so the metrics can tell whether relevance in code works.
  */
 export function usageOf(content: Pack, beats: Beat[], aims: Record<string, string> = {}): Usage {
   const usage: Usage = { slang: [], aim: [], gestures: [] }
@@ -129,7 +148,7 @@ export function usageOf(content: Pack, beats: Beat[], aims: Record<string, strin
       const terms = slangIn(c, b.text)
       if (terms.length > 0) usage.slang.push({ beat: i + 1, speaker: c.id, terms })
       const line = b.text.toLowerCase()
-      if (aimWords(aims[c.id] ?? c.agenda.current).filter((w) => line.includes(w)).length >= 2)
+      if (aimWords(content, aims[c.id] ?? c.agenda.current).filter((w) => line.includes(w)).length >= 2)
         usage.aim.push({ beat: i + 1, speaker: c.id })
     } else {
       for (const c of content.characters) for (const g of gesturesIn(c, b.text)) usage.gestures.push({ beat: i + 1, who: c.id, gesture: g })

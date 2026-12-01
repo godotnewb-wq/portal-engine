@@ -38,6 +38,7 @@
   "later": [
     {
       "days": 2,
+      "time": "21:00",
       "location": "sump-lantern",
       "cast": ["vex", "brask"],
       "setup": {
@@ -53,6 +54,7 @@
     },
     {
       "days": 2,
+      "time": "21:00",
       "location": "sump-lantern",
       "cast": ["vex", "brask"],
       "setup": {
@@ -68,6 +70,7 @@
     },
     {
       "days": 2,
+      "time": "21:00",
       "location": "sump-lantern",
       "cast": ["vex", "brask"],
       "setup": {
@@ -83,6 +86,7 @@
     },
     {
       "days": 2,
+      "time": "21:00",
       "location": "sump-lantern",
       "cast": ["vex", "brask"],
       "setup": {
@@ -95,6 +99,7 @@
     },
     {
       "days": 2,
+      "time": "21:00",
       "location": "sump-lantern",
       "cast": ["vex", "brask"],
       "setup": {
@@ -110,6 +115,7 @@
     },
     {
       "days": 2,
+      "time": "21:00",
       "location": "sump-lantern",
       "cast": ["vex", "brask"],
       "setup": {
@@ -125,6 +131,7 @@
     },
     {
       "days": 14,
+      "time": "21:00",
       "location": "sump-lantern",
       "cast": ["vex", "brask"],
       "setup": {
@@ -140,6 +147,7 @@
     },
     {
       "days": 1,
+      "time": "21:00",
       "location": "sump-lantern",
       "cast": ["vex", "brask"],
       "setup": {

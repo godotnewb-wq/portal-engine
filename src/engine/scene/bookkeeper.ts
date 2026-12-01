@@ -175,7 +175,7 @@ Reply with only a JSON object:
 - changed: one sentence on what is actually different after this turn; "" if nothing is.
 - moods: each character present whose feeling the prose shows: where it seemed to land, as a shade from the list below (family only when the shade is listed under more than one) and intensity 1 to 5. Leave out anyone it doesn't show.
 - checks: for each check below, whether what "If it works" describes happens in the lines: shown is "happens", "at a cost" (it happens, at a price the lines show), "doesn't happen" (the person misses it, fails, or is turned down) or "unclear" (the lines don't show either way). Judge that person's attempt only: someone else's dodge landing is the attempt failing. at and words: the line that shows it, copied exactly; for "unclear", none.
-- places: each place a line names as somewhere real the player could go, other than where the scene is: name as the line gives it, at the line's number, words copied exactly from that line. Most turns name none: [].
+- places: each place a line names as somewhere real the player could go, other than where the scene is: a single place someone could walk into, never a district, a region or a city's tier. name as the line gives it, at the line's number, words copied exactly from that line. Most turns name none: [].
 - haunts: each time a line tells the player where someone can usually be found, and when ("she's at the clinic most nights"): who by name, the place as named, at and words as above. Most turns have none: [].
 - Shades by family (usual intensity): ${shadeList(r)}.`
 }

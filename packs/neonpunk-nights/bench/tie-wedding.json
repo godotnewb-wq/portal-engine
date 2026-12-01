@@ -44,6 +44,7 @@
   "later": [
     {
       "days": 1,
+      "time": "21:00",
       "location": "sump-lantern",
       "cast": ["kesh", "teo-varrin", "vex"],
       "setup": {

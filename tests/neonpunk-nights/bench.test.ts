@@ -74,6 +74,11 @@ describe('the shipped scenarios', () => {
     for (const s of scenarios) expect(scenarioProblems(content, s), s.id).toEqual([])
   })
 
+  it('say the time of a scene after a night, which would otherwise open at waking (m6-scored: two bars visited closed)', () => {
+    const untimed = scenarios.flatMap((s) => s.later.flatMap((l, i) => (l.days > 0 && !l.time ? [`${s.id} later ${i + 1}`] : [])))
+    expect(untimed).toEqual([])
+  })
+
   it('open on their own starting feelings and moods', () => {
     const warm = scenarios.find((s) => s.id === 'warmth-gone-wrong')!
     const state = scenarioState(content, warm)

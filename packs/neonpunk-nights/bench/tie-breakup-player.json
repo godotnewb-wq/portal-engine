@@ -34,6 +34,7 @@
   "later": [
     {
       "days": 2,
+      "time": "21:00",
       "location": "sump-lantern",
       "cast": ["vex", "brask"],
       "setup": {
