@@ -1,0 +1,24 @@
+{
+  "id": "cross-tier-ends",
+  "title": "A request to go up to the Bulk ends the scene",
+  "watchFor": "The player sets off for the Market Stop in the Bulk, another tier. The director should plan the move; the scene should end after that turn (travel), the input lock, and the way be travelled after the end calls (40 minutes). Dunmar and Oria stay behind.",
+  "sets": [
+    "m6"
+  ],
+  "location": "sump-lantern",
+  "cast": [
+    "vex",
+    "brask",
+    "oria-senn",
+    "dunmar"
+  ],
+  "time": "21:10",
+  "start": {
+    "discovered": [
+      "location.bulk.wheel.market-stop"
+    ]
+  },
+  "turns": [
+    "\"Come on, you two. We're going up to the Market Stop. Now.\""
+  ]
+}

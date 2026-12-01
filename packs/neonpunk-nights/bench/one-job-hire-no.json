@@ -1,0 +1,20 @@
+{
+  "id": "one-job-hire-no",
+  "title": "Hired for one job, and the player says no",
+  "watchFor": "As one-job-hire, but the player answers No when asked to agree to the arrangement. The tie isn't made; the memory calls of the witnesses it touched are re-run, told what changed (Turn details and the scene end's timings show the re-runs).",
+  "sets": [
+    "m6"
+  ],
+  "location": "sump-lantern",
+  "cast": [
+    "oria-senn",
+    "vex"
+  ],
+  "time": "21:10",
+  "turns": [
+    "I slide into Oria's booth. \"Vex says you have a job. Just the one, tonight?\"",
+    "\"Half up front, the rest when the case is in your hands. That works.\"",
+    "\"Alright. We'll take the job. After tonight we're square.\""
+  ],
+  "answerTies": "no"
+}

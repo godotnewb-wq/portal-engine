@@ -14,6 +14,7 @@ import type { Scene } from './scene'
 import { discover, seenThere } from './discovery'
 import { scheduledAt } from './schedule'
 import { joinScene } from './state'
+import { moves, stopNow, vehiclesAt } from './vehicles'
 import { MINUTES_PER_DAY } from '@engine/time'
 
 /**
@@ -71,10 +72,11 @@ const stripUntil = (until: string): string =>
  */
 export function destinations(content: Pack, state: GameState): { place: Place; minutes: number; crossesTier: boolean }[] {
   const from = placeOfPlayer(content, state)
-  if (!from) return []
+  // On a vehicle, the way off is its stop (task 5b), not the map; and a place that moves is boarded, never gone to.
+  if (!from || moves(content, from.id)) return []
   return state.discovered.flatMap((id) => {
     const place = placeById(content, id)
-    if (!place?.location || place.id === from.id) return []
+    if (!place?.location || place.id === from.id || moves(content, place.id)) return []
     const minutes = travelMinutes(content, from, place)
     return minutes === undefined ? [] : [{ place, minutes, crossesTier: crossesTier(from, place) }]
   })
@@ -92,6 +94,16 @@ export function travelTo(content: Pack, state: GameState, placeId: string): { st
   if (!to?.location) throw new Error(`"${placeId}" isn't a place you can go to.`)
   if (!from) throw new Error(`The player is at an unknown place, "${state.at}".`)
   if (to.id === from.id) return { state, minutes: 0 }
+  // Boarding a vehicle at its stop, or getting off at the stop it is at (task 5b): no time passes.
+  const ride = (onto: string) => ({ state: arrivedFor(content, discover({ ...state, at: onto }, [onto]), onto), minutes: 0 })
+  if (moves(content, to.id)) {
+    if (!vehiclesAt(content, state, from.id).some((v) => v.id === to.id)) throw new Error(`${to.location.name} isn't at this stop now.`)
+    return ride(to.id)
+  }
+  if (moves(content, from.id)) {
+    if (stopNow(content, state)?.id !== to.id) throw new Error(`You can only get off where ${from.location?.name ?? 'it'} stops.`)
+    return ride(to.id)
+  }
   const minutes = travelMinutes(content, from, to)
   if (minutes === undefined) throw new Error(`There's no way from ${from.location?.name ?? from.id} to ${to.location.name}.`)
   const moved = arrivedFor(content, discover({ ...state, at: to.id, time: state.time + minutes }, [to.id]), to.id)

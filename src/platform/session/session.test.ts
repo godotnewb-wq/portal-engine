@@ -3,6 +3,7 @@ import type { Prompt } from '@engine/core'
 import type { TurnLlm } from '@engine/scene'
 import { AUTO_SLOT_ID, type GameState, type SaveSummary, type SlotId } from '@engine/state'
 import { fixture, yardScene } from '@tests/fixture'
+import type { Pack } from '@engine/pack'
 import { GameSession, type SessionHooks, type SessionLlm } from './session'
 
 // The session controller (Milestone 6 task 0b.7): the order of a game's events, written once for the app, the bench
@@ -26,7 +27,7 @@ const SCENE = ['Mara: "One book, Kit."', 'Tobin: "That\'s not what the shelf say
 const OPENING = 'NARRATION: Mara counts crates by the gate.\nNARRATION: Tobin leans on the wall.'
 
 /** A scripted game: every call recorded, the bookkeeper held until `release()` when `hold` is set. */
-function harness(options: { hold?: boolean; failTurn?: boolean } = {}) {
+function harness(options: { hold?: boolean; failTurn?: boolean; pack?: Pack } = {}) {
   const calls: { role: string; prompt?: Prompt }[] = []
   const saved = new Map<SlotId, GameState>()
   const errors: string[] = []
@@ -64,7 +65,7 @@ function harness(options: { hold?: boolean; failTurn?: boolean } = {}) {
   const hooks: SessionHooks = { error: (where, message) => errors.push(`${where}: ${message}`) }
   let n = 0
   const session = new GameSession({
-    pack: fixture,
+    pack: options.pack ?? fixture,
     llm: () => llm,
     saves: {
       save: (slotId, state) => (saved.set(slotId, state), { slotId } as SaveSummary),
@@ -199,6 +200,97 @@ describe('a game session', () => {
     expect(roles()).toEqual(['director', 'writer', 'bookkeeper', 'summary', 'summary', 'summary', 'summary'])
   })
 
+  it('ends a scene in one wave: the summary waits only for the relationship calls, the memories settle after (task 9)', async () => {
+    let release: () => void = () => {}
+    const memoriesHeld = new Promise<void>((r) => (release = r))
+    const roles: string[] = []
+    const closes: string[][] = []
+    const session = new GameSession({
+      pack: fixture,
+      llm: () => ({
+        turn: {
+          direct: async () => JSON.stringify(PLAN),
+          write: async (_p, onDelta) => (onDelta(SCENE), SCENE)
+        },
+        summarize: async (prompt) => {
+          const memory = prompt.system.startsWith('You write what one character remembers')
+          roles.push(memory ? 'memory' : 'relationship')
+          if (memory) {
+            await memoriesHeld
+            return JSON.stringify({ memories: [{ text: 'Kit asked about the books.', level: 'normal', why: '' }] })
+          }
+          return JSON.stringify({ warmth: 'warmer', bond: 'same' })
+        }
+      }),
+      saves: { save: () => ({}) as SaveSummary, load: () => yardScene(13) },
+      hooks: { settled: ({ reports }) => closes.push(reports.map((r) => r.memories[0]?.text ?? '')) }
+    })
+    session.resume(yardScene(13))
+    await session.turn('Is there a second ledger, Mara?')
+    await session.judge()
+    // Every witness's relationship and memory call started together; the memories are still out.
+    expect(roles.sort()).toEqual(['memory', 'memory', 'relationship', 'relationship'])
+    expect(session.settling).toBe(true)
+    const shown = await session.endScene()
+    expect(shown.state.scene).toBeNull()
+    expect(shown.reports.map((r) => [r.id, r.pending, r.memories.length])).toEqual([
+      ['mara', true, 0],
+      ['tobin', true, 0]
+    ])
+    // Meters move once the memories are in, with the rest of the close.
+    expect(shown.state.meters['mara']).toEqual(yardScene(13).meters['mara'])
+    let saved = false
+    const save = session.save(AUTO_SLOT_ID).then(() => (saved = true))
+    await new Promise((r) => setTimeout(r, 0))
+    expect(saved).toBe(false)
+    release()
+    await session.settled()
+    await save
+    expect(session.settling).toBe(false)
+    expect(closes).toEqual([['Kit asked about the books.', 'Kit asked about the books.']])
+    expect(session.state!.memories.map((m) => m.owner).sort()).toEqual(['mara', 'tobin'])
+    expect(session.state!.meters['mara']!['warmth']).toBeGreaterThan(yardScene(13).meters['mara']!['warmth']!)
+    expect(session.jobRecords.map((j) => j.kind).sort()).toEqual(['close', 'memory', 'memory', 'relationship'])
+  })
+
+  it('logs why a scene ended, its timings and the re-runs, and what the player did between scenes (task 10)', async () => {
+    const events: string[] = []
+    const ends: { endedBy?: string; kinds: string[]; reruns: number }[] = []
+    let clock = 0
+    const session = new GameSession({
+      pack: { ...fixture, player: { ...fixture.player, home: 'the-yard' } },
+      llm: () => ({
+        turn: { direct: async () => JSON.stringify(PLAN), write: async (_p, onDelta) => (onDelta(SCENE), SCENE) },
+        summarize: async () => JSON.stringify({ warmth: 'same', bond: 'same', memories: [{ text: 'A quiet night.', level: 'fleeting' }] })
+      }),
+      saves: { save: () => ({}) as SaveSummary, load: () => yardScene(13) },
+      now: () => new Date(++clock * 1000),
+      hooks: {
+        place: (e) => events.push(e.type),
+        sceneEnd: (t) =>
+          ends.push({
+            ...(t.endedBy && { endedBy: t.endedBy }),
+            kinds: (t.timing?.jobs ?? []).map((j) => j.kind).sort(),
+            reruns: t.timing?.reruns.length ?? -1
+          })
+      }
+    })
+    session.resume(yardScene(13))
+    await session.turn('Is there a second ledger, Mara?')
+    await session.judge()
+    await session.endScene()
+    await session.settled()
+    expect(ends).toEqual([{ endedBy: 'player', kinds: ['close', 'memory', 'memory', 'relationship'], reruns: 0 }])
+    const start = session.state!
+    session.resume({ ...start, discovered: [...start.discovered, 'location.lower.riverside', STEPS] })
+    await session.travel(STEPS)
+    await session.wait({ kind: 'minutes', minutes: 15 })
+    await session.travel('location.lower.east-gate.the-yard')
+    await session.sleep()
+    await session.save('slot1' as SlotId)
+    expect(events).toEqual(['travel', 'wait', 'travel', 'sleep', 'save'])
+  })
+
   it('closes a scene where nothing was said with no calls', () => {
     const { session, roles } = harness()
     session.resume(yardScene(13))
@@ -220,7 +312,7 @@ describe('a game session', () => {
     const { session, roles } = harness()
     const start = { ...yardScene(13), scene: null, time: 22 * 60 }
     session.resume({ ...start, discovered: [...start.discovered, 'location.lower.riverside', STEPS] })
-    const went = session.travel(STEPS)
+    const went = await session.travel(STEPS)
     expect(went.minutes).toBe(15)
     expect(went.state).toMatchObject({ at: STEPS, time: 22 * 60 + 15 })
     expect(roles()).toEqual([])
@@ -229,10 +321,10 @@ describe('a game session', () => {
     expect(next.scene!.cast).toEqual(['mara', 'wren'])
   })
 
-  it('refuses to travel during a scene: a scene moves by words', () => {
+  it('refuses to travel during a scene: a scene moves by words', async () => {
     const { session } = harness()
     session.resume(yardScene(13))
-    expect(() => session.travel(STEPS)).toThrow(/scene is in progress/)
+    await expect(session.travel(STEPS)).rejects.toThrow(/scene is in progress/)
   })
 
   it('closes a scene that set off for another tier, then travels the way (task 5)', async () => {
@@ -249,6 +341,42 @@ describe('a game session', () => {
     expect(closed.state.at).toBe(STREET)
     expect(closed.state.time).toBe(leaving.time + 30)
     expect(closed.state.discovered).toContain(STREET)
+  })
+
+  it('sleeps only at home, to the next morning, awake from then (task 8)', async () => {
+    const { session } = harness()
+    session.resume({ ...yardScene(13), scene: null })
+    await expect(session.sleep()).rejects.toThrow('You can only sleep at home.')
+    const homed: Pack = { ...fixture, player: { ...fixture.player, home: 'the-yard' } }
+    const athome = harness({ pack: homed })
+    athome.session.resume({ ...yardScene(13), scene: null })
+    const morning = (await athome.session.sleep()).state
+    expect(morning.time).toBe(24 * 60 + fixture.ruleset.clock.morning)
+    expect(morning).toMatchObject({ awake: morning.time, upkept: morning.time })
+  })
+
+  it('waits at the place, cut short by an arrival (task 8)', async () => {
+    const { session } = harness()
+    const start = { ...yardScene(13), scene: null, time: 21 * 60 }
+    session.resume({ ...start, discovered: [...start.discovered, 'location.lower.riverside', STEPS] })
+    await session.travel(STEPS)
+    const waited = await session.wait({ kind: 'period', period: 'night' })
+    expect(waited).toMatchObject({ minutes: 45, arrived: ['wren'] })
+    expect(waited.state.time).toBe(22 * 60)
+  })
+
+  it('runs the daily upkeep once the player has stayed up past the limit, at the next stop between scenes (task 8)', async () => {
+    const { session } = harness()
+    const start = { ...yardScene(13), scene: null }
+    // Awake since 06:00 Monday; the limit is 20 hours, so the upkeep is due from 02:00 Tuesday.
+    const late = { ...start, time: 24 * 60 + 90, discovered: [...start.discovered, 'location.lower.riverside', STEPS] }
+    session.resume(late)
+    expect((await session.travel(STEPS)).state.upkept).toBe(late.upkept)
+    const after = await session.wait({ kind: 'minutes', minutes: 15 })
+    expect(after.state.upkept).toBe(after.state.time)
+    // Once: staying up further runs nothing more until the player sleeps.
+    const again = await session.wait({ kind: 'minutes', minutes: 15 })
+    expect(again.state.upkept).toBe(after.state.upkept)
   })
 
   it('refuses a save that doesn’t fit the pack', () => {

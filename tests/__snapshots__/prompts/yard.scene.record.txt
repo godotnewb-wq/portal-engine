@@ -232,6 +232,7 @@
     },
     "moves": [],
     "ended": false,
+    "offered": false,
     "baseline": {
       "mara": {
         "warmth": 2,
@@ -535,6 +536,7 @@
     },
     "moves": [],
     "ended": false,
+    "offered": false,
     "baseline": {
       "mara": {
         "warmth": 2,
@@ -807,6 +809,7 @@
     },
     "moves": [],
     "ended": true,
+    "offered": false,
     "baseline": {
       "mara": {
         "warmth": 2,
@@ -836,7 +839,8 @@
     "scheduled": false,
     "hauntsHere": [],
     "staying": {},
-    "arrivals": []
+    "arrivals": [],
+    "endedBy": "empty"
   }
 }
 

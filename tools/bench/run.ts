@@ -229,6 +229,7 @@ export async function runScenario(
         part!.consolidations.push(trace)
         session?.consolidation(trace)
       },
+      place: (event) => session?.place(event),
       error: (at, message, more) => {
         if (opening) session?.error({ where: at === 'app' ? 'scene-end' : at, message, ...more })
       }
@@ -288,6 +289,8 @@ export async function runScenario(
         await game.judge()
         while (game.state!.scene && game.state!.scene.pendingTies.length > 0) game.answerTie(scenario.answerTies === 'yes')
         await game.endScene()
+        // The memories finish under the settling flag (task 9); the next scene, and the report, wait for them.
+        await game.settled()
       } else game.resume({ ...game.state!, scene: null })
     }
   } catch (error) {
@@ -572,8 +575,8 @@ export function readRun(dir: string): BenchRun {
           const { type: _type, calls: ids, ...rest } = record
           const scene = scenes.find((s) => s.id === record.sceneId)
           if (scene) scene.opening = { ...rest, calls: calls(ids) }
-        } else if (record.type === 'cut') {
-          // Already applied to its turn by `readSession` (Milestone 5 task 8c).
+        } else if (record.type === 'cut' || record.type === 'place') {
+          // A cut is already applied to its turn by `readSession` (Milestone 5 task 8c); the bench plays no place view.
         } else {
           const { type: _type, calls: ids, ...rest } = record
           const scene = scenes.find((s) => s.id === record.sceneId)

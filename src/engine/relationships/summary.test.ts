@@ -1,7 +1,7 @@
 import { describe, expect, it } from 'vitest'
 import { GameStateSchema, type GameState } from '@engine/state'
 import { fixture, yardScene } from '@tests/fixture'
-import { endScene } from './endScene'
+import { endScene, previewClose, quietWitnesses, touchedByTies } from './endScene'
 import { buildRelationshipPrompt, judgeScene } from './relationship'
 import { addMeters, applySummaries, buildMemoryPrompt, parseSummary, plainSummary } from './summary'
 
@@ -37,7 +37,7 @@ describe('feelings in the summary (milestone 4b)', () => {
 })
 
 describe('the memory call (milestone 4c)', () => {
-  it('is told what the same witness’s relationship call said, so the two can’t disagree; feelings too weak to carry are left out', () => {
+  it('is not told what the same witness’s relationship call said: the two calls run in one wave (Milestone 6 task 9)', () => {
     const state = played()
     state.scene!.judged = {
       mara: {
@@ -53,14 +53,9 @@ describe('the memory call (milestone 4c)', () => {
       }
     }
     const { system, user } = buildMemoryPrompt(fixture, state, 'mara')
-    expect(user).toContain("- What moved Mara in this scene, in Mara's own judgment: Tobin dodged her.")
-    expect(user).toContain('- Mara leaves the scene feeling: glum, 2 of 5: a long day.')
-    expect(user).toContain('- Feelings toward people that this scene left Mara with: toward Tobin: livid, 4 of 5: he lied.')
-    expect(user).toContain('- A feeling Mara carried was settled in this scene with: Kit.')
+    expect(user).not.toMatch(/own judgment|leaves the scene feeling|this scene left Mara with|was settled in this scene/)
     expect(system).toMatch(/^You write what one character remembers/)
     expect(system).not.toMatch(/warmth|"learned"|"ties"/)
-    // A witness with no relationship answers gets none of these lines.
-    expect(buildMemoryPrompt(fixture, state, 'tobin').user).not.toMatch(/own judgment|leaves the scene feeling/)
   })
 })
 
@@ -202,5 +197,49 @@ describe('the scene-end trace (milestone 2, A1)', () => {
       error: 'timed out',
       summary: { memories: [{ level: 'fleeting' }] }
     })
+  })
+})
+
+describe('the one wave (Milestone 6 task 9)', () => {
+  it('re-runs memory only for the witnesses a tie change touched, either side, or whose arrangement the player answered', () => {
+    const state = played()
+    expect(touchedByTies(state)).toEqual([])
+    state.scene!.tieEvents = [{ from: 'mara', to: 'player', added: ['x'], ended: [], reason: '' }]
+    expect(touchedByTies(state)).toEqual(['mara'])
+    state.scene!.tieEvents = [{ from: 'mara', to: 'tobin', added: ['x'], ended: [], reason: '' }]
+    expect(touchedByTies(state)).toEqual(['mara', 'tobin'])
+  })
+
+  it('previews the close with the meters from the relationship answers and the memories pending', () => {
+    const state = played()
+    state.scene!.judged = { mara: { reason: 'kept her word', delta: { warmth: 3, bond: 0 }, others: [], toward: [], resolved: [] } }
+    const preview = previewClose(fixture, state)
+    const mara = preview.find((r) => r.id === 'mara')!
+    expect(mara).toMatchObject({ pending: true, memories: [], memory: '' })
+    expect(mara.after['warmth']).toBe(mara.before['warmth']! + 3)
+  })
+})
+
+describe('the scene-end measures (Milestone 6 task 11)', () => {
+  it('count a witness as quiet only when nothing in the scene touched them', () => {
+    const state = played()
+    // Tobin speaks in the played scene; Mara, who only stood there, would be quiet.
+    expect(quietWitnesses(fixture, state)).toEqual(['mara'])
+    const silent = {
+      ...state,
+      scene: { ...state.scene!, cast: [...state.scene!.cast, 'wren'], presence: { ...state.scene!.presence, wren: [{ joined: 0 }] } }
+    }
+    expect(quietWitnesses(fixture, silent)).toEqual(['mara', 'wren'])
+    silent.scene.peaks = { ...silent.scene.peaks, wren: 3 }
+    expect(quietWitnesses(fixture, silent)).toEqual(['mara'])
+  })
+
+  it('record where meters moved toward someone no memory of the scene is about', async () => {
+    const judged = await judgeScene(fixture, played(), async () => JSON.stringify({ warmth: 'warmer', bond: 'same' }))
+    const ended = await endScene(fixture, judged.state, async () =>
+      JSON.stringify({ memories: [{ text: 'Tobin dodged the question.', level: 'normal', about: ['tobin'] }] })
+    )
+    expect(ended.trace.measures!.witnesses).toEqual(['mara', 'tobin'])
+    expect(ended.trace.measures!.disagree.map((d) => d.toward)).toEqual(expect.arrayContaining(['player']))
   })
 })

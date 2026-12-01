@@ -288,7 +288,7 @@ Output format, nothing else:
 - A short scene, one beat per line, in the order it happens. NARRATION: for what happens or what someone does, as a whole sentence that names them, never a stage direction ("From the booth."). A character's first name and a colon for what they say, in double quotes, and nothing else.
 - 1–8 lines, up to 120 words in all, never more than 200: a length to stay within, not one to reach. End where the player can act: someone asked or called to answers, or the turn shows them about to; never add a line past that.
 - The people in the moment carry the scene. Anyone else present isn't part of the conversation: they don't join it or add to it; a look, or a short word when someone speaks to them or about them, is all. Calling someone over to talk is joining it. Not everyone present needs a line or an action each turn: leave out anyone the moment doesn't touch. Walk-ons speak only when listed. Nobody else speaks.
-- Then the tags, one per line: [Name: EXPRESSION word] for each person who appears, for what their face shows; [Name: COMFORT 1-5 reason] when someone's comfort changes; [LEAVES: Name] for a departure the brief lists; [END SCENE] only when the brief says the scene ends.
+- Then the tags, one per line: [Name: EXPRESSION word] for each person who appears, for what their face shows; [Name: COMFORT 1-5 reason] when someone's comfort changes; [LEAVES: Name] for a departure the brief lists.
 - Never write the player's words, choices, thoughts or actions beyond what their input stated.
 
 For example:
@@ -703,7 +703,7 @@ Output format, nothing else:
 - A short scene, one beat per line, in the order it happens. NARRATION: for what happens or what someone does, as a whole sentence that names them, never a stage direction ("From the booth."). A character's first name and a colon for what they say, in double quotes, and nothing else.
 - 1–8 lines, up to 120 words in all, never more than 200: a length to stay within, not one to reach. End where the player can act: someone asked or called to answers, or the turn shows them about to; never add a line past that.
 - The people in the moment carry the scene. Anyone else present isn't part of the conversation: they don't join it or add to it; a look, or a short word when someone speaks to them or about them, is all. Calling someone over to talk is joining it. Not everyone present needs a line or an action each turn: leave out anyone the moment doesn't touch. Walk-ons speak only when listed. Nobody else speaks.
-- Then the tags, one per line: [Name: EXPRESSION word] for each person who appears, for what their face shows; [Name: COMFORT 1-5 reason] when someone's comfort changes; [LEAVES: Name] for a departure the brief lists; [END SCENE] only when the brief says the scene ends.
+- Then the tags, one per line: [Name: EXPRESSION word] for each person who appears, for what their face shows; [Name: COMFORT 1-5 reason] when someone's comfort changes; [LEAVES: Name] for a departure the brief lists.
 - Never write the player's words, choices, thoughts or actions beyond what their input stated.
 
 For example:
@@ -1115,7 +1115,7 @@ Output format, nothing else:
 - A short scene, one beat per line, in the order it happens. NARRATION: for what happens or what someone does, as a whole sentence that names them, never a stage direction ("From the booth."). A character's first name and a colon for what they say, in double quotes, and nothing else.
 - 1–8 lines, up to 120 words in all, never more than 200: a length to stay within, not one to reach. End where the player can act: someone asked or called to answers, or the turn shows them about to; never add a line past that.
 - The people in the moment carry the scene. Anyone else present isn't part of the conversation: they don't join it or add to it; a look, or a short word when someone speaks to them or about them, is all. Calling someone over to talk is joining it. Not everyone present needs a line or an action each turn: leave out anyone the moment doesn't touch. Walk-ons speak only when listed. Nobody else speaks.
-- Then the tags, one per line: [Name: EXPRESSION word] for each person who appears, for what their face shows; [Name: COMFORT 1-5 reason] when someone's comfort changes; [LEAVES: Name] for a departure the brief lists; [END SCENE] only when the brief says the scene ends.
+- Then the tags, one per line: [Name: EXPRESSION word] for each person who appears, for what their face shows; [Name: COMFORT 1-5 reason] when someone's comfort changes; [LEAVES: Name] for a departure the brief lists.
 - Never write the player's words, choices, thoughts or actions beyond what their input stated.
 
 For example:
@@ -1282,7 +1282,7 @@ Output format, nothing else:
 - A short scene, one beat per line, in the order it happens. NARRATION: for what happens or what someone does, as a whole sentence that names them, never a stage direction ("From the booth."). A character's first name and a colon for what they say, in double quotes, and nothing else.
 - 1–8 lines, up to 120 words in all, never more than 200: a length to stay within, not one to reach. End where the player can act: someone asked or called to answers, or the turn shows them about to; never add a line past that.
 - The people in the moment carry the scene. Anyone else present isn't part of the conversation: they don't join it or add to it; a look, or a short word when someone speaks to them or about them, is all. Calling someone over to talk is joining it. Not everyone present needs a line or an action each turn: leave out anyone the moment doesn't touch. Walk-ons speak only when listed. Nobody else speaks.
-- Then the tags, one per line: [Name: EXPRESSION word] for each person who appears, for what their face shows; [Name: COMFORT 1-5 reason] when someone's comfort changes; [LEAVES: Name] for a departure the brief lists; [END SCENE] only when the brief says the scene ends.
+- Then the tags, one per line: [Name: EXPRESSION word] for each person who appears, for what their face shows; [Name: COMFORT 1-5 reason] when someone's comfort changes; [LEAVES: Name] for a departure the brief lists.
 - Never write the player's words, choices, thoughts or actions beyond what their input stated.
 
 For example:
@@ -1650,8 +1650,6 @@ About Vex (deep-elf, she/her):
 - Toward Brask: approval: approves; trust: trusts implicitly; interest: indifferent (met hauling his tool cart up the lower stairs six years ago; she's dragged him to every bar since and he's fixed everything she owns)
 - Toward Oria: approval: disapproves; trust: wary, distrustful; interest: indifferent (ran sealed packets for her twice; both paid on time, and one went bad in a way Oria smoothed over too easily)
 - Mood at the end: irritation, 2 of 5: Oria is playing them; comfort 3/5.
-- What moved Vex in this scene, in Vex's own judgment: Rook backed her up.
-- Feelings toward people that this scene left Vex with: toward Oria: contempt, 3 of 5: she lied about the client again.
 - Vex saw through to what Brask really felt: panic, 5 of 5: the lower level floods at midnight.
 
 Place: The Sump Lantern, Ninth Turn, under the old pumphouse.
@@ -1748,7 +1746,6 @@ About Oria (light-elf, she/her):
 - Toward Vex: approval: no settled opinion; trust: undecided; interest: intrigued (a runner she's hired before who doesn't like her; one job went wrong and Oria didn't ask the questions she should have)
 - Toward Brask: approval: no settled opinion; trust: undecided; interest: intrigued (knows him by reputation only: the mechanic everyone on the lower stairs calls first)
 - Mood at the end: relief, 3 of 5: the deal is close; comfort 3/5.
-- What moved Oria in this scene, in Oria's own judgment: Rook asked too many questions.
 
 Place: The Sump Lantern, Ninth Turn, under the old pumphouse.
 

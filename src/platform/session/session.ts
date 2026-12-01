@@ -1,11 +1,20 @@
 import type { SceneSetup } from '@engine/world'
 import { TracedError, type CallTrace, type LlmReply, type Prompt } from '@engine/core'
-import type { Pack } from '@engine/pack'
+import { placeOfLocation, type Pack } from '@engine/pack'
 import {
+  closeScene,
   consolidate,
-  endScene,
   judgeScene,
+  previewClose,
+  rememberScene,
+  touchedByTies,
+  witnesses,
+  type Remembered,
+  type SceneEnd,
+  type SceneEndTiming,
   nextDay,
+  stayedUp,
+  upkeepDue,
   type ConsolidationTrace,
   type RelationshipTrace,
   type SceneEndTrace,
@@ -33,6 +42,8 @@ import {
   castAt,
   placeOfPlayer,
   travelTo,
+  waitAt,
+  type WaitFor,
   createInitialState,
   startScene,
   stateProblems,
@@ -41,6 +52,7 @@ import {
   type SlotId
 } from '@engine/state'
 import { bookkeepWithin } from '@platform/roles'
+import { JobQueue, type JobRecord } from './jobs'
 
 /**
  * One game being played, and everything that happens to it between the player's choices (Milestone 6 task 0b.7; the
@@ -77,6 +89,10 @@ export interface SessionHooks {
   ties?(trace: RelationshipTrace): void
   sceneEnd?(trace: SceneEndTrace): void
   consolidation?(trace: ConsolidationTrace): void
+  /** Between scenes (task 10): what the player did, for the play log. */
+  place?(event: PlaceEvent): void
+  /** A scene's close has settled (task 9): every memory in, everything applied; the summary screen's full reports. */
+  settled?(close: { state: GameState; reports: WitnessReport[]; trace: SceneEndTrace }): void
   /** A save the session made by itself failed. */
   autosaveFailed?(error: Error): void
   /** A call failed: where, why, and the calls made before it (`TracedError`). The request fails, except an opening's or a night's. */
@@ -100,8 +116,21 @@ export interface SessionOptions {
   now?: () => Date
 }
 
+/**
+ * What the player did between scenes, for the play log (Milestone 6 task 10): travel (a trip, boarding, getting off),
+ * a wait and who cut it short, sleep, the upkeep for staying up, a save by hand, and how long "Settling…" showed when
+ * a request waited for the last scene's end calls. `time` is game time; `ms` real time.
+ */
+export type PlaceEvent =
+  | { type: 'travel'; from: string; to: string; minutes: number; time: number }
+  | { type: 'wait'; at: string; for: WaitFor; minutes: number; arrived: string[]; time: number }
+  | { type: 'sleep'; at: string; from: number; to: number }
+  | { type: 'upkeep'; at: string; time: number }
+  | { type: 'save'; slot: SlotId; time: number }
+  | { type: 'settling'; by: 'talk' | 'sleep' | 'save'; ms: number }
+
 /** What a request hears while it runs: a turn's own events, and a wait for the last turn's bookkeeper. */
-export type SessionEvent = TurnEvent | { type: 'catching-up' } | { type: 'caught-up' }
+export type SessionEvent = TurnEvent | { type: 'catching-up' } | { type: 'caught-up' } | { type: 'settling' } | { type: 'settled' }
 
 /** A turn's result for whoever shows it. */
 export interface TurnResult {
@@ -109,14 +138,26 @@ export interface TurnResult {
   outcome: TurnOutcome
 }
 
-/** A scene's close: what each witness took from it. */
+/**
+ * A scene's close as the summary screen first shows it (task 9): the game with the scene closed, and each witness's
+ * meters and what the player learned, with the memories pending. The whole close comes through the `settled` hook.
+ */
 export interface SceneClose {
   state: GameState
   reports: WitnessReport[]
-  trace: SceneEndTrace
 }
 
 type Recorded = Awaited<ReturnType<typeof bookkeepWithin>>
+
+/** A scene end's wave in flight: each witness's memory call, started with the relationship calls, and its timing. */
+interface Wave {
+  sceneId: string
+  /** When the first end call started, and how long the relationship calls took (task 10). */
+  started: number
+  judgedMs?: number
+  calls: CallTrace[]
+  memories: Map<string, Promise<Remembered>>
+}
 
 export class GameSession {
   private current: GameState | null = null
@@ -130,8 +171,16 @@ export class GameSession {
   private saving: Promise<unknown> = Promise.resolve()
   /** Cancels the calls in flight (`abort`); replaced after each use, so the session can go on. */
   private stop = new AbortController()
+  /** The end-of-scene jobs (Milestone 6 task 9): the settling flag is up while any is unfinished. */
+  private readonly jobs: JobQueue
+  /** The scene end's wave in flight: each witness's memory call, started with the relationship calls. */
+  private wave: Wave | null = null
+  /** Bumped when a game is started or loaded, so a close settling for the game before is dropped. */
+  private generation = 0
 
-  constructor(private readonly options: SessionOptions) {}
+  constructor(private readonly options: SessionOptions) {
+    this.jobs = new JobQueue(() => (options.now?.() ?? new Date()).getTime())
+  }
 
   get pack(): Pack {
     return this.options.pack
@@ -152,7 +201,7 @@ export class GameSession {
   /** A new game, on the pack's start, and its first scene opened. */
   async newGame(seed: number): Promise<GameState> {
     if (this.busy) throw new Error('A turn is still running.')
-    this.forget()
+    this.replaced()
     this.current = createInitialState(this.pack, seed)
     // The opening scene is the one with the pack's setup: its premise and its people's aims (Milestone 6 task 3).
     const { location, cast, setup } = this.pack.manifest.start
@@ -165,7 +214,8 @@ export class GameSession {
    * (`castAt`, task 6). If the
    * opening fails, the scene goes on without one. Refused when there's no one at all to share a scene with.
    */
-  async enterScene(): Promise<GameState> {
+  async enterScene(emit: (event: SessionEvent) => void = () => {}): Promise<GameState> {
+    await this.settled(emit, 'talk')
     const state = this.game()
     const place = placeOfPlayer(this.pack, state)
     if (!place?.location) throw new Error(`The player is at "${state.at}", which can't host a scene.`)
@@ -178,17 +228,55 @@ export class GameSession {
    * Going somewhere between scenes, from the World Map (time and travel §3, Milestone 6 task 5): the clock moves by the
    * travel time and the player is there. Nothing starts by itself on arrival. Not during a scene: a scene moves by words.
    */
-  travel(placeId: string): { state: GameState; minutes: number } {
-    if (this.busy) throw new Error('A turn is still running.')
-    const went = travelTo(this.pack, this.game(), placeId)
-    this.current = went.state
-    this.changed()
-    return went
+  async travel(placeId: string): Promise<{ state: GameState; minutes: number }> {
+    return this.exclusive(async () => {
+      const from = this.game().at
+      const went = travelTo(this.pack, this.game(), placeId)
+      this.current = went.state
+      this.options.hooks?.place?.({ type: 'travel', from, to: went.state.at, minutes: went.minutes, time: went.state.time })
+      await this.upkeepIfDue()
+      this.changed()
+      return { state: this.game(), minutes: went.minutes }
+    })
+  }
+
+  /**
+   * Waits at the player's place (time and travel §6, Milestone 6 task 8): for a while, until a time of day, or until
+   * someone whose haunt here the player knows. It stops early when someone arrives. Code only.
+   */
+  async wait(wait: WaitFor): Promise<{ state: GameState; minutes: number; arrived: string[] }> {
+    return this.exclusive(async () => {
+      const waited = waitAt(this.pack, this.game(), wait)
+      this.current = waited.state
+      this.options.hooks?.place?.({
+        type: 'wait',
+        at: waited.state.at,
+        for: wait,
+        minutes: waited.minutes,
+        arrived: waited.arrived,
+        time: waited.state.time
+      })
+      await this.upkeepIfDue()
+      this.changed()
+      return { state: this.game(), minutes: waited.minutes, arrived: waited.arrived }
+    })
+  }
+
+  /** Sleep, at home only (task 8): the next morning and the daily upkeep, as `nextDay`. */
+  async sleep(emit: (event: SessionEvent) => void = () => {}): Promise<{ state: GameState; trace?: ConsolidationTrace; error?: string }> {
+    await this.settled(emit, 'sleep')
+    const state = this.game()
+    const home = this.pack.player.home ? placeOfLocation(this.pack, this.pack.player.home)?.id : undefined
+    if (state.scene) throw new Error('A scene is in progress: end it before sleeping.')
+    if (!home || state.at !== home) throw new Error('You can only sleep at home.')
+    return this.nextDay()
   }
 
   /** A new scene at a given place with a given cast, opened; for the bench's later scenes and Milestone 6's travel. */
   async beginScene(location: string, cast: string[], id?: string, setup?: SceneSetup, inRoom: string[] = []): Promise<GameState> {
     if (this.busy) throw new Error('A turn is still running.')
+    // The last scene's end calls finish first (task 9).
+    await this.jobs.settled()
     const game = this.game()
     if (game.scene) throw new Error('A scene is already in progress.')
     this.forget()
@@ -217,7 +305,7 @@ export class GameSession {
 
   /** Takes up a game as it was saved or handed over: nothing is provisional, and nothing is written back. */
   resume(state: GameState): GameState {
-    this.forget()
+    this.replaced()
     this.current = state
     return state
   }
@@ -336,15 +424,45 @@ export class GameSession {
   }
 
   /**
-   * The first half of a scene's end (relationships §3; milestone 4c): every witness's relationship call, and the ties
-   * settled from them. Changes that wait on the player are left in `scene.pendingTies` for `answerTie`.
+   * The scene's end in one wave (scene end calls #4; Milestone 6 task 9): every witness's relationship call and memory
+   * call start at once, as jobs due before the next scene. This waits only for the relationship calls and the ties
+   * settled from them; changes that wait on the player are left in `scene.pendingTies` for `answerTie`. The memory calls
+   * run on, on the scene as it ended, seeing none of the relationship answers.
    */
   async judge(emit: (event: SessionEvent) => void = () => {}): Promise<{ state: GameState; trace: RelationshipTrace }> {
     return this.exclusive(async () => {
       this.settle()
       const state = await this.recorded(this.game(), emit)
-      const judged = await judgeScene(this.pack, state, this.llm().summarize)
+      const scene = state.scene
+      if (!scene) throw new Error('No scene in progress.')
+      const summarize = this.llm().summarize
+      const calls: CallTrace[] = []
+      this.wave = {
+        sceneId: scene.id,
+        started: this.clock(),
+        calls,
+        memories: new Map(
+          witnesses(state).map((id) => [
+            id,
+            this.jobs.add({
+              id: `${scene.id}:memory:${id}`,
+              kind: 'memory',
+              deadline: 'before-next-scene',
+              priority: 3,
+              run: () => rememberScene(this.pack, state, id, summarize, calls)
+            })
+          ])
+        )
+      }
+      const judged = await this.jobs.add({
+        id: `${scene.id}:relationships`,
+        kind: 'relationship',
+        deadline: 'before-next-scene',
+        priority: 3,
+        run: () => judgeScene(this.pack, state, summarize)
+      })
       if (judged.trace.calls.length > 0) this.options.hooks?.ties?.(judged.trace)
+      this.wave.judgedMs = this.clock() - this.wave.started
       this.current = judged.state
       this.changed()
       return { state: judged.state, trace: judged.trace }
@@ -359,26 +477,118 @@ export class GameSession {
     return this.current
   }
 
-  /** The second half, after the player's answers: every witness's memory call, and the scene closes. */
+  /**
+   * The scene closes after the player's answers (scene end calls #2 and #4; Milestone 6 task 9). The witnesses a tie
+   * change touched get their memory call re-run, told the change; the rest keep the wave's. This returns at once with
+   * what the summary screen shows first (the meters, the ties and what the player learned; the memories pending), and
+   * the scene is closed in the game: the player is on the place view, or at the destination after tier travel. The
+   * memories finish as a job under the settling flag, then everything is applied together (`closeScene`) and the
+   * `settled` hook gets the whole close. Starting a scene, sleeping, saving and quitting wait for it.
+   */
   async endScene(emit: (event: SessionEvent) => void = () => {}): Promise<SceneClose> {
     return this.exclusive(async () => {
       this.settle()
       const state = await this.recorded(this.game(), emit)
-      let ended: Awaited<ReturnType<typeof endScene>>
-      try {
-        ended = await endScene(this.pack, state, this.llm().summarize)
-      } catch (error) {
-        this.failed('scene-end', error, { ...(state.scene && { sceneId: state.scene.id }) })
-        throw error
-      }
-      this.options.hooks?.sceneEnd?.(ended.trace)
+      const scene = state.scene
+      if (!scene) throw new Error('No scene in progress.')
+      const summarize = this.llm().summarize
+      const endStarted = this.clock()
+      // A scene closed without `judge` (a tool, a test) starts its memory calls now.
+      const wave: Wave =
+        this.wave?.sceneId === scene.id ? this.wave : { sceneId: scene.id, started: endStarted, calls: [], memories: new Map() }
+      this.wave = null
+      const reruns = touchedByTies(state)
+        .filter((id) => wave.memories.has(id))
+        .map((id) => ({ id, why: 'a tie change touched them' }))
+      for (const id of witnesses(state))
+        if (!wave.memories.has(id) || touchedByTies(state).includes(id))
+          wave.memories.set(
+            id,
+            this.jobs.add({
+              id: `${scene.id}:memory:${id}`,
+              kind: wave.memories.has(id) ? 'memory-rerun' : 'memory',
+              deadline: 'before-next-scene',
+              priority: 3,
+              run: () => rememberScene(this.pack, state, id, summarize, wave.calls)
+            })
+          )
+      const reports = previewClose(this.pack, state)
+      // The player waited for the relationship calls and this; not for the time they took to answer.
+      const waitedMs = (wave.judgedMs ?? 0) + (this.clock() - endStarted)
       this.forget()
       // A scene that set off for another tier ends before the way is travelled (time and travel §3, task 5).
-      const departure = state.scene?.departure
-      this.current = departure ? travelTo(this.pack, ended.state, departure.to).state : ended.state
+      const closed = { ...state, scene: null }
+      this.current = scene.departure ? travelTo(this.pack, closed, scene.departure.to).state : closed
+      const game = this.generation
+      const close = this.jobs.add({
+        id: `${scene.id}:close`,
+        kind: 'close',
+        deadline: 'before-next-scene',
+        priority: 3,
+        run: async () => {
+          const remembered = await Promise.all([...wave.memories.values()])
+          let ended: SceneEnd
+          try {
+            ended = closeScene(this.pack, state, remembered, wave.calls)
+          } catch (error) {
+            this.failed('scene-end', error, { sceneId: scene.id })
+            throw error
+          }
+          // The game may have moved on since (a trip, a wait): what the close settles goes into it as it is now. A game
+          // started or loaded since leaves this one behind.
+          if (game !== this.generation) return
+          const timing: SceneEndTiming = {
+            waitedMs,
+            jobs: this.jobs.records
+              .filter((j) => j.id.startsWith(`${scene.id}:`))
+              .map((j) => ({
+                id: j.id,
+                kind: j.kind,
+                startMs: j.started - wave.started,
+                ...(j.finished !== undefined && { ms: j.finished - j.started }),
+                ...(j.failed && { failed: j.failed }),
+                ...(j.replaced && { replaced: true })
+              })),
+            reruns
+          }
+          ended = { ...ended, trace: { ...ended.trace, endedBy: scene.endedBy ?? 'player', timing } }
+          this.options.hooks?.sceneEnd?.(ended.trace)
+          const { meters, relations, facts, memories, aftermath, endedFeelings, lastSeen } = ended.state
+          this.current = { ...this.game(), meters, relations, facts, memories, aftermath, endedFeelings, lastSeen }
+          // Past the stay-awake limit, the upkeep runs now, never mid-scene (task 8).
+          await this.upkeepIfDue(false)
+          this.changed()
+          this.options.hooks?.settled?.({ state: this.game(), reports: ended.reports, trace: ended.trace })
+        }
+      })
+      close.catch(() => {})
       this.changed()
-      return { state: this.current, reports: ended.reports, trace: ended.trace }
+      return { state: this.current, reports }
     })
+  }
+
+  /** The settling flag (scene end calls #2): an end call is still running. */
+  get settling(): boolean {
+    return this.jobs.settling
+  }
+
+  /** Waits for every job due before the next scene, saying so while it waits ("Settling…"). */
+  async settled(emit: (event: SessionEvent) => void = () => {}, by?: 'talk' | 'sleep' | 'save'): Promise<void> {
+    if (!this.jobs.settling) return
+    emit({ type: 'settling' })
+    const started = this.clock()
+    try {
+      await this.jobs.settled()
+    } finally {
+      emit({ type: 'settled' })
+      // How long "Settling…" showed, and for what (task 10; scene end calls, Measures).
+      if (by) this.options.hooks?.place?.({ type: 'settling', by, ms: this.clock() - started })
+    }
+  }
+
+  /** The jobs run so far, with their timings (task 10 logs them). */
+  get jobRecords(): readonly JobRecord[] {
+    return this.jobs.records
   }
 
   // ---- Between scenes -------------------------------------------------------------------------------------------
@@ -388,9 +598,12 @@ export class GameSession {
    * one subject are merged (memory §7). If merging fails, the day goes on without it.
    */
   async nextDay(): Promise<{ state: GameState; trace?: ConsolidationTrace; error?: string }> {
+    await this.jobs.settled()
     return this.exclusive(async () => {
-      const morning = nextDay(this.pack, this.game())
+      const slept = this.game()
+      const morning = nextDay(this.pack, slept)
       this.current = morning
+      this.options.hooks?.place?.({ type: 'sleep', at: slept.at, from: slept.time, to: morning.time })
       try {
         const night = await consolidate(this.pack, morning, this.llm().summarize)
         if (night.trace.groups.length > 0) this.options.hooks?.consolidation?.(night.trace)
@@ -413,7 +626,12 @@ export class GameSession {
    * it doesn't start the bookkeeper early, and the next autosave has the records.
    */
   async save(slotId: SlotId, name?: string): Promise<SaveSummary> {
+    // Nothing unfinished is ever saved: a save made while the scene's end settles waits for it (task 9). A save by hand
+    // is logged, with any wait (task 10); the autosave isn't.
+    if (slotId === AUTO_SLOT_ID) await this.jobs.settled()
+    else await this.settled(undefined, 'save')
     const state = this.game()
+    if (slotId !== AUTO_SLOT_ID) this.options.hooks?.place?.({ type: 'save', slot: slotId, time: state.time })
     const unsettled = slotId === AUTO_SLOT_ID && this.isPending(state) && !this.pending!.settled
     if (!unsettled && this.isPending(state)) this.settle()
     const kept = unsettled ? state : await this.recorded(state, () => {})
@@ -432,6 +650,31 @@ export class GameSession {
   }
 
   // ---- Inside -------------------------------------------------------------------------------------------------------
+
+  /**
+   * The daily upkeep for staying up past the ruleset's limit (time and travel §2, task 8): aftermath fading, then older
+   * memories merged, at the current time. Once per limit; a failed merge leaves the day without it.
+   */
+  private async upkeepIfDue(wait = true): Promise<void> {
+    // The upkeep reads and fades what the last scene's close writes, so it runs after it.
+    if (wait) await this.jobs.settled()
+    const state = this.game()
+    if (!upkeepDue(this.pack, state)) return
+    const kept = stayedUp(this.pack, state)
+    this.current = kept
+    this.options.hooks?.place?.({ type: 'upkeep', at: kept.at, time: kept.time })
+    try {
+      const night = await consolidate(this.pack, kept, this.llm().summarize)
+      if (night.trace.groups.length > 0) this.options.hooks?.consolidation?.(night.trace)
+      this.current = night.state
+    } catch (error) {
+      this.failed('app', error, {})
+    }
+  }
+
+  private clock(): number {
+    return (this.options.now?.() ?? new Date()).getTime()
+  }
 
   private llm(): SessionLlm {
     return this.options.llm(this.stop.signal)
@@ -464,6 +707,13 @@ export class GameSession {
   private forget(): void {
     this.pending = null
     this.recording = null
+  }
+
+  /** A new game or a loaded one: a scene's close still settling belongs to the game before it. */
+  private replaced(): void {
+    this.forget()
+    this.wave = null
+    this.generation++
   }
 
   private changed(): void {

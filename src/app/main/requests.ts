@@ -1,5 +1,6 @@
 import { z } from 'zod'
-import { SaveNameSchema, SlotIdSchema } from '@engine/state'
+import { SaveNameSchema, SlotIdSchema, type WaitFor } from '@engine/state'
+import { PERIOD_IDS, type Period } from '@engine/time'
 import type { SaveRequest, SceneTurnRequest } from '../ipc'
 
 // What the renderer may ask for, checked in main before anything acts on it (Milestone 6 task 0b.7). The game state
@@ -23,6 +24,21 @@ export const SaveRequestSchema = z.object({
 export const TurnIdSchema = z.string().min(1)
 /** A place on the World Map to go to, by codex id (Milestone 6 task 5); the session checks it is one. */
 export const PlaceIdSchema = z.string().min(1)
+/** What to wait for at the player's place (Milestone 6 task 8); the session checks it can be waited for. */
+export const WaitForSchema = z.discriminatedUnion('kind', [
+  z.object({
+    kind: z.literal('minutes'),
+    minutes: z
+      .number()
+      .int()
+      .min(1)
+      .max(7 * 24 * 60)
+  }),
+  z.object({ kind: z.literal('period'), period: z.enum(PERIOD_IDS as [Period, ...Period[]]) }),
+  z.object({ kind: z.literal('person'), id: z.string().min(1) }),
+  z.object({ kind: z.literal('vehicle'), id: z.string().min(1) }),
+  z.object({ kind: z.literal('stop') })
+]) satisfies z.ZodType<WaitFor>
 export const AnswerSchema = z.boolean()
 export const LogSourceSchema = z.string().transform((s) => s.slice(0, 80))
 export const LoggedTurnsSchema = z.array(z.object({ session: z.string(), turnId: z.string() })).catch([])

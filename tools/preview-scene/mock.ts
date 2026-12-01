@@ -265,7 +265,10 @@ const sessionFor = (pack: Pack) =>
           calls: [...details.calls, ...done.map(summary)],
           records: { ...rest, calls: done.map((c) => c.id) }
         })
-      }
+      },
+      // The scene's close has settled (task 9): the memories reach the summary screen as the app's `closed` event.
+      settled: ({ state, reports, trace }) =>
+        emit({ type: 'closed', state, reports, details: { ...(logging && { session: SESSION }), end: summarized(trace) } })
     }
   })
 
@@ -301,10 +304,15 @@ const api: RendererApi = {
   testConnection: async () => ({ ok: true, detail: 'mock' }),
   newGame: () => game(async () => ({ ok: true, state: await session.newGame(Date.now()) })),
   enterScene: () => game(async () => ({ ok: true, state: await session.enterScene() })),
-  travel: (placeId) => game(() => ({ ok: true, state: session.travel(placeId).state })),
-  nextDay: () =>
+  travel: (placeId) => game(async () => ({ ok: true, state: (await session.travel(placeId)).state })),
+  wait: (wait) =>
     game(async () => {
-      const night = await session.nextDay()
+      const waited = await session.wait(wait)
+      return { ok: true, state: waited.state, minutes: waited.minutes, arrived: waited.arrived }
+    }),
+  sleep: () =>
+    game(async () => {
+      const night = await session.sleep()
       return { ok: true, state: night.state, merged: night.trace?.groups.filter((g) => g.made).length ?? 0 }
     }),
   sceneTurn: ({ input, cut }) =>
@@ -333,9 +341,8 @@ const api: RendererApi = {
   sceneEnd: () =>
     game(async () => {
       await wait(600)
-      const { state, reports, trace } = await session.endScene(emit)
-      const details: SceneEndDetails = { ...(logging && { session: SESSION }), end: summarized(trace) }
-      return { ok: true, state, reports, details }
+      const { state, reports } = await session.endScene(emit)
+      return { ok: true, state, reports }
     }),
   listPacks: async () => listings,
   choosePack: async (key) => {

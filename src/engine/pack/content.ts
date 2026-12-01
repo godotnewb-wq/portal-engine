@@ -23,6 +23,7 @@ import {
 } from '@engine/codex'
 import {
   LocationSchema,
+  routeProblems,
   SettingSchema,
   settingProblems,
   speciesById,
@@ -317,6 +318,28 @@ export function packProblems(pack: Pack): string[] {
     const at = pack.locations.find((l) => l.id === home)
     if (!at) problems.push(`player.json: home "${home}" isn't a scene file`)
     else if (!codexLocations.has(placeOf(at) ?? '')) problems.push(`player.json: home "${home}" isn't at a codex place`)
+  }
+  // Places that move (Milestone 6 task 5b): every stop is a scene file at a codex place, and a held setup names stops.
+  const sceneIds = new Set(pack.locations.map((l) => l.id))
+  for (const l of pack.locations) {
+    if (!l.route) continue
+    for (const p of routeProblems(l.route, sceneIds)) problems.push(`locations/${l.id}.json: route: ${p}`)
+    for (const st of l.route.stops) {
+      const at = pack.locations.find((x) => x.id === st.place)
+      if (at && !codexLocations.has(placeOf(at) ?? ''))
+        problems.push(`locations/${l.id}.json: route stop "${st.place}" isn't at a codex place`)
+      if (at?.route) problems.push(`locations/${l.id}.json: route stop "${st.place}" is a place that moves`)
+    }
+  }
+  const held = start.setup?.held
+  if (held) {
+    const route = pack.locations.find((l) => l.id === start.location)?.route
+    const stops = 'at' in held ? [held.at] : held.between
+    if (!route) problems.push(`pack.json: the opening setup holds "${start.location}" still, which isn't a place that moves`)
+    else
+      for (const id of stops)
+        if (!route.stops.some((x) => x.place === id))
+          problems.push(`pack.json: the opening setup holds it at "${id}", which isn't one of its stops`)
   }
   // The travel table names tiers (Milestone 6 task 5): each must be a tier on the map.
   for (const { tiers } of pack.ruleset.travel.between)

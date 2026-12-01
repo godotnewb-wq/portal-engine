@@ -152,6 +152,7 @@
   "bookkeeper": { "newDetails": 2 },
   "clock": {
     "morning": 360,
+    "awake": 1200,
     "durations": [
       { "word": "a breath", "minutes": 1 },
       { "word": "a spell", "minutes": 15 },

@@ -8,6 +8,7 @@ import { currentFlags, FlagSchema, type Flag, type FlagRecord, type ScoreRecord 
 import { callTrace, findSessions, readFlags, readSession } from './reader'
 import { promptVersion, type BookkeepingRecord, type CallRecord, type SessionRecord, type TurnRecord } from './records'
 import { LogSession } from './writer'
+import type { PlaceEvent } from '@platform/session'
 
 /** A call as the Turn details panel shows it: no prompt or reply, just what it cost and who answered. */
 export interface CallSummary {
@@ -197,6 +198,11 @@ export class PlayLogs {
   /** A turn's bookkeeper (milestone 4c), once it answered, failed or the turn stopped waiting. */
   bookkeeping(trace: BookkeeperTrace, late = false): void {
     this.open()?.bookkeeping(trace, late)
+  }
+
+  /** What the player did between scenes (Milestone 6 task 10), in the scenes file. */
+  place(event: PlaceEvent): void {
+    this.open()?.place(event)
   }
 
   /** A consolidation run between scenes (milestone 4b): its groups and calls, in the scenes file. */

@@ -1,5 +1,7 @@
 import type { GameState, TieChange } from '@engine/state'
-import type { Pack } from '@engine/pack'
+import { characterById, type Pack } from '@engine/pack'
+import { firstName } from '@engine/core'
+import { whoIs } from './aftermath'
 import { traced, TracedError, type CallTrace, type LlmReply, type Prompt } from '@engine/core'
 import {
   applySummaries,
@@ -23,6 +25,89 @@ export interface SceneEndTrace {
   /** The player's answers to relationship changes waiting on them (milestone 4b), asked before the memory calls. */
   answered?: { change: TieChange; accepted: boolean }[]
   calls: CallTrace[]
+  /** Why the scene ended (Milestone 6 task 10): the player's End scene, travel to another tier, or the empty room. */
+  endedBy?: 'player' | 'travel' | 'empty'
+  /** How the end went in time (task 10; scene end calls, Measures), when the session ran it as jobs. */
+  timing?: SceneEndTiming
+  /** The scene end's measures (Milestone 6 task 11; scene end calls, Measures): counted, nothing changes by them. */
+  measures?: SceneEndMeasures
+}
+
+/**
+ * What task 11 counts at each scene end (scene end calls, Measures): the witnesses; those who would be **quiet** under
+ * Milestone 7's rule (#3a), counted only; and the witnesses whose memories and meter changes **disagree**, the check on
+ * the one wave: a meter toward someone moved, and none of the memories they made this scene is about that person.
+ * Past a threshold *(tune)*, the two calls merge into one per witness (#4's fallback).
+ */
+export interface SceneEndMeasures {
+  witnesses: string[]
+  quiet: string[]
+  disagree: { id: string; toward: string }[]
+}
+
+/**
+ * Who would be a **quiet** witness (scene end calls #3a): none of these in the scene they saw: spoke or acted (a line
+ * of theirs, or their name in the narration), was addressed or named (their name in the player's words), felt anything
+ * at intensity 3 or more, a secret came out in front of them or was theirs, a tie change involved them, or a check or a
+ * read involved them.
+ */
+export function quietWitnesses(content: Pack, state: GameState): string[] {
+  const scene = state.scene!
+  return witnesses(state).filter((id) => {
+    const c = characterById(content, id)
+    const names = c ? [c.name, firstName(c.name)] : [id]
+    const said = (text: string) =>
+      names.some((n) => new RegExp(`(?<![\\p{L}])${n.replace(/[.*+?^${}()|[\]\\]/g, '\\$&')}(?![\\p{L}])`, 'u').test(text))
+    const loud = scene.turns.some(
+      (t) =>
+        t.beats.some((b) => (b.kind === 'dialogue' ? b.speaker === id : said(b.text))) ||
+        said(t.player) ||
+        (t.exposed ?? []).some((e) => e.to.includes(id) || e.secret.startsWith(`${id}.`)) ||
+        t.checks.some((x) => x.who === id) ||
+        (t.reads ?? []).some((r) => r.by === id || r.target === id)
+    )
+    const felt = (scene.peaks[id] ?? 0) >= 3
+    const tied = scene.tieEvents.some((e) => e.from === id || e.to === id)
+    return !loud && !felt && !tied
+  })
+}
+
+/**
+ * Witnesses whose meters toward someone moved while none of the memories their memory call wrote names that person (in
+ * its `about` or its words). The game's own `about` on a stored memory adds whoever the meters moved toward, so it
+ * can't be the check.
+ */
+function disagreements(content: Pack, state: GameState, summaries: { id: string; summary: Summary }[]): SceneEndMeasures['disagree'] {
+  // Whom a relationship call's "others" entry means, as `applySummaries` reads it: an id, or a name's start.
+  const whom = (self: string, w: string) =>
+    witnesses(state).find(
+      (x) => x !== self && (x === w.toLowerCase() || characterById(content, x)?.name.toLowerCase().startsWith(w.toLowerCase()))
+    )
+  const moved = (d: Record<string, number>) => Object.values(d).some((v) => v !== 0)
+  return summaries.flatMap(({ id, summary }) => {
+    const named = (who: string) => {
+      const name = who === 'player' ? state.player.name : firstName(characterById(content, who)?.name ?? who)
+      return summary.memories.some(
+        (m) => (m.about ?? []).some((w) => whoIs(content, state, id, w) === who) || new RegExp(`\\b${name}\\b`, 'i').test(m.text)
+      )
+    }
+    const toward = [
+      ...(moved(summary.delta) ? ['player'] : []),
+      ...summary.others.filter((o) => moved(o.delta)).flatMap((o) => whom(id, o.with) ?? [])
+    ]
+    return toward.filter((who) => !named(who)).map((who) => ({ id, toward: who }))
+  })
+}
+
+/**
+ * The scene end's timings (Milestone 6 task 10): how long the player waited before the summary screen (the end calls
+ * they waited for, not the time they took to answer), each job's start (from the first call) and length, and which
+ * memory calls were re-run and why. How long "Settling…" showed is logged where it showed (the session's place events).
+ */
+export interface SceneEndTiming {
+  waitedMs: number
+  jobs: { id: string; kind: string; startMs: number; ms?: number; failed?: string; replaced?: boolean }[]
+  reruns: { id: string; why: string }[]
 }
 
 export interface SceneEnd {
@@ -53,61 +138,140 @@ function summaryOf(content: Pack, state: GameState, id: string, memory: Summary)
   }
 }
 
+/** One witness's memory call, as it came back: what it remembered, or why it couldn't (then a plain memory stands in). */
+export interface Remembered {
+  id: string
+  memory: Summary
+  error?: string
+}
+
+const memoryCallId = (sceneId: string, id: string) => `${sceneId}:memory:${id}`
+
 /**
- * Closes the scene, after the relationship calls (`judgeScene`) and the player's answers: one memory call per witness,
- * all at once (outside the turn budget), then everything is applied together. A witness whose memory call fails gets a
- * plain memory; one whose relationship call failed changes no meters. One bad reply never loses the others.
+ * One witness's memory call (memory §3; scene end calls #4, Milestone 6 task 9): run in the same wave as the
+ * relationship calls, on the scene as it ended, so it sees none of the relationship answers and assumes no tie changed.
+ * A re-run after a tie change is the same call on the state with the change in it (`tieEvents`), which its prompt
+ * tells. A failed or empty reply keeps the plain memory; it never throws.
+ */
+export async function rememberScene(
+  content: Pack,
+  state: GameState,
+  id: string,
+  summarize: Summarize,
+  calls: CallTrace[] = [],
+  now: () => number = Date.now
+): Promise<Remembered> {
+  const scene = state.scene
+  if (!scene) throw new Error('No scene in progress')
+  const prompt = buildMemoryPrompt(content, state, id)
+  try {
+    const reply = await traced(calls, { id: memoryCallId(scene.id, id), role: 'memory', sceneId: scene.id }, prompt, now, () =>
+      summarize(prompt)
+    )
+    const memory = parseSummary(content.ruleset, reply)
+    return { id, memory: memory.memories.length > 0 ? memory : { ...memory, memories: plainSummary(content, state, id).memories } }
+  } catch (error) {
+    return { id, memory: plainSummary(content, state, id), error: (error as Error).message }
+  }
+}
+
+/**
+ * The witnesses a tie change touched (scene end calls #4): both sides of each change the scene's end applied, and the
+ * character whose arrangement the player answered. Their memory call is re-run, told the change.
+ */
+export function touchedByTies(state: GameState): string[] {
+  const scene = state.scene
+  if (!scene) return []
+  const ids = [...scene.tieEvents.flatMap((e) => [e.from, e.to]), ...scene.answered.flatMap((a) => [a.from, a.to])]
+  return witnesses(state).filter((id) => ids.includes(id))
+}
+
+/**
+ * Closes the scene from every witness's memory call and the relationship answers the scene kept (`judged`): everything
+ * is applied together. A witness whose memory call failed has a plain memory; one whose relationship call failed changes
+ * no meters. One bad reply never loses the others.
+ */
+export function closeScene(
+  content: Pack,
+  state: GameState,
+  remembered: Remembered[],
+  calls: CallTrace[] = [],
+  now: () => number = Date.now
+): SceneEnd {
+  const scene = state.scene
+  if (!scene) throw new Error('No scene in progress')
+  // A relationship call that failed is reported with the witness, as a failed memory call is.
+  const failed = (id: string) => (scene.judged?.[id]?.error ? `relationship call: ${scene.judged[id]!.error}` : undefined)
+  const summaries = witnesses(state).map((id): { id: string; summary: Summary; error?: string } => {
+    const r = remembered.find((x) => x.id === id) ?? { id, memory: plainSummary(content, state, id), error: 'no memory call' }
+    const error = r.error ?? failed(id)
+    return { id, summary: summaryOf(content, state, id, r.memory), ...(error && { error }) }
+  })
+  const { state: next, reports } = applySummaries(content, state, summaries)
+  const measures: SceneEndMeasures = {
+    witnesses: witnesses(state),
+    quiet: quietWitnesses(content, state),
+    disagree: disagreements(content, state, summaries)
+  }
+  const trace: SceneEndTrace = {
+    measures,
+    sceneId: scene.id,
+    at: new Date(now()).toISOString(),
+    witnesses: summaries.map((s) => {
+      const report = reports.find((r) => r.id === s.id)
+      return {
+        id: s.id,
+        callId: memoryCallId(scene.id, s.id),
+        summary: s.summary,
+        ...(s.error && { error: s.error }),
+        ...(report && { report })
+      }
+    }),
+    ...(scene.answered.length > 0 && { answered: scene.answered.map(({ accepted, ...change }) => ({ change, accepted })) }),
+    // Parallel calls finish in any order, and a re-run follows the first: the log reads better in witness order.
+    calls: witnesses(state).flatMap((id) => calls.filter((c) => c.id === memoryCallId(scene.id, id)))
+  }
+  return { state: next, reports, trace }
+}
+
+/**
+ * What the summary screen can show before the memory calls are in (Milestone 6 task 9; scene end calls #2): each
+ * witness's meters, the ties and what the player learned, from the relationship answers, with the memories pending.
+ * The scene's real close (`closeScene`) gives the same meters, once the memories it waited for are in.
+ */
+export function previewClose(content: Pack, state: GameState): WitnessReport[] {
+  const blank: Summary = { memories: [], revisited: [], reason: '', delta: noChange(content.ruleset), others: [], toward: [], resolved: [] }
+  return closeScene(
+    content,
+    state,
+    witnesses(state).map((id) => ({ id, memory: blank }))
+  ).reports.map((r) => {
+    const { error: _error, ...rest } = r
+    const failed = state.scene!.judged?.[r.id]?.error
+    return {
+      ...rest,
+      memory: '',
+      memories: [],
+      revisited: [],
+      memoryNotes: [],
+      heard: [],
+      pending: true,
+      ...(failed && { error: `relationship call: ${failed}` })
+    }
+  })
+}
+
+/**
+ * Closes the scene in one go, after the relationship calls (`judgeScene`) and the player's answers: every witness's
+ * memory call at once, then everything applied together (tests and tools; the app runs the calls as jobs, task 9).
  */
 export async function endScene(content: Pack, state: GameState, summarize: Summarize, now: () => number = Date.now): Promise<SceneEnd> {
   const scene = state.scene
   if (!scene) throw new Error('No scene in progress')
-  const at = new Date(now()).toISOString()
   const calls: CallTrace[] = []
-  // A relationship call that failed is reported with the witness, as a failed memory call is.
-  const failed = (id: string) => (scene.judged?.[id]?.error ? `relationship call: ${scene.judged[id]!.error}` : undefined)
   try {
-    const summaries = await Promise.all(
-      witnesses(state).map(async (id): Promise<{ id: string; summary: Summary; error?: string }> => {
-        const prompt = buildMemoryPrompt(content, state, id)
-        try {
-          const reply = await traced(calls, { id: `${scene.id}:memory:${id}`, role: 'memory', sceneId: scene.id }, prompt, now, () =>
-            summarize(prompt)
-          )
-          const memory = parseSummary(content.ruleset, reply)
-          return {
-            id,
-            summary: summaryOf(
-              content,
-              state,
-              id,
-              memory.memories.length > 0 ? memory : { ...memory, memories: plainSummary(content, state, id).memories }
-            ),
-            ...(failed(id) && { error: failed(id) })
-          }
-        } catch (error) {
-          return { id, summary: summaryOf(content, state, id, plainSummary(content, state, id)), error: (error as Error).message }
-        }
-      })
-    )
-    const { state: next, reports } = applySummaries(content, state, summaries)
-    const trace: SceneEndTrace = {
-      sceneId: scene.id,
-      at,
-      witnesses: summaries.map((s) => {
-        const report = reports.find((r) => r.id === s.id)
-        return {
-          id: s.id,
-          callId: `${scene.id}:memory:${s.id}`,
-          summary: s.summary,
-          ...(s.error && { error: s.error }),
-          ...(report && { report })
-        }
-      }),
-      ...(scene.answered.length > 0 && { answered: scene.answered.map(({ accepted, ...change }) => ({ change, accepted })) }),
-      // Parallel calls finish in any order; the log reads better in witness order.
-      calls: witnesses(state).flatMap((id) => calls.filter((c) => c.id === `${scene.id}:memory:${id}`))
-    }
-    return { state: next, reports, trace }
+    const remembered = await Promise.all(witnesses(state).map((id) => rememberScene(content, state, id, summarize, calls, now)))
+    return closeScene(content, state, remembered, calls, now)
   } catch (error) {
     throw new TracedError((error as Error).message, calls)
   }

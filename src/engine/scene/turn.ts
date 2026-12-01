@@ -1,5 +1,16 @@
 import type { Beat, Bookkeeping, GameState, RolledCheck, Scene, Turn } from '@engine/state'
-import { discover, drawIn, knowHaunts, logWalkOns, moveScene, scheduleArrivals, startAccompanying, stopAccompanying } from '@engine/state'
+import {
+  discover,
+  drawIn,
+  knowHaunts,
+  logWalkOns,
+  moveScene,
+  nameFrom,
+  scheduleArrivals,
+  startAccompanying,
+  travellingWith,
+  stopAccompanying
+} from '@engine/state'
 import { type Tags } from './beats'
 import { characterById, type Pack } from '@engine/pack'
 import { firstName } from '@engine/core'
@@ -301,7 +312,8 @@ export function applyTurn(content: Pack, state: GameState, written: TurnWritten)
         expressions: { ...scene.expressions, ...only(written.tags.expressions) },
         departed: [...scene.departed, ...leaving],
         presence: leftAfter(scene.presence, leaving, turns.length),
-        ended: scene.ended || written.plan.end_scene,
+        // A natural close is offered, never forced (task 9): the next turn clears it.
+        offered: written.plan.end_scene,
         told,
         pressures,
         tells
@@ -309,7 +321,15 @@ export function applyTurn(content: Pack, state: GameState, written: TurnWritten)
     },
     records
   )
-  return travelAfter(content, applied, written.plan)
+  // Whoever a line or the narration named, spoke (their name is on the line on screen), or the records told the player
+  // where to find, is known by name (task 8).
+  const named = nameFrom(
+    content,
+    applied,
+    written.beats.map((b) => b.text),
+    [...records.haunts.map((h) => h.who), ...written.beats.flatMap((b) => (b.kind === 'dialogue' ? [b.speaker] : []))]
+  )
+  return travelAfter(content, named, written.plan)
 }
 
 /**
@@ -331,8 +351,22 @@ function travelAfter(content: Pack, state: GameState, plan: TurnPlan): GameState
       scene: { ...next.scene!, staying: { ...next.scene!.staying, ...Object.fromEntries(plan.stays.map((s) => [s.who, s.reason])) } }
     }
   const move = plan.move
-  if (move?.crossesTier) return { ...next, scene: { ...next.scene!, ended: true, departure: { to: move.place, minutes: move.minutes } } }
+  if (move?.crossesTier)
+    return { ...next, scene: { ...next.scene!, ended: true, endedBy: 'travel', departure: { to: move.place, minutes: move.minutes } } }
   if (move) next = moveScene(content, next, move)
   // The turn's time has passed: whoever's haunt here has begun arrives (task 7).
-  return scheduleArrivals(content, next)
+  return emptyRoom(scheduleArrivals(content, next))
+}
+
+/**
+ * No one but the party is left (time and travel §6, task 9): once the last cast member who isn't a party member or going
+ * along with the player has gone, the scene ends. People In the room don't count. A scene begun with the party alone
+ * ends only by the other routes.
+ */
+function emptyRoom(state: GameState): GameState {
+  const scene = state.scene!
+  const coming = travellingWith(state)
+  const others = scene.cast.filter((id) => !coming.includes(id))
+  if (others.length === 0 || others.some((id) => !scene.departed.includes(id))) return state
+  return { ...state, scene: { ...scene, ended: true, endedBy: 'empty', offered: false } }
 }

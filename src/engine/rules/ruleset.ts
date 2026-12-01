@@ -104,6 +104,15 @@ export const RulesetSchema = z.object({
    */
   clock: z.object({
     morning: z.number().int().min(0).max(1439),
+    /**
+     * The stay-awake limit (time and travel §2, Milestone 6 task 8; *tune*): minutes awake since the last sleep after
+     * which the daily upkeep runs at the next scene end or on the place view, never mid-scene.
+     */
+    awake: z
+      .number()
+      .int()
+      .min(1)
+      .default(20 * 60),
     durations: z.array(z.object({ word: z.string().min(1), minutes: z.number().int().min(1) })).min(1)
   }),
   /**

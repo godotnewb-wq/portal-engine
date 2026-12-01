@@ -1,45 +1,144 @@
 import { useState } from 'react'
 import { firstName } from '@engine/core'
 import { characterById, type Pack } from '@engine/pack'
-import { clockOf, placeOfPlayer, type GameState } from '@engine/state'
+import {
+  clockOf,
+  moves,
+  outsideText,
+  peopleHere,
+  placeOfPlayer,
+  stopNow,
+  untilWords,
+  vehiclesAt,
+  waitOptions,
+  type GameState,
+  type WaitFor
+} from '@engine/state'
 import { Button } from './Button'
 import { MapView } from './MapView'
 
+/** The picture's URL in the app: the pack-asset route serves files inside the playing pack (audit S6). */
+const pictureUrl = (packId: string, path: string) => `pack-asset://${packId}/${path.split('/').map(encodeURIComponent).join('/')}`
+
 /**
- * Where the player is between scenes (Milestone 6 task 5): a plain stand-in for task 8's place view, with the place,
- * the clock and who is going along, and what the player can do from here. Arriving never starts a scene by itself:
- * **Look around** starts one with whoever is here. Task 8 replaces this with the full view (who is here, Wait, Sleep).
+ * The place view (time and travel §6, Milestone 6 task 8): where the player is between scenes. The place's picture
+ * (a placeholder with its description until a pack has pictures; runtime art is Milestone 14), the clock, who is here
+ * now (the party, anyone going along, and everyone the schedules put here, over the cast cap too; strangers by their
+ * look), and **Talk**, **Wait**, **Go**, **Sleep** (at home), **Save** and **Title**. Arriving never starts a scene by
+ * itself.
  */
 export function PlaceView({
   content,
   state,
   error,
-  onLookAround,
+  note,
+  busy,
+  onTalk,
+  onWait,
   onGo,
-  onNextDay,
+  onSleep,
   onSave,
   onTitle
 }: {
   content: Pack
   state: GameState
   error?: string
-  onLookAround: () => void
+  /** What the last wait or trip came to, e.g. "You waited 35 minutes. Ada arrived." */
+  note?: string
+  busy?: boolean
+  onTalk: () => void
+  onWait: (wait: WaitFor) => void
   onGo: (placeId: string) => void
-  onNextDay: () => void
+  onSleep: () => void
   onSave: () => void
   onTitle: () => void
 }) {
   const [mapOpen, setMapOpen] = useState(false)
+  const [waitOpen, setWaitOpen] = useState(false)
+  const [pictureFailed, setPictureFailed] = useState(false)
   const place = placeOfPlayer(content, state)
+  const location = place?.location
   const where = [place?.region?.label ?? place?.region?.title, place?.tier?.label ?? place?.tier?.title].filter(Boolean).join(', ')
-  const going = state.accompanying.map((a) => `${firstName(characterById(content, a.id)?.name ?? a.id)} (${a.reason})`)
+  const home = content.player.home !== undefined && location?.id === content.player.home
+  const people = peopleHere(content, state)
+  const going = new Map(state.accompanying.map((a) => [a.id, a.reason]))
+  const waits = waitOpen ? waitOptions(content, state) : []
+  // Places that move (task 5b): vehicles standing here to board, or, on board, where it is and the stop to get off at.
+  const toBoard = vehiclesAt(content, state, state.at)
+  const onBoard = moves(content, state.at)
+  const stop = onBoard ? stopNow(content, state) : undefined
+  const outside = onBoard ? outsideText(content, state, state.at) : undefined
   return (
-    <div className="screen title">
-      <h1>{place?.location?.name ?? state.at}</h1>
-      {where && <p className="muted">{where}</p>}
-      <p className="clock">{clockOf(state)}</p>
-      {place?.location && <p className="place-description">{place.location.description}</p>}
-      {going.length > 0 && <p className="muted">Going along with you: {going.join(', ')}</p>}
+    <div className="screen place">
+      <header className="place-header">
+        <h1>{location?.name ?? state.at}</h1>
+        {where && <p className="muted">{where}</p>}
+        <p className="clock">{clockOf(state)}</p>
+        {outside && <p className="muted">{outside}</p>}
+      </header>
+      <div className="place-picture">
+        {location?.picture && !pictureFailed ? (
+          <img src={pictureUrl(content.manifest.id, location.picture)} alt={location.name} onError={() => setPictureFailed(true)} />
+        ) : (
+          <p className="place-description">{location?.description}</p>
+        )}
+      </div>
+      <section className="place-people">
+        <h2>Here now</h2>
+        {people.length === 0 ? (
+          <p className="muted">No one you could talk to.</p>
+        ) : (
+          <ul>
+            {people.map((p) => (
+              <li key={p.id} title={p.known ? characterById(content, p.id)?.name : undefined}>
+                {p.known ? p.shown : <span className="stranger">{p.shown}</span>}
+                {p.why === 'party' && <span className="tag">with you</span>}
+                {p.why === 'going along' && <span className="tag">going along: {going.get(p.id)}</span>}
+              </li>
+            ))}
+          </ul>
+        )}
+      </section>
+      {(toBoard.length > 0 || stop) && (
+        <div className="row">
+          {toBoard.map((v) => (
+            <Button key={v.id} onClick={() => onGo(v.id)} disabled={busy} title="It stands here now, doors open">
+              Board {v.location?.name}
+            </Button>
+          ))}
+          {stop && (
+            <Button onClick={() => onGo(stop.id)} disabled={busy} title="It stands there now, doors open">
+              Get off at {stop.location?.name}
+            </Button>
+          )}
+        </div>
+      )}
+      {note && <p className="place-note">{note}</p>}
+      {waitOpen && (
+        <section className="place-wait">
+          <h2>Wait…</h2>
+          <div className="row">
+            {waits.map((w) => (
+              <Button
+                key={w.label}
+                size="sm"
+                variant="ghost"
+                disabled={busy}
+                onClick={() => {
+                  setWaitOpen(false)
+                  onWait(w.for)
+                }}
+                title={`Until ${untilWords(w.until)}, or until someone arrives`}
+              >
+                {w.label}
+              </Button>
+            ))}
+            <Button size="sm" variant="ghost" onClick={() => setWaitOpen(false)}>
+              Never mind
+            </Button>
+          </div>
+        </section>
+      )}
       {mapOpen && (
         <MapView
           content={content}
@@ -51,16 +150,24 @@ export function PlaceView({
           }}
         />
       )}
-      <div className="menu">
-        <Button variant="primary" onClick={onLookAround} title="Start a scene with whoever is here">
-          Look around
+      <div className="menu row">
+        <Button variant="primary" onClick={onTalk} disabled={busy || people.length === 0} title="Start a scene with whoever is here">
+          Talk
         </Button>
-        <Button onClick={() => setMapOpen(true)} title="Go somewhere you know">
+        <Button onClick={() => setWaitOpen((o) => !o)} disabled={busy} title="Wait a while, until a time, or for someone">
+          Wait…
+        </Button>
+        <Button onClick={() => setMapOpen(true)} disabled={busy || onBoard} title={onBoard ? 'Get off first' : 'Go somewhere you know'}>
           Go…
         </Button>
-        {/* Next day stays until task 8's Sleep (at home) replaces it. */}
-        <Button onClick={onNextDay}>Next day</Button>
-        <Button onClick={onSave}>Save game</Button>
+        {home && (
+          <Button onClick={onSleep} disabled={busy} title="Sleep until morning">
+            Sleep
+          </Button>
+        )}
+        <Button onClick={onSave} disabled={busy}>
+          Save
+        </Button>
         <Button variant="ghost" onClick={onTitle}>
           Title
         </Button>
@@ -68,4 +175,12 @@ export function PlaceView({
       {error && <p className="error">{error}</p>}
     </div>
   )
+}
+
+/** A wait's result in words, naming who arrived by how the player knows them. */
+export function waitNote(content: Pack, state: GameState, minutes: number, arrived: string[]): string {
+  const name = (id: string) =>
+    state.lastSeen[id] !== undefined || state.named.includes(id) ? firstName(characterById(content, id)?.name ?? id) : 'someone'
+  const took = minutes >= 60 ? `${Math.floor(minutes / 60)} h ${minutes % 60} min` : `${minutes} minutes`
+  return `You waited ${took}.${arrived.length > 0 ? ` ${arrived.map(name).join(', ')} arrived.` : ''}`
 }

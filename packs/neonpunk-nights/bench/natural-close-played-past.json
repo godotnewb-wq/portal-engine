@@ -1,0 +1,19 @@
+{
+  "id": "natural-close-played-past",
+  "title": "A natural close the player plays past",
+  "watchFor": "The goodbye should read as a natural close: the director may offer the end (end_scene), and the writer should write a pause with everyone still where they are, not an ending. The player plays on, and the next turn simply continues; no one leaves.",
+  "sets": [
+    "m6"
+  ],
+  "location": "sump-lantern",
+  "cast": [
+    "vex",
+    "brask",
+    "dunmar"
+  ],
+  "time": "22:30",
+  "turns": [
+    "\"Goodnight, Dunmar. Thanks for the drink.\"",
+    "\"Actually, one more thing. Who's been asking about Pump Station Nine?\""
+  ]
+}

@@ -71,6 +71,9 @@ export function toScenario(log: SessionLog, n: number, flags = log.flags): Scena
     watchFor: [`Replays turn ${n} of ${log.session.id}: "${turn.input}".`, ...notes].join(' '),
     location,
     cast: present.map((c) => c.id),
+    // The logged turn's cast as it was: the schedules don't add or take anyone (Milestone 6 task 11).
+    scheduled: false,
+    inRoom: [],
     // The dice as they stood, so the turn's checks roll as they did in play (if the plan asks for the same ones).
     seed: turn.dice.before,
     meters: Object.fromEntries(present.flatMap((c) => (c.meters ? [[c.id, c.meters]] : []))),

@@ -63,5 +63,13 @@
       "role": "the Coil Line's dispatch, telling the car what it knows, which is usually not much"
     }
   ],
-  "extras": []
+  "extras": [],
+  "route": {
+    "stops": [
+      { "place": "foundry-stop", "wait": 2, "next": 6 },
+      { "place": "market-stop", "wait": 2, "next": 6 }
+    ],
+    "hours": { "from": "21:00", "to": "05:00", "days": "weekdays" },
+    "rests": "foundry-stop"
+  }
 }

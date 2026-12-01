@@ -2,10 +2,21 @@ import type { Beat } from '@engine/state'
 import { parseConsolidation, type RelationshipTrace, type SceneEndTrace, type WitnessReport } from '@engine/relationships'
 import { feelingLabel, type Meters } from '@engine/characters'
 import type { Pack } from '@engine/pack'
-import { asLogged, lineText, moodOf, type OpeningTrace, planLines, scenePlanLines, travelLines, type TurnTrace } from '@engine/scene'
+import {
+  asLogged,
+  lineText,
+  moodOf,
+  type OpeningTrace,
+  planLines,
+  scenePlanLines,
+  travelLines,
+  worldLines,
+  type TurnTrace
+} from '@engine/scene'
 import { callsOf, metricInputOf, nameIn, turnsOf, type BenchRun, type SceneRun, type ScenarioRun } from './run'
 import { comparability } from './inputs'
 import { bookkeepingOf, RECORD_HEADS, recordLines, recordRow, renderTokens } from './records'
+import { renderSceneEnds, sceneEndStats } from './sceneEnds'
 import { compareMetrics, metrics, renderMetrics } from '../logs/metrics'
 
 /** How a run names people: as recorded when it ran, else from the pack loaded now (runs from before names were recorded). */
@@ -249,7 +260,8 @@ function turnSection(
         ? [
             ...scenePlanLines(p.scene, name).map((l) => `- ${l}`),
             ...(p.scene.time ? [`- Took ${p.scene.time.word} (${p.scene.time.minutes} min)`] : []),
-            ...travelLines(p.scene, name).map((l) => `- ${l}`)
+            ...travelLines(p.scene, name).map((l) => `- ${l}`),
+            ...(t.world ? worldLines(t.world, name).map((l) => `- ${l}`) : [])
           ]
         : [
             ...exchange.map((_, i) => `- line ${lineText(exchange, i, name)}`),
@@ -306,6 +318,17 @@ function afterLines(names: Names, location: string, end: SceneEndTrace | undefin
   const summaries = reportsOf(end)
   if (summaries.length === 0) return []
   const lines = [`${heading} After the scene`, '']
+  // Why it ended and how the end went in time (Milestone 6 task 10).
+  if (end?.endedBy)
+    lines.push(
+      `- Ended by: ${end.endedBy === 'player' ? 'End scene' : end.endedBy === 'empty' ? 'the empty room' : 'travel to another tier'}`
+    )
+  if (end?.timing) {
+    const t = end.timing
+    lines.push(
+      `- Waited before the summary: ${(t.waitedMs / 1000).toFixed(1)} s; memory re-runs: ${t.reruns.length > 0 ? t.reruns.map((x) => `${name(x.id)} (${x.why})`).join(', ') : 'none'}`
+    )
+  }
   for (const r of summaries) {
     lines.push(`- **${name(r.id)}** (${r.level}): ${r.memory}${r.reason ? ` — *${r.reason}*` : ''}`)
     for (const m of r.memories.slice(1)) lines.push(`  - Also remembers (${m.level}): ${m.text}`)
@@ -393,6 +416,16 @@ export function renderReport(content: Pack, bench: BenchRun): string {
           ''
         ]
       : []),
+    '## Scene ends',
+    '',
+    renderSceneEnds(
+      sceneEndStats(
+        bench.scenarios.flatMap((run) =>
+          run.scenes ? run.scenes.flatMap((s) => (s.sceneEnd ? [s.sceneEnd] : [])) : run.sceneEnd ? [run.sceneEnd] : []
+        )
+      )
+    ),
+    '',
     '## Tokens by role',
     '',
     renderTokens(bench.scenarios),

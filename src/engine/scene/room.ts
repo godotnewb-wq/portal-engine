@@ -1,6 +1,6 @@
 import { firstName } from '@engine/core'
 import { characterById, locationById, placeOfLocation, type Pack } from '@engine/pack'
-import { dueToLeave, endingSoon, hauntNow, justArrived, loggedHere, roomUnderCap, type GameState } from '@engine/state'
+import { dueToLeave, endingSoon, hauntNow, justArrived, loggedHere, roomUnderCap, seenAs, type GameState } from '@engine/state'
 import { agoWords, daysSince } from '@engine/time'
 
 /**
@@ -9,14 +9,6 @@ import { agoWords, daysSince } from '@engine/time'
  */
 
 const normalize = (s: string) => s.trim().toLowerCase().replace(/[_-]+/g, ' ').replace(/\s+/g, ' ')
-
-/** A person as the player would see them: by first name once met (they have shared a scene), else by their look. */
-export function seenAs(content: Pack, state: GameState, id: string): string {
-  const c = characterById(content, id)
-  if (!c) return id
-  if (state.lastSeen[id] !== undefined) return firstName(c.name)
-  return c.appearance.match(/^.*?[.!?](?=\s|$)/)?.[0]?.replace(/[.!?]$/, '') ?? c.appearance
-}
 
 /**
  * The people In the room, one line each: how the player would know them and why they're here. For the director with

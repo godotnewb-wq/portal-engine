@@ -513,6 +513,7 @@
   "bookkeeper": { "newDetails": 3 },
   "clock": {
     "morning": 480,
+    "awake": 1200,
     "durations": [
       { "word": "a moment", "minutes": 1 },
       { "word": "a few minutes", "minutes": 5 },

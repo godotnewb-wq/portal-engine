@@ -1,0 +1,33 @@
+{
+  "id": "walkon-remembered",
+  "title": "A walk-on remembered on a return visit",
+  "watchFor": "The card player is spoken to on the first night; on the next night at the Sump Lantern, the director and writer are shown what they did then (the location log), and the same card player stays the same.",
+  "sets": [
+    "m6"
+  ],
+  "location": "sump-lantern",
+  "cast": [
+    "vex",
+    "brask",
+    "dunmar"
+  ],
+  "time": "22:00",
+  "turns": [
+    "I lean over the card table. \"Deal me in for one hand.\""
+  ],
+  "later": [
+    {
+      "days": 1,
+      "location": "sump-lantern",
+      "cast": [
+        "vex",
+        "brask",
+        "dunmar"
+      ],
+      "time": "22:00",
+      "turns": [
+        "\"Same card game as last night?\""
+      ]
+    }
+  ]
+}

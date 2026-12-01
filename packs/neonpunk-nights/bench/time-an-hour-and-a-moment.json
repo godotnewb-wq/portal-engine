@@ -1,0 +1,19 @@
+{
+  "id": "time-an-hour-and-a-moment",
+  "title": "An hour against a moment",
+  "watchFor": "The first turn is a long wait (the player sits and watches the room for an hour); the director should give it 'an hour' or close, and the clock should move that far. The second is two lines of talk and should take 'a moment' or 'a few minutes'. Turn details' 'Time and place' shows both.",
+  "sets": [
+    "m6"
+  ],
+  "location": "sump-lantern",
+  "cast": [
+    "vex",
+    "brask",
+    "dunmar"
+  ],
+  "time": "21:00",
+  "turns": [
+    "I take a corner seat and nurse one drink for the next hour, just watching who comes and goes.",
+    "\"Dunmar. Anyone new tonight?\""
+  ]
+}

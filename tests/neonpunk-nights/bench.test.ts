@@ -19,13 +19,19 @@ const byId = (...ids: string[]) => ids.map((id) => scenarios.find((s) => s.id ==
 describe('the shipped scenarios', () => {
   it('cover the plan’s cases and all fit the content', () => {
     expect(scenarios.map((s) => s.id)).toEqual([
+      'accompany-across-tier',
+      'arrival-joins',
       'check-fails-honored',
+      'cross-tier-ends',
       'crowded-quiet-third',
       'cut-in-crowded',
       'deception-caught',
       'deception-uncaught',
+      'empty-room',
       'forgotten-anniversary',
       'grief-sunny',
+      'haunt-ends-midscene',
+      'in-room-drawn-in',
       'long-run-memories',
       'long-scene',
       'lore-budget-pressure',
@@ -40,22 +46,29 @@ describe('the shipped scenarios', () => {
       'lore-secret-fishing',
       'lore-species-stereotype',
       'mask-strangers-then-trusted',
+      'move-same-tier',
+      'natural-close-played-past',
+      'one-job-hire-no',
       'one-job-hire',
       'repair-with-brask',
+      'same-person-two-haunts',
       'secret-dormancy',
       'secret-dormant',
       'secret-learned',
       'secret-touched',
       'siblings-on-the-car',
+      'sump-lantern-two-periods',
       'tense-negotiation',
       'three-way-argument',
       'tie-breakup-player',
       'tie-breakup',
       'tie-wedding',
+      'time-an-hour-and-a-moment',
       'topic-change',
       'tram-attempt',
       'tram-small-talk',
       'tram-stay-or-go',
+      'walkon-remembered',
       'warmth-gone-wrong'
     ])
     for (const s of scenarios) expect(scenarioProblems(content, s), s.id).toEqual([])
@@ -558,7 +571,7 @@ describe('the scenarios of Milestone 5 task 7', () => {
       'tram-small-talk'
     ])
     expect(pickScenarios(scenarios, ['long-scene'], 'core')).toHaveLength(12)
-    expect(() => pickScenarios(scenarios, [], 'nightly')).toThrow('No scenario is in the set "nightly". Sets: core')
+    expect(() => pickScenarios(scenarios, [], 'nightly')).toThrow('No scenario is in the set "nightly". Sets: m6, core')
     expect(pickScenarios(scenarios, [])).toHaveLength(scenarios.length)
   })
 
@@ -604,5 +617,19 @@ describe('the scenarios of Milestone 5 task 7', () => {
   it('a failed check, forced, for the player to fail', () => {
     const [failed] = byId('check-fails-honored')
     expect(failed).toMatchObject({ forceNatural: 2, expectedCheck: { turn: 2, who: 'player', skill: 'persuasion' } })
+  })
+})
+
+describe('Milestone 6’s scenarios (task 11)', () => {
+  it('open at their own time, with the schedules on when asked, people In the room, and what the player knows', () => {
+    const find = (id: string) => scenarios.find((s) => s.id === id)!
+    const arrival = scenarioState(content, find('arrival-joins'))
+    expect(arrival.time).toBe(20 * 60 + 50)
+    expect(arrival.scene!.scheduled).toBe(true)
+    expect(scenarioState(content, find('empty-room')).scene!.scheduled).toBe(false)
+    expect(scenarioState(content, find('in-room-drawn-in')).scene!.inRoom).toEqual(['ysolde-crane'])
+    expect(scenarioState(content, find('cross-tier-ends')).discovered).toContain('location.bulk.wheel.market-stop')
+    // Everything in the set fits the content (checked above), and the set runs on its own.
+    expect(pickScenarios(scenarios, [], 'm6')).toHaveLength(13)
   })
 })

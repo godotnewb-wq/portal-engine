@@ -2,7 +2,18 @@ import { useState, type ReactNode } from 'react'
 import type { FlagRecord } from '@engine/review'
 import { RUBRIC } from '@engine/review'
 import { feelingLabel, type Feeling } from '@engine/characters'
-import { asLogged, type BriefTrace, type CheckTrace, type LegacyPlan, lineText, moodOf, planLines, travelLines } from '@engine/scene'
+import {
+  asLogged,
+  type BriefTrace,
+  type CheckTrace,
+  type LegacyPlan,
+  lineText,
+  moodOf,
+  planLines,
+  travelLines,
+  worldLines,
+  discoveryLines
+} from '@engine/scene'
 import type { Bookkeeping } from '@engine/state'
 import type { BookkeepingRecord, TurnDetails as Details } from '@platform/logs'
 import { Button } from './Button'
@@ -255,6 +266,16 @@ function TurnTab({
             </p>
           )}
           {travelLines(plan.scene, nameOf).map((l) => (
+            <p key={l} className="muted">
+              {l}.
+            </p>
+          ))}
+        </section>
+      )}
+      {t.world && (
+        <section>
+          <h3>Time and place</h3>
+          {worldLines(t.world, nameOf).map((l) => (
             <p key={l} className="muted">
               {l}.
             </p>
@@ -814,6 +835,14 @@ function RecordsTab({
           {record.error && <span className="muted"> ({record.error})</span>}
         </p>
       </section>
+      {discoveryLines(r, nameOf).length > 0 && (
+        <section>
+          <h3>The map</h3>
+          {discoveryLines(r, nameOf).map((l) => (
+            <p key={l}>{l}.</p>
+          ))}
+        </section>
+      )}
       <section>
         <h3>What changed</h3>
         <p>{r.changed || <span className="muted">Nothing, it says.</span>}</p>

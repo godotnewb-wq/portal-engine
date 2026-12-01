@@ -3,8 +3,9 @@ import { firstName, traced, TracedError, type CallTrace, type Prompt } from '@en
 import { characterById, locationById, type Pack } from '@engine/pack'
 import { textureAt } from '@engine/world'
 import type { Beat, GameState } from '@engine/state'
-import { travellingWith } from '@engine/state'
+import { nameFrom, travellingWith } from '@engine/state'
 import { inRoomLines } from './room'
+import { outsideNow } from './travel'
 import { parseReply, type ParsedReply } from './beats'
 import { loreProblems } from './checks'
 import { childGuard } from './guard'
@@ -84,6 +85,7 @@ export function buildOpeningPrompt(content: Pack, state: GameState): Prompt {
     `# Where you are\n${location.name}. ${location.description}`,
     `# Now\n${nowText(content, state)}`,
     premiseOf(state) && `# The situation\n${premiseOf(state)}`,
+    outsideNow(content, state) && `# Outside\n${outsideNow(content, state)}`,
     details.length > 0 && `# The place's details (use one or two)\n${details.map((d) => `- ${d}`).join('\n')}`,
     `# Who is here\n${presentCast(scene).map(person).join('\n')}`,
     // The walk-on as anyone would see them, not only their label (2026-11-24 play: a card player given the wrong sex).
@@ -154,7 +156,13 @@ export async function establishScene(
     const kept = parsed.beats.filter((b) => b.kind === 'narration')
     const trace: OpeningTrace = { sceneId: scene.id, at, beats: kept, dropped: parsed.beats.length - kept.length, findings, calls }
     if (kept.length === 0) return { state, beats: [], trace }
-    return { state: { ...state, scene: { ...scene, opening: kept } }, beats: kept, trace }
+    // Whoever the opening names, the player now knows by name (Milestone 6 task 8).
+    const named = nameFrom(
+      content,
+      state,
+      kept.map((b) => b.text)
+    )
+    return { state: { ...named, scene: { ...scene, opening: kept } }, beats: kept, trace }
   } catch (error) {
     if (error instanceof TracedError) throw error
     throw new TracedError((error as Error).message, calls)

@@ -1,6 +1,7 @@
 import { z } from 'zod'
 import { IdSchema } from '@engine/core'
 import { PERIOD_IDS, periodAt, type Period } from '@engine/time'
+import { HeldSchema, RouteSchema } from './route'
 
 /** A walk-on: one line of each, voiced by the narrator, never given a speaking slot (npc design §2). */
 export const SceneCardSchema = z.object({
@@ -57,7 +58,9 @@ export const SceneSetupSchema = z
   .object({
     premise: z.string().min(1).optional(),
     /** By character id: what they want in this scene, in place of their card's current aim. */
-    aims: z.record(IdSchema, z.string().min(1)).default({})
+    aims: z.record(IdSchema, z.string().min(1)).default({}),
+    /** A place that moves, held where it is for the scene (Milestone 6 task 5b): a tram stalled between stops. */
+    held: HeldSchema.optional()
   })
   .strict()
 export type SceneSetup = z.infer<typeof SceneSetupSchema>
@@ -78,6 +81,10 @@ export const LocationSchema = z.object({
   walkOns: z.array(SceneCardSchema).default([]),
   /** Extras: the crowd, as one phrase each. */
   extras: z.array(z.string()).default([]),
-  background: z.string().optional()
+  background: z.string().optional(),
+  /** The place's picture, a path inside the pack, for the place view (Milestone 6 task 8); runtime art is Milestone 14. */
+  picture: z.string().optional(),
+  /** A place that moves on a timetable (Milestone 6 task 5b): its stops and service hours. */
+  route: RouteSchema.optional()
 })
 export type Location = z.infer<typeof LocationSchema>

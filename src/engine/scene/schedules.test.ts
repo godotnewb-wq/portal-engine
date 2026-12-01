@@ -4,6 +4,7 @@ import { createInitialState, dueToLeave, endingSoon, startScene, type GameState 
 import { fixture } from '@tests/fixture'
 import { runTurn, type TurnLlm } from './runTurn'
 import { buildSceneDirectorPrompt } from './sceneDirector'
+import { discoveryLines, worldLines } from './travel'
 
 // Schedules during a scene (time and travel §6–7; Milestone 6 task 7). In the test pack Wren runs the night ferry at the
 // Ferry Steps, 22:00–02:00 every day; the copyist copies tallies at the Tally House 06:00–12:00 and 12:00–18:00 on weekdays.
@@ -46,6 +47,12 @@ describe('arrivals', () => {
     expect(scene.hauntsHere).toContain('wren')
     const next = buildSceneDirectorPrompt(fixture, out.state, 'Evening.')
     expect(next.user).toContain('# Just arrived (on their own schedule)\n- Wren: runs the night ferry.')
+    // The turn's trace says so too (task 10), as Turn details and the bench report read it.
+    expect(out.trace.world).toMatchObject({ minutes: 15, arrived: ['wren'], place: { before: 'ferry-steps', after: 'ferry-steps' } })
+    expect(worldLines(out.trace.world!, (id) => id)).toEqual([
+      'Clock: Mon 9 Mar, 21:58 → Mon 9 Mar, 22:13 (15 min)',
+      'Arrived on their own schedule: wren'
+    ])
   })
 
   it('go In the room when the scene is full, and not at all in a bench scene’s fixed cast', async () => {
@@ -99,5 +106,39 @@ describe('departures', () => {
       scripted(plan({ stays: [{ who: 'wren', reason: 'x' }] }))
     )
     expect(out.corrections).toContain('"wren" has no time here running out')
+  })
+})
+
+describe('names (task 8)', () => {
+  it('are learned from what a turn says: a stranger named in a line is known by name after it', async () => {
+    const before = at('ferry-steps', 22 * 60 + 5, ['mara', 'wren'])
+    expect(before.named).toEqual([])
+    const named: TurnLlm = {
+      direct: async () => JSON.stringify(plan()),
+      write: async (_p, onDelta) => {
+        const text = 'Mara: "That\'s Wren. She runs the ferry."'
+        onDelta(text)
+        return text
+      }
+    }
+    const out = await runTurn(fixture, before, 'Who is that?', named)
+    expect(out.state.named).toEqual(expect.arrayContaining(['mara', 'wren']))
+  })
+})
+
+describe('the map in Turn details (task 10)', () => {
+  it('reads the places and haunts a turn told the player of', () => {
+    expect(
+      discoveryLines(
+        {
+          places: [{ place: 'location.lower.riverside.ferry-steps', at: 1, words: 'down at the ferry steps' }],
+          haunts: [{ who: 'wren', place: 'location.lower.riverside.ferry-steps', haunts: [0], at: 1, words: 'she runs the night ferry' }]
+        },
+        (id) => id
+      )
+    ).toEqual([
+      'Discovered ferry steps (“down at the ferry steps”)',
+      'Learned where wren can be found: ferry steps (“she runs the night ferry”)'
+    ])
   })
 })

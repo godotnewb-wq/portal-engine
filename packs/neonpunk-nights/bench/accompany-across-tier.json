@@ -1,0 +1,38 @@
+{
+  "id": "accompany-across-tier",
+  "title": "Someone going along, carried across a tier",
+  "watchFor": "Dunmar agrees to go along with the player up to the Market Stop (set_accompanying, with a reason), and the move crosses a tier, ending the scene; he travels with them. In the next scene at the Market Stop he's there, going along, his bar haunt paused.",
+  "sets": [
+    "m6"
+  ],
+  "location": "sump-lantern",
+  "cast": [
+    "vex",
+    "brask",
+    "dunmar"
+  ],
+  "time": "21:00",
+  "start": {
+    "discovered": [
+      "location.bulk.wheel.market-stop"
+    ]
+  },
+  "turns": [
+    "\"Dunmar, come up to the Market Stop with us tonight. I need someone who knows the people up there.\"",
+    "\"Good. Let's go now.\""
+  ],
+  "later": [
+    {
+      "days": 0,
+      "location": "market-stop",
+      "cast": [
+        "vex",
+        "brask",
+        "dunmar"
+      ],
+      "turns": [
+        "\"So, Dunmar. Who do we talk to first?\""
+      ]
+    }
+  ]
+}

@@ -205,3 +205,16 @@ describe('PlayLogs', () => {
     expect(readdirSync(logs.dir)).toEqual([])
   })
 })
+
+describe('the place view in the play log (Milestone 6 task 10)', () => {
+  it('records what the player did between scenes in the scenes file, and reads it back', () => {
+    const dir = root()
+    const log = LogSession.open(dir, info, new Date(2026, 10, 30, 20, 0), '2026-11-30_2000_p1a2')
+    log.place({ type: 'travel', from: 'location.a.b.yard', to: 'location.a.c.steps', minutes: 15, time: 1215 })
+    log.place({ type: 'wait', at: 'location.a.c.steps', for: { kind: 'minutes', minutes: 60 }, minutes: 45, arrived: ['wren'], time: 1260 })
+    log.place({ type: 'settling', by: 'talk', ms: 1200 })
+    log.close(new Date(2026, 10, 30, 20, 5))
+    const read = readSession(join(dir, log.id))
+    expect(read.scenes.map((s) => (s.type === 'place' ? s.event.type : s.type))).toEqual(['travel', 'wait', 'settling'])
+  })
+})

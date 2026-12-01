@@ -74,6 +74,20 @@ export interface TurnTrace {
    */
   interrupted?: { after: number; of: number }
   cut?: BeatTrace[]
+  /**
+   * Time and who is where (Milestone 6 task 10): the clock before and after, the minutes the turn took (its duration word
+   * and any travel), the scene's place before and after, who arrived on their own schedule after it, whose time here
+   * was ending or over when it was planned, and why the scene ended by itself, if it did. Older logs have none.
+   */
+  world?: {
+    clock: { before: string; after: string }
+    minutes: number
+    place: { before: string; after: string }
+    arrived: string[]
+    soon: string[]
+    over: string[]
+    endedBy?: 'travel' | 'empty'
+  }
 }
 
 /**

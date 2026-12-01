@@ -1,4 +1,5 @@
 import type { Beat, GameState } from '@engine/state'
+import { clockOf, dueToLeave, endingSoon, justArrived } from '@engine/state'
 import { parseReply, type ParsedReply } from './beats'
 import type { Pack } from '@engine/pack'
 import { traced, TracedError, type CallTrace, type LlmReply, type Prompt } from '@engine/core'
@@ -274,7 +275,16 @@ export async function runTurn(
           tokens: { input: usage.reduce((n, u) => n + (u.input ?? 0), 0), output: usage.reduce((n, u) => n + (u.output ?? 0), 0) }
         })
       },
-      calls
+      calls,
+      world: {
+        clock: { before: clockOf(state), after: clockOf(next) },
+        minutes: next.time - state.time,
+        place: { before: scene.locationId, after: next.scene!.locationId },
+        arrived: justArrived(next),
+        soon: endingSoon(content, state).map((e) => e.id),
+        over: dueToLeave(content, state),
+        ...(next.scene!.endedBy && { endedBy: next.scene!.endedBy })
+      }
     }
     return {
       state: next,

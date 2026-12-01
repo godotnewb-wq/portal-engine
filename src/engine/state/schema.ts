@@ -163,6 +163,17 @@ export const GameStateSchema = z.object({
    * what they last did there, when, and in which scene, so "the same bartender" stays the same on a return visit.
    * Entries older than the ruleset's `cast.logDays` are dropped as new ones are written.
    */
+  /**
+   * When the player last woke and when the daily upkeep last ran (Milestone 6 task 8), in game time: past the ruleset's
+   * `clock.awake` minutes awake, the upkeep runs once at the next scene end or on the place view.
+   */
+  awake: z.number().int(),
+  upkept: z.number().int(),
+  /**
+   * People named to the player in a scene they saw (task 8; finding A6): a line or narration said their name, or the
+   * bookkeeper recorded where they can be found. With those met (`lastSeen`), they are shown by name, not by their look.
+   */
+  named: z.array(IdSchema).default([]),
   locationLog: z
     .array(z.object({ place: z.string(), walkOn: IdSchema, line: z.string(), at: z.number().int(), scene: z.string() }))
     .default([]),

@@ -9,7 +9,8 @@
     "aims": {
       "kesh": "Keep every passenger in the car and safe until the grid comes back or rescue arrives; procedure says the doors stay sealed on a dead span",
       "tam-dace": "Get through this without his sister finding out about the notes; and, for once, win an argument with her"
-    }
+    },
+    "held": { "between": ["foundry-stop", "market-stop"] }
   },
   "seed": 47,
   "turns": [

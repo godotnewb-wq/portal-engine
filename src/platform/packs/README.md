@@ -6,3 +6,5 @@ Finds and reads packs on disk.
 - `readPack(dir)` / `readPackFiles(dir)` / `loadPack(dir)`: read one pack folder (including every `.md` file under `codex/`) and pass its files to `engine/pack`'s `buildPack`.
 
 **Depends on:** engine/pack. **Design:** `architecture.md` §9.
+
+**Pack pictures** (`assets.ts`, Milestone 5 code audit S6, Milestone 6 task 8): `packAsset(dir, path)` is a picture inside a pack folder (png, jpg, webp), or nothing for a path that leaves the folder, another kind of file or a missing one; main's `pack-asset://` route and the picker's cover both go through it. `packAssetUrl` builds the URL form the renderer uses (the renderer imports platform code only as types, so the place view writes the same form itself).

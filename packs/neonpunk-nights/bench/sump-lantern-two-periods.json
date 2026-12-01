@@ -1,0 +1,33 @@
+{
+  "id": "sump-lantern-two-periods",
+  "title": "The Sump Lantern in the afternoon and late at night",
+  "watchFor": "The same bar at 16:30 and at 22:30: its details should follow the period (afternoon quiet against the late evening's card game and band), and nothing from one should leak into the other.",
+  "sets": [
+    "m6"
+  ],
+  "location": "sump-lantern",
+  "cast": [
+    "vex",
+    "brask",
+    "dunmar"
+  ],
+  "time": "16:30",
+  "turns": [
+    "\"Quiet in here this time of day.\""
+  ],
+  "later": [
+    {
+      "days": 0,
+      "location": "sump-lantern",
+      "cast": [
+        "vex",
+        "brask",
+        "dunmar"
+      ],
+      "time": "22:30",
+      "turns": [
+        "\"Louder now.\""
+      ]
+    }
+  ]
+}

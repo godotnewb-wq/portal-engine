@@ -142,10 +142,13 @@ describe('the scene writer’s brief', () => {
     expect(writer.user).toMatch(/Write the scene from where it stands: it answers everything the player just said and did/)
   })
 
-  it('says when the plan ends the scene', async () => {
+  it('writes a natural close as a pause, with everyone still where they are (Milestone 6 task 9)', async () => {
     const llm = scripted({ ...LEDGER, checks: [], end_scene: true }, [SCENE])
     await runTurn(fixture, yard(), 'Goodnight, Mara.', llm)
-    expect(llm.prompts[1]!.user).toContain('# The scene ends this turn\nBring it to a close, and add [END SCENE].')
+    expect(llm.prompts[1]!.user).toContain(
+      '# The moment is winding down\nLet it settle on a natural pause, with everyone still where they are. No one leaves unless the brief says so.'
+    )
+    expect(llm.prompts[1]!.system).not.toContain('[END SCENE]')
   })
 
   it('writes each roll as what happens', () => {

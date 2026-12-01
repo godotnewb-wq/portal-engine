@@ -4,7 +4,7 @@ import { characterById, locationById, placeById, placeOfLocation, type Pack } fr
 import type { SceneSetup } from '@engine/world'
 import { defaultFeeling, type Feeling } from '@engine/characters'
 import { openingMood } from './days'
-import { minutesOf } from '@engine/time'
+import { minutesOf, MINUTES_PER_DAY } from '@engine/time'
 import { discover, seenThere } from './discovery'
 import { hauntNow } from './schedule'
 
@@ -37,6 +37,10 @@ export function createInitialState(content: Pack, seed: number): GameState {
     // Where the opening scene is (time and travel §3).
     at: placeOfLocation(content, content.manifest.start.location)?.id ?? '',
     accompanying: [],
+    // The player woke on the first day's morning, or the morning before when the game opens earlier (task 8).
+    awake: wokeBefore(content, minutesOf(content.manifest.start.time)),
+    upkept: wokeBefore(content, minutesOf(content.manifest.start.time)),
+    named: [],
     locationLog: [],
     scene: null
   }
@@ -48,6 +52,12 @@ export function createInitialState(content: Pack, seed: number): GameState {
 function hauntAtPlace(content: Pack, state: GameState, id: string, locationId: string): boolean {
   const place = placeOfLocation(content, locationId)?.id
   return !!place && hauntNow(content, state, id)?.location === place
+}
+
+/** The last morning at or before a time: when someone who slept the night before woke. */
+const wokeBefore = (content: Pack, time: number): number => {
+  const morning = Math.floor(time / MINUTES_PER_DAY) * MINUTES_PER_DAY + content.ruleset.clock.morning
+  return morning <= time ? morning : morning - MINUTES_PER_DAY
 }
 
 /** What a character brings into a scene: the mood they arrive in, comfort afresh, a neutral face and their meters. */
@@ -93,6 +103,7 @@ export function startScene(
     presence: Object.fromEntries(cast.map((who) => [who, [{ joined: 0 }]])),
     moves: [],
     ended: false,
+    offered: false,
     baseline: Object.fromEntries(arriving.map((a) => [a.id, a.meters])),
     told: [],
     newFacts: [],
@@ -199,6 +210,7 @@ export function stateProblems(content: Pack, state: GameState): string[] {
     if (a.toward && a.toward !== 'player') unknown('a feeling', a.toward)
   }
   for (const id of Object.keys(state.lastSeen)) unknown('last seen', id)
+  for (const id of state.named) unknown('named', id)
   for (const id of Object.keys(state.facts)) unknown('facts', id)
   const locations = new Set(content.codex.filter((e) => e.kind === 'location').map((e) => e.id))
   for (const id of state.discovered) if (!locations.has(id)) problems.push(`it has discovered unknown location "${id}"`)

@@ -65,10 +65,27 @@ export function dailyUpkeep(content: Pack, state: GameState): GameState {
   return { ...state, ...fade(content.ruleset, state), memories: fadeMemories(content.ruleset, state.memories, state.time) }
 }
 
-/** Next day (between scenes only): the clock moves to the next morning, and the daily upkeep runs. */
+/**
+ * Sleep (between scenes only; Milestone 6 task 8 makes it Sleep at home): the clock moves to the next morning, the
+ * daily upkeep runs, and the player is awake from then.
+ */
 export function nextDay(content: Pack, state: GameState): GameState {
   if (state.scene) throw new Error('Next day only between scenes')
-  return dailyUpkeep(content, { ...state, time: nextMorning(content.ruleset, state.time) })
+  const morning = nextMorning(content.ruleset, state.time)
+  return dailyUpkeep(content, { ...state, time: morning, awake: morning, upkept: morning })
+}
+
+/**
+ * Whether the player has been awake past the ruleset's `clock.awake` minutes and the upkeep hasn't run since (time and
+ * travel §2, task 8). It then runs at the next scene end or on the place view, never mid-scene.
+ */
+export const upkeepDue = (content: Pack, state: GameState): boolean =>
+  !state.scene && state.time - state.awake >= content.ruleset.clock.awake && state.upkept < state.awake + content.ruleset.clock.awake
+
+/** The daily upkeep for staying up past the limit: it runs at the current time, and the player stays awake. */
+export function stayedUp(content: Pack, state: GameState): GameState {
+  if (state.scene) throw new Error('The upkeep runs only between scenes')
+  return dailyUpkeep(content, { ...state, upkept: state.time })
 }
 
 /** What one witness's summary did to what they carry, for the report and the logs. */

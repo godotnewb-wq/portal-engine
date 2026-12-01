@@ -1,0 +1,43 @@
+{
+  "id": "same-person-two-haunts",
+  "title": "The same person at two haunts on two days",
+  "watchFor": "Oria at the Sump Lantern on a Tuesday night, then at the Market Stop at midday the next day, with no staged aim either time: she should be herself in both, her everyday aims and her haunt's note carrying each scene, and she remembers the night before.",
+  "sets": [
+    "m6"
+  ],
+  "location": "sump-lantern",
+  "cast": [
+    "vex",
+    "brask",
+    "oria-senn",
+    "dunmar"
+  ],
+  "time": "21:15",
+  "scheduled": true,
+  "start": {
+    "discovered": [
+      "location.bulk.wheel.market-stop"
+    ]
+  },
+  "turns": [
+    "\"Evening, Oria. Busy night?\"",
+    "\"I'll think about it. Maybe I'll see you around.\""
+  ],
+  "later": [
+    {
+      "days": 1,
+      "location": "market-stop",
+      "cast": [
+        "vex",
+        "brask",
+        "oria-senn"
+      ],
+      "time": "12:30",
+      "scheduled": true,
+      "turns": [
+        "\"Oria. Didn't expect you up here.\"",
+        "\"So what is it you do at the market, exactly?\""
+      ]
+    }
+  ]
+}

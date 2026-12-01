@@ -6,8 +6,6 @@ import { useState } from 'react'
 import type { SceneEndDetails } from '@platform/logs'
 import { Button } from './Button'
 import { SceneEndDetails as EndDetails } from './SceneEndDetails'
-import { MapView } from './MapView'
-import type { GameState } from '@engine/state'
 
 /** Which way a meter moved, without the number (relationships §1: the player sees bands, not values). */
 function Delta({ before, after }: { before: number; after: number }) {
@@ -46,41 +44,33 @@ export function SummaryView({
   reports,
   details,
   clock,
-  state,
-  againLabel,
-  onAgain,
-  onNextDay,
-  onTitle
+  onContinue
 }: {
   content: Pack
   reports: WitnessReport[]
   details?: SceneEndDetails
   /** The in-game time now, so the player sees the clock move after the scene (and after sleep). */
   clock?: string
-  /** The game as it stands, for the World Map. */
-  state?: GameState
-  againLabel: string
-  onAgain: () => void
-  onNextDay: () => void
-  onTitle: () => void
+  /** On to the place view (time and travel §6; Milestone 6 task 9: the summary's one button). */
+  onContinue: () => void
 }) {
   const name = (id: string) => firstName(characterById(content, id)?.name ?? id)
   const [open, setOpen] = useState(false)
-  const [mapOpen, setMapOpen] = useState(false)
   // The pack's relationship meters, in its order.
   const meters = content.ruleset.meters.list
   return (
     <div className="screen summary">
       <h1>After the scene</h1>
       {clock && <p className="clock">{clock}</p>}
-      {mapOpen && state && <MapView content={content} state={state} onClose={() => setMapOpen(false)} />}
       <div className="reports">
         {reports.map((r) => (
           <section key={r.id} className="report">
             <header>
               <h2>{name(r.id)}</h2>
-              <span className={`level ${r.level}`}>{r.level}</span>
+              {!r.pending && <span className={`level ${r.level}`}>{r.level}</span>}
             </header>
+            {/* The memories settle after the summary is shown (task 9), and fill in when they're in. */}
+            {r.pending && <p className="memory pending">Remembering…</p>}
             {(r.memories ?? [{ id: r.id, text: r.memory, level: r.level }]).map((m, i) => (
               <p key={m.id} className="memory">
                 {i > 0 && <span className={`level ${m.level}`}>{m.level}</span>} {m.text}
@@ -126,23 +116,13 @@ export function SummaryView({
                 ))}
               </div>
             )}
-            {r.error && <p className="report-error">No summary ({r.error}); a plain memory was kept.</p>}
+            {r.error && !r.pending && <p className="report-error">No summary ({r.error}); a plain memory was kept.</p>}
           </section>
         ))}
       </div>
       <div className="row">
-        <Button variant="primary" onClick={onAgain}>
-          {againLabel}
-        </Button>
-        {/* Between scenes only (milestone 4b): the clock moves to the next morning and the daily upkeep runs. */}
-        <Button onClick={onNextDay}>Next day</Button>
-        {state && (
-          <Button variant="ghost" onClick={() => setMapOpen(true)}>
-            Map
-          </Button>
-        )}
-        <Button variant="ghost" onClick={onTitle}>
-          Title
+        <Button variant="primary" onClick={onContinue}>
+          Continue
         </Button>
         {/* The scene's end in detail (milestone 4d): the calls, the ties and why, for checking the game, not for play. */}
         <Button

@@ -8,9 +8,10 @@ import { clockLabel } from '@engine/time'
  * meters and Interest, 5 the `major` tier and the party list, 6 relationship tags, 7 felt moods and reads, 8 the
  * Memory Bank, 9 who a memory is about, 10 the calendar (the first day's date; who joined and left a scene, every
  * time; no per-turn texture list), 11 the map (discovered locations and known haunts), 12 travel and who is where (where
- * the player is, who is accompanying them, a scene's moves, departure and In the room, the location log).
+ * the player is, who is accompanying them, a scene's moves, departure and In the room, the location log), 13 the place view (when the player woke and the upkeep last ran,
+ * people named to the player).
  */
-export const SAVE_VERSION = 12
+export const SAVE_VERSION = 13
 
 /** The slots: the game's own autosave, then the player's numbered ones. Their ids are the save files' names. */
 export const [AUTO_SLOT_ID, MANUAL_SLOTS] = ['auto', 8] as const

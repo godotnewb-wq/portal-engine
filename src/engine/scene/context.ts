@@ -9,6 +9,7 @@ import { childGuard } from './guard'
 import { type Briefs } from './brief'
 import { presentCast, RECENT_TURNS, silence, speakerName, turnText } from './sceneText'
 import { arrivalText, nowText, premiseOf, whyHereLines } from './when'
+import { outsideNow } from './travel'
 
 /**
  * The shades by family for the director, words only (milestone 4c trim): the usual intensities are left to the game,
@@ -75,6 +76,8 @@ export function sceneSoFar(content: Pack, state: GameState, lore: TurnLore): { b
     // system prompt stays the same so a provider can cache it.
     `# Now\n${[nowText(content, state), arrivalText(content, state, 'the player')].filter(Boolean).join('\n')}`,
     premiseOf(state) && `# The situation\n${premiseOf(state)}`,
+    // A place that moves (Milestone 6 task 5b): where it is now.
+    outsideNow(content, state) && `# Outside\n${outsideNow(content, state)}`,
     why.length > 0 && `# Why each person is here\n${why.join('\n')}`,
     // Where everyone was when the scene opened (Milestone 5 task 8), so the plan keeps people where they are.
     scene.opening && scene.opening.length > 0 && `# How the scene opened\n${scene.opening.map((b) => b.text).join('\n')}`,

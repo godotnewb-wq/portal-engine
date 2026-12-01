@@ -18,7 +18,7 @@ import { OVERUSED_PHRASES, SCENE_LENGTH } from './style'
 import { knowledgeLines, speakerTies, voiceCard } from './writerParts'
 import { RECENT_TURNS, presentCast, turnText } from './sceneText'
 import { arrivalText, nowText, premiseOf, whyHereLines } from './when'
-import { settingOffText } from './travel'
+import { outsideNow, settingOffText } from './travel'
 import { inRoomLines, loggedLines, scheduleLines } from './room'
 
 /**
@@ -73,7 +73,7 @@ export const SCENE_FORMAT = `Output format, nothing else:
 - A short scene, one beat per line, in the order it happens. NARRATION: for what happens or what someone does, as a whole sentence that names them, never a stage direction ("From the booth."). A character's first name and a colon for what they say, in double quotes, and nothing else.
 - ${SCENE_LENGTH.lines} lines, ${SCENE_LENGTH.words} words in all, never more than ${SCENE_LENGTH.maxWords}: a length to stay within, not one to reach. End where the player can act: someone asked or called to answers, or the turn shows them about to; never add a line past that.
 - The people in the moment carry the scene. Anyone else present isn't part of the conversation: they don't join it or add to it; a look, or a short word when someone speaks to them or about them, is all. Calling someone over to talk is joining it. Not everyone present needs a line or an action each turn: leave out anyone the moment doesn't touch. Walk-ons speak only when listed. Nobody else speaks.
-- Then the tags, one per line: [Name: EXPRESSION word] for each person who appears, for what their face shows; [Name: COMFORT 1-5 reason] when someone's comfort changes; [LEAVES: Name] for a departure the brief lists; [END SCENE] only when the brief says the scene ends.
+- Then the tags, one per line: [Name: EXPRESSION word] for each person who appears, for what their face shows; [Name: COMFORT 1-5 reason] when someone's comfort changes; [LEAVES: Name] for a departure the brief lists.
 - Never write the player's words, choices, thoughts or actions beyond what their input stated.
 
 For example:
@@ -269,6 +269,7 @@ export function buildSceneWriterPrompt(content: Pack, state: GameState, plan: Tu
     `# Where you are\n${location.name}. ${location.description}`,
     `# Now\n${[nowText(content, state), arrivalText(content, state, 'you')].filter(Boolean).join('\n')}`,
     premiseOf(state) && `# The situation\n${premiseOf(state)}`,
+    outsideNow(content, state) && `# Outside\n${outsideNow(content, state)}`,
     why.length > 0 && `# Why each person is here\n${why.join('\n')}`,
     details.length > 0 &&
       `# The place's details (about one each turn, worked into what happens)\n${details.map((d) => `- ${d}`).join('\n')}`,
@@ -294,8 +295,9 @@ export function buildSceneWriterPrompt(content: Pack, state: GameState, plan: Tu
       `# Leaving this turn\n${listed(plan.leaves.map(nameOf))} ${plan.leaves.length === 1 ? 'leaves' : 'leave'}. Show them going.`,
     plan.move && `# Setting off\n${settingOffText(content, state, plan.move)}`,
     plan.walk_ons.length > 0 && `# Walk-ons\n${plan.walk_ons.map((w) => `- ${nameOf(w.id)}: ${w.line}`).join('\n')}`,
-    // The writer is told when the plan ends the scene (a gap found in Milestone 3.6: it was asked to tag it "only then").
-    plan.end_scene && '# The scene ends this turn\nBring it to a close, and add [END SCENE].',
+    // A natural close is a pause, not an ending (Milestone 6 task 9, finding A4): the player may play on.
+    plan.end_scene &&
+      '# The moment is winding down\nLet it settle on a natural pause, with everyone still where they are. No one leaves unless the brief says so.',
     recent.length > 0 &&
       `# Used already: slang in the last turns, gestures this scene (don't repeat these, or bring back the things in them)\n${recent.join('\n')}`,
     plan.avoid.length > 0 && `# Avoid\n${plan.avoid.join('; ')}`,

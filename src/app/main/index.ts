@@ -1,5 +1,5 @@
-import { app, BrowserWindow, dialog, ipcMain, safeStorage, shell } from 'electron'
-import { mkdirSync } from 'node:fs'
+import { app, BrowserWindow, dialog, ipcMain, protocol, safeStorage, shell } from 'electron'
+import { mkdirSync, readFileSync } from 'node:fs'
 import { join } from 'node:path'
 import type { Pack } from '@engine/pack'
 import { seedFrom } from '@engine/core'
@@ -17,13 +17,13 @@ import {
   toView,
   type LlmProfileId
 } from '@llm'
-import { discoverPacks, type PackListing, type PackSource } from '@platform/packs'
+import { discoverPacks, packAsset, type PackListing, type PackSource } from '@platform/packs'
 import { bookkeeperLlm, bookkeeperWaitMs, summaryLlm, turnLlm } from '@platform/roles'
 import { SaveStore } from '@platform/saves'
 import { GameSession, type SessionLlm } from '@platform/session'
 import { SettingsStore, type KeyCipher } from '@platform/settings'
 import { IPC, type ChoosePackResponse, type Failed, type SaveResponse, type SceneEvent, type TestConnectionResult } from '../ipc'
-import { AnswerSchema, SaveRequestSchema, SceneTurnRequestSchema, TurnIdSchema, PlaceIdSchema } from './requests'
+import { AnswerSchema, SaveRequestSchema, SceneTurnRequestSchema, TurnIdSchema, PlaceIdSchema, WaitForSchema } from './requests'
 
 /** Bundled packs: beside the app when packaged, the repository's `packs/` when run from source. */
 const bundledPacksDir = (): string => (app.isPackaged ? join(process.resourcesPath, 'packs') : join(app.getAppPath(), 'packs'))
@@ -67,18 +67,30 @@ const profileId = (value: unknown): LlmProfileId => {
   return value as LlmProfileId
 }
 
+// Pack pictures are served from the pack being played (Milestone 5 code audit S6, Milestone 6 task 8), registered before
+// the app is ready as the scheme needs.
+protocol.registerSchemesAsPrivileged([{ scheme: 'pack-asset', privileges: { standard: true, secure: true, supportFetchAPI: true } }])
+
 app.whenReady().then(() => {
   const settings = new SettingsStore(join(app.getPath('userData'), 'settings.json'), osKeyCipher())
 
   // The packs found at the last scan, and the one being played. Everything a game does goes through `playing`.
   let found: { listings: PackListing[]; packs: Map<string, Pack> } = { listings: [], packs: new Map() }
-  let playing: { pack: Pack; saves: SaveStore; logs: PlayLogs; session: GameSession } | null = null
+  let playing: { pack: Pack; dir: string; saves: SaveStore; logs: PlayLogs; session: GameSession } | null = null
   const sources = (): PackSource[] => [
     { kind: 'bundled', dir: bundledPacksDir() },
     { kind: 'user', dir: userPacksDir() },
     ...settings.getPackFolders().map((dir): PackSource => ({ kind: 'extra', dir }))
   ]
-  const current = (): { pack: Pack; saves: SaveStore; logs: PlayLogs; session: GameSession } => {
+  // `pack-asset://<pack id>/<path>`: a picture inside the playing pack's folder, and nothing else (`packAsset`).
+  protocol.handle('pack-asset', (request) => {
+    const url = new URL(request.url)
+    const asset =
+      playing && url.hostname === playing.pack.manifest.id ? packAsset(playing.dir, decodeURIComponent(url.pathname.slice(1))) : undefined
+    if (!asset) return new Response(null, { status: 404 })
+    return new Response(readFileSync(asset.path), { headers: { 'content-type': asset.type } })
+  })
+  const current = (): { pack: Pack; dir: string; saves: SaveStore; logs: PlayLogs; session: GameSession } => {
     if (!playing) throw new Error('No pack is chosen yet.')
     return playing
   }
@@ -103,7 +115,8 @@ app.whenReady().then(() => {
       () => settings.getLogging()
     )
     const saves = new SaveStore(savesDir(pack.manifest.id), { id: pack.manifest.id, version: pack.manifest.version })
-    playing = { pack, saves, logs, session: sessionFor(pack, saves, logs) }
+    // A listing's key is its folder (`discoverPacks`).
+    playing = { pack, dir: key as string, saves, logs, session: sessionFor(pack, saves, logs) }
     return { ok: true, pack }
   })
   ipcMain.handle(IPC.openPacksFolder, async () => {
@@ -177,6 +190,19 @@ app.whenReady().then(() => {
         ties: (trace) => logs.ties(trace),
         sceneEnd: (trace) => logs.sceneEnd(trace),
         consolidation: (trace) => logs.consolidation(trace),
+        place: (event) => logs.place(event),
+        // A scene's close has settled (task 9): the summary screen gets the memories, and the scene end's details.
+        settled: ({ state, reports, trace }) => {
+          const log = logs.current
+          for (const w of BrowserWindow.getAllWindows())
+            if (!w.webContents.isDestroyed())
+              w.webContents.send(IPC.sceneEvent, {
+                type: 'closed',
+                state,
+                reports,
+                details: { ...(log && { session: log }), end: summarized(trace) }
+              } satisfies SceneEvent)
+        },
         autosaveFailed: (error) => console.error('Autosave failed:', error.message),
         error: (where, message, at) => logs.error(where, message, at)
       }
@@ -203,16 +229,23 @@ app.whenReady().then(() => {
   )
   ipcMain.handle(
     IPC.enterScene,
-    game(async (session) => ({ ok: true, state: await session.enterScene() }))
+    game(async (session, event) => ({ ok: true, state: await session.enterScene(tell(event)) }))
   )
   ipcMain.handle(
     IPC.travel,
-    game((session, _event, request) => ({ ok: true, state: session.travel(PlaceIdSchema.parse(request)).state }))
+    game(async (session, _event, request) => ({ ok: true, state: (await session.travel(PlaceIdSchema.parse(request))).state }))
   )
   ipcMain.handle(
-    IPC.nextDay,
-    game(async (session) => {
-      const night = await session.nextDay()
+    IPC.wait,
+    game(async (session, _event, request) => {
+      const waited = await session.wait(WaitForSchema.parse(request))
+      return { ok: true, state: waited.state, minutes: waited.minutes, arrived: waited.arrived }
+    })
+  )
+  ipcMain.handle(
+    IPC.sleep,
+    game(async (session, event) => {
+      const night = await session.sleep(tell(event))
       return { ok: true, state: night.state, merged: night.trace?.groups.filter((g) => g.made).length ?? 0 }
     })
   )
@@ -255,9 +288,9 @@ app.whenReady().then(() => {
   ipcMain.handle(
     IPC.sceneEnd,
     game(async (session, event) => {
-      const { state, reports, trace } = await session.endScene(tell(event))
-      const log = current().logs.current
-      return { ok: true, state, reports, details: { ...(log && { session: log }), end: summarized(trace) } }
+      // The memories come later, with the scene end's details, as a `closed` event (task 9).
+      const { state, reports } = await session.endScene(tell(event))
+      return { ok: true, state, reports }
     })
   )
 
@@ -324,13 +357,29 @@ app.whenReady().then(() => {
     playing?.session.abort('The game was closed.')
     playing?.logs.end()
   }
+  // Quitting waits for the last scene's end calls, so its memories are kept (Milestone 6 task 9).
+  settleBeforeQuit = () => (playing?.session.settling ? playing.session.settled() : undefined)
 
   openWindow()
   // macOS keeps the app running with no window; clicking its icon opens one again.
   app.on('activate', () => void (BrowserWindow.getAllWindows().length > 0 || openWindow()))
 })
 
-app.on('before-quit', () => {
+/** Set once the app is ready: the wait for a scene's end calls still settling, if any. */
+let settleBeforeQuit: (() => Promise<void> | undefined) | undefined
+/** How long quitting waits for them at most, so a hung call never keeps the app open. */
+const QUIT_WAIT_MS = 60_000
+let settledForQuit = false
+
+app.on('before-quit', (event) => {
+  // A scene's end still settling is finished first, then the app quits for real (task 9).
+  const waiting = settledForQuit ? undefined : settleBeforeQuit?.()
+  if (waiting) {
+    event.preventDefault()
+    settledForQuit = true
+    void Promise.race([waiting, new Promise((r) => setTimeout(r, QUIT_WAIT_MS))]).then(() => app.quit())
+    return
+  }
   // Quitting ends the session; one that ends any other way is left without an end time, which marks it.
   closeLogs?.()
 })

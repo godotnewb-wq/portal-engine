@@ -299,8 +299,18 @@ export const SceneSchema = z.object({
    * id, and the minutes the way takes. The travel happens once the scene has closed.
    */
   departure: z.object({ to: z.string(), minutes: z.number().int().min(0) }).optional(),
-  /** The writer asked to close the scene. */
+  /**
+   * The scene has ended and takes no more turns (time and travel §6, Milestone 6 task 9): only travel to another tier
+   * (`departure`) or the empty room end it by themselves; the player's End scene ends it from the screen.
+   */
   ended: z.boolean().default(false),
+  /** Why it ended by itself: the player set off for another tier, or no one but the party was left (task 9). */
+  endedBy: z.enum(['travel', 'empty']).optional(),
+  /**
+   * The director found a natural close this turn (task 9): the end is offered ("The moment's over — end the scene?")
+   * and the input stays open. The next turn clears it.
+   */
+  offered: z.boolean().default(false),
   /** Meters at the start of the scene, to show what changed at its end. */
   baseline: z.record(z.string(), MetersSchema).default({}),
   /** Facts said on screen this scene, by id (characters' knowledge and secrets, the place's news), so a fact is introduced the first time and anyone present can repeat it after. */

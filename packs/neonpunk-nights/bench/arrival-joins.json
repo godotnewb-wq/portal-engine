@@ -1,0 +1,20 @@
+{
+  "id": "arrival-joins",
+  "title": "Someone arrives on their schedule",
+  "watchFor": "It's 20:50 on a Tuesday; Oria's evening at the Sump Lantern starts at 21:00. After the long first turn she should arrive and join the scene, and the next turn's director and writer should be told she just arrived and show her coming in.",
+  "sets": [
+    "m6"
+  ],
+  "location": "sump-lantern",
+  "cast": [
+    "vex",
+    "brask",
+    "dunmar"
+  ],
+  "time": "20:50",
+  "scheduled": true,
+  "turns": [
+    "I wait at the bar for a good while, half listening to the card game.",
+    "\"Is that Oria coming in?\""
+  ]
+}

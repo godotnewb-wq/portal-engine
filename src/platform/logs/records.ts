@@ -3,6 +3,7 @@ import { isConfigured, profileFor, type LlmRole, type Settings } from '@llm'
 import type { CallTrace, Prompt } from '@engine/core'
 import type { ConsolidationTrace, SceneEndTrace, RelationshipTrace } from '@engine/relationships'
 import type { BookkeeperTrace, OpeningTrace, TurnTrace } from '@engine/scene'
+import type { PlaceEvent } from '@platform/session'
 
 /**
  * The log layout (milestone 2, A2): a folder per session, a file per concern, each file with one writer, joined by
@@ -83,6 +84,8 @@ export type SceneRecord =
   | ({ type: 'opening' } & Omit<OpeningTrace, 'calls'> & { calls: string[] })
   /** The player cut in on a turn after `after` of its `of` beats (Milestone 5 task 8c); the reader applies it to the turn. */
   | { type: 'cut'; sceneId: string; turnId: string; at: string; after: number; of: number }
+  /** What the player did between scenes (Milestone 6 task 10): travel, a wait, sleep, the upkeep, a save, "Settling…". */
+  | { type: 'place'; at: string; event: PlaceEvent }
 
 /** `errors.jsonl`: anything that went wrong, with the turn or scene it happened in. */
 export interface ErrorRecord {

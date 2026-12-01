@@ -1,0 +1,20 @@
+{
+  "id": "move-same-tier",
+  "title": "A walk down the stairs, with one person following",
+  "watchFor": "The player asks Oria to walk with them down to the lower stairs and tells Dunmar to keep the bar. The director should plan a move to the Lower Stairs with Oria coming; the scene goes on there, Dunmar stays behind (and leaves the scene), the clock moves ten minutes, and whoever the schedules put on the stairs joins.",
+  "sets": [
+    "m6"
+  ],
+  "location": "sump-lantern",
+  "cast": [
+    "vex",
+    "brask",
+    "oria-senn",
+    "dunmar"
+  ],
+  "time": "21:10",
+  "turns": [
+    "\"Oria, walk with me down to the lower stairs; I want to talk somewhere quieter. Dunmar, keep the bar.\"",
+    "\"Alright. Here's quieter. Talk.\""
+  ]
+}

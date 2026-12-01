@@ -16,9 +16,18 @@ import { entryById } from '@engine/codex'
 import { memoryId } from '@engine/memory'
 import type { GameState, Memory, Relation } from '@engine/state'
 import { characterById, type Pack } from '@engine/pack'
-import { BeatSchema, createInitialState, MemoryLevelSchema, startScene, stateProblems, tagsToward, TurnSchema } from '@engine/state'
+import {
+  BeatSchema,
+  createInitialState,
+  discover,
+  MemoryLevelSchema,
+  startScene,
+  stateProblems,
+  tagsToward,
+  TurnSchema
+} from '@engine/state'
 import { applyRecords, RECENT_TURNS, SUMMARY_CHARS, turnText } from '@engine/scene'
-import { MINUTES_PER_DAY, dayOf } from '@engine/time'
+import { CalendarDateSchema, MINUTES_PER_DAY, dayOf, minutesOf, TimeOfDaySchema } from '@engine/time'
 import { SceneSetupSchema } from '@engine/world'
 
 export const ExpectedCheckSchema = z.object({ turn: z.number().int().positive(), who: IdSchema, skill: IdSchema })
@@ -115,7 +124,11 @@ export const StartSchema = z
     /** When each character last saw the player, in days before the first scene. */
     lastSeen: z.record(IdSchema, z.number().int().min(0)).default({}),
     /** Secrets the player already knows, by holder and secret id (the card's or one added above), as if learned in play. */
-    facts: z.record(IdSchema, z.array(IdSchema)).default({})
+    facts: z.record(IdSchema, z.array(IdSchema)).default({}),
+    /** Places the player knows besides the pack's start, by codex id, so a move by words can go there (Milestone 6 task 11). */
+    discovered: z.array(z.string()).default([]),
+    /** Characters already going along with the player (npc design §2; task 11). */
+    accompanying: z.array(z.object({ id: IdSchema, reason: z.string().min(1), until: z.string().optional() })).default([])
   })
   .prefault({})
 export type ScenarioStart = z.infer<typeof StartSchema>
@@ -136,7 +149,13 @@ export const LaterSceneSchema = z.object({
   /** Turns of this scene (1-based) the player cuts in on, after how many of their beats (Milestone 5 task 8c). */
   interrupts: z.array(InterruptSchema).default([]),
   /** This scene's premise and aims (Milestone 6 task 3); none when left out, the pack's opening setup with `"start"`. */
-  setup: z.union([z.literal('start'), SceneSetupSchema]).optional()
+  setup: z.union([z.literal('start'), SceneSetupSchema]).optional(),
+  /** The time of day it opens at (Milestone 6 task 11): that day, or the next if the clock is past it. Left out, where the clock is. */
+  time: TimeOfDaySchema.optional(),
+  /** The schedules run during it, as in play (task 11): arrivals, warnings and departures. Off, the cast stays as written. */
+  scheduled: z.boolean().default(false),
+  /** People over the cast cap, In the room (task 11). */
+  inRoom: z.array(IdSchema).default([])
 })
 export type LaterScene = z.infer<typeof LaterSceneSchema>
 
@@ -178,6 +197,17 @@ export const ScenarioSchema = z.object({
    * that the cards fit any day. `"start"` takes the pack's opening setup.
    */
   setup: z.union([z.literal('start'), SceneSetupSchema]).optional(),
+  /**
+   * The game's first day and the first scene's time of day (Milestone 6 task 11: bench scenarios gain a start date and
+   * time). Left out, the pack's start (`pack.json` `start.date`, `start.time`). The place and cast are the scenario's
+   * own either way, and bypass the schedules unless `scheduled` is set.
+   */
+  date: CalendarDateSchema.optional(),
+  time: TimeOfDaySchema.optional(),
+  /** The schedules run during the first scene (task 11). */
+  scheduled: z.boolean().default(false),
+  /** People over the cast cap in the first scene, In the room (task 11). */
+  inRoom: z.array(IdSchema).default([]),
   /** Named groups to run together, e.g. `core` (Milestone 5 plan, Q15): `npm run bench -- --set core`. */
   sets: z.array(IdSchema).default([]),
   /** A roll the scenario is designed to exercise. Turns are 1-based. */
@@ -231,9 +261,24 @@ export function scenarioFile(path: string): Scenario {
 
 /** Every scene a scenario plays, the first included, in order. */
 export function scenesOf(scenario: Scenario): (LaterScene & { n: number })[] {
-  const { location, cast, walkOns, moods, comfort, turns, reloadAfter, interrupts, setup } = scenario
+  const { location, cast, walkOns, moods, comfort, turns, reloadAfter, interrupts, setup, time, scheduled, inRoom } = scenario
   return [
-    { n: 1, days: 0, location, cast, ...(walkOns && { walkOns }), moods, comfort, turns, reloadAfter, interrupts, ...(setup && { setup }) },
+    {
+      n: 1,
+      days: 0,
+      location,
+      cast,
+      ...(walkOns && { walkOns }),
+      moods,
+      comfort,
+      turns,
+      reloadAfter,
+      interrupts,
+      ...(setup && { setup }),
+      ...(time && { time }),
+      scheduled,
+      inRoom
+    },
     ...scenario.later.map((s, i) => ({ ...s, n: i + 2 }))
   ]
 }
@@ -251,6 +296,7 @@ export function scenarioProblems(content: Pack, scenario: Scenario): string[] {
     if (!location) problems.push(`unknown location "${scene.location}"${at}`)
     for (const id of [...scene.cast, ...Object.keys(scene.moods), ...Object.keys(scene.comfort)])
       if (!isCharacter(id)) problems.push(`unknown character "${id}"`)
+    for (const id of scene.inRoom) if (!isCharacter(id)) problems.push(`unknown character "${id}" In the room${at}`)
     for (const id of scene.walkOns ?? [])
       if (location && !location.walkOns.some((w) => w.id === id)) problems.push(`unknown walk-on "${id}"${at}`)
     for (const i of scene.interrupts)
@@ -258,6 +304,15 @@ export function scenarioProblems(content: Pack, scenario: Scenario): string[] {
     const setup = scene.setup === 'start' ? content.manifest.start.setup : scene.setup
     for (const id of Object.keys(setup?.aims ?? {}))
       if (!scene.cast.includes(id)) problems.push(`the setup gives an aim to "${id}", who isn't in the scene${at}`)
+    // A setup that holds a place that moves still names its stops (Milestone 6 task 5b).
+    const held = setup?.held
+    if (held && location) {
+      const stops = 'at' in held ? [held.at] : held.between
+      if (!location.route) problems.push(`the setup holds "${scene.location}" still, which isn't a place that moves${at}`)
+      else
+        for (const id of stops)
+          if (!location.route.stops.some((s) => s.place === id)) problems.push(`the setup holds it at "${id}", not one of its stops${at}`)
+    }
     for (const [id, m] of Object.entries(scene.moods)) {
       const problem = feelingProblem(content.ruleset, m)
       if (problem) problems.push(`${id}'s mood${at}: ${problem}`)
@@ -322,6 +377,9 @@ function startProblems(content: Pack, start: ScenarioStart): string[] {
         problems.push(`${id}'s secret "${s.id}" points to unknown codex entry "${s.codex}"`)
   }
   for (const id of Object.keys(start.lastSeen)) if (!known(id)) problems.push(`last seen names unknown character "${id}"`)
+  const locations = new Set(content.codex.filter((e) => e.kind === 'location').map((e) => e.id))
+  for (const id of start.discovered) if (!locations.has(id)) problems.push(`the player knows "${id}", which isn't a codex location`)
+  for (const a of start.accompanying) if (!known(a.id)) problems.push(`going along names unknown character "${a.id}"`)
   for (const [id, ids] of Object.entries(start.facts)) {
     const held = [...(characterById(content, id)?.secrets ?? []), ...(start.secrets[id] ?? [])].map((s) => s.id)
     for (const s of ids)
@@ -347,7 +405,13 @@ export function scenarioContent(content: Pack, scenario: Scenario): Pack {
  * state. The clock starts as many days in as the oldest thing seeded, so everything is dated after the game began.
  */
 export function seededState(content: Pack, scenario: Scenario): GameState {
-  const fresh = createInitialState(content, scenario.seed)
+  const born = createInitialState(content, scenario.seed)
+  // The scenario's own first day and hour (task 11), as a new game would start on them.
+  const opens = scenario.time ? minutesOf(scenario.time) : born.time
+  // The player woke that morning, or the morning before when it opens earlier, as a new game has it.
+  const morning = content.ruleset.clock.morning
+  const woke = morning <= opens ? morning : morning - MINUTES_PER_DAY
+  const fresh = { ...born, ...(scenario.date && { startDate: scenario.date }), time: opens, awake: woke, upkept: woke }
   const s = scenario.start
   const r = content.ruleset
   const back = Math.max(0, ...s.aftermath.map((a) => a.daysAgo), ...s.memories.map((m) => m.daysAgo), ...Object.values(s.lastSeen))
@@ -429,8 +493,11 @@ export function seededState(content: Pack, scenario: Scenario): GameState {
     })
   )
   return {
-    ...fresh,
+    ...discover(fresh, s.discovered),
     time,
+    awake: fresh.awake + back * MINUTES_PER_DAY,
+    upkept: fresh.upkept + back * MINUTES_PER_DAY,
+    accompanying: s.accompanying.map((a) => ({ ...a, since: time })),
     facts,
     meters: { ...fresh.meters, ...scenario.meters },
     relations,
@@ -442,9 +509,26 @@ export function seededState(content: Pack, scenario: Scenario): GameState {
 }
 
 /** Opens one of a scenario's scenes on a state between scenes: its walk-ons, and its moods and comfort over the opening ones. */
-export function openScene(content: Pack, state: GameState, scene: Omit<LaterScene, 'days' | 'turns'>, id: string): GameState {
+export function openScene(
+  content: Pack,
+  state: GameState,
+  scene: Omit<LaterScene, 'days' | 'turns' | 'scheduled' | 'inRoom'> & { scheduled?: boolean; inRoom?: string[] },
+  id: string
+): GameState {
   const setup = scene.setup === 'start' ? content.manifest.start.setup : scene.setup
-  const opened = startScene(content, state, scene.location, scene.cast, id, setup)
+  // A later scene at a time of day (task 11): that time today, or tomorrow when the clock is past it.
+  const today = Math.floor(state.time / MINUTES_PER_DAY) * MINUTES_PER_DAY
+  const at = scene.time ? today + minutesOf(scene.time) : state.time
+  const opened = startScene(
+    content,
+    { ...state, time: at < state.time ? at + MINUTES_PER_DAY : at },
+    scene.location,
+    scene.cast,
+    id,
+    setup,
+    scene.inRoom ?? [],
+    scene.scheduled ?? false
+  )
   const moods = Object.fromEntries(
     Object.entries(scene.moods).flatMap(([who, m]): [string, Feeling][] => {
       const read = readFeeling(content.ruleset, m)

@@ -13,7 +13,7 @@ import {
   tieWords,
   towardName
 } from '@engine/state'
-import { applyCarried, carried, fade, whoIs, type CarriedReport, type WrittenFeeling } from './aftermath'
+import { applyCarried, fade, whoIs, type CarriedReport, type WrittenFeeling } from './aftermath'
 import { characterById, locationById, type Pack } from '@engine/pack'
 import { entryById } from '@engine/codex'
 import type { Prompt } from '@engine/core'
@@ -222,42 +222,6 @@ export function sceneTopics(content: Pack, state: GameState): { id: string; titl
 /** The scene's tie changes a character is part of, either side. */
 const tieEventsFor = (state: GameState, id: string) => state.scene!.tieEvents.filter((e) => e.from === id || e.to === id)
 
-/**
- * What a witness's relationship call said, for their memory call (milestone 4c; decided 2026-11-16, user): the two
- * can't disagree when the second is shown the first. Feelings the ruleset doesn't know, or toward a person and too
- * weak to carry, are left out, as they are when the scene closes.
- */
-function judgedLines(content: Pack, state: GameState, c: Character): string[] {
-  const r = content.ruleset
-  const judged = state.scene!.judged?.[c.id]
-  if (!judged) return []
-  const me = firstName(c.name)
-  const feeling = (w: WrittenFeeling | undefined) => {
-    const f = carried(r, w)
-    return f && typeof f !== 'string' ? f : undefined
-  }
-  const general = feeling(judged.feels)
-  const toward = judged.toward.flatMap((w) => {
-    const f = feeling(w)
-    const who = typeof w.who === 'string' ? whoIs(content, state, c.id, w.who) : undefined
-    return f && who && f.intensity >= r.people.aftermath.towardMin
-      ? [`toward ${towardName(content, state, who)}: ${feelingWords(r, f)}`]
-      : []
-  })
-  const resolved = judged.resolved.flatMap((w) => {
-    const who = whoIs(content, state, c.id, w)
-    return who ? [towardName(content, state, who)] : []
-  })
-  return [
-    judged.reason && `- What moved ${me} in this scene, in ${me}'s own judgment: ${sentence(judged.reason)}`,
-    general && `- ${me} leaves the scene feeling: ${feelingWords(r, general)}.`,
-    toward.length > 0 && `- Feelings toward people that this scene left ${me} with: ${toward.join('; ')}.`,
-    resolved.length > 0 && `- A feeling ${me} carried was settled in this scene with: ${resolved.join(', ')}.`
-  ].filter((x): x is string => !!x)
-}
-
-const sentence = (t: string) => (/[.!?]["'’”)]?$/.test(t.trim()) ? t.trim() : `${t.trim()}.`)
-
 /** What each person in the scene is to a witness now, in the tags' words, for their relationship call (relationships §3). */
 function tiesNow(content: Pack, state: GameState, c: Character, others: Character[]): string {
   const held = (to: string) => tagsToward(state, c.id, to).map((t) => tagWord(content.ruleset, t))
@@ -312,7 +276,6 @@ export function about(content: Pack, state: GameState, c: Character, others: Cha
         : []
     })(),
     `- Mood at the end: ${feelingWords(r, scene.moods[c.id])}; comfort ${scene.comfort[c.id] ?? 3}/5.`,
-    ...(memory ? judgedLines(content, state, c) : []),
     ...(() => {
       const said = claims(content, state, c.id)
       return said.length > 0
@@ -514,6 +477,11 @@ export interface WitnessReport {
   carried?: CarriedReport
   /** Set when one of their calls failed: the memory call (the game wrote a plain memory) or the relationship call (nothing moved). */
   error?: string
+  /**
+   * The memories aren't in yet (Milestone 6 task 9): the summary screen shows the meters, ties and what the player
+   * learned once the relationship calls are in, and the memories fill in when the memory calls finish.
+   */
+  pending?: boolean
 }
 
 /**

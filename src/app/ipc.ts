@@ -1,6 +1,6 @@
 import type { Pack } from '@engine/pack'
 import type { WitnessReport } from '@engine/relationships'
-import type { SaveSummary, SlotId } from '@engine/state'
+import type { SaveSummary, SlotId, WaitFor } from '@engine/state'
 import type { Beat, GameState } from '@engine/state'
 import type { PackListing } from '@platform/packs'
 import type { SessionEvent } from '@platform/session'
@@ -25,7 +25,8 @@ export const IPC = {
   testConnection: 'portal/settings/test',
   newGame: 'portal/game/new',
   enterScene: 'portal/game/enter-scene',
-  nextDay: 'portal/game/next-day',
+  sleep: 'portal/game/sleep',
+  wait: 'portal/game/wait',
   travel: 'portal/game/travel',
   sceneTurn: 'portal/scene/turn',
   sceneSettle: 'portal/scene/settle',
@@ -98,13 +99,19 @@ export type SceneTurnResponse =
  * waits for the last turn's bookkeeper and `caught-up` once that is done (decided 2026-11-16: a pause shouldn't look
  * like a hang).
  */
-export type SceneEvent = SessionEvent
+export type SceneEvent =
+  | SessionEvent
+  /** A scene's close has settled (Milestone 6 task 9): the game with every memory in, the full reports and the details. */
+  | { type: 'closed'; state: GameState; reports: WitnessReport[]; details: SceneEndDetails }
 
 /** The scene end's first half; `details` carries its relationship calls and ties for the scene-end view (milestone 4d). */
 export type SceneTiesResponse = { ok: true; state: GameState; details?: SceneEndDetails } | Failed
 
-/** Next day: the morning, after the upkeep and any memories merged (milestone 4b). */
+/** Sleep (Next day before Milestone 6 task 8): the morning, after the upkeep and any memories merged (milestone 4b). */
 export type NextDayResponse = { ok: true; state: GameState; merged: number } | Failed
+
+/** A wait: the game after it, how long it took, and who arrived and cut it short, if anyone. */
+export type WaitResponse = { ok: true; state: GameState; minutes: number; arrived: string[] } | Failed
 
 /** The scene's close: the new state (scene cleared) and what each witness took from it. */
 export type SceneEndResponse = { ok: true; state: GameState; reports: WitnessReport[]; details?: SceneEndDetails } | Failed
@@ -140,8 +147,10 @@ export interface RendererApi {
   enterScene: () => Promise<StateResponse>
   /** Between scenes: goes to a place on the World Map, by codex id; the clock moves by the travel time (Milestone 6 task 5). */
   travel: (placeId: string) => Promise<StateResponse>
-  /** Between scenes: the next morning, the daily upkeep, and older memories on one subject merged (memory §7). */
-  nextDay: () => Promise<NextDayResponse>
+  /** Between scenes, at home: sleep to the next morning, the daily upkeep, and older memories on one subject merged (memory §7). */
+  sleep: () => Promise<NextDayResponse>
+  /** Between scenes: wait at the player's place, stopping early when someone arrives (Milestone 6 task 8). */
+  wait: (wait: WaitFor) => Promise<WaitResponse>
   sceneTurn: (request: SceneTurnRequest) => Promise<SceneTurnResponse>
   /** The player has read the last turn to its last beat (Milestone 5 task 8c): its bookkeeper can start. */
   sceneSettle: (turnId: string) => Promise<void>

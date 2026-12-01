@@ -10,3 +10,5 @@ Places and the setting they belong to. A location has a tier, a description, a t
 **Scene setups** (Milestone 6 task 3): `SceneSetupSchema` is what one authored scene needs beyond the cards: an optional `premise` (the situation, a sentence or two) and `aims` (an aim for this scene for some of the people in it). The cards' aims fit any day at their haunts; a setup's aim is for one scene. The pack's opening has one (`start.setup`), and so does each bench scenario.
 
 **Design:** `architecture.md` §5 (setting), `director writer.md` §8 (texture cards).
+
+**Places that move** (`route.ts`, Milestone 6 task 5b; time and travel §3): a scene file's optional `route` (stops by scene file id, each with the minutes it `wait`s there and the minutes to the `next` stop, looping back to the first; service `hours` as a window; the stop it `rests` at outside them). `routeAt` gives where it is at a game time, from the clock alone: at a stop (doors open, or shut while resting) or between two. A scene setup's `held` keeps it where it is for that scene (`heldPosition`). `routeProblems` checks its stops and where it rests.

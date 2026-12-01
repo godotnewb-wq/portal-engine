@@ -1,5 +1,6 @@
+import { packAsset } from './assets'
 import { existsSync, readdirSync, readFileSync, statSync } from 'node:fs'
-import { extname, join, resolve } from 'node:path'
+import { join, resolve } from 'node:path'
 import type { Pack, PackManifest } from '@engine/pack'
 import { readPack } from './load'
 
@@ -26,16 +27,18 @@ export interface PackListing {
   cover?: string
 }
 
-const IMAGE_TYPES: Record<string, string> = { '.png': 'image/png', '.jpg': 'image/jpeg', '.jpeg': 'image/jpeg', '.webp': 'image/webp' }
 
 function cover(dir: string, manifest: PackManifest | undefined): string | undefined {
   const file = manifest?.ui.cover
-  if (!file) return undefined
-  const path = resolve(dir, file)
-  const type = IMAGE_TYPES[extname(path).toLowerCase()]
-  // The cover must sit inside the pack folder: a pack can't point the app at other files.
-  if (!type || !path.startsWith(resolve(dir)) || !existsSync(path)) return undefined
-  return `data:${type};base64,${readFileSync(path).toString('base64')}`
+  // The cover must sit inside the pack folder: a pack can't point the app at other files (`packAsset`).
+  const asset = file ? packAsset(dir, file) : undefined
+  return asset && `data:${asset.type};base64,${readFileSync(asset.path).toString('base64')}`
+}
+
+/** The cover, read once. */
+function withCover(dir: string, manifest: PackManifest | undefined): { cover?: string } {
+  const c = cover(dir, manifest)
+  return c ? { cover: c } : {}
 }
 
 /** Pack folders in a source: the folder itself if it holds a pack.json, otherwise each subfolder that does. */
@@ -64,7 +67,7 @@ export function discoverPacks(sources: PackSource[]): { listings: PackListing[];
       const built = readPack(dir)
       const manifest = built.ok ? built.pack.manifest : built.manifest
       if (built.ok) packs.set(dir, built.pack)
-      listings.push({ key: dir, source: source.kind, ...(manifest && { manifest }), ok: built.ok, problems: built.ok ? [] : built.problems, warnings: built.ok ? built.warnings : [], duplicate: false, ...(cover(dir, manifest) && { cover: cover(dir, manifest)! }) })
+      listings.push({ key: dir, source: source.kind, ...(manifest && { manifest }), ok: built.ok, problems: built.ok ? [] : built.problems, warnings: built.ok ? built.warnings : [], duplicate: false, ...withCover(dir, manifest) })
     }
   }
   const ids = listings.flatMap((l) => (l.manifest ? [l.manifest.id] : []))

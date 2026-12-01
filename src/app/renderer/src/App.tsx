@@ -1,14 +1,14 @@
 import { useEffect, useState } from 'react'
 import type { GameState } from '@engine/state'
 import type { Pack } from '@engine/pack'
-import { clockOf, placeOfPlayer, tieQuestion } from '@engine/state'
+import { clockOf, placeOfPlayer, tieQuestion, type WaitFor } from '@engine/state'
 import type { WitnessReport } from '@engine/relationships'
 import { latestSave, type SaveSummary } from '@engine/state'
 import type { SceneEndDetails } from '@platform/logs'
 import { Button } from './ui/Button'
 import { PackPicker } from './ui/PackPicker'
 import { SavesView } from './ui/SavesView'
-import { PlaceView } from './ui/PlaceView'
+import { PlaceView, waitNote } from './ui/PlaceView'
 import { SceneView } from './ui/SceneView'
 import { Settings } from './ui/Settings'
 import { SummaryView } from './ui/SummaryView'
@@ -27,9 +27,30 @@ export function App() {
   // The scene's end in detail (milestone 4d): the relationship calls' half from the first request, the memory calls' from the second.
   const [endDetails, setEndDetails] = useState<SceneEndDetails | undefined>(undefined)
   const [error, setError] = useState('')
+  // A new scene, sleep or save is waiting for the last scene's end calls (task 9).
+  const [settling, setSettling] = useState(false)
+  // What the last wait came to, on the place view (task 8).
+  const [note, setNote] = useState('')
+  const [waiting, setWaiting] = useState(false)
   const [saves, setSaves] = useState<SaveSummary[]>([])
   // Where the save and settings screens go back to.
   const [from, setFrom] = useState<Screen>('title')
+
+  // The scene's close settles after the summary is shown (Milestone 6 task 9): its memories, the game with everything
+  // applied, and the scene end's details arrive as a `closed` event; "Settling…" shows while a request waits for it.
+  useEffect(
+    () =>
+      window.api.onSceneEvent((event) => {
+        if (event.type === 'settling') setSettling(true)
+        else if (event.type === 'settled') setSettling(false)
+        else if (event.type === 'closed') {
+          setReports(event.reports)
+          setState((was) => (was && !was.scene ? event.state : was))
+          setEndDetails((had) => ({ ...had, ...event.details }))
+        }
+      }),
+    []
+  )
 
   useEffect(() => {
     if (screen === 'title') window.api.listSaves().then(setSaves)
@@ -110,8 +131,9 @@ export function App() {
    */
   const sleepOn = async () => {
     setScreen('night')
-    const response = await window.api.nextDay()
-    if (!response.ok) console.error('Next day failed:', response.error)
+    setNote('')
+    const response = await window.api.sleep()
+    if (!response.ok) console.error('Sleep failed:', response.error)
     shown(response)
     // The morning, where the player is: nothing starts by itself (time and travel §6).
     setScreen('place')
@@ -120,7 +142,19 @@ export function App() {
   /** Between scenes: going somewhere on the World Map (Milestone 6 task 5); the clock moves by the travel time. */
   const go = async (placeId: string) => {
     setError('')
+    setNote('')
     shown(await window.api.travel(placeId))
+  }
+
+  /** Between scenes: waiting at the place, cut short when someone arrives (Milestone 6 task 8). */
+  const wait = async (w: WaitFor) => {
+    if (!content) return
+    setError('')
+    setWaiting(true)
+    const response = await window.api.wait(w)
+    setWaiting(false)
+    const next = shown(response)
+    if (next && response.ok) setNote(waitNote(content, next, response.minutes, response.arrived))
   }
 
   /**
@@ -180,14 +214,14 @@ export function App() {
   if (screen === 'opening') {
     return (
       <div className="screen title">
-        <p className="tagline">Setting the scene…</p>
+        <p className="tagline">{settling ? 'Settling…' : 'Setting the scene…'}</p>
       </div>
     )
   }
   if (screen === 'night') {
     return (
       <div className="screen title">
-        <p className="tagline">The night passes…</p>
+        <p className="tagline">{settling ? 'Settling…' : 'The night passes…'}</p>
       </div>
     )
   }
@@ -220,11 +254,8 @@ export function App() {
         content={content}
         reports={reports}
         {...(endDetails && { details: endDetails })}
-        {...(state && { clock: clockOf(state), state })}
-        againLabel="Continue"
-        onAgain={() => setScreen('place')}
-        onNextDay={() => void sleepOn()}
-        onTitle={() => setScreen('title')}
+        {...(state && { clock: clockOf(state) })}
+        onContinue={() => setScreen('place')}
       />
     )
   }
@@ -234,9 +265,12 @@ export function App() {
         content={content}
         state={state}
         {...(error && { error })}
-        onLookAround={() => void enterScene(() => window.api.enterScene())}
+        {...(note && { note })}
+        busy={waiting}
+        onTalk={() => void enterScene(() => window.api.enterScene())}
+        onWait={(w) => void wait(w)}
         onGo={(id) => void go(id)}
-        onNextDay={() => void sleepOn()}
+        onSleep={() => void sleepOn()}
         onSave={() => openSaves('save')}
         onTitle={() => setScreen('title')}
       />

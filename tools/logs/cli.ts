@@ -5,6 +5,7 @@
 //   npm run logs -- flags <paths…> [--rating bad] [--reason voice] [--speaker vex] [--ai]
 //   npm run logs -- stats <paths…>                              the B2 metrics, per session and in total
 //   npm run logs -- tokens <paths…>                             tokens and cache hits by role (task 8b)
+//   npm run logs -- scene-ends <paths…>                         the scene-end measures, "Settling…" included (Milestone 6 task 11)
 //   npm run logs -- blind <session> [--count 10] [--seed 1] [--key key.md]
 //   npm run logs -- to-scenario <session> --turn N [--out file.json]
 //   npm run logs -- show <session> --turn N                     one turn in full, prompts and raw replies
@@ -35,6 +36,7 @@ import { scoreSession } from './score'
 import { flaggedTurns, renderReplays, replayTurn, sampleTurns, type Replay } from './rewrite'
 import { renderTurn } from './show'
 import { renderTranscript } from './transcript'
+import { renderSceneEnds, sceneEndStats } from '../bench/sceneEnds'
 
 const ROOT = resolve(__dirname, '../..')
 const [command, ...args] = process.argv.slice(2)
@@ -137,6 +139,22 @@ async function main(): Promise<void> {
           renderTokenRows(tokenRows(calls, turns, ends))
         ].join('\n')
       )
+      return
+    }
+    case 'scene-ends': {
+      // The scene-end measures from play (Milestone 6 task 11), "Settling…" included, which only play shows.
+      const logs = sessionsAt(paths)
+      const ends = logs.flatMap((log) =>
+        log.scenes.flatMap((s) => {
+          if (s.type !== 'end') return []
+          const { type: _type, calls: _calls, ...rest } = s
+          return [{ ...rest, calls: [] }]
+        })
+      )
+      const settling = logs.flatMap((log) =>
+        log.scenes.flatMap((s) => (s.type === 'place' && s.event.type === 'settling' ? [s.event.ms] : []))
+      )
+      emit(['# Scene ends', '', renderSceneEnds(sceneEndStats(ends, settling))].join('\n'))
       return
     }
     case 'blind': {

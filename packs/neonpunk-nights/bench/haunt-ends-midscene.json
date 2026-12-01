@@ -1,0 +1,22 @@
+{
+  "id": "haunt-ends-midscene",
+  "title": "Told, then leaves",
+  "watchFor": "Oria's time at the Sump Lantern ends at 23:30. The director should be told her time ends soon, then, once it is over, put her in leaves unless the scene gives her a reason to stay (a reason in stays). She shouldn't vanish without a word, and no one else leaves.",
+  "sets": [
+    "m6"
+  ],
+  "location": "sump-lantern",
+  "cast": [
+    "vex",
+    "brask",
+    "oria-senn",
+    "dunmar"
+  ],
+  "time": "23:16",
+  "scheduled": true,
+  "turns": [
+    "\"Oria. About that job: walk me through it slowly, the whole thing.\"",
+    "I let her talk it all the way through, every detail, and take my time thinking it over.",
+    "\"Alright. One more question before you go.\""
+  ]
+}

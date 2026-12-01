@@ -232,10 +232,15 @@ describe('the writer’s tags', () => {
     expect(planned.trace.tags.dropped).toEqual([])
   })
 
-  it('ends the scene only when the plan does, whatever the tag says', async () => {
+  it('offers the end only when the plan does, whatever the tag says, and never ends the scene by it (Milestone 6 task 9)', async () => {
     const reply = 'Mara: "Only clerks carry seals."\nNARRATION: Rain on the crates.\n[END SCENE]'
-    expect((await runTurn(fixture, yardScene(), ASK, scripted(plan(), reply))).state.scene!.ended).toBe(false)
-    expect((await runTurn(fixture, yardScene(), ASK, scripted(plan({ end_scene: true }), reply))).state.scene!.ended).toBe(true)
+    const tagOnly = (await runTurn(fixture, yardScene(), ASK, scripted(plan(), reply))).state.scene!
+    expect([tagOnly.ended, tagOnly.offered]).toEqual([false, false])
+    const offered = (await runTurn(fixture, yardScene(), ASK, scripted(plan({ end_scene: true }), reply))).state
+    expect([offered.scene!.ended, offered.scene!.offered]).toEqual([false, true])
+    // Played past: the next turn simply continues, and the offer is gone.
+    const past = (await runTurn(fixture, offered, 'One more thing.', scripted(plan(), reply))).state.scene!
+    expect([past.ended, past.offered]).toEqual([false, false])
   })
 })
 

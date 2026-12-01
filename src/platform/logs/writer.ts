@@ -4,6 +4,7 @@ import { join } from 'node:path'
 import type { CallTrace } from '@engine/core'
 import type { ConsolidationTrace, SceneEndTrace, RelationshipTrace } from '@engine/relationships'
 import type { BookkeeperTrace, OpeningTrace, TurnTrace } from '@engine/scene'
+import type { PlaceEvent } from '@platform/session'
 import type { FlagRecord, ScoreRecord } from '@engine/review'
 import {
   FILES,
@@ -122,6 +123,11 @@ export class LogSession {
   bookkeeping(trace: BookkeeperTrace, late = false): void {
     const { calls, ...rest } = trace
     this.append(FILES.bookkeeping, { ...rest, calls: this.calls(calls), ...(late && { late }) } satisfies BookkeepingRecord)
+  }
+
+  /** What the player did between scenes (Milestone 6 task 10), in the scenes file. */
+  place(event: PlaceEvent, now = new Date()): void {
+    this.append(FILES.scenes, { type: 'place', at: now.toISOString(), event } satisfies SceneRecord)
   }
 
   consolidation(trace: ConsolidationTrace): void {

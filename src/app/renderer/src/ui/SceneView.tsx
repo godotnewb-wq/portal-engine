@@ -339,7 +339,7 @@ export function SceneView({ content, state, onState, onEnd, onSave, endError }: 
         </Button>
         <Button
           size="sm"
-          variant={scene.ended ? 'primary' : 'ghost'}
+          variant={scene.ended || (scene.offered && atEnd(reading)) ? 'primary' : 'ghost'}
           onClick={onEnd}
           disabled={busy}
           title={
@@ -445,6 +445,15 @@ export function SceneView({ content, state, onState, onEnd, onSave, endError }: 
         </div>
 
         {(error || endError) && <div className="error">{error || endError}</div>}
+        {/* A natural close is offered, never forced (Milestone 6 task 9): the player can end it or play on. */}
+        {scene.offered && !scene.ended && atEnd(reading) && !busy && (
+          <div className="offer">
+            The moment&rsquo;s over &mdash; end the scene?{' '}
+            <Button size="sm" variant="primary" onClick={onEnd}>
+              End scene
+            </Button>
+          </div>
+        )}
 
         <form className="say" onSubmit={submit}>
           <input
@@ -456,7 +465,9 @@ export function SceneView({ content, state, onState, onEnd, onSave, endError }: 
                 : scene.ended && !canCut
                   ? leavingFor
                     ? `You're setting off for ${leavingFor}.`
-                    : 'The scene has ended.'
+                    : scene.endedBy === 'empty'
+                      ? 'Everyone else has gone.'
+                      : 'The scene has ended.'
                   : busy
                     ? 'Type your next line…'
                     : 'Say or do something…'
