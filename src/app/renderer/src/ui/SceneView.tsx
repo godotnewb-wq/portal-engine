@@ -3,7 +3,7 @@ import type { GameState, Turn } from '@engine/state'
 import { clockOf } from '@engine/state'
 import { flagKey, type Flag, type FlagRecord } from '@engine/review'
 import type { TurnDetails as Details } from '@platform/logs'
-import { characterById, locationById, type Pack } from '@engine/pack'
+import { characterById, locationById, placeById, type Pack } from '@engine/pack'
 import { firstName } from '@engine/core'
 import { presentCast } from '@engine/scene'
 import { speciesById } from '@engine/world'
@@ -63,6 +63,8 @@ const keyOf = (turn: Turn, beat?: number) => flagKey({ turnSession: turn.log ?? 
 export function SceneView({ content, state, onState, onEnd, onSave, endError }: Props) {
   const scene = state.scene!
   const location = locationById(content, scene.locationId)!
+  // Set off for another tier (Milestone 6 task 5): the scene ends here, and the way is travelled after it.
+  const leavingFor = scene.departure ? placeById(content, scene.departure.to)?.location?.name : undefined
   const fullHistory = useMemo(() => sceneHistory(content, state), [content, state])
   // While a cut-in's turn runs, the cut beats are already gone from reading back.
   const [cutView, setCutView] = useState<{ turn: number; after: number } | null>(null)
@@ -340,9 +342,13 @@ export function SceneView({ content, state, onState, onEnd, onSave, endError }: 
           variant={scene.ended ? 'primary' : 'ghost'}
           onClick={onEnd}
           disabled={busy}
-          title="End the scene; everyone writes what they take from it"
+          title={
+            leavingFor
+              ? `You're setting off for ${leavingFor}: the scene ends here`
+              : 'End the scene; everyone writes what they take from it'
+          }
         >
-          End scene
+          {leavingFor ? `Go to ${leavingFor}` : 'End scene'}
         </Button>
       </header>
 
@@ -448,7 +454,9 @@ export function SceneView({ content, state, onState, onEnd, onSave, endError }: 
               queued
                 ? `Waiting to say: ${queued}`
                 : scene.ended && !canCut
-                  ? 'The scene has ended.'
+                  ? leavingFor
+                    ? `You're setting off for ${leavingFor}.`
+                    : 'The scene has ended.'
                   : busy
                     ? 'Type your next line…'
                     : 'Say or do something…'

@@ -7,6 +7,8 @@ import type { Ruleset } from '@engine/rules'
 import { justSaid, type Gathered, type LiveRecord, type TieOption } from './gather'
 import { feltNow, NEW_FACT_WORDS, playerChecks, RawFeelsSchema, validateChecks, validateLeaves, validateWalkOns } from './plan'
 import { sceneFacts } from './facts'
+import { validateAccompanying, validateMove, validateUnaccompanying } from './travel'
+import { timeUp, validateDrawIn, validateStays } from './room'
 import { sharedBeyond, sharedWords } from './phrases'
 import {
   list,
@@ -50,7 +52,19 @@ export const RawScenePlanSchema = z.object({
   end_scene: z.boolean().catch(false),
   avoid: oneOrList(z.string()),
   /** How long the turn took in the story, as one of the ruleset's duration words (Milestone 6 task 2). */
-  time: text
+  time: text,
+  /** Where the player sets off for, in words, and who comes along (Milestone 6 task 5). */
+  move: z
+    .object({ to: text, with: oneOrList(z.string()) })
+    .optional()
+    .catch(undefined),
+  /** Who starts going along with the player, and who stops (npc design §2). */
+  set_accompanying: list(z.object({ who: z.string(), reason: text, until: text })),
+  /** People whose time here is over, kept on by a reason in the scene (Milestone 6 task 7). */
+  stays: list(z.object({ who: z.string(), reason: text })),
+  /** People In the room brought into the scene (Milestone 6 task 6). */
+  draw_in: oneOrList(z.string()),
+  end_accompanying: list(z.object({ who: z.string(), reason: text }))
 })
 export type RawScenePlan = z.infer<typeof RawScenePlanSchema>
 
@@ -114,6 +128,8 @@ function tieFor(content: Pack, state: GameState, options: TieOption[], written: 
  * - **Facts:** only from the character's gathered pool.
  * - **Checks, walk-ons, departures:** `validateChecks`, `playerChecks`, `validateWalkOns`, `validateLeaves`.
  * - **Time:** one of the ruleset's duration words (`turnTime`); anything else counts as the shortest.
+ * - **Travel:** a destination the player knows or one nearby, and who comes along (`validateMove`); who starts or stops
+ *   going along (`validateAccompanying`, `validateUnaccompanying`).
  */
 export function validateScenePlan(
   content: Pack,
@@ -322,6 +338,20 @@ export function validateScenePlan(
     } else fix(`${p.who} plays ${p.ref} live with ${readers.map((x) => x.who).join(' or ')} here to see through it, and no one reads them`)
   }
 
+  const stays = validateStays(content, state, raw.stays, fix)
+  const leaves = timeUp(content, state, validateLeaves(content, state, raw.leaves, fix), stays, fix)
+  const draw_in = validateDrawIn(content, state, raw.draw_in, leaves, fix)
+  // Going along before moving, so someone who agrees to come along this turn crosses a tier with the player.
+  const accompany = validateAccompanying(content, state, raw.set_accompanying, fix)
+  const unaccompany = validateUnaccompanying(content, state, raw.end_accompanying, fix)
+  const move = validateMove(
+    content,
+    state,
+    raw.move,
+    accompany.map((a) => a.who),
+    fix
+  )
+
   return {
     plan: {
       pipeline: 'scene',
@@ -334,10 +364,15 @@ export function validateScenePlan(
       pools,
       stakes: situationLine(raw.stakes, 'the stakes', STAKES_WORDS, fix),
       walk_ons,
-      leaves: validateLeaves(content, state, raw.leaves, fix),
+      leaves,
       end_scene: raw.end_scene,
       avoid: raw.avoid.map((a) => a.trim()).filter(Boolean),
-      time: turnTime(r, raw.time, fix)
+      time: turnTime(r, raw.time, fix),
+      ...(move && { move }),
+      ...(draw_in.length > 0 && { draw_in }),
+      ...(stays.length > 0 && { stays }),
+      ...(accompany.length > 0 && { accompany }),
+      ...(unaccompany.length > 0 && { unaccompany })
     },
     corrections
   }

@@ -24,6 +24,7 @@ const api: RendererApi = {
   newGame: send(IPC.newGame),
   enterScene: send(IPC.enterScene),
   nextDay: send(IPC.nextDay),
+  travel: send(IPC.travel),
   sceneTurn: send(IPC.sceneTurn),
   sceneSettle: send(IPC.sceneSettle),
   leaveScene: send(IPC.leaveScene),

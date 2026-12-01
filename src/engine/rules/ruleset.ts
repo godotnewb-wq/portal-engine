@@ -106,8 +106,30 @@ export const RulesetSchema = z.object({
     morning: z.number().int().min(0).max(1439),
     durations: z.array(z.object({ word: z.string().min(1), minutes: z.number().int().min(1) })).min(1)
   }),
+  /**
+   * How long getting somewhere takes (time and travel §3, Milestone 6 task 5), in minutes: to another place in the same
+   * region (`region`), to a place in another region of the same tier (`tier`), and between tiers from the pack's table
+   * of neighbouring tiers (`between`, by the setting's tier ids). Tiers that aren't neighbours add up their hops; a tier
+   * with no hop to it can't be reached.
+   */
+  travel: z.object({
+    region: z.number().int().min(0),
+    tier: z.number().int().min(0),
+    between: z.array(z.object({ tiers: z.tuple([id, id]), minutes: z.number().int().min(1) })).default([])
+  }),
   /** The party (party §4): how many companions the player can have at once. */
   party: z.object({ max: z.number().int().min(0) }).default({ max: 3 }),
+  /** Accompanying characters (npc design §2, Milestone 6 task 5): how many can go along with the player at once. */
+  accompany: z.object({ max: z.number().int().min(0) }).default({ max: 2 }),
+  /**
+   * Who is in a scene (time and travel §7, Milestone 6 task 6): `cap`, the most people in a scene's cast, the party
+   * included (the rest the schedules put there are In the room); `logDays`, how many in-game days a place remembers
+   * its walk-ons for (the location log); `endsSoon`, how many minutes before someone's time at a place ends the
+   * director is told it ends soon (task 7).
+   */
+  cast: z
+    .object({ cap: z.number().int().min(1), logDays: z.number().int().min(0), endsSoon: z.number().int().min(0).default(15) })
+    .default({ cap: 5, logDays: 7, endsSoon: 15 }),
   /**
    * Memory tuning (memory §3, §11): how many memories a character brings to a scene, by tier. A Major Character keeps
    * the same budget in the party or out of it.
@@ -266,6 +288,13 @@ export function rulesetProblems(r: Ruleset): string[] {
         `clock.durations: "${d.word}" (${d.minutes} min) isn't longer than "${before.word}" (${before.minutes} min); list them shortest first`
       )
   })
+  const hops = new Set<string>()
+  for (const { tiers } of r.travel.between) {
+    const key = [...tiers].sort().join(' and ')
+    if (tiers[0] === tiers[1]) problems.push(`travel.between lists "${tiers[0]}" with itself`)
+    else if (hops.has(key)) problems.push(`travel.between lists ${key} twice`)
+    hops.add(key)
+  }
   for (const s of r.skills) if (!attributes.includes(s.attribute)) problems.push(`skill "${s.id}" uses unknown attribute "${s.attribute}"`)
   if (r.assists.bonus[0] !== 0) problems.push('assists.bonus[0] is for no helpers and must be 0')
   for (const m of meters) if (!(m in r.relations.start)) problems.push(`relations.start has no value for meter "${m}"`)

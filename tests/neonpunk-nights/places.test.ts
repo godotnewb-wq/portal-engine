@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest'
 import { placeNamed, placeOfLocation, places } from '@engine/pack'
-import { createInitialState, startScene, worldMap } from '@engine/state'
+import { castAt, createInitialState, dueToLeave, endingSoon, startScene, worldMap } from '@engine/state'
 import { content } from './support'
 
 describe('the Neonpunk Nights map', () => {
@@ -40,5 +40,27 @@ describe('Neonpunk Nights on the World Map', () => {
     // Dunmar's and Oria's haunts have them at the bar at 21:00 on a Tuesday, so they are seen there; Vex and Brask
     // start in the party, whose haunts pause.
     expect(state.knownHaunts).toEqual({ dunmar: [0], 'oria-senn': [0] })
+  })
+})
+
+describe('the opening scene’s hours (Milestone 6 tasks 5–7)', () => {
+  const opening = (time: number) => {
+    const { location, cast, setup } = content.manifest.start
+    const state = { ...createInitialState(content, 1), time }
+    return startScene(content, state, location, cast, 'scene-open', setup, [], true)
+  }
+
+  it('warns at 23:15 that Oria’s time at the Sump Lantern ends, and she is due to go at 23:30; Dunmar stays on', () => {
+    expect(endingSoon(content, opening(23 * 60 + 14))).toEqual([])
+    expect(endingSoon(content, opening(23 * 60 + 15))).toEqual([{ id: 'oria-senn', minutes: 15 }])
+    expect(dueToLeave(content, { ...opening(23 * 60), time: 23 * 60 + 30 })).toEqual(['oria-senn'])
+  })
+
+  it('opens a later scene where the player is with whoever is scheduled there, under the cap', () => {
+    const state = { ...createInitialState(content, 1), time: 22 * 60 }
+    expect(castAt(content, state, 'location.low-turns.ninth-turn.sump-lantern')).toEqual({
+      cast: ['vex', 'brask', 'dunmar', 'oria-senn'],
+      inRoom: []
+    })
   })
 })

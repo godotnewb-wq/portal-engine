@@ -1,10 +1,10 @@
 import { firstName, traced, type CallTrace, type Prompt } from '@engine/core'
 import { shadeList, type Character } from '@engine/characters'
-import { characterById, locationById, type Pack } from '@engine/pack'
+import { characterById, type Pack } from '@engine/pack'
 import type { GameState, Judgment, TieChange, TieEvent } from '@engine/state'
 import type { WrittenFeeling } from './aftermath'
 import type { Summarize } from './endScene'
-import { about, deltaOf, isObject, meterTask, transcript, witnesses, type MeterDelta } from './summary'
+import { about, deltaOf, isObject, meterTask, scenePlaceLine, transcript, witnesses, type MeterDelta } from './summary'
 import { settleTies, type StatedTie, type WrittenTie } from './ties'
 
 /**
@@ -91,12 +91,11 @@ export function buildRelationshipPrompt(content: Pack, state: GameState, id: str
   const others = witnesses(state)
     .filter((x) => x !== id)
     .map((x) => characterById(content, x)!)
-  const location = locationById(content, state.scene!.locationId)!
   return {
     system: task(content, state, c, others),
     user: [
       about(content, state, c, others, 'relationship'),
-      `Place: ${location.name}, ${location.district}.`,
+      scenePlaceLine(content, state),
       `The scene:\n${transcript(content, state, id) || '(Nothing much was said.)'}`
     ].join('\n\n')
   }

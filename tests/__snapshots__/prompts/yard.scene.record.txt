@@ -216,6 +216,7 @@
       "mara": "tired",
       "tobin": "friendly"
     },
+    "inRoom": [],
     "departed": [],
     "presence": {
       "mara": [
@@ -229,6 +230,7 @@
         }
       ]
     },
+    "moves": [],
     "ended": false,
     "baseline": {
       "mara": {
@@ -253,7 +255,11 @@
       "mara": 1,
       "tobin": 2
     },
-    "tieEvents": []
+    "tieEvents": [],
+    "scheduled": false,
+    "hauntsHere": [],
+    "staying": {},
+    "arrivals": []
   }
 }
 
@@ -513,6 +519,7 @@
       "mara": "guarded",
       "tobin": "friendly"
     },
+    "inRoom": [],
     "departed": [],
     "presence": {
       "mara": [
@@ -526,6 +533,7 @@
         }
       ]
     },
+    "moves": [],
     "ended": false,
     "baseline": {
       "mara": {
@@ -552,7 +560,11 @@
       "mara": 3,
       "tobin": 2
     },
-    "tieEvents": []
+    "tieEvents": [],
+    "scheduled": false,
+    "hauntsHere": [],
+    "staying": {},
+    "arrivals": []
   }
 }
 
@@ -776,6 +788,7 @@
       "mara": "guarded",
       "tobin": "friendly"
     },
+    "inRoom": [],
     "departed": [
       "tobin"
     ],
@@ -792,6 +805,7 @@
         }
       ]
     },
+    "moves": [],
     "ended": true,
     "baseline": {
       "mara": {
@@ -818,7 +832,11 @@
       "mara": 3,
       "tobin": 2
     },
-    "tieEvents": []
+    "tieEvents": [],
+    "scheduled": false,
+    "hauntsHere": [],
+    "staying": {},
+    "arrivals": []
   }
 }
 

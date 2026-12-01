@@ -21,6 +21,8 @@ export const SaveRequestSchema = z.object({
 }) satisfies z.ZodType<SaveRequest>
 
 export const TurnIdSchema = z.string().min(1)
+/** A place on the World Map to go to, by codex id (Milestone 6 task 5); the session checks it is one. */
+export const PlaceIdSchema = z.string().min(1)
 export const AnswerSchema = z.boolean()
 export const LogSourceSchema = z.string().transform((s) => s.slice(0, 80))
 export const LoggedTurnsSchema = z.array(z.object({ session: z.string(), turnId: z.string() })).catch([])

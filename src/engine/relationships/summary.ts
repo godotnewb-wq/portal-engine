@@ -7,6 +7,7 @@ import {
   type GameState,
   type Memory,
   type Relation,
+  placesOfScene,
   sawTurn,
   tagsToward,
   tieWords,
@@ -69,19 +70,37 @@ export function transcript(content: Pack, state: GameState, witness?: string): s
   const name = (id: string) => {
     const c = characterById(content, id)
     if (c) return firstName(c.name)
-    const w = locationById(content, scene.locationId)?.walkOns.find((x) => x.id === id)
+    // A walk-on of any place the scene was at (Milestone 6 task 5: a scene can move).
+    const w = placesOfScene(scene)
+      .flatMap((l) => locationById(content, l)?.walkOns ?? [])
+      .find((x) => x.id === id)
     return w?.name ?? w?.label ?? id
   }
+  // Where the scene went, after the turn that set off.
+  const moved = (i: number) =>
+    scene.moves.filter((m) => m.after === i + 1).map((m) => `(Then to ${locationById(content, m.to)?.name ?? m.to}.)`)
   return scene.turns
-    .filter((_, i) => witness === undefined || sawTurn(scene, witness, i))
-    .map((t) =>
+    .flatMap((t, i) => (witness === undefined || sawTurn(scene, witness, i) ? [{ t, i }] : []))
+    .map(({ t, i }) =>
       [
         `${state.player.name}: ${t.player}`,
         ...t.checks.map((c) => `(${c.line})`),
-        ...t.beats.map((b) => (b.kind === 'narration' ? b.text : `${name(b.speaker)}: ${b.text}`))
+        ...t.beats.map((b) => (b.kind === 'narration' ? b.text : `${name(b.speaker)}: ${b.text}`)),
+        ...moved(i)
       ].join('\n')
     )
     .join('\n\n')
+}
+
+/**
+ * The place line of the end-of-scene prompts: where the scene was, and each place it moved to (Milestone 6 task 5).
+ */
+export function scenePlaceLine(content: Pack, state: GameState): string {
+  const at = placesOfScene(state.scene!).map((id) => {
+    const l = locationById(content, id)
+    return l ? `${l.name}, ${l.district}` : id
+  })
+  return at.length === 1 ? `Place: ${at[0]}.` : `Places: ${at.join('; then ')}.`
 }
 
 /**
@@ -316,12 +335,11 @@ export function buildMemoryPrompt(content: Pack, state: GameState, id: string): 
   const others = witnesses(state)
     .filter((x) => x !== id)
     .map((x) => characterById(content, x)!)
-  const location = locationById(content, state.scene!.locationId)!
   return {
     system: task(content, state, c, others),
     user: [
       about(content, state, c, others, 'memory'),
-      `Place: ${location.name}, ${location.district}.`,
+      scenePlaceLine(content, state),
       `The scene:\n${transcript(content, state, id) || '(Nothing much was said.)'}`
     ].join('\n\n')
   }

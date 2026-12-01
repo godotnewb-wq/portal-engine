@@ -520,5 +520,17 @@
       { "word": "half an hour", "minutes": 30 },
       { "word": "an hour", "minutes": 60 }
     ]
-  }
+  },
+  "travel": {
+    "region": 10,
+    "tier": 25,
+    "between": [
+      { "tiers": ["crown", "high-turns"], "minutes": 40 },
+      { "tiers": ["high-turns", "bulk"], "minutes": 40 },
+      { "tiers": ["bulk", "low-turns"], "minutes": 40 },
+      { "tiers": ["low-turns", "deepwell"], "minutes": 40 }
+    ]
+  },
+  "accompany": { "max": 2 },
+  "cast": { "cap": 5, "logDays": 7, "endsSoon": 15 }
 }

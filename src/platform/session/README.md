@@ -4,7 +4,7 @@ One game being played (`GameSession`, Milestone 6 task 0b.7): the order of every
 
 - **It holds the only real copy of the game state.** Whoever shows the game gets copies; the renderer never sends the state back.
 - **Actions:**
-  - `newGame(seed)`, `enterScene()` (a scene at the pack's start), `beginScene(location, cast, id?)`, `open()` (the establishing shot; a failed opening is reported and the scene goes on without one);
+  - `newGame(seed)`, `enterScene()` (a scene where the player is, with the party, anyone going along and whoever is scheduled there; Milestone 6 task 5), scenes opened by the session run the schedules (`scene.scheduled`, task 7); `travel(placeId)` (between scenes: the clock moves by the travel time and the player is there; refused during a scene), `beginScene(location, cast, id?)`, `open()` (the establishing shot; a failed opening is reported and the scene goes on without one);
   - `turn(input, { cut, emit, turn })`, `settle(turnId)`, `cut(after)`, `caughtUp()`;
   - `leaveScene()` (a scene with no turns, no calls), `judge()`, `answerTie(accepted)`, `endScene()`;
   - `nextDay()` (the upkeep, then consolidation; a failed merge is reported and the day goes on);
@@ -14,6 +14,6 @@ One game being played (`GameSession`, Milestone 6 task 0b.7): the order of every
 - **One request at a time:** a second while one runs is refused.
 - Without a bookkeeper (`SessionLlm.bookkeeper` left out), turns keep the plan's records.
 
-Milestone 6 adds its loop here: the place view, waiting, travel, sleep and the settling flag of the scene's end (task 9).
+Milestone 6 adds its loop here. Travel is in (task 5): `endScene` travels the way after a scene that set off for another tier (`scene.departure`). Still to come: the place view, waiting, sleep and the settling flag of the scene's end (task 9).
 
 **Depends on:** engine/core, engine/pack, engine/relationships, engine/rules, engine/scene, engine/state, platform/roles.

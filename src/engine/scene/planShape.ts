@@ -1,7 +1,7 @@
 import { z } from 'zod'
 import type { CheckResult, Difficulty, Ruleset, Skill } from '@engine/rules'
 import { feelingLabel, type Feeling } from '@engine/characters'
-import type { Beat, Bookkeeping, Scene } from '@engine/state'
+import type { Beat, Bookkeeping, Scene, SceneMove } from '@engine/state'
 import { characterById, type Pack } from '@engine/pack'
 import type { Tags } from './beats'
 import { presentCast } from './sceneText'
@@ -179,6 +179,19 @@ export interface ScenePlan {
   avoid: string[]
   /** How long the turn took in the story: the director's duration word and the ruleset's minutes for it (Milestone 6 task 2). */
   time: TurnTime
+  /**
+   * The player sets off somewhere at the end of the turn (Milestone 6 task 5): the checked destination, who comes, the
+   * minutes and whether it leaves the tier. Absent when nobody goes anywhere.
+   */
+  move?: SceneMove
+  /** People whose time here was over who stay, with the scene's reason (task 7). */
+  stays?: { who: string; reason: string }[]
+  /** People In the room who join the scene after this turn, once checked for a place under the cap (task 6). */
+  draw_in?: string[]
+  /** Who starts going along with the player this turn (npc design §2): the reason and end condition in words. */
+  accompany?: { who: string; reason: string; until?: string }[]
+  /** Who stops going along this turn, and why. */
+  unaccompany?: { who: string; reason: string }[]
 }
 
 /** A turn's length in the story: the duration word and its minutes from the ruleset. */

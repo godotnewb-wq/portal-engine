@@ -301,6 +301,7 @@ const api: RendererApi = {
   testConnection: async () => ({ ok: true, detail: 'mock' }),
   newGame: () => game(async () => ({ ok: true, state: await session.newGame(Date.now()) })),
   enterScene: () => game(async () => ({ ok: true, state: await session.enterScene() })),
+  travel: (placeId) => game(() => ({ ok: true, state: session.travel(placeId).state })),
   nextDay: () =>
     game(async () => {
       const night = await session.nextDay()

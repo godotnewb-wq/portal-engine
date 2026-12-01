@@ -533,6 +533,7 @@
       "oria-senn": "smile",
       "kesh": "neutral"
     },
+    "inRoom": [],
     "departed": [],
     "presence": {
       "vex": [
@@ -556,6 +557,7 @@
         }
       ]
     },
+    "moves": [],
     "ended": false,
     "baseline": {
       "vex": {
@@ -598,6 +600,12 @@
       "kesh": 2
     },
     "tieEvents": [],
+    "scheduled": false,
+    "hauntsHere": [
+      "oria-senn"
+    ],
+    "staying": {},
+    "arrivals": [],
     "setup": {
       "premise": "Vex has talked the player and Brask into one drink at the Sump Lantern. Oria Senn is in her booth at the back, with a job to offer.",
       "aims": {
@@ -1128,6 +1136,7 @@
       "oria-senn": "smile",
       "kesh": "neutral"
     },
+    "inRoom": [],
     "departed": [],
     "presence": {
       "vex": [
@@ -1151,6 +1160,7 @@
         }
       ]
     },
+    "moves": [],
     "ended": false,
     "baseline": {
       "vex": {
@@ -1195,6 +1205,12 @@
       "kesh": 2
     },
     "tieEvents": [],
+    "scheduled": false,
+    "hauntsHere": [
+      "oria-senn"
+    ],
+    "staying": {},
+    "arrivals": [],
     "setup": {
       "premise": "Vex has talked the player and Brask into one drink at the Sump Lantern. Oria Senn is in her booth at the back, with a job to offer.",
       "aims": {
@@ -1731,6 +1747,7 @@
       "oria-senn": "satisfied",
       "kesh": "neutral"
     },
+    "inRoom": [],
     "departed": [],
     "presence": {
       "vex": [
@@ -1754,6 +1771,7 @@
         }
       ]
     },
+    "moves": [],
     "ended": false,
     "baseline": {
       "vex": {
@@ -1799,6 +1817,12 @@
       "kesh": 2
     },
     "tieEvents": [],
+    "scheduled": false,
+    "hauntsHere": [
+      "oria-senn"
+    ],
+    "staying": {},
+    "arrivals": [],
     "setup": {
       "premise": "Vex has talked the player and Brask into one drink at the Sump Lantern. Oria Senn is in her booth at the back, with a job to offer.",
       "aims": {

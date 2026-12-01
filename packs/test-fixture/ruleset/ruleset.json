@@ -157,5 +157,14 @@
       { "word": "a spell", "minutes": 15 },
       { "word": "an hour", "minutes": 60 }
     ]
-  }
+  },
+  "travel": {
+    "region": 5,
+    "tier": 15,
+    "between": [
+      { "tiers": ["upper", "lower"], "minutes": 30 }
+    ]
+  },
+  "accompany": { "max": 2 },
+  "cast": { "cap": 3, "logDays": 7, "endsSoon": 15 }
 }

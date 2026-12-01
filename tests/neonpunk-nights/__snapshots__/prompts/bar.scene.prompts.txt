@@ -14,7 +14,10 @@ Return only this JSON object:
   "stakes": "...",
   "walk_ons": [{"id","line"}],
   "avoid": [], "leaves": [], "end_scene": false,
-  "time": "..."
+  "time": "...",
+  "move": {"to","with"},
+  "set_accompanying": [{"who","reason","until"}], "end_accompanying": [{"who","reason"}],
+  "draw_in": [], "stays": [{"who","reason"}]
 }
 
 - People are in the moment. What someone says and does comes from what just happened: what was said to them, who is there, how they feel right now. Their aims, secrets and ties are part of them and press only when the moment touches them.
@@ -31,6 +34,10 @@ Return only this JSON object:
 - A plan gives nobody knowledge. Someone may ask about another's secret, guess, suspect or deny it; a secret is confirmed only by its holder, by someone who knows it, or by what is shown on screen.
 - walk_ons: only when the player speaks to them, or they have news that changes things. leaves: characters who walk out. end_scene: true only at a natural close. avoid: phrases the writer should keep off, if any.
 - time: how long this turn takes in the story, one of: a moment, a few minutes, a while, half an hour, an hour (shortest first). A few lines of talk take a moment or a few minutes; longer only when the player waits, works, searches, eats, or the talk runs on.
+- move: only when the player sets off somewhere else ("I head back to the market", "let's find somewhere to eat"); leave it out otherwise. to: a place under "Places the player could go", by its name; for somewhere unnamed, the nearest place there that fits. with: anyone present who goes too; the player's party and anyone going along always come, and the rest stay. A move to another tier ends the scene.
+- set_accompanying: someone present who agrees to go along with the player for a while without joining the party (the player asks, or they offer and the player accepts). reason: why, in a few words. until: a place or a time, in words, or leave it out. end_accompanying: someone going along who stops, and why.
+- draw_in: ids of people "In the room" whom the player speaks to or who come into the conversation; they join the scene after this turn if there's room. Until then they get a look or a word, never a moment.
+- People keep their own hours. Someone listed under "Time here is over" goes in leaves this turn, unless the scene has given them a reason to stay: then stays, with the reason in a few words. Anyone over and in neither leaves anyway. Someone whose time ends soon may start to wrap up.
 - Relationship tags (what people are to each other) change only after the scene, from what happened in it: play out a wedding, a breakup or a hiring, and never plan the tag change.
 - Never decide, say or do anything for the player.
 - Shades by family: grief: mourning, sorrow, loss, regret, longing; fear: nervousness, worry, dread, panic, jealousy; anger: jealousy, irritation, frustration, resentment, bitterness, contempt, disgust, feeling betrayed, rage; shame: regret, disgust, embarrassment, guilt, humiliation; hurt: jealousy, bitterness, feeling betrayed, slighted, disappointment, rejected; affection: longing, fondness, admiration, tenderness, protectiveness; joy: relief, delight, hope, pride, excitement, elation; gratitude: appreciation, thankfulness, indebtedness; surprise (in the moment only): startle, amazement, shock.
@@ -216,6 +223,13 @@ Oria Senn [oria-senn]:
 Anyone here (the place's news):
 - [place.1] Grid Corporation surveyors were seen on the lower stairs this week
 - [place.2] Someone chalked an Animist spiral on the back door
+
+# Places the player could go (for move: how long it takes; another tier ends the scene)
+- The Lower Stairs (The Ninth Turn, The Low Turns): 10 min. The switchback stair from the old pumphouse down to the water, lined with workshops, noodle counters and lift shafts.
+- Pump Station Nine (The Ninth Turn, The Low Turns): 10 min. A pre-Burn pump station under the Ninth Turn.
+- The room over the noodle counter (The Ninth Turn, The Low Turns): 10 min. Rook's rented room on the lower stairs, up a ladder from the noodle counter next to Brask's workshop.
+- The Spiral Wall (The Seep, The Low Turns): 25 min. A Garden Guard shrine in the Seep, where raw Aether weeps down a cracked wall in a slow spiral.
+- Kettle Court (The Seep, The Low Turns): 25 min. A courtyard of shared housing around a refugee network's kitchen, where anyone can eat once a day.
 
 # The player says or does
 So, Oria, who is the client, really?
@@ -403,7 +417,10 @@ Return only this JSON object:
   "stakes": "...",
   "walk_ons": [{"id","line"}],
   "avoid": [], "leaves": [], "end_scene": false,
-  "time": "..."
+  "time": "...",
+  "move": {"to","with"},
+  "set_accompanying": [{"who","reason","until"}], "end_accompanying": [{"who","reason"}],
+  "draw_in": [], "stays": [{"who","reason"}]
 }
 
 - People are in the moment. What someone says and does comes from what just happened: what was said to them, who is there, how they feel right now. Their aims, secrets and ties are part of them and press only when the moment touches them.
@@ -420,6 +437,10 @@ Return only this JSON object:
 - A plan gives nobody knowledge. Someone may ask about another's secret, guess, suspect or deny it; a secret is confirmed only by its holder, by someone who knows it, or by what is shown on screen.
 - walk_ons: only when the player speaks to them, or they have news that changes things. leaves: characters who walk out. end_scene: true only at a natural close. avoid: phrases the writer should keep off, if any.
 - time: how long this turn takes in the story, one of: a moment, a few minutes, a while, half an hour, an hour (shortest first). A few lines of talk take a moment or a few minutes; longer only when the player waits, works, searches, eats, or the talk runs on.
+- move: only when the player sets off somewhere else ("I head back to the market", "let's find somewhere to eat"); leave it out otherwise. to: a place under "Places the player could go", by its name; for somewhere unnamed, the nearest place there that fits. with: anyone present who goes too; the player's party and anyone going along always come, and the rest stay. A move to another tier ends the scene.
+- set_accompanying: someone present who agrees to go along with the player for a while without joining the party (the player asks, or they offer and the player accepts). reason: why, in a few words. until: a place or a time, in words, or leave it out. end_accompanying: someone going along who stops, and why.
+- draw_in: ids of people "In the room" whom the player speaks to or who come into the conversation; they join the scene after this turn if there's room. Until then they get a look or a word, never a moment.
+- People keep their own hours. Someone listed under "Time here is over" goes in leaves this turn, unless the scene has given them a reason to stay: then stays, with the reason in a few words. Anyone over and in neither leaves anyway. Someone whose time ends soon may start to wrap up.
 - Relationship tags (what people are to each other) change only after the scene, from what happened in it: play out a wedding, a breakup or a hiring, and never plan the tag change.
 - Never decide, say or do anything for the player.
 - Shades by family: grief: mourning, sorrow, loss, regret, longing; fear: nervousness, worry, dread, panic, jealousy; anger: jealousy, irritation, frustration, resentment, bitterness, contempt, disgust, feeling betrayed, rage; shame: regret, disgust, embarrassment, guilt, humiliation; hurt: jealousy, bitterness, feeling betrayed, slighted, disappointment, rejected; affection: longing, fondness, admiration, tenderness, protectiveness; joy: relief, delight, hope, pride, excitement, elation; gratitude: appreciation, thankfulness, indebtedness; surprise (in the moment only): startle, amazement, shock.
@@ -618,6 +639,13 @@ Anyone here (the place's news):
 - [place.1] Grid Corporation surveyors were seen on the lower stairs this week
 - [place.2] Someone chalked an Animist spiral on the back door
 
+# Places the player could go (for move: how long it takes; another tier ends the scene)
+- The Lower Stairs (The Ninth Turn, The Low Turns): 10 min. The switchback stair from the old pumphouse down to the water, lined with workshops, noodle counters and lift shafts.
+- Pump Station Nine (The Ninth Turn, The Low Turns): 10 min. A pre-Burn pump station under the Ninth Turn.
+- The room over the noodle counter (The Ninth Turn, The Low Turns): 10 min. Rook's rented room on the lower stairs, up a ladder from the noodle counter next to Brask's workshop.
+- The Spiral Wall (The Seep, The Low Turns): 25 min. A Garden Guard shrine in the Seep, where raw Aether weeps down a cracked wall in a slow spiral.
+- Kettle Court (The Seep, The Low Turns): 25 min. A courtyard of shared housing around a refugee network's kitchen, where anyone can eat once a day.
+
 # The player says or does
 Forget the client. What's in the sealed case?
 
@@ -802,7 +830,10 @@ Return only this JSON object:
   "stakes": "...",
   "walk_ons": [{"id","line"}],
   "avoid": [], "leaves": [], "end_scene": false,
-  "time": "..."
+  "time": "...",
+  "move": {"to","with"},
+  "set_accompanying": [{"who","reason","until"}], "end_accompanying": [{"who","reason"}],
+  "draw_in": [], "stays": [{"who","reason"}]
 }
 
 - People are in the moment. What someone says and does comes from what just happened: what was said to them, who is there, how they feel right now. Their aims, secrets and ties are part of them and press only when the moment touches them.
@@ -819,6 +850,10 @@ Return only this JSON object:
 - A plan gives nobody knowledge. Someone may ask about another's secret, guess, suspect or deny it; a secret is confirmed only by its holder, by someone who knows it, or by what is shown on screen.
 - walk_ons: only when the player speaks to them, or they have news that changes things. leaves: characters who walk out. end_scene: true only at a natural close. avoid: phrases the writer should keep off, if any.
 - time: how long this turn takes in the story, one of: a moment, a few minutes, a while, half an hour, an hour (shortest first). A few lines of talk take a moment or a few minutes; longer only when the player waits, works, searches, eats, or the talk runs on.
+- move: only when the player sets off somewhere else ("I head back to the market", "let's find somewhere to eat"); leave it out otherwise. to: a place under "Places the player could go", by its name; for somewhere unnamed, the nearest place there that fits. with: anyone present who goes too; the player's party and anyone going along always come, and the rest stay. A move to another tier ends the scene.
+- set_accompanying: someone present who agrees to go along with the player for a while without joining the party (the player asks, or they offer and the player accepts). reason: why, in a few words. until: a place or a time, in words, or leave it out. end_accompanying: someone going along who stops, and why.
+- draw_in: ids of people "In the room" whom the player speaks to or who come into the conversation; they join the scene after this turn if there's room. Until then they get a look or a word, never a moment.
+- People keep their own hours. Someone listed under "Time here is over" goes in leaves this turn, unless the scene has given them a reason to stay: then stays, with the reason in a few words. Anyone over and in neither leaves anyway. Someone whose time ends soon may start to wrap up.
 - Relationship tags (what people are to each other) change only after the scene, from what happened in it: play out a wedding, a breakup or a hiring, and never plan the tag change.
 - Never decide, say or do anything for the player.
 - Shades by family: grief: mourning, sorrow, loss, regret, longing; fear: nervousness, worry, dread, panic, jealousy; anger: jealousy, irritation, frustration, resentment, bitterness, contempt, disgust, feeling betrayed, rage; shame: regret, disgust, embarrassment, guilt, humiliation; hurt: jealousy, bitterness, feeling betrayed, slighted, disappointment, rejected; affection: longing, fondness, admiration, tenderness, protectiveness; joy: relief, delight, hope, pride, excitement, elation; gratitude: appreciation, thankfulness, indebtedness; surprise (in the moment only): startle, amazement, shock.
@@ -1015,6 +1050,13 @@ Oria Senn [oria-senn]:
 Anyone here (the place's news):
 - [place.1] Grid Corporation surveyors were seen on the lower stairs this week
 - [place.2] Someone chalked an Animist spiral on the back door
+
+# Places the player could go (for move: how long it takes; another tier ends the scene)
+- The Lower Stairs (The Ninth Turn, The Low Turns): 10 min. The switchback stair from the old pumphouse down to the water, lined with workshops, noodle counters and lift shafts.
+- Pump Station Nine (The Ninth Turn, The Low Turns): 10 min. A pre-Burn pump station under the Ninth Turn.
+- The room over the noodle counter (The Ninth Turn, The Low Turns): 10 min. Rook's rented room on the lower stairs, up a ladder from the noodle counter next to Brask's workshop.
+- The Spiral Wall (The Seep, The Low Turns): 25 min. A Garden Guard shrine in the Seep, where raw Aether weeps down a cracked wall in a slow spiral.
+- Kettle Court (The Seep, The Low Turns): 25 min. A courtyard of shared housing around a refugee network's kitchen, where anyone can eat once a day.
 
 # The player says or does
 Fine. When do we go, and what does it pay?

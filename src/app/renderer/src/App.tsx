@@ -1,18 +1,19 @@
 import { useEffect, useState } from 'react'
 import type { GameState } from '@engine/state'
-import { locationById, type Pack } from '@engine/pack'
-import { clockOf, tieQuestion } from '@engine/state'
+import type { Pack } from '@engine/pack'
+import { clockOf, placeOfPlayer, tieQuestion } from '@engine/state'
 import type { WitnessReport } from '@engine/relationships'
 import { latestSave, type SaveSummary } from '@engine/state'
 import type { SceneEndDetails } from '@platform/logs'
 import { Button } from './ui/Button'
 import { PackPicker } from './ui/PackPicker'
 import { SavesView } from './ui/SavesView'
+import { PlaceView } from './ui/PlaceView'
 import { SceneView } from './ui/SceneView'
 import { Settings } from './ui/Settings'
 import { SummaryView } from './ui/SummaryView'
 
-type Screen = 'picker' | 'title' | 'settings' | 'scene' | 'opening' | 'ending' | 'ties' | 'night' | 'summary' | 'save' | 'load'
+type Screen = 'picker' | 'title' | 'settings' | 'scene' | 'opening' | 'ending' | 'ties' | 'night' | 'summary' | 'place' | 'save' | 'load'
 
 /**
  * Owns which screen is showing and the chosen pack, and shows the game as main's session has it (Milestone 6 task
@@ -71,7 +72,10 @@ export function App() {
   const enterScene = async (start: () => Promise<{ ok: true; state: GameState } | { ok: false; error: string; state?: GameState }>) => {
     setError('')
     setScreen('opening')
-    setScreen(shown(await start())?.scene ? 'scene' : 'title')
+    const response = await start()
+    // A scene that couldn't start leaves the player where they were (Milestone 6 task 5), or at the title before a game.
+    const game = shown(response) ?? (response.ok ? undefined : response.state)
+    setScreen(game?.scene ? 'scene' : game ? 'place' : 'title')
   }
   const newGame = () => {
     if (!content) return
@@ -82,7 +86,7 @@ export function App() {
   const resume = (game: GameState, from = 'save') => {
     play(from)
     setState(game)
-    setScreen(game.scene ? 'scene' : 'title')
+    setScreen(game.scene ? 'scene' : 'place')
   }
   const continueLatest = async () => {
     const latest = latestSave(saves)
@@ -108,7 +112,15 @@ export function App() {
     setScreen('night')
     const response = await window.api.nextDay()
     if (!response.ok) console.error('Next day failed:', response.error)
-    await enterScene(() => window.api.enterScene())
+    shown(response)
+    // The morning, where the player is: nothing starts by itself (time and travel §6).
+    setScreen('place')
+  }
+
+  /** Between scenes: going somewhere on the World Map (Milestone 6 task 5); the clock moves by the travel time. */
+  const go = async (placeId: string) => {
+    setError('')
+    shown(await window.api.travel(placeId))
   }
 
   /**
@@ -122,7 +134,7 @@ export function App() {
     setError('')
     if (state.scene.turns.length === 0) {
       shown(await window.api.leaveScene())
-      setScreen('title')
+      setScreen('place')
       return
     }
     setScreen('ending')
@@ -203,16 +215,29 @@ export function App() {
     )
   }
   if (screen === 'summary' && content && state) {
-    const again = locationById(content, content.manifest.start.location)?.name ?? ''
     return (
       <SummaryView
         content={content}
         reports={reports}
         {...(endDetails && { details: endDetails })}
         {...(state && { clock: clockOf(state), state })}
-        againLabel={`Back to ${again}`}
-        onAgain={() => enterScene(() => window.api.enterScene())}
+        againLabel="Continue"
+        onAgain={() => setScreen('place')}
         onNextDay={() => void sleepOn()}
+        onTitle={() => setScreen('title')}
+      />
+    )
+  }
+  if (screen === 'place' && content && state && !state.scene) {
+    return (
+      <PlaceView
+        content={content}
+        state={state}
+        {...(error && { error })}
+        onLookAround={() => void enterScene(() => window.api.enterScene())}
+        onGo={(id) => void go(id)}
+        onNextDay={() => void sleepOn()}
+        onSave={() => openSaves('save')}
         onTitle={() => setScreen('title')}
       />
     )
@@ -224,7 +249,7 @@ export function App() {
   }
 
   const latest = latestSave(saves)
-  const startName = locationById(content, content.manifest.start.location)?.name ?? ''
+  const hereName = state ? (placeOfPlayer(content, state)?.location?.name ?? '') : ''
   return (
     <div className="screen title">
       <h1 className="logo">{content.manifest.ui.title ?? content.manifest.name}</h1>
@@ -241,8 +266,8 @@ export function App() {
           </Button>
         )}
         {state && !state.scene && (
-          <Button variant="primary" onClick={() => (play('continue'), enterScene(() => window.api.enterScene()))}>
-            Back to {startName}
+          <Button variant="primary" onClick={() => (play('continue'), setScreen('place'))}>
+            Back to {hereName}
           </Button>
         )}
         <Button onClick={newGame} disabled={!content}>

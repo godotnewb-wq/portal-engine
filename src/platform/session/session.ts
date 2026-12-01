@@ -30,6 +30,9 @@ import {
 import {
   answerTie,
   AUTO_SLOT_ID,
+  castAt,
+  placeOfPlayer,
+  travelTo,
   createInitialState,
   startScene,
   stateProblems,
@@ -157,21 +160,40 @@ export class GameSession {
   }
 
   /**
-   * A new scene at the pack's start (Milestone 6 replaces it with the place the player is at), opened with its
-   * establishing shot (Milestone 5 task 8). If the opening fails, the scene goes on without one.
+   * A new scene where the player is (Milestone 6 task 5), opened with its establishing shot (Milestone 5 task 8): the
+   * party, anyone going along, and whoever the schedules put here now, up to the cast cap; the rest are In the room
+   * (`castAt`, task 6). If the
+   * opening fails, the scene goes on without one. Refused when there's no one at all to share a scene with.
    */
   async enterScene(): Promise<GameState> {
-    const { location, cast } = this.pack.manifest.start
-    return this.beginScene(location, cast)
+    const state = this.game()
+    const place = placeOfPlayer(this.pack, state)
+    if (!place?.location) throw new Error(`The player is at "${state.at}", which can't host a scene.`)
+    const { cast, inRoom } = castAt(this.pack, state, place.id)
+    if (cast.length === 0) throw new Error(`There's no one at ${place.location.name} right now.`)
+    return this.beginScene(place.location.id, cast, undefined, undefined, inRoom)
+  }
+
+  /**
+   * Going somewhere between scenes, from the World Map (time and travel §3, Milestone 6 task 5): the clock moves by the
+   * travel time and the player is there. Nothing starts by itself on arrival. Not during a scene: a scene moves by words.
+   */
+  travel(placeId: string): { state: GameState; minutes: number } {
+    if (this.busy) throw new Error('A turn is still running.')
+    const went = travelTo(this.pack, this.game(), placeId)
+    this.current = went.state
+    this.changed()
+    return went
   }
 
   /** A new scene at a given place with a given cast, opened; for the bench's later scenes and Milestone 6's travel. */
-  async beginScene(location: string, cast: string[], id?: string, setup?: SceneSetup): Promise<GameState> {
+  async beginScene(location: string, cast: string[], id?: string, setup?: SceneSetup, inRoom: string[] = []): Promise<GameState> {
     if (this.busy) throw new Error('A turn is still running.')
     const game = this.game()
     if (game.scene) throw new Error('A scene is already in progress.')
     this.forget()
-    this.current = startScene(this.pack, game, location, cast, id ?? this.sceneId(), setup)
+    // A scene in play: the schedules run during it (Milestone 6 task 7).
+    this.current = startScene(this.pack, game, location, cast, id ?? this.sceneId(), setup, inRoom, true)
     return this.open()
   }
 
@@ -351,9 +373,11 @@ export class GameSession {
       }
       this.options.hooks?.sceneEnd?.(ended.trace)
       this.forget()
-      this.current = ended.state
+      // A scene that set off for another tier ends before the way is travelled (time and travel §3, task 5).
+      const departure = state.scene?.departure
+      this.current = departure ? travelTo(this.pack, ended.state, departure.to).state : ended.state
       this.changed()
-      return { state: ended.state, reports: ended.reports, trace: ended.trace }
+      return { state: this.current, reports: ended.reports, trace: ended.trace }
     })
   }
 

@@ -104,6 +104,14 @@ export const RelationSchema = z.object({
 })
 export type Relation = z.infer<typeof RelationSchema>
 
+/**
+ * A character going along with the player (npc design §2, Milestone 6 task 5): agreed in a scene, with the reason in
+ * words and an end condition in words, if there is one (a place, a time). Their haunts pause while it lasts. `since`:
+ * the game time it began.
+ */
+export const AccompanyingSchema = z.object({ id: IdSchema, reason: z.string(), until: z.string().optional(), since: z.number().int() })
+export type Accompanying = z.infer<typeof AccompanyingSchema>
+
 export const GameStateSchema = z.object({
   player: PlayerSchema,
   /** Minutes since midnight on the game's first day (time and travel §2). */
@@ -143,6 +151,21 @@ export const GameStateSchema = z.object({
    * there in its window, or told. "Wait for" offers only these, and an unknown haunt is never shown.
    */
   knownHaunts: z.record(IdSchema, z.array(z.number().int().min(0))).default({}),
+  /**
+   * Where the player is, by codex place id (time and travel §3, Milestone 6 task 5): the scene's place during a scene,
+   * and between scenes the place they last were or travelled to.
+   */
+  at: z.string(),
+  /** Who is going along with the player without being in the party (npc design §2, Accompanying characters). */
+  accompanying: z.array(AccompanyingSchema).default([]),
+  /**
+   * The location log (npc design §2, Milestone 6 task 6): each place's walk-ons lately, by place and walk-on id, with
+   * what they last did there, when, and in which scene, so "the same bartender" stays the same on a return visit.
+   * Entries older than the ruleset's `cast.logDays` are dropped as new ones are written.
+   */
+  locationLog: z
+    .array(z.object({ place: z.string(), walkOn: IdSchema, line: z.string(), at: z.number().int(), scene: z.string() }))
+    .default([]),
   scene: SceneSchema.nullable().default(null)
 })
 export type GameState = z.infer<typeof GameStateSchema>

@@ -1,5 +1,5 @@
 import type { Beat, Bookkeeping, GameState, RolledCheck, Scene, Turn } from '@engine/state'
-import { discover, knowHaunts } from '@engine/state'
+import { discover, drawIn, knowHaunts, logWalkOns, moveScene, scheduleArrivals, startAccompanying, stopAccompanying } from '@engine/state'
 import { type Tags } from './beats'
 import { characterById, type Pack } from '@engine/pack'
 import { firstName } from '@engine/core'
@@ -131,7 +131,7 @@ export function showDepartures(content: Pack, plan: TurnPlan, beats: Beat[]): { 
  * saw never happened). Only the beats shown are kept. Someone who appears only in the cut beats drops out of the turn:
  * no speaking slot, felt mood, pressure, kept secret or live pressure, and their tags are set aside (`acceptTags`). A
  * departure stands only if the kept beats reach the leaver's last appearance (the game's departure beat comes last, so a
- * cut before it keeps them), and the scene's end never stands. Checks stay rolled, since the dice are spent; whether
+ * cut before it keeps them), and neither the scene's end nor a move stands. Checks stay rolled, since the dice are spent; whether
  * each still counts is decided when the turn is applied, from what the bookkeeper finds in the kept beats
  * (`applyTurn`). A cut at or past the last beat is no cut.
  */
@@ -149,6 +149,8 @@ export function cutTurn(content: Pack, written: TurnWritten, after: number): Tur
     leaves: written.plan.leaves.filter((id) => lastSeen(id) > 0 && lastSeen(id) <= keep),
     end_scene: false
   }
+  // Setting off comes at the end of the turn, so a cut before it means the player never left (Milestone 6 task 5).
+  delete plan.move
   const tags = acceptTags(content, plan, written.tags, written.beats, beats).tags
   return {
     ...written,
@@ -214,7 +216,8 @@ export function applyRecords(state: GameState, records: Bookkeeping): GameState 
  * present; departures and the scene's end come from the plan alone (see `acceptTags` for which tags count). Secrets
  * that came out and new details come from the turn's records (`applyRecords`), the plan's until the bookkeeper answers.
  * On a cut turn (`cutTurn`) a check counts only if its records say the kept beats show its result
- * (`SHOWN_WHEN_CUT`); any other is void, as is a read it gave: neither is kept on the turn.
+ * (`SHOWN_WHEN_CUT`); any other is void, as is a read it gave: neither is kept on the turn. Going along and moving
+ * come last (`travelAfter`).
  */
 export function applyTurn(content: Pack, state: GameState, written: TurnWritten): GameState {
   const scene = state.scene
@@ -281,7 +284,7 @@ export function applyTurn(content: Pack, state: GameState, written: TurnWritten)
   ))
     secretActivity[s.id] = { at: state.time, how: s.how }
 
-  return applyRecords(
+  const applied = applyRecords(
     {
       ...state,
       secretActivity,
@@ -306,4 +309,30 @@ export function applyTurn(content: Pack, state: GameState, written: TurnWritten)
     },
     records
   )
+  return travelAfter(content, applied, written.plan)
+}
+
+/**
+ * Who goes along with the player and where the scene goes, at the end of the turn that planned it (time and travel
+ * §3; Milestone 6 task 5). Going along starts and stops first, so someone who agreed to come comes. A move within the
+ * tier carries the scene to the new place (`moveScene`); one to another tier ends the scene, and the way is travelled
+ * once it has closed (the session's `endScene`).
+ */
+function travelAfter(content: Pack, state: GameState, plan: TurnPlan): GameState {
+  // What the walk-ons did here goes in the location log, and anyone drawn in from the room joins (task 6).
+  let next = logWalkOns(content, state, plan.walk_ons)
+  for (const id of plan.draw_in ?? []) next = drawIn(content, next, id)
+  for (const a of plan.unaccompany ?? []) next = stopAccompanying(next, a.who)
+  for (const a of plan.accompany ?? []) next = startAccompanying(next, { id: a.who, reason: a.reason, ...(a.until && { until: a.until }) })
+  // Kept on past their time, with the scene's reason (task 7).
+  if (plan.stays?.length)
+    next = {
+      ...next,
+      scene: { ...next.scene!, staying: { ...next.scene!.staying, ...Object.fromEntries(plan.stays.map((s) => [s.who, s.reason])) } }
+    }
+  const move = plan.move
+  if (move?.crossesTier) return { ...next, scene: { ...next.scene!, ended: true, departure: { to: move.place, minutes: move.minutes } } }
+  if (move) next = moveScene(content, next, move)
+  // The turn's time has passed: whoever's haunt here has begun arrives (task 7).
+  return scheduleArrivals(content, next)
 }

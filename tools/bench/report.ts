@@ -2,7 +2,7 @@ import type { Beat } from '@engine/state'
 import { parseConsolidation, type RelationshipTrace, type SceneEndTrace, type WitnessReport } from '@engine/relationships'
 import { feelingLabel, type Meters } from '@engine/characters'
 import type { Pack } from '@engine/pack'
-import { asLogged, lineText, moodOf, type OpeningTrace, planLines, scenePlanLines, type TurnTrace } from '@engine/scene'
+import { asLogged, lineText, moodOf, type OpeningTrace, planLines, scenePlanLines, travelLines, type TurnTrace } from '@engine/scene'
 import { callsOf, metricInputOf, nameIn, turnsOf, type BenchRun, type SceneRun, type ScenarioRun } from './run'
 import { comparability } from './inputs'
 import { bookkeepingOf, RECORD_HEADS, recordLines, recordRow, renderTokens } from './records'
@@ -248,7 +248,8 @@ function turnSection(
       ...(p.scene
         ? [
             ...scenePlanLines(p.scene, name).map((l) => `- ${l}`),
-            ...(p.scene.time ? [`- Took ${p.scene.time.word} (${p.scene.time.minutes} min)`] : [])
+            ...(p.scene.time ? [`- Took ${p.scene.time.word} (${p.scene.time.minutes} min)`] : []),
+            ...travelLines(p.scene, name).map((l) => `- ${l}`)
           ]
         : [
             ...exchange.map((_, i) => `- line ${lineText(exchange, i, name)}`),

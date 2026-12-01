@@ -1,6 +1,6 @@
 import { firstName } from '@engine/core'
 import { characterById, locationById, placeIdOf, type Pack } from '@engine/pack'
-import { hauntNow, type GameState } from '@engine/state'
+import { arrivedWithMove, hauntNow, type GameState } from '@engine/state'
 import { eventsOn, whenWords } from '@engine/time'
 import { presentCast } from './sceneText'
 
@@ -24,17 +24,24 @@ export function nowText(content: Pack, state: GameState): string {
 export function whyHereLines(content: Pack, state: GameState, player: string): string[] {
   return [...whyHere(content, state)].map(([id, why]) => {
     const name = firstName(characterById(content, id)?.name ?? id)
+    const going = state.accompanying.find((a) => a.id === id)
+    if (why === 'accompanying' && going)
+      return `- ${name}: going along with ${player} (${[going.reason, going.until && `until ${going.until.replace(/^until\s+/i, '')}`].filter(Boolean).join('; ')}).`
     return `- ${name}: ${why === 'party' ? `with ${player}` : why}.`
   })
 }
 
-/** Each present person the schedules or the party explain: `party`, or their haunt's note without its full stop. */
+/**
+ * Each present person the schedules, the party or going along explain: `party`, `accompanying` (npc design §2,
+ * Milestone 6 task 5), or their haunt's note without its full stop.
+ */
 export function whyHere(content: Pack, state: GameState): Map<string, string> {
   const scene = state.scene!
   const place = placeIdOf(locationById(content, scene.locationId)!)
   return new Map(
     presentCast(scene).flatMap((id): [string, string][] => {
       if (state.party.includes(id)) return [[id, 'party']]
+      if (state.accompanying.some((a) => a.id === id)) return [[id, 'accompanying']]
       const haunt = hauntNow(content, state, id)
       return haunt && haunt.location === place ? [[id, haunt.note.replace(/[.\s]+$/, '')]] : []
     })
@@ -47,3 +54,21 @@ export function whyHere(content: Pack, state: GameState): Map<string, string> {
  * none: the place, the time, the haunt notes and everyone's aims carry it.
  */
 export const premiseOf = (state: GameState): string | undefined => state.scene?.setup?.premise
+
+/**
+ * The scene just moved here (Milestone 6 task 5), for the turn after a move: where from, how long it took, and who was
+ * here on arrival. `player` names the player, as in `whyHereLines`. Undefined on any other turn.
+ */
+export function arrivalText(content: Pack, state: GameState, player: string): string | undefined {
+  const scene = state.scene!
+  const last = scene.moves.at(-1)
+  if (!last || last.after !== scene.turns.length) return undefined
+  const from = locationById(content, last.from)?.name ?? last.from
+  const found = arrivedWithMove(scene).map((id) => firstName(characterById(content, id)?.name ?? id))
+  return [
+    `${player.charAt(0).toUpperCase()}${player.slice(1)} just came here from ${from}, ${last.minutes} minutes away.`,
+    found.length > 0 && `Here on arrival: ${found.join(', ')}.`
+  ]
+    .filter(Boolean)
+    .join(' ')
+}

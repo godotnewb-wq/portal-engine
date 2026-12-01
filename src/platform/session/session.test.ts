@@ -20,6 +20,8 @@ const PLAN = {
   draws_on: [],
   stakes: 'whether Kit believes there is one book'
 }
+const STEPS = 'location.lower.riverside.ferry-steps'
+const STREET = 'location.upper.lamp-hill.lamp-street'
 const SCENE = ['Mara: "One book, Kit."', 'Tobin: "That\'s not what the shelf says."', 'NARRATION: Tobin looks at the floor.'].join('\n')
 const OPENING = 'NARRATION: Mara counts crates by the gate.\nNARRATION: Tobin leans on the wall.'
 
@@ -212,6 +214,41 @@ describe('a game session', () => {
     const next = await session.enterScene()
     expect(next.scene!.id).toBe('scene-1')
     expect(next.scene!.opening?.length).toBeGreaterThan(0)
+  })
+
+  it('travels between scenes, then opens the next scene where the player is, with whoever is there (task 5)', async () => {
+    const { session, roles } = harness()
+    const start = { ...yardScene(13), scene: null, time: 22 * 60 }
+    session.resume({ ...start, discovered: [...start.discovered, 'location.lower.riverside', STEPS] })
+    const went = session.travel(STEPS)
+    expect(went.minutes).toBe(15)
+    expect(went.state).toMatchObject({ at: STEPS, time: 22 * 60 + 15 })
+    expect(roles()).toEqual([])
+    const next = await session.enterScene()
+    expect(next.scene!.locationId).toBe('ferry-steps')
+    expect(next.scene!.cast).toEqual(['mara', 'wren'])
+  })
+
+  it('refuses to travel during a scene: a scene moves by words', () => {
+    const { session } = harness()
+    session.resume(yardScene(13))
+    expect(() => session.travel(STEPS)).toThrow(/scene is in progress/)
+  })
+
+  it('closes a scene that set off for another tier, then travels the way (task 5)', async () => {
+    const { session } = harness()
+    session.resume(yardScene(13))
+    await session.turn('Is there a second ledger, Mara?')
+    const played = await session.caughtUp()
+    const leaving = { ...played, scene: { ...played.scene!, ended: true, departure: { to: STREET, minutes: 30 } } }
+    session.resume(leaving)
+    await session.judge()
+    while (session.state!.scene!.pendingTies.length > 0) session.answerTie(true)
+    const closed = await session.endScene()
+    expect(closed.state.scene).toBeNull()
+    expect(closed.state.at).toBe(STREET)
+    expect(closed.state.time).toBe(leaving.time + 30)
+    expect(closed.state.discovered).toContain(STREET)
   })
 
   it('refuses a save that doesn’t fit the pack', () => {

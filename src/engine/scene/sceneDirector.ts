@@ -10,6 +10,8 @@ import { APPROACHES, MAX_CHECKS, MAX_SPEAKERS, type PoolFact } from './planShape
 import { MOMENT_WORDS } from './scenePlan'
 import { buildBriefs } from './sheets'
 import { presentCast } from './sceneText'
+import { placeLines } from './travel'
+import { inRoomLines, loggedLines, scheduleLines } from './room'
 
 /**
  * The `scene` pipeline's director: a game master, not a playwright (scene system redesign §4; Milestone 5 plan, task 2).
@@ -33,7 +35,10 @@ Return only this JSON object:
   "stakes": "...",
   "walk_ons": [{"id","line"}],
   "avoid": [], "leaves": [], "end_scene": false,
-  "time": "..."
+  "time": "...",
+  "move": {"to","with"},
+  "set_accompanying": [{"who","reason","until"}], "end_accompanying": [{"who","reason"}],
+  "draw_in": [], "stays": [{"who","reason"}]
 }
 
 - People are in the moment. What someone says and does comes from what just happened: what was said to them, who is there, how they feel right now. Their aims, secrets and ties are part of them and press only when the moment touches them.
@@ -50,6 +55,10 @@ Return only this JSON object:
 - A plan gives nobody knowledge. Someone may ask about another's secret, guess, suspect or deny it; a secret is confirmed only by its holder, by someone who knows it, or by what is shown on screen.
 - walk_ons: only when the player speaks to them, or they have news that changes things. leaves: characters who walk out. end_scene: true only at a natural close. avoid: phrases the writer should keep off, if any.
 - time: how long this turn takes in the story, one of: ${r.clock.durations.map((d) => d.word).join(', ')} (shortest first). A few lines of talk take ${r.clock.durations[0]!.word}${r.clock.durations[1] ? ` or ${r.clock.durations[1].word}` : ''}; longer only when the player waits, works, searches, eats, or the talk runs on.
+- move: only when the player sets off somewhere else ("I head back to the market", "let's find somewhere to eat"); leave it out otherwise. to: a place under "Places the player could go", by its name; for somewhere unnamed, the nearest place there that fits. with: anyone present who goes too; the player's party and anyone going along always come, and the rest stay. A move to another tier ends the scene.
+- set_accompanying: someone present who agrees to go along with the player for a while without joining the party (the player asks, or they offer and the player accepts). reason: why, in a few words. until: a place or a time, in words, or leave it out. end_accompanying: someone going along who stops, and why.
+- draw_in: ids of people "In the room" whom the player speaks to or who come into the conversation; they join the scene after this turn if there's room. Until then they get a look or a word, never a moment.
+- People keep their own hours. Someone listed under "Time here is over" goes in leaves this turn, unless the scene has given them a reason to stay: then stays, with the reason in a few words. Anyone over and in neither leaves anyway. Someone whose time ends soon may start to wrap up.
 - Relationship tags (what people are to each other) change only after the scene, from what happened in it: play out a wedding, a breakup or a hiring, and never plan the tag change.
 - Never decide, say or do anything for the player.
 - Shades by family: ${shadeNames(r)}.
@@ -103,6 +112,17 @@ function poolLines(content: Pack, state: GameState, g: Gathered): string[] {
   return [...own, ...(place.length > 0 ? [`Anyone here (the place's news):\n${place.map(factLine).join('\n')}`] : [])]
 }
 
+/** Where the player could go, for `move` (Milestone 6 task 5): the places they know, then nearby places they don't yet. */
+function placesText(content: Pack, state: GameState): string | undefined {
+  const { known, nearby } = placeLines(content, state)
+  if (known.length === 0 && nearby.length === 0) return undefined
+  return [
+    `# Places the player could go (for move: how long it takes; another tier ends the scene)`,
+    ...known,
+    ...(nearby.length > 0 ? ['Nearby, not yet known to the player (only for a request to find somewhere):', ...nearby] : [])
+  ].join('\n')
+}
+
 /** The scene director's prompt, from what the game gathered this turn. */
 export function buildSceneDirectorPrompt(
   content: Pack,
@@ -118,6 +138,9 @@ export function buildSceneDirectorPrompt(
   // What each turn changed, all of the scene (Q4 gave the last turn's only; widened 2026-11-25 for continuity).
   const stands = whereSceneStands(state.scene)
   const pools = poolLines(content, state, gathered)
+  const room = inRoomLines(content, state, true)
+  const sched = scheduleLines(content, state)
+  const logged = loggedLines(content, state)
   const user = [
     ...so.before,
     stands.length > 0 && `# Where the scene stands (all of it stays true unless someone changes it on screen)\n${stands.join('\n')}`,
@@ -126,6 +149,12 @@ export function buildSceneDirectorPrompt(
     pools.length > 0
       ? `# Facts they could draw on (ids for draws_on)\n${pools.join('\n\n')}`
       : '# Facts they could draw on: none this turn.',
+    sched.arrived.length > 0 && `# Just arrived (on their own schedule)\n${sched.arrived.join('\n')}`,
+    sched.soon.length > 0 && `# Time here ends soon\n${sched.soon.join('\n')}`,
+    sched.over.length > 0 && `# Time here is over (leaves, or stays with a reason)\n${sched.over.join('\n')}`,
+    room.length > 0 && `# In the room (over the scene's cap: a look or a word; draw_in brings one in)\n${room.join('\n')}`,
+    logged.length > 0 && `# Walk-ons seen here before (the same people; keep them as they were)\n${logged.join('\n')}`,
+    placesText(content, state),
     `# The player says or does\n${input}`,
     'Return the JSON plan.'
   ]

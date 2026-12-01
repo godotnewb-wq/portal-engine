@@ -2,7 +2,7 @@ import { useState, type ReactNode } from 'react'
 import type { FlagRecord } from '@engine/review'
 import { RUBRIC } from '@engine/review'
 import { feelingLabel, type Feeling } from '@engine/characters'
-import { asLogged, type BriefTrace, type CheckTrace, type LegacyPlan, lineText, moodOf, planLines } from '@engine/scene'
+import { asLogged, type BriefTrace, type CheckTrace, type LegacyPlan, lineText, moodOf, planLines, travelLines } from '@engine/scene'
 import type { Bookkeeping } from '@engine/state'
 import type { BookkeepingRecord, TurnDetails as Details } from '@platform/logs'
 import { Button } from './Button'
@@ -254,6 +254,11 @@ function TurnTab({
               Took {plan.scene.time.word} ({plan.scene.time.minutes} min, the director&rsquo;s word for how long the turn took).
             </p>
           )}
+          {travelLines(plan.scene, nameOf).map((l) => (
+            <p key={l} className="muted">
+              {l}.
+            </p>
+          ))}
         </section>
       )}
       {!plan.scene && (

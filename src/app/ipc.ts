@@ -26,6 +26,7 @@ export const IPC = {
   newGame: 'portal/game/new',
   enterScene: 'portal/game/enter-scene',
   nextDay: 'portal/game/next-day',
+  travel: 'portal/game/travel',
   sceneTurn: 'portal/scene/turn',
   sceneSettle: 'portal/scene/settle',
   sceneEvent: 'portal/scene/event',
@@ -135,8 +136,10 @@ export interface RendererApi {
   testConnection: (profileId: LlmProfileId) => Promise<TestConnectionResult>
   /** A new game on the pack's start, its first scene opened (Milestone 5 task 8: where everyone is, before the player speaks). */
   newGame: () => Promise<StateResponse>
-  /** Between scenes: a new scene at the pack's start, opened. */
+  /** Between scenes: a new scene where the player is, with whoever is there, opened. */
   enterScene: () => Promise<StateResponse>
+  /** Between scenes: goes to a place on the World Map, by codex id; the clock moves by the travel time (Milestone 6 task 5). */
+  travel: (placeId: string) => Promise<StateResponse>
   /** Between scenes: the next morning, the daily upkeep, and older memories on one subject merged (memory §7). */
   nextDay: () => Promise<NextDayResponse>
   sceneTurn: (request: SceneTurnRequest) => Promise<SceneTurnResponse>

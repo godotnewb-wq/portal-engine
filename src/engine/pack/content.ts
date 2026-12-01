@@ -318,6 +318,10 @@ export function packProblems(pack: Pack): string[] {
     if (!at) problems.push(`player.json: home "${home}" isn't a scene file`)
     else if (!codexLocations.has(placeOf(at) ?? '')) problems.push(`player.json: home "${home}" isn't at a codex place`)
   }
+  // The travel table names tiers (Milestone 6 task 5): each must be a tier on the map.
+  for (const { tiers } of pack.ruleset.travel.between)
+    for (const t of tiers)
+      if (!codexLocations.has(`location.${t}`)) problems.push(`ruleset: travel.between names "${t}", which isn't a tier in the codex`)
   const max = pack.ruleset.party.max
   if (start.party.length > max) problems.push(`pack.json: the starting party has ${start.party.length} members; the ruleset allows ${max}`)
   for (const id of start.party) {

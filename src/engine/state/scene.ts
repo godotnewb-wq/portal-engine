@@ -262,6 +262,24 @@ export const SceneSchema = z.object({
   comfort: z.record(z.string(), z.number().int().min(1).max(5)).default({}),
   /** Each character's sprite expression as it stands now. */
   expressions: z.record(z.string(), z.string()).default({}),
+  /**
+   * People the schedules put here over the cast cap (time and travel §7, Milestone 6 task 6): **In the room**. The
+   * director and writer see them with one line, and they get a look or a word; drawn in, they join the cast once a
+   * place under the cap is free. They aren't witnesses: no end calls and no meter changes.
+   */
+  inRoom: z.array(IdSchema).default([]),
+  /**
+   * Whether the schedules run during this scene (time and travel §6–7, Milestone 6 task 7): people arrive when their
+   * haunt here begins and are told to go when it ends. True for scenes in play; a bench scenario's fixed cast bypasses
+   * the schedules.
+   */
+  scheduled: z.boolean().default(false),
+  /** Those in the scene because a haunt put them here (task 7): their time here can end. */
+  hauntsHere: z.array(IdSchema).default([]),
+  /** Those whose time here was over and the scene gave a reason to stay, with the reason (task 7). */
+  staying: z.record(IdSchema, z.string()).default({}),
+  /** Who arrived by their schedules during the scene, and after how many turns (task 7). */
+  arrivals: z.array(z.object({ id: IdSchema, after: z.number().int().min(0) })).default([]),
   /** Characters who were here and left; they still witness the scene for summaries. */
   departed: z.array(IdSchema).default([]),
   /**
@@ -271,6 +289,16 @@ export const SceneSchema = z.object({
    * version 10).
    */
   presence: z.record(IdSchema, z.array(z.object({ joined: z.number().int().min(0), left: z.number().int().min(0).optional() }))),
+  /**
+   * Where the scene went (time and travel §3, Milestone 6 task 5): each move to another place in the same tier, after
+   * how many turns, from which scene file to which, and how many minutes it took. Empty while it stays put.
+   */
+  moves: z.array(z.object({ after: z.number().int().min(0), from: IdSchema, to: IdSchema, minutes: z.number().int().min(0) })).default([]),
+  /**
+   * The player set off for a place in another tier, which ends the scene (time and travel §3): where to, by codex place
+   * id, and the minutes the way takes. The travel happens once the scene has closed.
+   */
+  departure: z.object({ to: z.string(), minutes: z.number().int().min(0) }).optional(),
   /** The writer asked to close the scene. */
   ended: z.boolean().default(false),
   /** Meters at the start of the scene, to show what changed at its end. */

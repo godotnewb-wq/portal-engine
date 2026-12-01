@@ -1,4 +1,5 @@
 export * from './content'
 export * from './manifest'
 export * from './places'
+export * from './travel'
 export { cardProblems, cardFormProblems, hauntsOverlap, tieProblems } from './cards'

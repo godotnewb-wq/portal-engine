@@ -8,7 +8,7 @@ import { willingHelpers } from './resolve'
 import { childGuard } from './guard'
 import { type Briefs } from './brief'
 import { presentCast, RECENT_TURNS, silence, speakerName, turnText } from './sceneText'
-import { nowText, premiseOf, whyHereLines } from './when'
+import { arrivalText, nowText, premiseOf, whyHereLines } from './when'
 
 /**
  * The shades by family for the director, words only (milestone 4c trim): the usual intensities are left to the game,
@@ -73,7 +73,7 @@ export function sceneSoFar(content: Pack, state: GameState, lore: TurnLore): { b
   const before = [
     // The time and why each person is here (Milestone 6 task 2), in the user message: it changes every turn, and the
     // system prompt stays the same so a provider can cache it.
-    `# Now\n${nowText(content, state)}`,
+    `# Now\n${[nowText(content, state), arrivalText(content, state, 'the player')].filter(Boolean).join('\n')}`,
     premiseOf(state) && `# The situation\n${premiseOf(state)}`,
     why.length > 0 && `# Why each person is here\n${why.join('\n')}`,
     // Where everyone was when the scene opened (Milestone 5 task 8), so the plan keeps people where they are.

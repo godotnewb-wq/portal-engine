@@ -71,7 +71,7 @@ const nameOf = (e: { label?: string | undefined; title: string }) => e.label ?? 
  */
 export function worldMap(content: Pack, state: GameState): MapNode[] {
   const found = new Set(state.discovered)
-  const here = state.scene ? placeOfLocation(content, state.scene.locationId)?.id : undefined
+  const here = state.at
   const home = state.player.home ? placeOfLocation(content, state.player.home)?.id : undefined
   const haunts = (place: string): KnownHaunt[] =>
     Object.entries(state.knownHaunts).flatMap(([who, indices]) =>

@@ -17,7 +17,9 @@ import { FUNCTION_WORDS, OWNED_PHRASE_WORDS, plainWords, runs, wholeWords } from
 import { OVERUSED_PHRASES, SCENE_LENGTH } from './style'
 import { knowledgeLines, speakerTies, voiceCard } from './writerParts'
 import { RECENT_TURNS, presentCast, turnText } from './sceneText'
-import { nowText, premiseOf, whyHereLines } from './when'
+import { arrivalText, nowText, premiseOf, whyHereLines } from './when'
+import { settingOffText } from './travel'
+import { inRoomLines, loggedLines, scheduleLines } from './room'
 
 /**
  * The `scene` pipeline's writer: the scene's author (scene system redesign §4, §6; Milestone 5 plan, task 3). It writes
@@ -260,9 +262,12 @@ export function buildSceneWriterPrompt(content: Pack, state: GameState, plan: Tu
   const listed = (names: string[]) => (names.length <= 1 ? (names[0] ?? '') : `${names.slice(0, -1).join(', ')} and ${names.at(-1)}`)
 
   const why = whyHereLines(content, state, 'you')
+  const room = inRoomLines(content, state, false)
+  const arrived = scheduleLines(content, state).arrived
+  const logged = loggedLines(content, state)
   const user = [
     `# Where you are\n${location.name}. ${location.description}`,
-    `# Now\n${nowText(content, state)}`,
+    `# Now\n${[nowText(content, state), arrivalText(content, state, 'you')].filter(Boolean).join('\n')}`,
     premiseOf(state) && `# The situation\n${premiseOf(state)}`,
     why.length > 0 && `# Why each person is here\n${why.join('\n')}`,
     details.length > 0 &&
@@ -277,12 +282,17 @@ export function buildSceneWriterPrompt(content: Pack, state: GameState, plan: Tu
       `# What each person brings to this exchange (one conversation, not a turn each; draw on it when the conversation reaches it)\n${plan.focus.map(momentLine).join('\n')}`,
     around.length > 0 &&
       `# Also here (not in this conversation: a look, or a short word when someone speaks to them or about them, and nothing more; a feeling that shows is in how they react)\n${around.map((id) => `- ${nameOf(id)}.${feltLine(id, false)}`).join('\n')}`,
+    arrived.length > 0 && `# Just arrived (show them coming in)\n${arrived.join('\n')}`,
+    room.length > 0 &&
+      `# In the room (not part of the scene: a look or a word at most, only when someone speaks to them)\n${room.join('\n')}`,
+    logged.length > 0 && `# Walk-ons seen here before (the same people; keep them as they were)\n${logged.join('\n')}`,
     ties.length > 0 &&
       `# How people here stand with each other (background, never said as written; each line is what the first person knows of the second, and theirs alone)\n${ties.join('\n')}`,
     knowledge.length > 0 && `# Who knows what\n${knowledge.join('\n')}`,
     plan.stakes && `# What's at stake\n${plan.stakes}`,
     plan.leaves.length > 0 &&
       `# Leaving this turn\n${listed(plan.leaves.map(nameOf))} ${plan.leaves.length === 1 ? 'leaves' : 'leave'}. Show them going.`,
+    plan.move && `# Setting off\n${settingOffText(content, state, plan.move)}`,
     plan.walk_ons.length > 0 && `# Walk-ons\n${plan.walk_ons.map((w) => `- ${nameOf(w.id)}: ${w.line}`).join('\n')}`,
     // The writer is told when the plan ends the scene (a gap found in Milestone 3.6: it was asked to tag it "only then").
     plan.end_scene && '# The scene ends this turn\nBring it to a close, and add [END SCENE].',

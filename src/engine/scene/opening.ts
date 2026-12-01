@@ -3,6 +3,8 @@ import { firstName, traced, TracedError, type CallTrace, type Prompt } from '@en
 import { characterById, locationById, type Pack } from '@engine/pack'
 import { textureAt } from '@engine/world'
 import type { Beat, GameState } from '@engine/state'
+import { travellingWith } from '@engine/state'
+import { inRoomLines } from './room'
 import { parseReply, type ParsedReply } from './beats'
 import { loreProblems } from './checks'
 import { childGuard } from './guard'
@@ -58,7 +60,8 @@ export function buildOpeningPrompt(content: Pack, state: GameState): Prompt {
   const location = locationById(content, scene.locationId)!
   const t = textureAt(location.texture, state.time)
   const details = [...t.sights, ...t.sounds, ...t.smells]
-  const party = state.party.filter((id) => presentCast(scene).includes(id))
+  // The party and anyone going along with the player came with them (Milestone 6 task 5).
+  const party = travellingWith(state).filter((id) => presentCast(scene).includes(id))
   // Why each is here, from the haunt that puts them here now (Milestone 6 task 2): the opening's premise.
   const why = whyHere(content, state)
   const person = (id: string) => {
@@ -67,6 +70,7 @@ export function buildOpeningPrompt(content: Pack, state: GameState): Prompt {
     return `- ${firstName(c.name)}${party.includes(id) ? ' (came with you)' : ''}: ${c.role}. ${c.appearance}${here ? ` Here: ${here}.` : ''}`
   }
   const walkOns = location.walkOns.filter((w) => scene.walkOns.includes(w.id))
+  const room = inRoomLines(content, state, false)
   const system = [
     OPENING_STYLE,
     `Never write these: ${[...OVERUSED_PHRASES, ...content.phrases].map((x) => `"${x}"`).join(', ')}.`,
@@ -84,6 +88,8 @@ export function buildOpeningPrompt(content: Pack, state: GameState): Prompt {
     `# Who is here\n${presentCast(scene).map(person).join('\n')}`,
     // The walk-on as anyone would see them, not only their label (2026-11-24 play: a card player given the wrong sex).
     walkOns.length > 0 && `# Also around (not by name)\n${walkOns.map((w) => `- ${w.label}: ${w.look}`).join('\n')}`,
+    // Over the cast cap (Milestone 6 task 6): part of the room, by how the player would know them.
+    room.length > 0 && `# In the room too (in the background)\n${room.join('\n')}`,
     'Write the opening.'
   ]
     .filter(Boolean)

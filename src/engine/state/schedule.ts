@@ -8,11 +8,11 @@ export const clockOf = (state: GameState): string => clockLabel(state.startDate,
 
 /**
  * Where a character's schedule puts them at a time (npc design §2, Haunts): the haunt in force, or none (off-screen,
- * somewhere unremarkable). Party members follow the player, so their haunts pause while they're in the party (time and
- * travel §7). Haunts don't overlap (the pack checks refuse it), so at most one is in force.
+ * somewhere unremarkable). Party members and accompanying characters follow the player, so their haunts pause while
+ * they're with them (time and travel §7; npc design §2). Haunts don't overlap (the pack checks refuse it), so at most one is in force.
  */
 export function hauntNow(content: Pack, state: GameState, id: string, time = state.time): Haunt | undefined {
-  if (state.party.includes(id)) return undefined
+  if (state.party.includes(id) || state.accompanying.some((a) => a.id === id)) return undefined
   return characterById(content, id)?.haunts.find((h) => inWindow(h, state.startDate, time))
 }
 

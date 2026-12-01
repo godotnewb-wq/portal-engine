@@ -14,7 +14,10 @@ Return only this JSON object:
   "stakes": "...",
   "walk_ons": [{"id","line"}],
   "avoid": [], "leaves": [], "end_scene": false,
-  "time": "..."
+  "time": "...",
+  "move": {"to","with"},
+  "set_accompanying": [{"who","reason","until"}], "end_accompanying": [{"who","reason"}],
+  "draw_in": [], "stays": [{"who","reason"}]
 }
 
 - People are in the moment. What someone says and does comes from what just happened: what was said to them, who is there, how they feel right now. Their aims, secrets and ties are part of them and press only when the moment touches them.
@@ -31,6 +34,10 @@ Return only this JSON object:
 - A plan gives nobody knowledge. Someone may ask about another's secret, guess, suspect or deny it; a secret is confirmed only by its holder, by someone who knows it, or by what is shown on screen.
 - walk_ons: only when the player speaks to them, or they have news that changes things. leaves: characters who walk out. end_scene: true only at a natural close. avoid: phrases the writer should keep off, if any.
 - time: how long this turn takes in the story, one of: a breath, a spell, an hour (shortest first). A few lines of talk take a breath or a spell; longer only when the player waits, works, searches, eats, or the talk runs on.
+- move: only when the player sets off somewhere else ("I head back to the market", "let's find somewhere to eat"); leave it out otherwise. to: a place under "Places the player could go", by its name; for somewhere unnamed, the nearest place there that fits. with: anyone present who goes too; the player's party and anyone going along always come, and the rest stay. A move to another tier ends the scene.
+- set_accompanying: someone present who agrees to go along with the player for a while without joining the party (the player asks, or they offer and the player accepts). reason: why, in a few words. until: a place or a time, in words, or leave it out. end_accompanying: someone going along who stops, and why.
+- draw_in: ids of people "In the room" whom the player speaks to or who come into the conversation; they join the scene after this turn if there's room. Until then they get a look or a word, never a moment.
+- People keep their own hours. Someone listed under "Time here is over" goes in leaves this turn, unless the scene has given them a reason to stay: then stays, with the reason in a few words. Anyone over and in neither leaves anyway. Someone whose time ends soon may start to wrap up.
 - Relationship tags (what people are to each other) change only after the scene, from what happened in it: play out a wedding, a breakup or a hiring, and never plan the tag change.
 - Never decide, say or do anything for the player.
 - Shades by family: sad: glum, sore; mad: sore, livid; startled (in the moment only): jolted.
@@ -119,6 +126,9 @@ Mara would back the player up.
 - Tobin [tobin]. Aim (idle): Keep anyone from asking about last night. Ties in play: Kit [player] (employer).
 
 # Facts they could draw on: none this turn.
+
+# Places the player could go (for move: how long it takes; another tier ends the scene)
+- The Tally House (East Gate, The Lower Ward): 5 min. A long room of desks and ledgers beside the yard.
 
 # The player says or does
 Evening, both. Busy night?
@@ -262,7 +272,10 @@ Return only this JSON object:
   "stakes": "...",
   "walk_ons": [{"id","line"}],
   "avoid": [], "leaves": [], "end_scene": false,
-  "time": "..."
+  "time": "...",
+  "move": {"to","with"},
+  "set_accompanying": [{"who","reason","until"}], "end_accompanying": [{"who","reason"}],
+  "draw_in": [], "stays": [{"who","reason"}]
 }
 
 - People are in the moment. What someone says and does comes from what just happened: what was said to them, who is there, how they feel right now. Their aims, secrets and ties are part of them and press only when the moment touches them.
@@ -279,6 +292,10 @@ Return only this JSON object:
 - A plan gives nobody knowledge. Someone may ask about another's secret, guess, suspect or deny it; a secret is confirmed only by its holder, by someone who knows it, or by what is shown on screen.
 - walk_ons: only when the player speaks to them, or they have news that changes things. leaves: characters who walk out. end_scene: true only at a natural close. avoid: phrases the writer should keep off, if any.
 - time: how long this turn takes in the story, one of: a breath, a spell, an hour (shortest first). A few lines of talk take a breath or a spell; longer only when the player waits, works, searches, eats, or the talk runs on.
+- move: only when the player sets off somewhere else ("I head back to the market", "let's find somewhere to eat"); leave it out otherwise. to: a place under "Places the player could go", by its name; for somewhere unnamed, the nearest place there that fits. with: anyone present who goes too; the player's party and anyone going along always come, and the rest stay. A move to another tier ends the scene.
+- set_accompanying: someone present who agrees to go along with the player for a while without joining the party (the player asks, or they offer and the player accepts). reason: why, in a few words. until: a place or a time, in words, or leave it out. end_accompanying: someone going along who stops, and why.
+- draw_in: ids of people "In the room" whom the player speaks to or who come into the conversation; they join the scene after this turn if there's room. Until then they get a look or a word, never a moment.
+- People keep their own hours. Someone listed under "Time here is over" goes in leaves this turn, unless the scene has given them a reason to stay: then stays, with the reason in a few words. Anyone over and in neither leaves anyway. Someone whose time ends soon may start to wrap up.
 - Relationship tags (what people are to each other) change only after the scene, from what happened in it: play out a wedding, a breakup or a hiring, and never plan the tag change.
 - Never decide, say or do anything for the player.
 - Shades by family: sad: glum, sore; mad: sore, livid; startled (in the moment only): jolted.
@@ -375,6 +392,9 @@ Mara would back the player up.
 - Tobin [tobin]. Aim (idle): Keep anyone from asking about last night. Ties in play: Kit [player] (employer).
 
 # Facts they could draw on: none this turn.
+
+# Places the player could go (for move: how long it takes; another tier ends the scene)
+- The Tally House (East Gate, The Lower Ward): 5 min. A long room of desks and ledgers beside the yard.
 
 # The player says or does
 Is there a second ledger, Mara?
@@ -663,7 +683,10 @@ Return only this JSON object:
   "stakes": "...",
   "walk_ons": [{"id","line"}],
   "avoid": [], "leaves": [], "end_scene": false,
-  "time": "..."
+  "time": "...",
+  "move": {"to","with"},
+  "set_accompanying": [{"who","reason","until"}], "end_accompanying": [{"who","reason"}],
+  "draw_in": [], "stays": [{"who","reason"}]
 }
 
 - People are in the moment. What someone says and does comes from what just happened: what was said to them, who is there, how they feel right now. Their aims, secrets and ties are part of them and press only when the moment touches them.
@@ -680,6 +703,10 @@ Return only this JSON object:
 - A plan gives nobody knowledge. Someone may ask about another's secret, guess, suspect or deny it; a secret is confirmed only by its holder, by someone who knows it, or by what is shown on screen.
 - walk_ons: only when the player speaks to them, or they have news that changes things. leaves: characters who walk out. end_scene: true only at a natural close. avoid: phrases the writer should keep off, if any.
 - time: how long this turn takes in the story, one of: a breath, a spell, an hour (shortest first). A few lines of talk take a breath or a spell; longer only when the player waits, works, searches, eats, or the talk runs on.
+- move: only when the player sets off somewhere else ("I head back to the market", "let's find somewhere to eat"); leave it out otherwise. to: a place under "Places the player could go", by its name; for somewhere unnamed, the nearest place there that fits. with: anyone present who goes too; the player's party and anyone going along always come, and the rest stay. A move to another tier ends the scene.
+- set_accompanying: someone present who agrees to go along with the player for a while without joining the party (the player asks, or they offer and the player accepts). reason: why, in a few words. until: a place or a time, in words, or leave it out. end_accompanying: someone going along who stops, and why.
+- draw_in: ids of people "In the room" whom the player speaks to or who come into the conversation; they join the scene after this turn if there's room. Until then they get a look or a word, never a moment.
+- People keep their own hours. Someone listed under "Time here is over" goes in leaves this turn, unless the scene has given them a reason to stay: then stays, with the reason in a few words. Anyone over and in neither leaves anyway. Someone whose time ends soon may start to wrap up.
 - Relationship tags (what people are to each other) change only after the scene, from what happened in it: play out a wedding, a breakup or a hiring, and never plan the tag change.
 - Never decide, say or do anything for the player.
 - Shades by family: sad: glum, sore; mad: sore, livid; startled (in the moment only): jolted.
@@ -778,6 +805,9 @@ Mara would back the player up.
 - Tobin [tobin]. Aim (idle): Keep anyone from asking about last night. Ties in play: Kit [player] (employer).
 
 # Facts they could draw on: none this turn.
+
+# Places the player could go (for move: how long it takes; another tier ends the scene)
+- The Tally House (East Gate, The Lower Ward): 5 min. A long room of desks and ledgers beside the yard.
 
 # The player says or does
 Then I’ll leave you to it. Goodnight.

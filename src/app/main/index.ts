@@ -23,7 +23,7 @@ import { SaveStore } from '@platform/saves'
 import { GameSession, type SessionLlm } from '@platform/session'
 import { SettingsStore, type KeyCipher } from '@platform/settings'
 import { IPC, type ChoosePackResponse, type Failed, type SaveResponse, type SceneEvent, type TestConnectionResult } from '../ipc'
-import { AnswerSchema, SaveRequestSchema, SceneTurnRequestSchema, TurnIdSchema } from './requests'
+import { AnswerSchema, SaveRequestSchema, SceneTurnRequestSchema, TurnIdSchema, PlaceIdSchema } from './requests'
 
 /** Bundled packs: beside the app when packaged, the repository's `packs/` when run from source. */
 const bundledPacksDir = (): string => (app.isPackaged ? join(process.resourcesPath, 'packs') : join(app.getAppPath(), 'packs'))
@@ -204,6 +204,10 @@ app.whenReady().then(() => {
   ipcMain.handle(
     IPC.enterScene,
     game(async (session) => ({ ok: true, state: await session.enterScene() }))
+  )
+  ipcMain.handle(
+    IPC.travel,
+    game((session, _event, request) => ({ ok: true, state: session.travel(PlaceIdSchema.parse(request)).state }))
   )
   ipcMain.handle(
     IPC.nextDay,
