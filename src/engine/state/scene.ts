@@ -264,7 +264,7 @@ export const SceneSchema = z.object({
   expressions: z.record(z.string(), z.string()).default({}),
   /**
    * People the schedules put here over the cast cap (time and travel §7, Milestone 6 task 6): **In the room**. The
-   * director and writer see them with one line, and they get a look or a word; drawn in, they join the cast once a
+   * director and writer see them with one line, and they get a look or a gesture, no lines; drawn in, they join the cast once a
    * place under the cap is free. They aren't witnesses: no end calls and no meter changes.
    */
   inRoom: z.array(IdSchema).default([]),

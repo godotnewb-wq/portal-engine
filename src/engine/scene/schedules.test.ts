@@ -107,9 +107,44 @@ describe('departures', () => {
     )
     expect(out.corrections).toContain('"wren" has no time here running out')
   })
+
+  it('send someone out whom the plan both sends out and keeps', async () => {
+    const over = await runTurn(fixture, lateNight(), 'Long night.', scripted(plan({ time: 'a spell' })))
+    const both = await runTurn(
+      fixture,
+      over.state,
+      'Goodnight, Wren.',
+      scripted(plan({ leaves: ['wren'], stays: [{ who: 'wren', reason: 'one more crossing' }] }))
+    )
+    expect(both.corrections).toContain("wren leaves, so doesn't stay")
+    expect(both.state.scene!.departed).toContain('wren')
+    expect(both.state.scene!.staying).toEqual({})
+  })
 })
 
 describe('names (task 8)', () => {
+  it('are known from the player’s own words, from that turn’s prompts on', async () => {
+    const night = at('ferry-steps', 22 * 60 + 5, ['mara', 'wren'])
+    const said = "The player doesn't know their name yet"
+    const llm = scripted(plan())
+    const out = await runTurn(fixture, night, 'Evening, Wren.', llm)
+    expect(llm.prompts[0]!.system).not.toContain(said)
+    expect(out.state.named).toContain('wren')
+  })
+
+  it('tell the director and the writer who the player doesn’t know by name, and how they see them', async () => {
+    const night = at('ferry-steps', 22 * 60 + 5, ['mara', 'wren'])
+    const said = 'The player doesn\'t know their name yet: to the player they are "Wren, plainly dressed".'
+    expect(buildSceneDirectorPrompt(fixture, night, 'Evening.').system).toContain(said)
+    expect(buildSceneDirectorPrompt(fixture, { ...night, lastSeen: { wren: 0 } }, 'Evening.').system).not.toContain(said)
+    const llm = scripted(plan({ focus: ['mara', 'wren'], moments: [] }))
+    await runTurn(fixture, night, 'Evening.', llm)
+    const writer = llm.prompts[1]!
+    expect(`${writer.system}\n${writer.user}`).toContain(
+      '(The player doesn\'t know Wren\'s name yet. Label their lines Wren; in the narration they are "Wren, plainly dressed" until someone names them.)'
+    )
+  })
+
   it('are learned from what a turn says: a stranger named in a line is known by name after it', async () => {
     const before = at('ferry-steps', 22 * 60 + 5, ['mara', 'wren'])
     expect(before.named).toEqual([])

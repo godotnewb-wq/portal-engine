@@ -631,7 +631,7 @@ describe('Milestone 6’s scenarios (task 11)', () => {
     const arrival = scenarioState(content, find('arrival-joins'))
     expect(arrival.time).toBe(20 * 60 + 50)
     expect(arrival.scene!.scheduled).toBe(true)
-    expect(scenarioState(content, find('empty-room')).scene!.scheduled).toBe(false)
+    expect(scenarioState(content, find('natural-close-played-past')).scene!.scheduled).toBe(false)
     expect(scenarioState(content, find('in-room-drawn-in')).scene!.inRoom).toEqual(['ysolde-crane'])
     expect(scenarioState(content, find('cross-tier-ends')).discovered).toContain('location.bulk.wheel.market-stop')
     // Everything in the set fits the content (checked above), and the set runs on its own.

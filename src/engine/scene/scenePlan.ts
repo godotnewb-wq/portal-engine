@@ -338,8 +338,12 @@ export function validateScenePlan(
     } else fix(`${p.who} plays ${p.ref} live with ${readers.map((x) => x.who).join(' or ')} here to see through it, and no one reads them`)
   }
 
-  const stays = validateStays(content, state, raw.stays, fix)
-  const leaves = timeUp(content, state, validateLeaves(content, state, raw.leaves, fix), stays, fix)
+  const leaving = validateLeaves(content, state, raw.leaves, fix)
+  // Someone the plan both sends out and keeps goes: the writer writes them leaving (m6-set-3).
+  const stays = validateStays(content, state, raw.stays, fix).filter(
+    (s) => !leaving.includes(s.who) || (fix(`${s.who} leaves, so doesn't stay`), false)
+  )
+  const leaves = timeUp(content, state, leaving, stays, fix)
   const draw_in = validateDrawIn(content, state, raw.draw_in, leaves, fix)
   // Going along before moving, so someone who agrees to come along this turn crosses a tier with the player.
   const accompany = validateAccompanying(content, state, raw.set_accompanying, fix)

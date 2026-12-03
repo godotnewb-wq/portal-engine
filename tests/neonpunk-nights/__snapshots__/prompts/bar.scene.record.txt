@@ -432,7 +432,7 @@
       "vex": 377,
       "brask": 393,
       "oria-senn": 434,
-      "kesh": 245
+      "kesh": 343
     },
     "memories": {},
     "recalled": {}

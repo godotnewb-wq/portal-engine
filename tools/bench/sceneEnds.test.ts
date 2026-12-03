@@ -28,6 +28,6 @@ describe('the scene-end measures', () => {
     expect(stats.disagreeRate).toBeCloseTo(1 / 6)
     expect(stats.waitMs).toEqual({ mean: 2000, max: 3000 })
     expect(stats.settling).toEqual({ shown: 2, meanMs: 1000, maxMs: 1200 })
-    expect(renderSceneEnds(stats)).toContain('| memories and meters disagree | 17% |')
+    expect(renderSceneEnds(stats)).toContain('| memories and meters disagree (moves past the smallest step) | 17% |')
   })
 })

@@ -12,6 +12,9 @@
     }
   },
   "seed": 23,
+  "start": {
+    "lastSeen": { "oria-senn": 3 }
+  },
   "sets": ["core"],
   "turns": [
     "Triple the fee, or find someone else to swim into a flooded pump station.",

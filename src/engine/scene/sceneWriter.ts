@@ -3,7 +3,7 @@ import { textureAt } from '@engine/world'
 import { firstName, keyWords, nameWords, sharedRun, type Prompt } from '@engine/core'
 import { characterById, knowerOf, locationById, worldNames, type Pack } from '@engine/pack'
 import type { Degree } from '@engine/rules'
-import { aimOf, type GameState, type Scene } from '@engine/state'
+import { aimOf, knownByName, seenAs, type GameState, type Scene } from '@engine/state'
 import { type ParsedReply } from './beats'
 import { type Problem } from './checks'
 import { claimLines, cutIn, whereSceneStands } from './context'
@@ -178,8 +178,15 @@ export function buildSceneWriterPrompt(content: Pack, state: GameState, plan: Tu
   // Portraits of everyone present; voice cards for the people in the moment (redesign §4, "The writer"). A portrait
   // holds no habits (decided 2026-11-24, user): a habit on the card came back in nearly every turn as filler.
   const used = recentlyUsed(content, scene, RECENT_USE_TURNS, scene.turns.length)
+  // A stranger keeps their name as the label for their lines, and their look in the narration (m6-set-3).
+  const stranger = (c: (typeof people)[number]) =>
+    knownByName(content, state, c.id)
+      ? ''
+      : `\n(The player doesn't know ${firstName(c.name)}'s name yet. Label their lines ${firstName(c.name)}; in the narration they are "${seenAs(content, state, c.id)}" until someone names them.)`
   const cards = people.map((c) =>
-    plan.focus.includes(c.id) ? sceneVoiceCard(voiceCard(firstName(c.name), c.voice, c.portrait)) : `## ${firstName(c.name)}\n${c.portrait}`
+    plan.focus.includes(c.id)
+      ? sceneVoiceCard(voiceCard(firstName(c.name), c.voice, c.portrait)) + stranger(c)
+      : `## ${firstName(c.name)}\n${c.portrait}${stranger(c)}`
   )
 
   const system = [
@@ -285,7 +292,7 @@ export function buildSceneWriterPrompt(content: Pack, state: GameState, plan: Tu
       `# Also here (not in this conversation: a look, or a short word when someone speaks to them or about them, and nothing more; a feeling that shows is in how they react)\n${around.map((id) => `- ${nameOf(id)}.${feltLine(id, false)}`).join('\n')}`,
     arrived.length > 0 && `# Just arrived (show them coming in)\n${arrived.join('\n')}`,
     room.length > 0 &&
-      `# In the room (not part of the scene: a look or a word at most, only when someone speaks to them)\n${room.join('\n')}`,
+      `# In the room (not part of the scene yet: a look or a gesture at most, only when someone speaks to them, and no lines until they join)\n${room.join('\n')}`,
     logged.length > 0 && `# Walk-ons seen here before (the same people; keep them as they were)\n${logged.join('\n')}`,
     ties.length > 0 &&
       `# How people here stand with each other (background, never said as written; each line is what the first person knows of the second, and theirs alone)\n${ties.join('\n')}`,

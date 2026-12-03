@@ -201,8 +201,10 @@ describe('the scene-end trace (milestone 2, A1)', () => {
 })
 
 describe('the one wave (Milestone 6 task 9)', () => {
-  it('re-runs memory only for the witnesses a tie change touched, either side, or whose arrangement the player answered', () => {
+  it('re-runs memory only for the witnesses a tie change touched, either side; a No to an arrangement touches no one', () => {
     const state = played()
+    expect(touchedByTies(state)).toEqual([])
+    state.scene!.answered = [{ from: 'mara', to: 'player', add: 'contractor', reason: '', accepted: false }]
     expect(touchedByTies(state)).toEqual([])
     state.scene!.tieEvents = [{ from: 'mara', to: 'player', added: ['x'], ended: [], reason: '' }]
     expect(touchedByTies(state)).toEqual(['mara'])
@@ -241,5 +243,23 @@ describe('the scene-end measures (Milestone 6 task 11)', () => {
     )
     expect(ended.trace.measures!.witnesses).toEqual(['mara', 'tobin'])
     expect(ended.trace.measures!.disagree.map((d) => d.toward)).toEqual(expect.arrayContaining(['player']))
+  })
+
+  it("don't count a move of the smallest step as a disagreement when the scale has a larger one", async () => {
+    const scale = [
+      { word: 'colder', value: -3 },
+      { word: 'a bit colder', value: -1 },
+      { word: 'same', value: 0 },
+      { word: 'a bit warmer', value: 1 },
+      { word: 'warmer', value: 3 }
+    ]
+    const pack = { ...fixture, ruleset: { ...fixture.ruleset, wordScale: scale } }
+    const remembered = async () => JSON.stringify({ memories: [{ text: 'Tobin dodged the question.', level: 'normal', about: ['tobin'] }] })
+    const toward = async (word: string) => {
+      const judged = await judgeScene(pack, played(), async () => JSON.stringify({ warmth: word, bond: 'same' }))
+      return (await endScene(pack, judged.state, remembered)).trace.measures!.disagree.map((d) => d.toward)
+    }
+    expect(await toward('a bit warmer')).not.toContain('player')
+    expect(await toward('warmer')).toContain('player')
   })
 })

@@ -16,6 +16,7 @@
   "seed": 73,
   "sets": ["core"],
   "start": {
+    "lastSeen": { "kesh": 2, "teo-varrin": 2, "tam-dace": 2 },
     "ties": [
       {
         "from": "kesh",

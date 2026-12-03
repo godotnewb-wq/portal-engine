@@ -1,7 +1,7 @@
 import type { Pack } from '@engine/pack'
 import { currentFlags, type FlagRecord } from '@engine/review'
 import { buildSceneWriterPrompt, parseReply, sceneSpeakers, type TurnLlm, turnPlanOf, usageOf, writerChecks } from '@engine/scene'
-import type { Beat } from '@engine/state'
+import { nameFrom, type Beat } from '@engine/state'
 import { replyText, type Prompt } from '@engine/core'
 import { promptOf, sections, type SessionLog } from '@platform/logs'
 import { scenarioContent, scenarioState } from '../bench/scenario'
@@ -146,7 +146,8 @@ export async function replayTurn(
 
   const scenario = toScenario(log, n, flags)
   const played = scenarioContent(content, scenario)
-  const state = scenarioState(played, scenario)
+  // As the turn did: whoever the player's words name is known by name from this turn's prompts on.
+  const state = nameFrom(played, scenarioState(played, scenario), [turn.input])
   const call = log.calls.get(turn.writer.callId)
   if (asLogged && !call) throw new Error(`${log.session.id} turn ${n}: the logged writer call is missing, so it can't be sent as logged.`)
   const rebuilt = buildSceneWriterPrompt(played, state, plan, turn.input)

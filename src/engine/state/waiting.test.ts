@@ -55,13 +55,15 @@ describe('who is here', () => {
   it('lists the party, then everyone the schedules put here, strangers by their look until met or named', () => {
     const night = steps(22 * 60 + 30)
     expect(peopleHere(fixture, night)).toEqual([
-      { id: 'mara', shown: "adult woman, short dark hair, ink-stained fingers, a clerk's grey coat", known: false, why: 'party' },
+      // Mara is in the party and warm toward the player: someone they knew before the game began.
+      { id: 'mara', shown: 'Mara', known: true, why: 'party' },
       { id: 'wren', shown: 'Wren, plainly dressed', known: false, why: 'here' }
     ])
-    const met = { ...night, lastSeen: { mara: 0 } }
-    expect(seenAs(fixture, met, 'mara')).toBe('Mara')
-    expect(knownByName(nameFrom(fixture, met, ['The ferrywoman, Wren, waves.']), 'wren')).toBe(true)
+    expect(seenAs(fixture, night, 'odo')).not.toBe('Odo')
+    const met = { ...night, lastSeen: { odo: 0 } }
+    expect(seenAs(fixture, met, 'odo')).toBe('Odo')
+    expect(knownByName(fixture, nameFrom(fixture, met, ['The ferrywoman, Wren, waves.']), 'wren')).toBe(true)
     // A name inside another word doesn't count.
-    expect(knownByName(nameFrom(fixture, met, ['Wrens nest under the steps.']), 'wren')).toBe(false)
+    expect(knownByName(fixture, nameFrom(fixture, met, ['Wrens nest under the steps.']), 'wren')).toBe(false)
   })
 })

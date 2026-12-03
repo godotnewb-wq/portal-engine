@@ -1,7 +1,7 @@
 {
   "id": "empty-room",
   "title": "The empty room ends the scene",
-  "watchFor": "Oria is the only one here who isn't in the party. Once she leaves, the scene should end by itself (the empty room): the input locks and the end calls run, Oria a witness to what she saw.",
+  "watchFor": "Corvin is the only one here who isn't in the party, a stranger with nothing keeping him. Thanked and told good night, he should go (leaves); once he has, the scene should end by itself (the empty room): the input locks and the end calls run, Corvin a witness to what he saw.",
   "sets": [
     "m6"
   ],
@@ -9,12 +9,12 @@
   "cast": [
     "vex",
     "brask",
-    "oria-senn"
+    "corvin-hale"
   ],
   "walkOns": [],
-  "time": "23:00",
+  "time": "21:00",
   "turns": [
-    "\"We're not taking it, Oria. You should go.\"",
+    "\"Thanks for the survey notes, Corvin. That's all we needed. Good night.\"",
     "\"Vex, Brask, let's finish these drinks.\""
   ]
 }

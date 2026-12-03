@@ -1,5 +1,5 @@
 import type { Beat, GameState } from '@engine/state'
-import { clockOf, dueToLeave, endingSoon, justArrived } from '@engine/state'
+import { clockOf, dueToLeave, endingSoon, justArrived, nameFrom } from '@engine/state'
 import { parseReply, type ParsedReply } from './beats'
 import type { Pack } from '@engine/pack'
 import { traced, TracedError, type CallTrace, type LlmReply, type Prompt } from '@engine/core'
@@ -117,6 +117,8 @@ export async function runTurn(
   const scene = state.scene
   if (!scene) throw new Error('No scene in progress')
   if (scene.ended) throw new Error('The scene has ended')
+  // Someone the player names knows their name is known to them, from this turn's prompts on (m6-set-4).
+  state = nameFrom(content, state, [input])
   const now = options.now ?? Date.now
   const started = now()
   const turnId = options.turnId ?? `${scene.id}-${scene.turns.length + 1}`

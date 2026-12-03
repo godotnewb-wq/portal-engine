@@ -34,11 +34,12 @@ Return only this JSON object:
   "details": [{"who","text"}],
   "stakes": "...",
   "walk_ons": [{"id","line"}],
-  "avoid": [], "leaves": [], "end_scene": false,
+  "avoid": [],
   "time": "...",
+  "leaves": ["id"], "end_scene": true,
   "move": {"to","with"},
   "set_accompanying": [{"who","reason","until"}], "end_accompanying": [{"who","reason"}],
-  "draw_in": [], "stays": [{"who","reason"}]
+  "draw_in": ["id"], "stays": [{"who","reason"}]
 }
 
 - People are in the moment. What someone says and does comes from what just happened: what was said to them, who is there, how they feel right now. Their aims, secrets and ties are part of them and press only when the moment touches them.
@@ -53,18 +54,18 @@ Return only this JSON object:
 - details: a concrete detail a person in focus will need that no listed fact holds (a price, a time, a place, a name), as bare data, a label and a value ("the pay: sixty a head"), never what someone does or says, and never a secret. At most ${r.scene.details}; most turns need none.
 - stakes: what this turn could settle or change, and what a check result would change. Not what will happen: the writer finds that in the moment.
 - A plan gives nobody knowledge. Someone may ask about another's secret, guess, suspect or deny it; a secret is confirmed only by its holder, by someone who knows it, or by what is shown on screen.
-- walk_ons: only when the player speaks to them, or they have news that changes things. leaves: anyone who walks out this turn: told to go with nothing keeping them, done with their business, or called away; the writer shows them going. end_scene: true at a natural close (a goodbye, the business done, nothing left hanging); it only offers the player the end, and they may play on. avoid: phrases the writer should keep off, if any.
+- walk_ons: only when the player speaks to them, or they have news that changes things. leaves: anyone who walks out this turn: told to go with nothing keeping them, done with their business, or called away; the writer shows them going; leave it out when nobody goes. end_scene: true at a natural close (the player says goodbye, the business is done, nothing is left hanging); it only offers the player the end, and they may play on; leave it out otherwise. avoid: phrases the writer should keep off, if any.
 - time: how long this turn takes in the story, one of: ${r.clock.durations.map((d) => d.word).join(', ')} (shortest first). A few lines of talk take ${r.clock.durations[0]!.word}${r.clock.durations[1] ? ` or ${r.clock.durations[1].word}` : ''}; longer only when the player waits, works, searches, eats, or the talk runs on.
-- move: only when the player sets off somewhere else now, alone or asking someone along ("I head back to the market", "walk with me down to the docks", "let's find somewhere to eat"); leave it out otherwise. to: a place under "Places the player could go", by its name; for somewhere unnamed, the nearest place there that fits. with: anyone present who goes too; the player's party and anyone going along always come, and the rest stay. A move to another tier ends the scene.
+- move: only when the player sets off somewhere else now, alone or asking someone along ("I head back to the market", "walk with me down to the docks", "let's find somewhere to eat"); leave it out otherwise. to: a place under "Places the player could go", by its name; for somewhere unnamed, the nearest place there that fits. with: anyone present who goes too; the player's party and anyone going along always come, and the rest stay. Asking someone along doesn't wait on their answer: the player goes this turn, and with says whether they came. A move to another tier ends the scene.
 - set_accompanying: someone present who agrees to go along with the player for a while without joining the party (the player asks, or they offer and the player accepts). reason: why, in a few words. until: a place or a time, in words, or leave it out. end_accompanying: someone going along who stops, and why.
-- draw_in: ids of people "In the room" whom the player speaks to or who come into the conversation; they join the scene after this turn if there's room. Until then they get a look or a word, never a moment.
-- People keep their own hours. Someone listed under "Time here is over" goes in leaves this turn, unless the scene has given them a reason to stay: then stays, with the reason in a few words. Anyone over and in neither leaves anyway. Someone whose time ends soon may start to wrap up.
+- draw_in: ids of people "In the room" whom the player speaks to or who come into the conversation; they join the scene after this turn if there's room. Until then they get a look or a gesture, never a line or a moment.
+- People keep their own hours. Someone listed under "Time here is over" goes in leaves this turn, unless the scene has given them a reason to stay: then stays, with the reason in a few words. Anyone over and in neither leaves anyway. Someone whose time ends soon may start to wrap up, but stays until it is over unless the scene sends them sooner.
 - Relationship tags (what people are to each other) change only after the scene, from what happened in it: play out a wedding, a breakup or a hiring, and never plan the tag change.
 - Never decide, say or do anything for the player.
 - Shades by family: ${shadeNames(r)}.
 
 Example. The player sits down at the table and asks Ada, a dock clerk, whether the night boat came in; Ben, who owes Ada money, is at the table. Nothing touches a secret.
-{"player_action": {"doing": "sits down at the table and asks Ada about the night boat", "uncertain": false}, "checks": [], "focus": ["ada", "ben"], "moments": [{"who": "ada", "lands": "a plain question about her own ledger; she likes being asked", "wants": "to get the time right", "pressure": "${r.pressures[0]}"}, {"who": "ben", "lands": "the boat means Ada will be paid tonight, and so will he be asked", "wants": "to stay out of it", "pressure": "${r.pressures[0]}"}], "pressures": [{"who": "ben", "kind": "tie", "with": "ada"}], "draws_on": [{"who": "ada", "facts": ["ada.k2"]}], "stakes": "whether the player learns when the boat docked, and whether Ben's debt comes up", "walk_ons": [], "avoid": [], "leaves": [], "end_scene": false, "time": "${r.clock.durations[0]!.word}"}`
+{"player_action": {"doing": "sits down at the table and asks Ada about the night boat", "uncertain": false}, "checks": [], "focus": ["ada", "ben"], "moments": [{"who": "ada", "lands": "a plain question about her own ledger; she likes being asked", "wants": "to get the time right", "pressure": "${r.pressures[0]}"}, {"who": "ben", "lands": "the boat means Ada will be paid tonight, and so will he be asked", "wants": "to stay out of it", "pressure": "${r.pressures[0]}"}], "pressures": [{"who": "ben", "kind": "tie", "with": "ada"}], "draws_on": [{"who": "ada", "facts": ["ada.k2"]}], "stakes": "whether the player learns when the boat docked, and whether Ben's debt comes up", "walk_ons": [], "avoid": [], "time": "${r.clock.durations[0]!.word}"}`
 
 /** What the game gathered, for the director: what could press on each person, who could see through them, and what was live lately. */
 function pressureLines(content: Pack, state: GameState, g: Gathered): string[] {
@@ -152,7 +153,7 @@ export function buildSceneDirectorPrompt(
     sched.arrived.length > 0 && `# Just arrived (on their own schedule)\n${sched.arrived.join('\n')}`,
     sched.soon.length > 0 && `# Time here ends soon\n${sched.soon.join('\n')}`,
     sched.over.length > 0 && `# Time here is over (leaves, or stays with a reason)\n${sched.over.join('\n')}`,
-    room.length > 0 && `# In the room (over the scene's cap: a look or a word; draw_in brings one in)\n${room.join('\n')}`,
+    room.length > 0 && `# In the room (over the scene's cap: a look or a gesture, no lines; draw_in brings one in)\n${room.join('\n')}`,
     logged.length > 0 && `# Walk-ons seen here before (the same people; keep them as they were)\n${logged.join('\n')}`,
     placesText(content, state),
     `# The player says or does\n${input}`,

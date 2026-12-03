@@ -36,7 +36,8 @@ export interface SceneEndTrace {
 /**
  * What task 11 counts at each scene end (scene end calls, Measures): the witnesses; those who would be **quiet** under
  * Milestone 7's rule (#3a), counted only; and the witnesses whose memories and meter changes **disagree**, the check on
- * the one wave: a meter toward someone moved, and none of the memories they made this scene is about that person.
+ * the one wave: a meter toward someone moved past the smallest step, and none of the memories they made this scene is
+ * about that person.
  * Past a threshold *(tune)*, the two calls merge into one per witness (#4's fallback).
  */
 export interface SceneEndMeasures {
@@ -73,9 +74,11 @@ export function quietWitnesses(content: Pack, state: GameState): string[] {
 }
 
 /**
- * Witnesses whose meters toward someone moved while none of the memories their memory call wrote names that person (in
- * its `about` or its words). The game's own `about` on a stored memory adds whoever the meters moved toward, so it
- * can't be the check.
+ * Witnesses whose meters toward someone moved past the word scale's smallest step while none of the memories their
+ * memory call wrote names that person (in its `about` or its words). The game's own `about` on a stored memory adds
+ * whoever the meters moved toward, so it can't be the check. The smallest step ("a little more") doesn't count when the
+ * scale has a larger one (decided 2026-12-02, user, from task 11's second runs: nearly every disagreement was a
+ * background witness warming a little toward someone, which no memory needs to record).
  */
 function disagreements(content: Pack, state: GameState, summaries: { id: string; summary: Summary }[]): SceneEndMeasures['disagree'] {
   // Whom a relationship call's "others" entry means, as `applySummaries` reads it: an id, or a name's start.
@@ -83,7 +86,9 @@ function disagreements(content: Pack, state: GameState, summaries: { id: string;
     witnesses(state).find(
       (x) => x !== self && (x === w.toLowerCase() || characterById(content, x)?.name.toLowerCase().startsWith(w.toLowerCase()))
     )
-  const moved = (d: Record<string, number>) => Object.values(d).some((v) => v !== 0)
+  const steps = [...new Set(content.ruleset.wordScale.map((w) => Math.abs(w.value)).filter((v) => v > 0))].sort((a, b) => a - b)
+  const least = steps.length > 1 ? steps[0]! : 0
+  const moved = (d: Record<string, number>) => Object.values(d).some((v) => Math.abs(v) > least)
   return summaries.flatMap(({ id, summary }) => {
     const named = (who: string) => {
       const name = who === 'player' ? state.player.name : firstName(characterById(content, who)?.name ?? who)
@@ -176,13 +181,14 @@ export async function rememberScene(
 }
 
 /**
- * The witnesses a tie change touched (scene end calls #4): both sides of each change the scene's end applied, and the
- * character whose arrangement the player answered. Their memory call is re-run, told the change.
+ * The witnesses a tie change touched (scene end calls #4): both sides of each change the scene's end applied, a Yes to
+ * an arrangement among them. Their memory call is re-run, told the change. A No changes nothing the memory call didn't
+ * already assume, so it re-runs no one (m6-set-3: the re-run got the same prompt as the first call).
  */
 export function touchedByTies(state: GameState): string[] {
   const scene = state.scene
   if (!scene) return []
-  const ids = [...scene.tieEvents.flatMap((e) => [e.from, e.to]), ...scene.answered.flatMap((a) => [a.from, a.to])]
+  const ids = scene.tieEvents.flatMap((e) => [e.from, e.to])
   return witnesses(state).filter((id) => ids.includes(id))
 }
 

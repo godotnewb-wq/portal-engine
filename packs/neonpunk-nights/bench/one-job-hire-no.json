@@ -1,7 +1,7 @@
 {
   "id": "one-job-hire-no",
   "title": "Offered lasting work, and the player says no",
-  "watchFor": "Oria offers lasting work, not one job, and Rook agrees to it in words, so the relationship calls propose a tie and the game asks the player; the player answers No to the arrangement. The tie isn't made; the memory calls of the witnesses it touched are re-run, told what changed (Turn details and the scene end's timings show the re-runs).",
+  "watchFor": "Oria wants a regular runner (her setup aim) and offers lasting work, not one job, and Rook agrees to it in words, so the relationship calls propose a tie and the game asks the player; the player answers No to the arrangement. The tie isn't made, and since the memory calls already assumed no tie changed, no memory call is re-run (the scene end's timings say none).",
   "sets": [
     "m6"
   ],
@@ -11,6 +11,11 @@
     "vex"
   ],
   "time": "21:10",
+  "setup": {
+    "aims": {
+      "oria-senn": "Take Rook on as her regular runner, a job every week from now on, not just this one; she'll say so plainly and shake on it"
+    }
+  },
   "turns": [
     "I slide into Oria's booth. \"Vex says you're looking for a regular crew, not just tonight.\"",
     "\"Half up front, the rest when the case is in your hands. That works.\"",

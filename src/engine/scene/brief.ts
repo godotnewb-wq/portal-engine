@@ -4,7 +4,7 @@ import { caresAbout, feelingWords, nature, tagWord, type Character, type TieTag 
 import { shown } from './feelings'
 import { characterById, locationById, placeIdOf, type Pack } from '@engine/pack'
 import { meterWords, type Ruleset } from '@engine/rules'
-import { absenceWords, aimOf, carrying, type GameState, type Relation } from '@engine/state'
+import { absenceWords, aimOf, carrying, knownByName, seenAs, type GameState, type Relation } from '@engine/state'
 import { learnedSecrets, recall } from '@engine/memory'
 import { presentCast } from './sceneText'
 
@@ -463,6 +463,9 @@ export function recurringLines(content: Pack, state: GameState, c: Character, ti
   const cares = caresAbout(r, c)
   return [
     `## ${c.name} [id: ${c.id}] — ${tierWords}${state.party.includes(c.id) ? ", in the player's party" : ''}${c.age && r.people.ages.minors.includes(c.age) ? `, ${c.age}` : ''}, ${c.species}, ${c.pronouns}`,
+    // A stranger to the player (m6-set-3: drawn in as "the woman by the door", then taken for someone else).
+    !knownByName(content, state, c.id) &&
+      `The player doesn't know their name yet: to the player they are "${seenAs(content, state, c.id)}".`,
     `Who: ${c.role}`,
     `Cue: ${firstSentence(c.portrait)}`,
     natureLine && `Nature: ${natureLine}`,

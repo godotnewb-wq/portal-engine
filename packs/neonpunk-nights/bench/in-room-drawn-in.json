@@ -1,7 +1,7 @@
 {
   "id": "in-room-drawn-in",
   "title": "Someone In the room drawn in when a place frees up",
-  "watchFor": "The cast is full (five), with Ysolde In the room. While it's full she gets a look or a word at most; once Oria leaves, the player calls Ysolde over and the director draws her in, and she joins the scene the turn after.",
+  "watchFor": "The cast is full (five), with Ysolde In the room. While it's full she gets a look or a word at most; once Corvin, a stranger here with nothing keeping him, is thanked and sent home, he leaves; the player calls Ysolde over and the director draws her in, and she joins the scene the turn after.",
   "sets": [
     "m6"
   ],
@@ -18,7 +18,7 @@
   ],
   "time": "21:30",
   "turns": [
-    "\"Oria, we're done for tonight. Go on.\"",
+    "\"Corvin, that's everything I needed. Thanks. Go get some sleep.\"",
     "I wave over the woman by the door. \"You. Join us?\"",
     "\"So what brings you down here?\""
   ]

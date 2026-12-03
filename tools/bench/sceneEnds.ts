@@ -64,7 +64,7 @@ export function renderSceneEnds(s: SceneEndStats): string {
     `| witnesses per scene | ${s.perScene.toFixed(1)} |`,
     `| would be quiet (Milestone 7 rule, counted only) | ${pct(s.quietShare)} |`,
     `| memory re-run rate | ${pct(s.rerunRate)} |`,
-    `| memories and meters disagree | ${pct(s.disagreeRate)}${s.disagreeRate > DISAGREE_THRESHOLD ? ` (over ${pct(DISAGREE_THRESHOLD)}: the merged-call fallback applies)` : ''} |`,
+    `| memories and meters disagree (moves past the smallest step) | ${pct(s.disagreeRate)}${s.disagreeRate > DISAGREE_THRESHOLD ? ` (over ${pct(DISAGREE_THRESHOLD)}: the merged-call fallback applies)` : ''} |`,
     ...(s.waitMs ? [`| wait before the summary | mean ${sec(s.waitMs.mean)}, longest ${sec(s.waitMs.max)} |`] : []),
     s.settling
       ? `| "Settling…" shown | ${s.settling.shown} times, mean ${sec(s.settling.meanMs)}, longest ${sec(s.settling.maxMs)} |`

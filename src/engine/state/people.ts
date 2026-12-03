@@ -9,14 +9,19 @@ import { travellingWith } from './travel'
  * scene (`lastSeen`) or been named to the player (`named`), and by their look until then.
  */
 
-/** Whether the player knows someone's name. */
-export const knownByName = (state: GameState, id: string): boolean => state.lastSeen[id] !== undefined || state.named.includes(id)
+/**
+ * Whether the player knows someone's name: met, named to them or by them, in their party, or someone the pack gives a
+ * tie with the player (the friend, the landlady, the bartender who keeps their slate), whom they knew before the game
+ * began. A card's starting meters are first impressions, which a stranger has too, so they don't count (m6-set-4).
+ */
+export const knownByName = (_content: Pack, state: GameState, id: string): boolean =>
+  state.lastSeen[id] !== undefined || state.named.includes(id) || state.party.includes(id) || state.playerTies[id] !== undefined
 
 /** A person as the player would see them: their first name once known, else the first sentence of their look. */
 export function seenAs(content: Pack, state: GameState, id: string): string {
   const c = characterById(content, id)
   if (!c) return id
-  if (knownByName(state, id)) return firstName(c.name)
+  if (knownByName(content, state, id)) return firstName(c.name)
   return c.appearance.match(/^.*?[.!?](?=\s|$)/)?.[0]?.replace(/[.!?]$/, '') ?? c.appearance
 }
 
@@ -38,7 +43,7 @@ export function peopleHere(content: Pack, state: GameState): PersonHere[] {
   const person = (id: string, why: PersonHere['why']): PersonHere => ({
     id,
     shown: seenAs(content, state, id),
-    known: knownByName(state, id),
+    known: knownByName(content, state, id),
     why
   })
   const coming = travellingWith(state)
