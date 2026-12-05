@@ -13,7 +13,7 @@ describe('SettingsStore', () => {
   it('starts from per-role defaults when there is no file', () => {
     const settings = new SettingsStore(pathIn()).get()
     expect(settings.director.temperature).toBe(0.3)
-    expect(settings.writer.temperature).toBe(0.6)
+    expect(settings.writer.temperature).toBe(0.8)
     expect(settings.summary.temperature).toBe(0.2)
   })
 

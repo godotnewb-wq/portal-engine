@@ -45,7 +45,7 @@ The app's settings can't be reused (their keys are encrypted for the app only). 
   ```json
   {
     "director": { "baseUrl": "https://openrouter.ai/api/v1", "apiKey": "sk-…", "model": "…fast model…", "temperature": 0.3 },
-    "writer":   { "baseUrl": "https://openrouter.ai/api/v1", "apiKey": "sk-…", "model": "…strong model…", "temperature": 0.6 },
+    "writer":   { "baseUrl": "https://openrouter.ai/api/v1", "apiKey": "sk-…", "model": "…strong model…", "temperature": 0.8 },
     "summary":  { "baseUrl": "https://openrouter.ai/api/v1", "apiKey": "sk-…", "model": "…", "temperature": 0.2 },
     "scorer":   { "baseUrl": "https://openrouter.ai/api/v1", "apiKey": "sk-…", "model": "…", "temperature": 0.2 },
     "nsfw":     { "baseUrl": "", "model": "" }

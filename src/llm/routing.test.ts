@@ -11,7 +11,7 @@ const at = (model: string) => ({ baseUrl: 'http://host/v1', model })
 describe('the profiles', () => {
   it('start each role with its own temperature, and the bookkeeper with a short timeout', () => {
     const s = SettingsSchema.parse({})
-    expect([s.director.temperature, s.writer.temperature, s.summary.temperature]).toEqual([0.3, 0.6, 0.2])
+    expect([s.director.temperature, s.writer.temperature, s.summary.temperature]).toEqual([0.3, 0.8, 0.2])
     expect(s.bookkeeper.timeoutSeconds).toBe(30)
     expect(s.writer.timeoutSeconds).toBe(120)
   })
