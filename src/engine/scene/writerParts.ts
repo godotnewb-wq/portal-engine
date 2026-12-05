@@ -86,8 +86,7 @@ export function voiceCard(name: string, v: VoiceCard, portrait?: string): string
     `Vocabulary: ${v.vocabulary}`,
     v.slang.length > 0 && `Words they might use, rarely: ${v.slang.join(', ')}`,
     v.avoids.length > 0 && `Avoids: ${v.avoids.join('; ')}`,
-    `Sample lines: ${v.sampleLines.map((l) => `"${l}"`).join(' ')}`,
-    `When angry: ${v.shifts.angry}. Warm: ${v.shifts.warm}. Lying: ${v.shifts.lying}.${v.shifts.afraid ? ` Afraid: ${v.shifts.afraid}.` : ''}`
+    `How they change, only when they feel it now. Angry: ${v.shifts.angry}. Warm: ${v.shifts.warm}. Lying: ${v.shifts.lying}.${v.shifts.afraid ? ` Afraid: ${v.shifts.afraid}.` : ''}`
   ]
     .filter(Boolean)
     .join('\n')

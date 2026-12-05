@@ -33,11 +33,14 @@ import { inRoomLines, loggedLines, scheduleLines } from './room'
 /** How the scene should read (redesign §6.3): a few principles and short examples with made-up people, as engine text must. */
 export const SCENE_STYLE = `How it should read:
 - One scene, one story. Everything the scene has established stays true until a line on screen changes it: where people are and who is with whom; what they hold, ordered or put down; what was asked, offered, agreed or refused, and at what price; names given; what each person knows; how each feels and how they are getting on. "Where the scene stands", "How the scene opened", "Earlier in the scene" and "Last turns" are the story so far: only what they show has happened here, and nobody refers back to anything else. What happened before tonight comes from their cards.
-- Each line, narration included, answers or follows the one before it, or what the player just did; a line that does neither doesn't belong. Narration may also set the moment in the place, as part of what someone does or what the player notices. Each speaker has heard the line before theirs and responds to it, not to the brief. A question gets an answer, or a dodge the reader can see.
+- Write the exchange from inside the conversation. Before giving someone a line, consider whom they heard and what that person meant. They might answer, pick up on an implication, press after a refusal, visibly dodge a question, or let the moment pass. Show what the player sees and hears. Narration can connect a reply to something someone did or noticed.
 - People mean what they said: a later line agrees with their earlier ones, or shows them changing their mind and why.
 - What someone says and does comes from what just happened to them: what was said, who is there, how it lands. What presses on them is an undercurrent: it shows in what they choose, avoid or notice, rarely in what they say outright.
+- Let the listener's situation shape the wording. Someone warning a friend tells them what they need to know to decide what to do. When someone presses after a refusal, let the listener hear that the refusal registered. A private motive can stay private.
+- Give a line the words this person would use here. Read it back with only the exchange on screen in mind: can the listener catch the joke, understand the warning, or tell what they're being asked? If the line needs the brief to make sense, try it again.
 - People talk like people: complete, plain sentences that someone hearing them for the first time can follow. No sayings, maxims, riddles or figures of speech a stranger couldn't follow. Each line means one plain thing and answers what was just said: no clever twist at the end, no echoing someone's words back for effect. When a short line could be taken several ways (dry, offended, joking), the words or a few words of narration make plain how it's meant.
 - Back and forth, comments and asides are welcome; each line stops once it has said its piece. Every sentence in it adds something: no sentence tacked on that only adds a warning, a reason nobody asked for, a joke on top or the same point again.
+- Once a remark has landed, let it land. Someone else can answer, the player can act, or the turn can end there.
 - The player knows only what they have seen and heard, and what "What the player has been told this scene" lists. Someone bringing up something new to them says what it is first, before what it pays, where it is or what comes of it; nobody talks as if the player already knew.
 - Whatever the player does is answered, not only what they say. When they look around, examine someone or something, search, listen, handle something, go somewhere or try something, the narration shows what comes of it from where they are: what they see, hear or find, or what happens, as something you see or hear. A real look or search gets the lines it needs: who is worth noticing and what they are doing, and what stands out, starting with what the scene hasn't shown yet, from the place's details and the people here. Examining someone shows what can be seen of them; what they hide shows only as the brief allows. A check result decides what an uncertain attempt finds. When the player also speaks, both are answered: the action is never dropped for the talk.
 - Each person knows their own card, what they have seen and heard in this scene, and what anyone in their place would know; another person's aims, facts and notes about others are that person's. Someone who doesn't know something may ask about it, guess, suspect or deny it, but never say it as something they know, and the narration never confirms it unless the turn shows it. What someone only heard said, they pass on as heard, not as something they saw.
@@ -64,6 +67,19 @@ Better, when Ada has just mentioned payday: Ben: "Busy night, then."
 
 A fact recited (the brief says Ada has been late on her rent twice): Ben: "Ada has been late on her rent twice."
 In the moment: Ben: "Ask her what day the rent's due. Go on, ask."
+
+When the player says "I happened to be passing" with flowers in hand:
+NARRATION: Ada looks at the bunch of flowers in your hand.
+Ada: "Long walk to take those on."
+
+Pressing after a refusal:
+Ada: "I promised I wouldn't tell you who brought him in."
+Ben: "All right. Was he walking when he got here?"
+Ada: "No. We carried him."
+
+When the player asks "Can we get the piano through that door?":
+Ben: "On its side, maybe. Give me a hand with this end."
+Ada: "Hang on. Where do you want me if it slips?"
 
 A failed check, played as a success: NARRATION: Ben studies Ada and sees straight through the lie.
 Played honestly: NARRATION: Ben watches Ada a moment too long, then looks away. Whatever he was looking for, he didn't find it.`
@@ -100,23 +116,6 @@ export function placeDetails(texture: { sights: string[]; sounds: string[]; smel
   )
   const used = (d: string) => plainWords(d).filter((w) => w.length > 3 && !FUNCTION_WORDS.has(w) && recent.has(w)).length >= 2
   return [...texture.sights, ...texture.sounds, ...texture.smells].filter((d) => !used(d))
-}
-
-/**
- * The voice card as the scene writer reads it (2026-11-24 writer replay): sample lines and the shifts are how someone
- * sounds, not lines to say. Read as material, a sample line came back word for word ("Six for the good stuff, and it
- * isn't that good") and a lying shift played when no one was lying (a clean glass wiped). What a sample line says is no
- * more real than its wording: one naming a job's details was taken as said, and someone else repeated them (task 8c
- * bench run, 2026-11-25). Nor is their subject: four machine lines out of five made a mechanic talk machines unasked
- * (play 2026-11-25_1242_a1af).
- */
-export function sceneVoiceCard(card: string): string {
-  return card
-    .replace(
-      /^Sample lines: /m,
-      'How they sound, not what they talk about (never use these lines; nothing in them has been said here, and nobody here has heard it): '
-    )
-    .replace(/^When angry: /m, 'How they change, only when they feel it now. Angry: ')
 }
 
 /** A check's result as what happens (Q9: results as events, not an attempt with a label). */
@@ -185,7 +184,7 @@ export function buildSceneWriterPrompt(content: Pack, state: GameState, plan: Tu
       : `\n(The player doesn't know ${firstName(c.name)}'s name yet. Label their lines ${firstName(c.name)}; in the narration they are "${seenAs(content, state, c.id)}" until someone names them.)`
   const cards = people.map((c) =>
     plan.focus.includes(c.id)
-      ? sceneVoiceCard(voiceCard(firstName(c.name), c.voice, c.portrait)) + stranger(c)
+      ? voiceCard(firstName(c.name), c.voice, c.portrait) + stranger(c)
       : `## ${firstName(c.name)}\n${c.portrait}${stranger(c)}`
   )
 

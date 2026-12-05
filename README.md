@@ -4,7 +4,7 @@ A game-agnostic engine for single-player LLM visual novel RPGs. The engine runs 
 
 The first pack is **Neonpunk Nights**, a mature (M-rated) visual novel RPG set in Spire City (`packs/neonpunk-nights`). `packs/test-fixture` is a tiny pack with a deliberately different ruleset that the engine's tests run against.
 
-Status: **Milestone 5 complete** (2026-11-28; closed at `a940105` on `milestone-5`): the scene turn rebuilt, with a game-master director that sets up the moment and what's at stake, a scene writer that owns the scene, relevance in code, the bookkeeper's records of what was said, an establishing shot for each scene, a shape check for every character card, and cutting in between beats; the earlier `situation` pipeline is removed. Milestone 6 (time, places and travel) is next. Milestones 1–3.6 and 4a–4d are complete: the scene turn, the lore codex, full character cards, signed meters, relationship tags and director briefs (4a); felt vs. shown emotion, mood and aftermath across in-game days, relationship tags that change in play, and the Memory Bank (several memories per scene, fading, relevance recall, learned and dormant secrets, consolidation) (4b, closed at `06c0e96`); a bookkeeper call after each turn that records what the prose did (secrets that came out, guesses, leaks as claims, new details), who-knows-what notes for the writer, and each witness's end-of-scene relationship and memory calls (4c, closed at `22e5668`); Turn details and the scene's end as full-screen tabbed overlays, and six fixes from 4d's manual and bench runs: guesses and talk around a secret told apart, walk-ons watching only once on screen, the player reading only whom they try to, and kept secrets no longer lost when written as a bare string (4d). Saves are version 9; earlier saves are refused. Status and next steps are in `Developer Handoff.md` in the design docs folder.
+Status: **Milestone 6 in progress** (documentation synchronized 2026-12-04 against `04e7b5d` on `milestone-6`). Tasks 0, 0b, 1–11 and 5b are implemented: the shared session controller, calendar/duration words, all 13 authored places, map/discovery, learned haunts, travel/accompanying characters, schedules and cast limits, timetabled vehicles, the place view/Wait/Sleep loop, one-wave scene-end calls with settling, and time/place logs. Task 11's model runs are complete; 886 tests were previously reported. Task 12 manual play, writer replay, drafted-content review, provider checks, audit S5/F3 disposition and final acceptance/CI evidence remain. S5's memory-module move and F3's parallel consolidation are not implemented. Milestone 5 closed at `a940105`; Milestones 1–5 are complete. Saves are version 13; earlier saves are refused. The Milestone 6 plan and Developer Handoff in `D:/RPG/RPG Game Docs` own current status and the remaining checklist.
 
 ## Running it
 
@@ -35,8 +35,8 @@ On Windows, if PowerShell refuses to run `npm` ("running scripts is disabled on 
 src/
   llm/         OpenAI-compatible client, router, streaming, refusal detection. Knows nothing about games.
   engine/      Pure TypeScript game systems, one folder each. No Electron, React or disk.
-    core/  rules/  characters/  world/  pack/  state/  memory/  relationships/  scene/
-  platform/    The only code touching disk: packs, saves, settings; roles wires LLM profiles to the engine.
+    core/  rules/  characters/  world/  pack/  codex/  time/  state/  memory/  relationships/  scene/  review/
+  platform/    The only code touching disk: packs, saves, settings, logs; roles wires LLM profiles to the engine; session owns the app/bench/preview lifecycle.
   app/         Electron main, preload, React renderer. Shows state, forwards input.
 packs/         Game packs (data only)
 tools/         bench/, logs/, preview-scene/

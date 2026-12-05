@@ -4,8 +4,8 @@ A game-agnostic engine for single-player LLM visual novel RPGs (Electron, React 
 
 ## Commands
 - `npm run typecheck` and `npm test` after every change; report what they said.
-- After changing a prompt, the style guide, output checks or pack content, run `npm run bench` (needs a model; see `tools/bench/README.md`) and compare against the previous run with `--compare`. `npm run bench -- --mock` checks the harness without a model.
-- Prompt snapshots (`tests/prompts.test.ts`, `tests/neonpunk-nights/prompts.test.ts`) save every prompt and decision of two scripted scenes. A refactor must leave them unchanged. When a change is meant to alter prompts or behavior, update them with `npx vitest run -u` and commit the snapshot diff with the change, saying why it changed.
+- For each change to writer prompt text or the cards it reads, use `npm run logs -- rewrite` on flagged turns first. After a batch settles and before a milestone closes, run a scored `npm run bench` checkpoint and compare with `--compare` (configured models required; see `tools/bench/README.md`). Check source commits as well as prompt hashes. Run `npm run bench -- --mock` after every code change. This is the user's standing replay/checkpoint rule recorded in the design handoff.
+- Prompt snapshots (`tests/scenePrompts.test.ts`, `tests/neonpunk-nights/prompts.test.ts`, `tests/neonpunk-nights/scenePrompts.test.ts`) save every prompt and decision of two scripted scenes. A refactor must leave them unchanged. When a change is meant to alter prompts or behavior, update them with `npx vitest run -u` and commit the snapshot diff with the change, saying why it changed.
 - `npm run preview:scene` shows the screens in a browser with a mock API, without Electron.
 - `npm run logs -- <command>` reads play logs and bench runs: transcripts, flags, stats, blind tests, scenarios from logged turns, AI scoring (see `tools/logs/README.md`).
 

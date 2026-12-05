@@ -54,7 +54,7 @@ export type LlmProfile = z.output<typeof LlmProfileSchema>
 /** What each profile starts with: the judging roles cool and brief, the writing roles warmer. */
 const STARTING: { [id in LlmProfileId]: Partial<LlmProfile> } = {
   director: { temperature: 0.3, maxTokens: 4000 },
-  writer: { temperature: 0.9, maxTokens: 1200 },
+  writer: { temperature: 0.6, maxTokens: 1200 },
   // The next turn may wait for the bookkeeper as long as its timeout allows, so its own starts short (milestone 4c).
   bookkeeper: { temperature: 0.2, maxTokens: 1500, timeoutSeconds: 30 },
   summary: { temperature: 0.2, maxTokens: 2000 },

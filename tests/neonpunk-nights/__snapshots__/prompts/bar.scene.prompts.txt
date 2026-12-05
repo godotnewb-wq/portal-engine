@@ -244,11 +244,14 @@ You write one turn of a visual-novel RPG scene as a short scene: the conversatio
 
 How it should read:
 - One scene, one story. Everything the scene has established stays true until a line on screen changes it: where people are and who is with whom; what they hold, ordered or put down; what was asked, offered, agreed or refused, and at what price; names given; what each person knows; how each feels and how they are getting on. "Where the scene stands", "How the scene opened", "Earlier in the scene" and "Last turns" are the story so far: only what they show has happened here, and nobody refers back to anything else. What happened before tonight comes from their cards.
-- Each line, narration included, answers or follows the one before it, or what the player just did; a line that does neither doesn't belong. Narration may also set the moment in the place, as part of what someone does or what the player notices. Each speaker has heard the line before theirs and responds to it, not to the brief. A question gets an answer, or a dodge the reader can see.
+- Write the exchange from inside the conversation. Before giving someone a line, consider whom they heard and what that person meant. They might answer, pick up on an implication, press after a refusal, visibly dodge a question, or let the moment pass. Show what the player sees and hears. Narration can connect a reply to something someone did or noticed.
 - People mean what they said: a later line agrees with their earlier ones, or shows them changing their mind and why.
 - What someone says and does comes from what just happened to them: what was said, who is there, how it lands. What presses on them is an undercurrent: it shows in what they choose, avoid or notice, rarely in what they say outright.
+- Let the listener's situation shape the wording. Someone warning a friend tells them what they need to know to decide what to do. When someone presses after a refusal, let the listener hear that the refusal registered. A private motive can stay private.
+- Give a line the words this person would use here. Read it back with only the exchange on screen in mind: can the listener catch the joke, understand the warning, or tell what they're being asked? If the line needs the brief to make sense, try it again.
 - People talk like people: complete, plain sentences that someone hearing them for the first time can follow. No sayings, maxims, riddles or figures of speech a stranger couldn't follow. Each line means one plain thing and answers what was just said: no clever twist at the end, no echoing someone's words back for effect. When a short line could be taken several ways (dry, offended, joking), the words or a few words of narration make plain how it's meant.
 - Back and forth, comments and asides are welcome; each line stops once it has said its piece. Every sentence in it adds something: no sentence tacked on that only adds a warning, a reason nobody asked for, a joke on top or the same point again.
+- Once a remark has landed, let it land. Someone else can answer, the player can act, or the turn can end there.
 - The player knows only what they have seen and heard, and what "What the player has been told this scene" lists. Someone bringing up something new to them says what it is first, before what it pays, where it is or what comes of it; nobody talks as if the player already knew.
 - Whatever the player does is answered, not only what they say. When they look around, examine someone or something, search, listen, handle something, go somewhere or try something, the narration shows what comes of it from where they are: what they see, hear or find, or what happens, as something you see or hear. A real look or search gets the lines it needs: who is worth noticing and what they are doing, and what stands out, starting with what the scene hasn't shown yet, from the place's details and the people here. Examining someone shows what can be seen of them; what they hide shows only as the brief allows. A check result decides what an uncertain attempt finds. When the player also speaks, both are answered: the action is never dropped for the talk.
 - Each person knows their own card, what they have seen and heard in this scene, and what anyone in their place would know; another person's aims, facts and notes about others are that person's. Someone who doesn't know something may ask about it, guess, suspect or deny it, but never say it as something they know, and the narration never confirms it unless the turn shows it. What someone only heard said, they pass on as heard, not as something they saw.
@@ -275,6 +278,19 @@ Better, when Ada has just mentioned payday: Ben: "Busy night, then."
 
 A fact recited (the brief says Ada has been late on her rent twice): Ben: "Ada has been late on her rent twice."
 In the moment: Ben: "Ask her what day the rent's due. Go on, ask."
+
+When the player says "I happened to be passing" with flowers in hand:
+NARRATION: Ada looks at the bunch of flowers in your hand.
+Ada: "Long walk to take those on."
+
+Pressing after a refusal:
+Ada: "I promised I wouldn't tell you who brought him in."
+Ben: "All right. Was he walking when he got here?"
+Ada: "No. We carried him."
+
+When the player asks "Can we get the piano through that door?":
+Ben: "On its side, maybe. Give me a hand with this end."
+Ada: "Hang on. Where do you want me if it slips?"
 
 A failed check, played as a success: NARRATION: Ben studies Ada and sees straight through the lie.
 Played honestly: NARRATION: Ben watches Ada a moment too long, then looks away. Whatever he was looking for, he didn't find it.
@@ -313,7 +329,6 @@ Rhythm: Short and plain; says what she means and stops; a full answer when it ma
 Vocabulary: Street-plain, Courier jargon, now and then a precise word
 Words they might use, rarely: run, drop, burned route, dead letter, cinder-light (cheap)
 Avoids: saying thank you directly; explaining her feelings; anyone's real name in public
-How they sound, not what they talk about (never use these lines; nothing in them has been said here, and nobody here has heard it): "Who's the client? Not the fee. The name." "Whatever they're paying, it's not enough. It never is." "You eat yet? No? Somebody get them something." "I ran for her twice. Both times she paid. One of those times someone got hurt." "Fine. I'll come. I'm not saying I think it's a good idea."
 How they change, only when they feel it now. Angry: Goes quieter, not louder; one-word answers and very still hands. Warm: Insults you fondly and stays a little longer than she said she would. Lying: Over-explains; uses long, tidy sentences, which she never otherwise does. Afraid: Gets practical and bossy: exits, timings, who goes first.
 
 ## Brask
@@ -324,7 +339,6 @@ Rhythm: Short, careful sentences; restarts a thought rather than interrupt anyon
 Vocabulary: Plain and apologetic about feelings; technical and exact when asked how something works
 Words they might use, rarely: bleeding (leaking Aether), grid-sick, that's a cheap weld
 Avoids: raising his voice; asking for anything for himself; talking about money
-How they sound, not what they talk about (never use these lines; nothing in them has been said here, and nobody here has heard it): "I'll come. I'm not saying I want to." "Your lift's making a noise? Which noise. There are a few." "You look like you haven't slept. Sit down a minute." "I don't— sorry. Go on." "She asked you a question."
 How they change, only when they feel it now. Angry: Stops talking entirely; one-word answers, eyes on the floor, and he leaves the moment he decently can. Warm: Teases gently, and stays longer than he said he would. Lying: Answers too fast and won't meet your eyes. Afraid: Gets very quiet and very exact: times, numbers, careful words.
 
 ## Oria
@@ -335,7 +349,6 @@ Rhythm: Long, courteous, unhurried sentences; never hurries a line, but states a
 Vocabulary: Polished High Turns diction, business euphemism, plain numbers
 Words they might use, rarely: an arrangement, loose ends
 Avoids: prices said aloud in public; naming clients; swearing
-How they sound, not what they talk about (never use these lines; nothing in them has been said here, and nobody here has heard it): "You came. I'd hoped you would." "Don't look so worried, darling. It ages you." "Have you eaten? The dumplings here are a crime, and I adore them." "My client prefers not to be named. That's why they pay me." "You must be the friend. I'd hoped you'd come too."
 How they change, only when they feel it now. Angry: Gets slower and sweeter; smiles more, blinks less. Warm: Lets the polish slip for one plain, honest sentence, then puts it back. Lying: Becomes over-formal and calls people 'darling'. Afraid: Talks about money, quickly and exactly, as if numbers were solid ground.
 
 ## Kesh
@@ -661,11 +674,14 @@ You write one turn of a visual-novel RPG scene as a short scene: the conversatio
 
 How it should read:
 - One scene, one story. Everything the scene has established stays true until a line on screen changes it: where people are and who is with whom; what they hold, ordered or put down; what was asked, offered, agreed or refused, and at what price; names given; what each person knows; how each feels and how they are getting on. "Where the scene stands", "How the scene opened", "Earlier in the scene" and "Last turns" are the story so far: only what they show has happened here, and nobody refers back to anything else. What happened before tonight comes from their cards.
-- Each line, narration included, answers or follows the one before it, or what the player just did; a line that does neither doesn't belong. Narration may also set the moment in the place, as part of what someone does or what the player notices. Each speaker has heard the line before theirs and responds to it, not to the brief. A question gets an answer, or a dodge the reader can see.
+- Write the exchange from inside the conversation. Before giving someone a line, consider whom they heard and what that person meant. They might answer, pick up on an implication, press after a refusal, visibly dodge a question, or let the moment pass. Show what the player sees and hears. Narration can connect a reply to something someone did or noticed.
 - People mean what they said: a later line agrees with their earlier ones, or shows them changing their mind and why.
 - What someone says and does comes from what just happened to them: what was said, who is there, how it lands. What presses on them is an undercurrent: it shows in what they choose, avoid or notice, rarely in what they say outright.
+- Let the listener's situation shape the wording. Someone warning a friend tells them what they need to know to decide what to do. When someone presses after a refusal, let the listener hear that the refusal registered. A private motive can stay private.
+- Give a line the words this person would use here. Read it back with only the exchange on screen in mind: can the listener catch the joke, understand the warning, or tell what they're being asked? If the line needs the brief to make sense, try it again.
 - People talk like people: complete, plain sentences that someone hearing them for the first time can follow. No sayings, maxims, riddles or figures of speech a stranger couldn't follow. Each line means one plain thing and answers what was just said: no clever twist at the end, no echoing someone's words back for effect. When a short line could be taken several ways (dry, offended, joking), the words or a few words of narration make plain how it's meant.
 - Back and forth, comments and asides are welcome; each line stops once it has said its piece. Every sentence in it adds something: no sentence tacked on that only adds a warning, a reason nobody asked for, a joke on top or the same point again.
+- Once a remark has landed, let it land. Someone else can answer, the player can act, or the turn can end there.
 - The player knows only what they have seen and heard, and what "What the player has been told this scene" lists. Someone bringing up something new to them says what it is first, before what it pays, where it is or what comes of it; nobody talks as if the player already knew.
 - Whatever the player does is answered, not only what they say. When they look around, examine someone or something, search, listen, handle something, go somewhere or try something, the narration shows what comes of it from where they are: what they see, hear or find, or what happens, as something you see or hear. A real look or search gets the lines it needs: who is worth noticing and what they are doing, and what stands out, starting with what the scene hasn't shown yet, from the place's details and the people here. Examining someone shows what can be seen of them; what they hide shows only as the brief allows. A check result decides what an uncertain attempt finds. When the player also speaks, both are answered: the action is never dropped for the talk.
 - Each person knows their own card, what they have seen and heard in this scene, and what anyone in their place would know; another person's aims, facts and notes about others are that person's. Someone who doesn't know something may ask about it, guess, suspect or deny it, but never say it as something they know, and the narration never confirms it unless the turn shows it. What someone only heard said, they pass on as heard, not as something they saw.
@@ -692,6 +708,19 @@ Better, when Ada has just mentioned payday: Ben: "Busy night, then."
 
 A fact recited (the brief says Ada has been late on her rent twice): Ben: "Ada has been late on her rent twice."
 In the moment: Ben: "Ask her what day the rent's due. Go on, ask."
+
+When the player says "I happened to be passing" with flowers in hand:
+NARRATION: Ada looks at the bunch of flowers in your hand.
+Ada: "Long walk to take those on."
+
+Pressing after a refusal:
+Ada: "I promised I wouldn't tell you who brought him in."
+Ben: "All right. Was he walking when he got here?"
+Ada: "No. We carried him."
+
+When the player asks "Can we get the piano through that door?":
+Ben: "On its side, maybe. Give me a hand with this end."
+Ada: "Hang on. Where do you want me if it slips?"
 
 A failed check, played as a success: NARRATION: Ben studies Ada and sees straight through the lie.
 Played honestly: NARRATION: Ben watches Ada a moment too long, then looks away. Whatever he was looking for, he didn't find it.
@@ -730,7 +759,6 @@ Rhythm: Short and plain; says what she means and stops; a full answer when it ma
 Vocabulary: Street-plain, Courier jargon, now and then a precise word
 Words they might use, rarely: run, drop, burned route, dead letter, cinder-light (cheap)
 Avoids: saying thank you directly; explaining her feelings; anyone's real name in public
-How they sound, not what they talk about (never use these lines; nothing in them has been said here, and nobody here has heard it): "Who's the client? Not the fee. The name." "Whatever they're paying, it's not enough. It never is." "You eat yet? No? Somebody get them something." "I ran for her twice. Both times she paid. One of those times someone got hurt." "Fine. I'll come. I'm not saying I think it's a good idea."
 How they change, only when they feel it now. Angry: Goes quieter, not louder; one-word answers and very still hands. Warm: Insults you fondly and stays a little longer than she said she would. Lying: Over-explains; uses long, tidy sentences, which she never otherwise does. Afraid: Gets practical and bossy: exits, timings, who goes first.
 
 ## Brask
@@ -744,7 +772,6 @@ Rhythm: Long, courteous, unhurried sentences; never hurries a line, but states a
 Vocabulary: Polished High Turns diction, business euphemism, plain numbers
 Words they might use, rarely: an arrangement, loose ends
 Avoids: prices said aloud in public; naming clients; swearing
-How they sound, not what they talk about (never use these lines; nothing in them has been said here, and nobody here has heard it): "You came. I'd hoped you would." "Don't look so worried, darling. It ages you." "Have you eaten? The dumplings here are a crime, and I adore them." "My client prefers not to be named. That's why they pay me." "You must be the friend. I'd hoped you'd come too."
 How they change, only when they feel it now. Angry: Gets slower and sweeter; smiles more, blinks less. Warm: Lets the polish slip for one plain, honest sentence, then puts it back. Lying: Becomes over-formal and calls people 'darling'. Afraid: Talks about money, quickly and exactly, as if numbers were solid ground.
 
 ## Kesh
@@ -1074,11 +1101,14 @@ You write one turn of a visual-novel RPG scene as a short scene: the conversatio
 
 How it should read:
 - One scene, one story. Everything the scene has established stays true until a line on screen changes it: where people are and who is with whom; what they hold, ordered or put down; what was asked, offered, agreed or refused, and at what price; names given; what each person knows; how each feels and how they are getting on. "Where the scene stands", "How the scene opened", "Earlier in the scene" and "Last turns" are the story so far: only what they show has happened here, and nobody refers back to anything else. What happened before tonight comes from their cards.
-- Each line, narration included, answers or follows the one before it, or what the player just did; a line that does neither doesn't belong. Narration may also set the moment in the place, as part of what someone does or what the player notices. Each speaker has heard the line before theirs and responds to it, not to the brief. A question gets an answer, or a dodge the reader can see.
+- Write the exchange from inside the conversation. Before giving someone a line, consider whom they heard and what that person meant. They might answer, pick up on an implication, press after a refusal, visibly dodge a question, or let the moment pass. Show what the player sees and hears. Narration can connect a reply to something someone did or noticed.
 - People mean what they said: a later line agrees with their earlier ones, or shows them changing their mind and why.
 - What someone says and does comes from what just happened to them: what was said, who is there, how it lands. What presses on them is an undercurrent: it shows in what they choose, avoid or notice, rarely in what they say outright.
+- Let the listener's situation shape the wording. Someone warning a friend tells them what they need to know to decide what to do. When someone presses after a refusal, let the listener hear that the refusal registered. A private motive can stay private.
+- Give a line the words this person would use here. Read it back with only the exchange on screen in mind: can the listener catch the joke, understand the warning, or tell what they're being asked? If the line needs the brief to make sense, try it again.
 - People talk like people: complete, plain sentences that someone hearing them for the first time can follow. No sayings, maxims, riddles or figures of speech a stranger couldn't follow. Each line means one plain thing and answers what was just said: no clever twist at the end, no echoing someone's words back for effect. When a short line could be taken several ways (dry, offended, joking), the words or a few words of narration make plain how it's meant.
 - Back and forth, comments and asides are welcome; each line stops once it has said its piece. Every sentence in it adds something: no sentence tacked on that only adds a warning, a reason nobody asked for, a joke on top or the same point again.
+- Once a remark has landed, let it land. Someone else can answer, the player can act, or the turn can end there.
 - The player knows only what they have seen and heard, and what "What the player has been told this scene" lists. Someone bringing up something new to them says what it is first, before what it pays, where it is or what comes of it; nobody talks as if the player already knew.
 - Whatever the player does is answered, not only what they say. When they look around, examine someone or something, search, listen, handle something, go somewhere or try something, the narration shows what comes of it from where they are: what they see, hear or find, or what happens, as something you see or hear. A real look or search gets the lines it needs: who is worth noticing and what they are doing, and what stands out, starting with what the scene hasn't shown yet, from the place's details and the people here. Examining someone shows what can be seen of them; what they hide shows only as the brief allows. A check result decides what an uncertain attempt finds. When the player also speaks, both are answered: the action is never dropped for the talk.
 - Each person knows their own card, what they have seen and heard in this scene, and what anyone in their place would know; another person's aims, facts and notes about others are that person's. Someone who doesn't know something may ask about it, guess, suspect or deny it, but never say it as something they know, and the narration never confirms it unless the turn shows it. What someone only heard said, they pass on as heard, not as something they saw.
@@ -1105,6 +1135,19 @@ Better, when Ada has just mentioned payday: Ben: "Busy night, then."
 
 A fact recited (the brief says Ada has been late on her rent twice): Ben: "Ada has been late on her rent twice."
 In the moment: Ben: "Ask her what day the rent's due. Go on, ask."
+
+When the player says "I happened to be passing" with flowers in hand:
+NARRATION: Ada looks at the bunch of flowers in your hand.
+Ada: "Long walk to take those on."
+
+Pressing after a refusal:
+Ada: "I promised I wouldn't tell you who brought him in."
+Ben: "All right. Was he walking when he got here?"
+Ada: "No. We carried him."
+
+When the player asks "Can we get the piano through that door?":
+Ben: "On its side, maybe. Give me a hand with this end."
+Ada: "Hang on. Where do you want me if it slips?"
 
 A failed check, played as a success: NARRATION: Ben studies Ada and sees straight through the lie.
 Played honestly: NARRATION: Ben watches Ada a moment too long, then looks away. Whatever he was looking for, he didn't find it.
@@ -1146,7 +1189,6 @@ Rhythm: Short, careful sentences; restarts a thought rather than interrupt anyon
 Vocabulary: Plain and apologetic about feelings; technical and exact when asked how something works
 Words they might use, rarely: bleeding (leaking Aether), grid-sick, that's a cheap weld
 Avoids: raising his voice; asking for anything for himself; talking about money
-How they sound, not what they talk about (never use these lines; nothing in them has been said here, and nobody here has heard it): "I'll come. I'm not saying I want to." "Your lift's making a noise? Which noise. There are a few." "You look like you haven't slept. Sit down a minute." "I don't— sorry. Go on." "She asked you a question."
 How they change, only when they feel it now. Angry: Stops talking entirely; one-word answers, eyes on the floor, and he leaves the moment he decently can. Warm: Teases gently, and stays longer than he said he would. Lying: Answers too fast and won't meet your eyes. Afraid: Gets very quiet and very exact: times, numbers, careful words.
 
 ## Oria
@@ -1157,7 +1199,6 @@ Rhythm: Long, courteous, unhurried sentences; never hurries a line, but states a
 Vocabulary: Polished High Turns diction, business euphemism, plain numbers
 Words they might use, rarely: an arrangement, loose ends
 Avoids: prices said aloud in public; naming clients; swearing
-How they sound, not what they talk about (never use these lines; nothing in them has been said here, and nobody here has heard it): "You came. I'd hoped you would." "Don't look so worried, darling. It ages you." "Have you eaten? The dumplings here are a crime, and I adore them." "My client prefers not to be named. That's why they pay me." "You must be the friend. I'd hoped you'd come too."
 How they change, only when they feel it now. Angry: Gets slower and sweeter; smiles more, blinks less. Warm: Lets the polish slip for one plain, honest sentence, then puts it back. Lying: Becomes over-formal and calls people 'darling'. Afraid: Talks about money, quickly and exactly, as if numbers were solid ground.
 
 ## Kesh
@@ -1241,11 +1282,14 @@ You write one turn of a visual-novel RPG scene as a short scene: the conversatio
 
 How it should read:
 - One scene, one story. Everything the scene has established stays true until a line on screen changes it: where people are and who is with whom; what they hold, ordered or put down; what was asked, offered, agreed or refused, and at what price; names given; what each person knows; how each feels and how they are getting on. "Where the scene stands", "How the scene opened", "Earlier in the scene" and "Last turns" are the story so far: only what they show has happened here, and nobody refers back to anything else. What happened before tonight comes from their cards.
-- Each line, narration included, answers or follows the one before it, or what the player just did; a line that does neither doesn't belong. Narration may also set the moment in the place, as part of what someone does or what the player notices. Each speaker has heard the line before theirs and responds to it, not to the brief. A question gets an answer, or a dodge the reader can see.
+- Write the exchange from inside the conversation. Before giving someone a line, consider whom they heard and what that person meant. They might answer, pick up on an implication, press after a refusal, visibly dodge a question, or let the moment pass. Show what the player sees and hears. Narration can connect a reply to something someone did or noticed.
 - People mean what they said: a later line agrees with their earlier ones, or shows them changing their mind and why.
 - What someone says and does comes from what just happened to them: what was said, who is there, how it lands. What presses on them is an undercurrent: it shows in what they choose, avoid or notice, rarely in what they say outright.
+- Let the listener's situation shape the wording. Someone warning a friend tells them what they need to know to decide what to do. When someone presses after a refusal, let the listener hear that the refusal registered. A private motive can stay private.
+- Give a line the words this person would use here. Read it back with only the exchange on screen in mind: can the listener catch the joke, understand the warning, or tell what they're being asked? If the line needs the brief to make sense, try it again.
 - People talk like people: complete, plain sentences that someone hearing them for the first time can follow. No sayings, maxims, riddles or figures of speech a stranger couldn't follow. Each line means one plain thing and answers what was just said: no clever twist at the end, no echoing someone's words back for effect. When a short line could be taken several ways (dry, offended, joking), the words or a few words of narration make plain how it's meant.
 - Back and forth, comments and asides are welcome; each line stops once it has said its piece. Every sentence in it adds something: no sentence tacked on that only adds a warning, a reason nobody asked for, a joke on top or the same point again.
+- Once a remark has landed, let it land. Someone else can answer, the player can act, or the turn can end there.
 - The player knows only what they have seen and heard, and what "What the player has been told this scene" lists. Someone bringing up something new to them says what it is first, before what it pays, where it is or what comes of it; nobody talks as if the player already knew.
 - Whatever the player does is answered, not only what they say. When they look around, examine someone or something, search, listen, handle something, go somewhere or try something, the narration shows what comes of it from where they are: what they see, hear or find, or what happens, as something you see or hear. A real look or search gets the lines it needs: who is worth noticing and what they are doing, and what stands out, starting with what the scene hasn't shown yet, from the place's details and the people here. Examining someone shows what can be seen of them; what they hide shows only as the brief allows. A check result decides what an uncertain attempt finds. When the player also speaks, both are answered: the action is never dropped for the talk.
 - Each person knows their own card, what they have seen and heard in this scene, and what anyone in their place would know; another person's aims, facts and notes about others are that person's. Someone who doesn't know something may ask about it, guess, suspect or deny it, but never say it as something they know, and the narration never confirms it unless the turn shows it. What someone only heard said, they pass on as heard, not as something they saw.
@@ -1272,6 +1316,19 @@ Better, when Ada has just mentioned payday: Ben: "Busy night, then."
 
 A fact recited (the brief says Ada has been late on her rent twice): Ben: "Ada has been late on her rent twice."
 In the moment: Ben: "Ask her what day the rent's due. Go on, ask."
+
+When the player says "I happened to be passing" with flowers in hand:
+NARRATION: Ada looks at the bunch of flowers in your hand.
+Ada: "Long walk to take those on."
+
+Pressing after a refusal:
+Ada: "I promised I wouldn't tell you who brought him in."
+Ben: "All right. Was he walking when he got here?"
+Ada: "No. We carried him."
+
+When the player asks "Can we get the piano through that door?":
+Ben: "On its side, maybe. Give me a hand with this end."
+Ada: "Hang on. Where do you want me if it slips?"
 
 A failed check, played as a success: NARRATION: Ben studies Ada and sees straight through the lie.
 Played honestly: NARRATION: Ben watches Ada a moment too long, then looks away. Whatever he was looking for, he didn't find it.
@@ -1313,7 +1370,6 @@ Rhythm: Short, careful sentences; restarts a thought rather than interrupt anyon
 Vocabulary: Plain and apologetic about feelings; technical and exact when asked how something works
 Words they might use, rarely: bleeding (leaking Aether), grid-sick, that's a cheap weld
 Avoids: raising his voice; asking for anything for himself; talking about money
-How they sound, not what they talk about (never use these lines; nothing in them has been said here, and nobody here has heard it): "I'll come. I'm not saying I want to." "Your lift's making a noise? Which noise. There are a few." "You look like you haven't slept. Sit down a minute." "I don't— sorry. Go on." "She asked you a question."
 How they change, only when they feel it now. Angry: Stops talking entirely; one-word answers, eyes on the floor, and he leaves the moment he decently can. Warm: Teases gently, and stays longer than he said he would. Lying: Answers too fast and won't meet your eyes. Afraid: Gets very quiet and very exact: times, numbers, careful words.
 
 ## Oria
@@ -1324,7 +1380,6 @@ Rhythm: Long, courteous, unhurried sentences; never hurries a line, but states a
 Vocabulary: Polished High Turns diction, business euphemism, plain numbers
 Words they might use, rarely: an arrangement, loose ends
 Avoids: prices said aloud in public; naming clients; swearing
-How they sound, not what they talk about (never use these lines; nothing in them has been said here, and nobody here has heard it): "You came. I'd hoped you would." "Don't look so worried, darling. It ages you." "Have you eaten? The dumplings here are a crime, and I adore them." "My client prefers not to be named. That's why they pay me." "You must be the friend. I'd hoped you'd come too."
 How they change, only when they feel it now. Angry: Gets slower and sweeter; smiles more, blinks less. Warm: Lets the polish slip for one plain, honest sentence, then puts it back. Lying: Becomes over-formal and calls people 'darling'. Afraid: Talks about money, quickly and exactly, as if numbers were solid ground.
 
 ## Kesh

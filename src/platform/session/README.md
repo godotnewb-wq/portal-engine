@@ -14,8 +14,8 @@ One game being played (`GameSession`, Milestone 6 task 0b.7): the order of every
 - **One request at a time:** a second while one runs is refused.
 - Without a bookkeeper (`SessionLlm.bookkeeper` left out), turns keep the plan's records.
 
-Milestone 6 adds its loop here. Travel is in (task 5): `endScene` travels the way after a scene that set off for another tier (`scene.departure`). The place view, waiting and sleep are task 8; the one wave and the settling flag task 9; Milestone 7 task 2a grows the job queue into background work.
+Milestone 6 adds its loop here. Travel is in (task 5): `endScene` travels the way after a scene that set off for another tier (`scene.departure`). The place view, waiting and sleep are built in task 8; the one wave and settling flag are built in task 9; Milestone 7 task 2a grows the job queue into background work.
 
-**Depends on:** engine/core, engine/pack, engine/relationships, engine/rules, engine/scene, engine/state, platform/roles.
+**Depends on:** engine/core, engine/pack, engine/relationships, engine/rules, engine/scene, engine/state, platform/roles. Consolidation still runs sequentially in engine/relationships (audit S5/F3 remain open). A No to a proposed arrangement triggers no memory re-run; only applied tie events count (`touchedByTies`).
 
 **Logs** (Milestone 6 task 10): the `place` hook hears what the player did between scenes (`PlaceEvent`), and a scene's close reaches the `sceneEnd` hook with why it ended and its timing (`SceneEndTrace.endedBy`, `timing`).

@@ -266,8 +266,8 @@ describe('two characters at the same stages', () => {
     const mara = fixture.characters.find((c) => c.id === 'mara')!
     expect(system).toContain(mara.portrait)
     expect(system).toContain(twin.portrait)
-    expect(system).toContain(mara.voice.sampleLines[0]!)
-    expect(system).toContain(twin.voice.sampleLines[0]!)
+    expect(system).toContain(`Vocabulary: ${mara.voice.vocabulary}`)
+    expect(system).toContain(`Vocabulary: ${twin.voice.vocabulary}`)
     for (const stage of Object.values(mara.layers?.axes ?? {})) expect(system).not.toMatch(new RegExp(`\\b${stage}\\b`))
   })
 })
