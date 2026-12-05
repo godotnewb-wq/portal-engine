@@ -115,7 +115,8 @@ describe('runBench (acceptance 9: the bench runs its scenarios)', () => {
     expect(report).toMatch(/Checks forced to a natural 18/)
     expect(report).toContain('Expected check not exercised on turn 1: vex (empathy).')
     expect(report).toMatch(/Lore scene: ≈\d+ \/ \d+ tokens/)
-  })
+    // Plays every scenario (51 at Milestone 6's close): ~3 s locally, past vitest's 5 s default on CI runners.
+  }, 30_000)
 
   it('writes the play-log layout, one session folder per scenario and repeat, and reads back to the same report', async () => {
     const out = mkdtempSync(join(tmpdir(), 'bench-'))
