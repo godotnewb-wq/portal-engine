@@ -45,6 +45,7 @@ export const PlannedCheckSchema = z.object({
   /** Who is being read, for a check that reads someone (milestone 4b). */
   target: z.string().optional().catch(undefined),
   stakes: text,
+  cost: text.optional(),
   /** Suggested with a reason; the game applies it, never stacked. */
   edge: z.enum(['advantage', 'disadvantage']).optional().catch(undefined),
   edge_reason: text.optional()
@@ -58,6 +59,7 @@ export interface PlannedCheck {
   /** Who a reading check reads: a character present. Its difficulty is the game's, from their masking (npc design §7). */
   target?: string
   stakes: string
+  cost?: string
   edge?: 'advantage' | 'disadvantage'
   /** Filled in by the game once rolled. */
   result?: CheckResult

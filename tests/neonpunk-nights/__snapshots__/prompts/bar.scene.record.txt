@@ -639,7 +639,8 @@
         "skill": "empathy",
         "difficulty": "hard",
         "target": "oria-senn",
-        "stakes": "whether Vex notices Oria dodging",
+        "stakes": "Vex notices Oria dodging the question.",
+        "cost": "Oria notices Vex watching.",
         "result": {
           "skill": "empathy",
           "attribute": "insight",
@@ -762,7 +763,7 @@
       "degree": "failure",
       "critical": null,
       "line": "Vex — Empathy 15 vs 20: failure",
-      "stakes": "whether Vex notices Oria dodging"
+      "stakes": "Vex notices Oria dodging the question."
     }
   ],
   "lore": {

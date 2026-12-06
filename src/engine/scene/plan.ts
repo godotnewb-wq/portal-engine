@@ -1,4 +1,5 @@
 import { z } from 'zod'
+import { tellApplies } from './gather'
 import type { GameState } from '@engine/state'
 import { characterById, locationById, type Pack } from '@engine/pack'
 import { readFeeling, type Feeling } from '@engine/characters'
@@ -161,6 +162,7 @@ export function validateChecks(
         difficulty,
         ...(target && { target }),
         stakes: c.stakes,
+        ...(c.cost?.trim() && { cost: c.cost.trim() }),
         ...(c.edge && { edge: c.edge })
       })
     }
@@ -204,11 +206,13 @@ export function validateLeaves(content: Pack, state: GameState, raw: string[], f
  * when someone else's check this turn succeeded (they were looking closely); otherwise the secret is kept without
  * showing. A reading check that succeeded sees through to what its target feels.
  */
-export function settlePlan(content: Pack, state: GameState, plan: TurnPlan): TurnPlan {
+export function settlePlan(content: Pack, state: GameState, plan: TurnPlan, input = ''): TurnPlan {
   const scene = state.scene!
   const passed = new Set(plan.checks.filter((c) => c.result && c.result.degree !== 'failure').map((c) => c.id))
   const speakers = plan.speakers.map((s) => {
     if (!s.kept?.length) return s
+    const pressure = plan.pressures.find((p) => p.who === s.id && p.kind === 'secret')
+    if (!pressure || !tellApplies(content, state, pressure, input)) return s
     const secrets = s.kept
     const watched = plan.checks.some((c) => c.who !== s.id && passed.has(c.id))
     const first = secrets.some((id) => !scene.tells.includes(id))

@@ -132,7 +132,7 @@ describe('the scene writer’s brief', () => {
     for (const sample of mara.voice.sampleLines) expect(writer.system).not.toContain(sample)
     expect(writer.user).toContain("# What's at stake\nwhether Kit believes there is one book")
     expect(writer.user).toContain(
-      '# What the rolls decided (this happens; honor it)\n- Tobin fails. This does not happen: Tobin sees the lie for what it is. Show the attempt not coming off.'
+      '# What the rolls decided (this happens; honor it)\n- Tobin fails. The intended outcome was “Tobin sees the lie for what it is.” Show how the attempt falls short.'
     )
     expect(writer.user).not.toContain('# The scene ends this turn')
     // What the director read the player as doing comes with their words (2026-11-25 play: a look around went unanswered).
@@ -159,11 +159,12 @@ describe('the scene writer’s brief', () => {
         skill: 'notice',
         difficulty: 'routine',
         stakes: 'you spot the loose board.',
+        cost: 'Your boot knocks against it.',
         result: { degree } as never
       })
-    expect(check('success')).toBe('- You succeed: you spot the loose board.')
-    expect(check('cost')).toBe('- You succeed, at a cost: you spot the loose board, and something goes wrong with it.')
-    expect(check('failure')).toBe('- You fail. This does not happen: you spot the loose board. Show the attempt not coming off.')
+    expect(check('success')).toBe('- You spot the loose board.')
+    expect(check('cost')).toBe('- You spot the loose board. Your boot knocks against it.')
+    expect(check('failure')).toBe('- You fail. The intended outcome was “You spot the loose board.” Show how the attempt falls short.')
   })
 })
 

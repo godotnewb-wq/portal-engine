@@ -2,13 +2,13 @@ import { knows, writerStage } from '@engine/codex'
 import { textureAt } from '@engine/world'
 import { firstName, keyWords, nameWords, sharedRun, type Prompt } from '@engine/core'
 import { characterById, knowerOf, locationById, worldNames, type Pack } from '@engine/pack'
-import type { Degree } from '@engine/rules'
 import { aimOf, knownByName, seenAs, type GameState, type Scene } from '@engine/state'
 import { type ParsedReply } from './beats'
 import { type Problem } from './checks'
 import { claimLines, cutIn, whereSceneStands } from './context'
 import { canSay, sceneFacts } from './facts'
 import { feelingsNow, feltWords, shown, shownWords } from './feelings'
+import { tellApplies } from './gather'
 import { childGuard } from './guard'
 import { knowersOf } from '@engine/memory'
 import { type Approach, type LivePressure, type PlannedCheck, type TurnPlan } from './planShape'
@@ -49,12 +49,12 @@ export const SCENE_STYLE = `How it should read:
 - The scene is what you see and hear from where you are. Someone out of earshot hears only what is said loudly or to them, and shows only in what you can see them do; someone in the moment who is out of earshot is still shown, from where you are. To bring someone in, someone goes over or calls across; when someone moves, show who goes with them. People mind who can hear them.
 - A voice card sets how someone sounds: their rhythm, their words, what they avoid. It never adds to what they know or say.
 - An action only when it matters: a line of speech needs no gesture to carry it, and small business with a prop is filler.
-- What happens is set in this place. When someone acts, it happens among the place's own things, from its details below, never in a generic room: about one of them each turn, worked into what happens or what the player notices, not given a line of its own.
+- When the player would notice something about the place during the exchange, use one of its details. Someone handles an object when their action calls for it.
 - A check result is what happens. A failure means it does not come off: show the attempt falling short, never a success.
 - Only this world's names: no real places, brands or people from outside it.
 
 Narration in a generic room: NARRATION: Ada pours the tea.
-Set in this place: NARRATION: Ada pours the tea under the ticking pipe, and the steam fogs the ledger.
+Set in this place: NARRATION: As Ada pours, you can hear the pipe ticking overhead.
 
 A line that doesn't follow: Ada: "Sit down." Ben: "The boiler's leaking again."
 One that does: Ada: "Sit down." Ben: "I'll stand. I'm not staying."
@@ -118,20 +118,35 @@ export function placeDetails(texture: { sights: string[]; sounds: string[]; smel
   return [...texture.sights, ...texture.sounds, ...texture.smells].filter((d) => !used(d))
 }
 
-/** A check's result as what happens (Q9: results as events, not an attempt with a label). */
-const EVENT: Record<Degree, (who: string, succeeds: string, fails: string, stakes: string) => string> = {
-  strong: (w, ok, _no, s) => `${w} ${ok}, and then some: ${s}.`,
-  success: (w, ok, _no, s) => `${w} ${ok}: ${s}.`,
-  cost: (w, ok, _no, s) => `${w} ${ok}, at a cost: ${s}, and something goes wrong with it.`,
-  failure: (w, _ok, no, s) => `${w} ${no}. This does not happen: ${s}. Show the attempt not coming off.`
-}
-
 const clip = (t: string) => t.trim().replace(/[.\s]+$/, '')
 
+/** A check's result as the event the writer should portray. Logged checks can predate explicit costs. */
 export function checkEvent(content: Pack, check: PlannedCheck): string {
   const you = check.who === 'player'
   const who = you ? 'You' : firstName(characterById(content, check.who)!.name)
-  return `- ${check.result ? EVENT[check.result.degree](who, you ? 'succeed' : 'succeeds', you ? 'fail' : 'fails', clip(check.stakes)) : clip(check.stakes)}`
+  const stakes = clip(check.stakes).replace(/^whether\s+/i, '')
+  const outcome = stakes.charAt(0).toUpperCase() + stakes.slice(1)
+  const degree = check.result?.degree
+  if (!outcome) {
+    const action = you ? 'your attempt' : `${who}'s attempt`
+    if (degree === 'failure') return `- Show why ${action} fails.`
+    if (degree === 'cost') return `- Show how ${action} succeeds and the complication that follows.`
+    if (degree === 'strong') return `- Show how ${action} succeeds and what else it achieves.`
+    return degree ? `- Show how ${action} succeeds.` : `- Show ${action}.`
+  }
+  if (degree === 'failure')
+    return `- ${who} ${you ? 'fail' : 'fails'}. The intended outcome was “${outcome}.” Show how the attempt falls short.`
+  if (degree === 'cost') {
+    const target = check.target && characterById(content, check.target)
+    const observed =
+      target && check.skill === content.ruleset.people.reading.skill
+        ? `${firstName(target.name)} notices ${you ? 'you' : who} watching`
+        : undefined
+    const cost = check.cost?.trim() || observed
+    return `- ${outcome}. ${cost ? clip(cost) + '.' : 'Show one concrete complication caused by that success.'}`
+  }
+  if (degree === 'strong') return `- ${outcome}. Show an extra benefit from that success.`
+  return `- ${outcome}.`
 }
 
 /**
@@ -241,7 +256,9 @@ export function buildSceneWriterPrompt(content: Pack, state: GameState, plan: Tu
     const pool = plan.pools[who] ?? []
     return [
       `- ${nameOf(who)}:${m?.lands ? ` ${clip(m.lands)}.` : ''} Right now ${nameOf(who)} wants ${clip(m?.wants || 'to answer what was asked')}.${feltLine(who)}`,
-      pressure ? undercurrent(content, who, pressure, tells.get(who)) : '',
+      pressure
+        ? undercurrent(content, who, pressure, tells.has(who) && tellApplies(content, state, pressure, input) ? tells.get(who) : undefined)
+        : '',
       pool.length > 0
         ? ` May draw on, if a line needs it: ${pool.map((f) => `${clip(f.text)} ${f.unheard ? '[new to the player]' : "[already said; don't repeat it]"}`).join('; ')}.`
         : ''

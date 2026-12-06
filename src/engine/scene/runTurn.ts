@@ -141,7 +141,7 @@ export async function runTurn(
     const validated: { plan: TurnPlan; corrections: string[] } = { plan: sceneView(checked.plan), corrections: checked.corrections }
     const resolved = resolvePlan(content, state, validated.plan, options)
     const dice = resolved.dice
-    const settled = settlePlan(content, state, resolved.plan)
+    const settled = settlePlan(content, state, resolved.plan, input)
     const plan: TurnPlan = settled
     emit({
       type: 'planned',

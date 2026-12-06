@@ -12,7 +12,7 @@ import { statsOf } from './resolve'
 import { secretDisplay, touchOf, type SecretScan } from './secrets'
 import { buildBriefs } from './sheets'
 import { presentCast } from './sceneText'
-import type { PoolFact, SecretTouch, TieReach } from './planShape'
+import type { LivePressure, PoolFact, SecretTouch, TieReach } from './planShape'
 
 /**
  * What the `scene` pipeline's game gathers before the director plans (scene system redesign §4 "The game", §5;
@@ -105,6 +105,17 @@ function peopleNames(content: Pack, state: GameState): string[] {
     ...(location?.walkOns.flatMap((w) => (w.name ? [w.name] : [])) ?? [])
   ]
   return [...new Set([...people, ...people.map(firstName)])]
+}
+
+/** A lie or the player's own words can call for a tell. Older logged plans use the same test on writer replay. */
+export function tellApplies(content: Pack, state: GameState, pressure: LivePressure, input: string): boolean {
+  if (pressure.kind !== 'secret') return false
+  if (pressure.approach === 'lie') return true
+  const secret = characterById(content, pressure.who)?.secrets.find((s) => `${pressure.who}.${s.id}` === pressure.ref)
+  if (!input.trim() || !secret) return false
+  if (pressure.touched && mentions(input, pressure.touched)) return true
+  const entries = triggeredEntries(content.codex, [input], peopleNames(content, state), [])
+  return !!touchOf(content, secret, { texts: [input], mentioned: new Set(entries.map((e) => e.id)) })
 }
 
 const named = (texts: string[], c: Character) => [c.name, firstName(c.name)].find((n) => texts.some((t) => mentions(t, n)))

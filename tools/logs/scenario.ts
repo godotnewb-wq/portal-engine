@@ -1,4 +1,4 @@
-import type { Turn } from '@engine/state'
+import { BookkeepingSchema, type Turn } from '@engine/state'
 import { currentFlags } from '@engine/review'
 import { asLogged, SHOWN_WHEN_CUT } from '@engine/scene'
 import type { SessionLog, TurnRecord } from '@platform/logs'
@@ -45,7 +45,7 @@ const openingOf = (log: SessionLog, sceneId: string): Pick<Scenario, 'opening'> 
 
 const withRecords = (t: TurnRecord, log?: SessionLog): Pick<Turn, 'records'> => {
   const record = log?.bookkeeping.filter((b) => b.turnId === t.turnId).at(-1)
-  return record ? { records: record.records } : {}
+  return record ? { records: BookkeepingSchema.parse(record.records) } : {}
 }
 
 /**

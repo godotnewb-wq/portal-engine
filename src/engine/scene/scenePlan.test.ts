@@ -26,6 +26,31 @@ describe('reading the plan', () => {
 })
 
 describe('focus and moments', () => {
+  it('removes a rejected secret from the moment while keeping its independent clause', () => {
+    const result = check('Evening.', {
+      moments: [{ who: 'mara', lands: 'a friendly greeting', wants: 'to answer plainly without mentioning the second ledger' }],
+      pressures: [{ who: 'mara', kind: 'secret', secret: 'mara.two-books' }]
+    })
+    expect(result.plan.moments[0]).toMatchObject({ lands: 'a friendly greeting', wants: 'to answer plainly' })
+    expect(result.corrections).toContain("removed wording from mara's wants about the dropped secret")
+  })
+
+  it('clears a name introduced only by a rejected pressure, including people without cards', () => {
+    const content = {
+      ...fixture,
+      characters: fixture.characters.map((c) =>
+        c.id === 'mara' ? { ...c, secrets: c.secrets.map((s) => ({ ...s, text: 'An old friend named Leto paid the debt.' })) } : c
+      )
+    }
+    const state = yardScene()
+    const plan = raw({
+      moments: [{ who: 'mara', lands: 'a fair question', wants: 'to answer without bringing up Leto' }],
+      pressures: [{ who: 'mara', kind: 'secret', secret: 'mara.two-books' }]
+    })
+    const result = validateScenePlan(content, state, plan, gatherScene(content, state, 'Evening.'), 'Evening.')
+    expect(result.plan.moments[0]?.wants).toBe('to answer')
+  })
+
   it('keeps people present, at most three, and takes the focus from the moments when none is given', () => {
     expect(check('Evening.', { focus: ['mara', 'ghost', 'mara'] })).toMatchObject({
       plan: { focus: ['mara'] },
@@ -214,7 +239,7 @@ describe('reading a live secret', () => {
       corrections: ['added a read: mara plays mara.two-books live, and tobin could see through it']
     })
     expect(out.plan.checks).toEqual([
-      expect.objectContaining({ id: 'tobin-reads-mara', who: 'tobin', target: 'mara', stakes: 'whether Tobin notices Mara dodging' })
+      expect.objectContaining({ id: 'tobin-reads-mara', who: 'tobin', target: 'mara', stakes: 'Tobin notices Mara dodging the question.' })
     ])
   })
 

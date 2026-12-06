@@ -1,4 +1,5 @@
 import { z } from 'zod'
+import { candidates, mentions } from '@engine/codex'
 import type { Feeling } from '@engine/characters'
 import { firstName } from '@engine/core'
 import { characterById, type Pack } from '@engine/pack'
@@ -244,6 +245,41 @@ export function validateScenePlan(
     }
   }
 
+  // A rejected pressure can still be present in the director's description of the same person's moment.
+  for (const p of raw.pressures) {
+    const id = who(p.who)
+    const moment = moments.find((m) => m.who === id)
+    if (!id || !moment) continue
+    const kind = p.kind.trim().toLowerCase()
+    const ref = kind === 'goal' ? id : p.secret.trim()
+    if (pressures.some((live) => live.kind === kind && live.who === id && live.ref === ref)) continue
+    const material =
+      kind === 'goal'
+        ? gathered.options[id]?.goal.text
+        : kind === 'secret'
+          ? characterById(content, id)?.secrets.find((s) => `${id}.${s.id}` === ref)?.text
+          : undefined
+    if (!material) continue
+    // Backstory can name someone with no character card. The codex already identifies names in prose.
+    const names = candidates(material)
+      .filter((candidate) => !candidate.sentenceStart || content.characters.some((c) => firstName(c.name) === candidate.name))
+      .map((candidate) => candidate.name)
+      .filter((name) => !who(name) && !mentions(input, name))
+    for (const field of ['lands', 'wants'] as const) {
+      const clauses = moment[field].split(/;\s*|(?=\s+without\b)/i)
+      const kept = clauses.filter(
+        (clause) => sharedBeyond(clause, material, input) < DETAIL_SECRET_BEYOND && !names.some((name) => mentions(clause, name))
+      )
+      if (kept.length < clauses.length) {
+        moment[field] = kept
+          .map((clause) => clause.trim())
+          .filter(Boolean)
+          .join('; ')
+        fix(`removed wording from ${id}'s ${field} about the dropped ${kind}`)
+      }
+    }
+  }
+
   const pools: Record<string, PoolFact[]> = {}
   // Concrete details the director wants on hand (task 4; a move's `new` before): short facts in one person's pool,
   // never wording for a line. Not a secret, and within the ruleset's count. Said on screen, they become common ground.
@@ -325,7 +361,8 @@ export function validateScenePlan(
                 skill: r.people.reading.skill,
                 difficulty: '',
                 target: p.who,
-                stakes: `whether ${name(reader)} notices ${name(p.who)} dodging`
+                stakes: `${name(reader)} notices ${name(p.who)} dodging the question.`,
+                cost: `${name(p.who)} notices ${name(reader)} watching.`
               }
             ],
             felt,

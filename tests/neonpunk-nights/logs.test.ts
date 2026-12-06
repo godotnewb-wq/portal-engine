@@ -308,6 +308,17 @@ describe('npm run logs (milestone 2, A4)', () => {
     expect(key.match(/^\d\. (Oria|Vex|Brask|Dunmar) — deception-caught-\d beat \d$/gm)).toHaveLength(3)
   })
 
+  it('replays bookkeeping from before map discovery fields were recorded', () => {
+    const older = { ...caught, bookkeeping: structuredClone(caught.bookkeeping) }
+    for (const entry of older.bookkeeping) {
+      Reflect.deleteProperty(entry.records, 'places')
+      Reflect.deleteProperty(entry.records, 'haunts')
+    }
+    const scenario = toScenario(older, 3)
+    expect(scenario.history[0]?.records).toMatchObject({ places: [], haunts: [] })
+    expect(scenarioState(content, scenario).scene?.turns).toHaveLength(2)
+  })
+
   it('to-scenario: a logged turn becomes a bench scenario that opens on the scene as it stood', () => {
     const scenario = ScenarioSchema.parse(toScenario(caught, 3))
     expect(scenario).toMatchObject({

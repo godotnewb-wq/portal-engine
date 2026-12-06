@@ -31,6 +31,14 @@ const ledger = (state: GameState, read?: CheckResult['degree']) => {
 }
 
 describe('a kept secret’s tell', () => {
+  it('suppresses a deflection tell until the player touches the secret', () => {
+    const state = yardScene()
+    const original = ledger(state)
+    const deflect = { ...original, pressures: original.pressures.map((p) => ({ ...p, approach: 'deflect' as const })) }
+    expect(buildSceneWriterPrompt(fixture, state, deflect, 'When do we leave?').user).not.toContain('Show it;')
+    expect(buildSceneWriterPrompt(fixture, state, deflect, ASK).user).toContain('Show it;')
+  })
+
   it('shows the first time, then again only when someone else’s check succeeds', () => {
     const state = yardScene()
     const first = ledger(state)
