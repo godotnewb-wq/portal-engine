@@ -257,8 +257,8 @@ describe('npm run logs (milestone 2, A4)', () => {
     ).toBe(2)
   })
 
-  // Redesign step 2: is the patch back every turn, and how many lines are slang or about the speaker's aim.
-  it('measures relevance: kept secrets, slang and aim lines, gestures that come back within a scene', () => {
+  // Redesign step 2: is the patch back every turn, and how many lines are slang (the aim-line rate retired in Milestone 6.5 task 3).
+  it('measures relevance: kept secrets, slang lines, gestures that come back within a scene', () => {
     const turn = (sceneId: string, hiding: boolean, usage: object | undefined, speakers: string[]) =>
       ({
         sceneId,
@@ -266,10 +266,10 @@ describe('npm run logs (milestone 2, A4)', () => {
         beats: speakers.map((w) => ({ beat: { kind: 'dialogue', speaker: w, text: '' } })),
         usage
       }) as never
-    const patch = { slang: [], aim: [], gestures: [{ beat: 1, who: 'teo-varrin', gesture: 'rubs the patch on his jacket' }] }
+    const patch = { slang: [], gestures: [{ beat: 1, who: 'teo-varrin', gesture: 'rubs the patch on his jacket' }] }
     const turns = [
       turn('a', true, { ...patch, slang: [{ beat: 1, speaker: 'teo-varrin', terms: ['a cold start'] }] }, ['teo-varrin', 'kesh']),
-      turn('a', false, { ...patch, aim: [{ beat: 2, speaker: 'kesh' }] }, ['teo-varrin', 'kesh']),
+      turn('a', false, patch, ['teo-varrin', 'kesh']),
       turn('b', false, patch, ['kesh'])
     ]
     expect(gestureRepeats(turns)).toBe(1)
@@ -277,7 +277,6 @@ describe('npm run logs (milestone 2, A4)', () => {
     expect(r).toMatchObject({
       liveSecretRate: 1 / 6,
       slangRate: 1 / 5,
-      aimRate: 1 / 5,
       gestureRepeatsPerTurn: 1 / 3,
       speakersPerTurn: 5 / 3
     })

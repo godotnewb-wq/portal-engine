@@ -6,11 +6,6 @@
   "cast": ["kesh", "teo-varrin", "tam-dace"],
   "setup": {
     "premise": "The grid dropped out two minutes ago, and Coil Line car 14 hangs stalled on its rail on the mid-span above the foundry district: the ceiling runes gone to emergency amber, the doors sealed, the conductor's panel dark. Line Control has said \"a short delay\" once.",
-    "aims": {
-      "kesh": "Keep every passenger in the car and safe until the grid comes back or rescue arrives; procedure says the doors stay sealed on a dead span",
-      "teo-varrin": "Get home from his double shift without trouble, and without being the reason someone gets hurt; he could probably restart the car's drive coil by hand, but he isn't certified for transit systems and touching one could cost him his job, and he says so openly",
-      "tam-dace": "Get through this without his sister finding out about the notes; and, for once, win an argument with her"
-    },
     "held": { "between": ["foundry-stop", "market-stop"] }
   },
   "seed": 73,
@@ -48,11 +43,6 @@
       "time": "21:00",
       "location": "sump-lantern",
       "cast": ["kesh", "teo-varrin", "vex"],
-      "setup": {
-        "aims": {
-          "vex": "Keep the player from walking into a bad deal tonight without making it look like she cares; and if Oria is the one offering, find out whether Oria's network had anything to do with Sef"
-        }
-      },
       "turns": [
         "I raise my glass. \"To the newlyweds!\"",
         "\"Kesh, how does it feel, being someone's wife?\""

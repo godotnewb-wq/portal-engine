@@ -64,10 +64,7 @@ const clip = (t: string) => (t.length > 80 ? `${t.slice(0, 77)}…` : t)
  */
 export function cardShapeProblems(c: Character, names: readonly string[] = []): string[] {
   const problems: string[] = []
-  for (const [field, text] of [
-    ['the current aim', c.agenda.current],
-    ['the role', c.role]
-  ] as const) {
+  for (const [field, text] of [['the role', c.role]] as const) {
     const hit = text.match(ONE_NIGHT)
     if (hit)
       problems.push(

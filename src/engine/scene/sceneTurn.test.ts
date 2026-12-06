@@ -84,7 +84,6 @@ describe('a scene turn', () => {
     const turn = out.state.scene!.turns.at(-1)!
     expect(turn.live).toEqual([{ who: 'mara', kind: 'secret', ref: 'mara.two-books' }])
     expect(turn.kept).toEqual(['mara.two-books'])
-    expect(out.state.scene!.pressures['mara']).toBe(1)
     expect(out.state.scene!.expressions).toMatchObject({ mara: 'guarded', tobin: 'doubtful' })
   })
 

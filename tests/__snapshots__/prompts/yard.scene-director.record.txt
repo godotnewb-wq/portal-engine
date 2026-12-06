@@ -3,11 +3,6 @@
   "gathered": {
     "options": {
       "mara": {
-        "goal": {
-          "text": "Find out who keeps skimming the tallies",
-          "strength": "idle",
-          "level": 0
-        },
         "secrets": [],
         "ties": [
           {
@@ -19,11 +14,6 @@
         ]
       },
       "tobin": {
-        "goal": {
-          "text": "Keep anyone from asking about last night",
-          "strength": "idle",
-          "level": 0
-        },
         "secrets": [],
         "ties": [
           {
@@ -59,10 +49,6 @@
         "wants": "to finish the count without being drawn into talk"
       }
     ],
-    "strengths": {
-      "mara": "idle",
-      "tobin": "idle"
-    },
     "pressures": [],
     "pools": {},
     "stakes": "whether Mara talks or keeps counting",
@@ -83,11 +69,6 @@
   "gathered": {
     "options": {
       "mara": {
-        "goal": {
-          "text": "Find out who keeps skimming the tallies",
-          "strength": "idle",
-          "level": 0
-        },
         "secrets": [
           {
             "id": "mara.two-books",
@@ -106,11 +87,6 @@
         ]
       },
       "tobin": {
-        "goal": {
-          "text": "Keep anyone from asking about last night",
-          "strength": "idle",
-          "level": 0
-        },
         "secrets": [],
         "ties": [
           {
@@ -195,10 +171,6 @@
         "wants": "to watch her answer"
       }
     ],
-    "strengths": {
-      "mara": "keen",
-      "tobin": "idle"
-    },
     "pressures": [
       {
         "who": "mara",

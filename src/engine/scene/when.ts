@@ -51,7 +51,7 @@ export function whyHere(content: Pack, state: GameState): Map<string, string> {
 /**
  * The scene's premise, when its setup has one (Milestone 6 task 3): the situation a staged scene opens in (a car stalled
  * between stops, a job to offer), for the opening, the director and the writer. A scene in play outside the opening has
- * none: the place, the time, the haunt notes and everyone's aims carry it.
+ * none: the place, the time and the haunt notes carry it.
  */
 export const premiseOf = (state: GameState): string | undefined => state.scene?.setup?.premise
 

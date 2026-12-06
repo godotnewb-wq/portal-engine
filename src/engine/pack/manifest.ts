@@ -30,7 +30,7 @@ export const PackManifestSchema = z.object({
     party: z.array(IdSchema).default([]),
     date: CalendarDateSchema,
     time: TimeOfDaySchema,
-    /** The opening scene's premise and its people's aims for it (Milestone 6 task 3). */
+    /** The opening scene's premise (Milestone 6 task 3). */
     setup: SceneSetupSchema.optional(),
     /** Codex locations the player knows at the start (time and travel §3); the rest are discovered in play. */
     known: z.array(z.string().min(1)).default([])

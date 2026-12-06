@@ -7,7 +7,7 @@ Places and the setting they belong to. A location has a tier, a description, a t
 **Depends on:** core, time (the calendar event schema).
 **Texture by period** (Milestone 6 task 3; time and travel §2): a texture card's optional `byPeriod` adds sights, sounds and smells for some periods of the day (a card game late in the evening, deliveries in the morning). `textureAt(texture, time)` gives the card's details with the current period's added, and the director, the writer's place details and the opening all read it, so a place sounds different at noon and at midnight.
 
-**Scene setups** (Milestone 6 task 3): `SceneSetupSchema` is what one authored scene needs beyond the cards: an optional `premise` (the situation, a sentence or two) and `aims` (an aim for this scene for some of the people in it). The cards' aims fit any day at their haunts; a setup's aim is for one scene. The pack's opening has one (`start.setup`), and so does each bench scenario.
+**Scene setups** (Milestone 6 task 3): `SceneSetupSchema` is what one authored scene needs beyond the cards: an optional `premise` (the situation, a sentence or two) and an optional `held` (a place that moves, held still). Per-character `aims` were removed in Milestone 6.5 task 3; what one scene needs goes in its premise. The pack's opening has one (`start.setup`), and so does each bench scenario.
 
 **Design:** `architecture.md` §5 (setting), `director writer.md` §8 (texture cards).
 

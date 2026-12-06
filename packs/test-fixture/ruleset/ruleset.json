@@ -147,7 +147,6 @@
       { "id": "foe", "group": "trade", "counterpart": "foe", "words": ["foe"], "oneSided": true }
     ]
   },
-  "pressures": ["idle", "keen", "driven"],
   "narration": { "departure": "{name} heads off across the yard." },
   "bookkeeper": { "newDetails": 2 },
   "clock": {

@@ -81,7 +81,7 @@ export interface PlannedSpeaker {
   /** What they feel now, checked against the ruleset (npc design §7). Left out, their feeling from before carries. */
   feels?: Feeling
   mood?: string
-  /** How hard their aim for the scene presses this turn, as a ruleset pressure word. */
+  /** Older logs only: how hard their aim pressed that turn, as a pressure word (aims removed in Milestone 6.5 task 3). */
   pressure?: string
   /** The secrets they keep this turn, in full, for the writer. */
   hiding?: string
@@ -139,13 +139,11 @@ export interface Moment {
 /** A pressure played live this turn: at most one per character, from what the game found could be live (Q5). */
 export interface LivePressure {
   who: string
-  kind: 'goal' | 'secret' | 'tie'
-  /** A goal by its holder's id, a secret by its fact id, a tie by the other person (an id, or `player`). */
+  kind: 'secret' | 'tie'
+  /** A secret by its fact id, a tie by the other person (an id, or `player`). */
   ref: string
-  /** For the writer: the aim, the secret in full, or the tie in words with its note. */
+  /** For the writer: the secret in full, or the tie in words with its note. */
   text: string
-  /** A goal's strength word. */
-  strength?: string
   /** A secret: what touched it, as the game found it. A tie: whether the other person is here or was just named. */
   how?: SecretTouch | TieReach
   /** A secret: the words that touched it. */
@@ -167,8 +165,8 @@ export interface ScenePlan {
   /** Who the moment is about, at most `MAX_SPEAKERS`. Anyone else present may react or say a little. */
   focus: string[]
   moments: Moment[]
-  /** Each present character's aim strength after this turn, as a ruleset pressure word. */
-  strengths: Record<string, string>
+  /** Older logs only: each present character's aim strength after that turn (aims removed in Milestone 6.5 task 3). */
+  strengths?: Record<string, string>
   pressures: LivePressure[]
   /** The facts each character in focus may draw on: a pool, not a script. */
   pools: Record<string, PoolFact[]>
@@ -204,7 +202,7 @@ export interface TurnTime {
 
 /**
  * The turn's plan: the director's checked scene plan with what the game settled. `speakers` is everyone in focus as
- * the rest of the turn reads them: what they want (`intent`), how they feel, their aim's strength, and the secret they
+ * the rest of the turn reads them: what they want (`intent`), how they feel, and the secret they
  * keep live, with its tell once the checks are rolled (`sceneView`, `settlePlan`). The checks carry their rolls and the
  * reads that succeeded once resolved.
  */
@@ -261,7 +259,7 @@ export interface TurnWritten {
   /** The turn's records, when they are already known (tests, tools); left out, the plan's stand in until the bookkeeper answers. */
   records?: Bookkeeping
   /** The pressures the `scene` pipeline played live (Milestone 5, task 1), kept on the turn as `live`. */
-  live?: { who: string; kind: 'goal' | 'secret' | 'tie'; ref: string }[]
+  live?: { who: string; kind: 'secret' | 'tie'; ref: string }[]
   /** Set by `cutTurn`: the player cut in after `after` of the `of` beats written (Milestone 5 task 8c). */
   cut?: { after: number; of: number }
 }

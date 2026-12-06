@@ -26,10 +26,6 @@
         "wants": "to be friendly"
       }
     ],
-    "strengths": {
-      "mara": "idle",
-      "tobin": "idle"
-    },
     "pressures": [],
     "pools": {},
     "stakes": "whether anyone talks about the night",
@@ -44,13 +40,11 @@
     "speakers": [
       {
         "id": "mara",
-        "intent": "to finish the tally",
-        "pressure": "idle"
+        "intent": "to finish the tally"
       },
       {
         "id": "tobin",
-        "intent": "to be friendly",
-        "pressure": "idle"
+        "intent": "to be friendly"
       }
     ]
   },
@@ -143,8 +137,8 @@
     "selected": [],
     "cut": [],
     "recurring": {
-      "mara": 173,
-      "tobin": 137
+      "mara": 160,
+      "tobin": 124
     },
     "memories": {},
     "recalled": {}
@@ -245,10 +239,6 @@
     },
     "told": [],
     "newFacts": [],
-    "pressures": {
-      "mara": 0,
-      "tobin": 0
-    },
     "tells": [],
     "pendingTies": [],
     "answered": [],
@@ -294,10 +284,6 @@
         "wants": "to close it down"
       }
     ],
-    "strengths": {
-      "mara": "keen",
-      "tobin": "idle"
-    },
     "pressures": [
       {
         "who": "mara",
@@ -329,7 +315,6 @@
           "intensity": 3,
           "reason": "the question she dreads"
         },
-        "pressure": "keen",
         "hiding": "Mara's part: she keeps the second ledger. A second ledger records what the yard really takes in. It is kept in the tally office, under the floor. How Mara feels about it: would rather lose her post than see it found.",
         "approach": "lie",
         "kept": [
@@ -446,8 +431,8 @@
     ],
     "cut": [],
     "recurring": {
-      "mara": 211,
-      "tobin": 137
+      "mara": 198,
+      "tobin": 124
     },
     "memories": {},
     "recalled": {}
@@ -549,10 +534,6 @@
     },
     "told": [],
     "newFacts": [],
-    "pressures": {
-      "mara": 1,
-      "tobin": 0
-    },
     "tells": [
       "mara.two-books"
     ],
@@ -598,10 +579,6 @@
         "wants": "to get home"
       }
     ],
-    "strengths": {
-      "mara": "keen",
-      "tobin": "idle"
-    },
     "pressures": [],
     "pools": {},
     "stakes": "the night ends",
@@ -618,13 +595,11 @@
     "speakers": [
       {
         "id": "mara",
-        "intent": "the yard shut and empty",
-        "pressure": "keen"
+        "intent": "the yard shut and empty"
       },
       {
         "id": "tobin",
-        "intent": "to get home",
-        "pressure": "idle"
+        "intent": "to get home"
       }
     ]
   },
@@ -718,8 +693,8 @@
     "selected": [],
     "cut": [],
     "recurring": {
-      "mara": 212,
-      "tobin": 137
+      "mara": 199,
+      "tobin": 124
     },
     "memories": {},
     "recalled": {}
@@ -822,10 +797,6 @@
     },
     "told": [],
     "newFacts": [],
-    "pressures": {
-      "mara": 1,
-      "tobin": 0
-    },
     "tells": [
       "mara.two-books"
     ],

@@ -107,7 +107,6 @@ export function startScene(
     baseline: Object.fromEntries(arriving.map((a) => [a.id, a.meters])),
     told: [],
     newFacts: [],
-    pressures: {},
     tells: [],
     pendingTies: [],
     answered: [],

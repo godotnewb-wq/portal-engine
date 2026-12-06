@@ -13,7 +13,7 @@ import { itemsFor, itemText, type ScorableTurn } from './rubric'
  * item 6 judges the plan, not the prose (it was grading whether the beats paid off the stakes), and item 8 on a scene
  * turn no longer counts anyone present who isn't in focus as unlisted (the scene plan lets them say a little).
  */
-export const SCORER_VERSION = 3
+export const SCORER_VERSION = 4
 
 /** One rubric score, with the reason in a line. */
 export interface ItemScore {
@@ -71,15 +71,15 @@ export function buildScorerPrompt(content: Pack, turn: ScorableTurn, locationId:
     const w = location?.walkOns.find((x) => x.id === id)
     return w?.name ?? w?.label ?? id
   }
-  const cards = turn.cast.before.flatMap(({ id, mood, comfort, aim }) => {
+  const cards = turn.cast.before.flatMap(({ id, mood, comfort }) => {
     const c = characterById(content, id)
     if (!c) return []
     const v = c.voice
     return [
       [
         `## ${firstName(c.name)} [${id}]`,
-        // The scorer's wording stays as it was, so scored runs compare across milestones; the aim is the scene's.
-        `Agenda: ${c.agenda.longTerm.join('; ')}. Tonight: ${aim ?? c.agenda.current}`,
+        // Scorer version 4 (Milestone 6.5 task 3): the long-term goals only, since aims were removed.
+        `Agenda: ${c.agenda.longTerm.join('; ')}`,
         `Voice: ${v.rhythm}. ${v.vocabulary}.${v.avoids.length ? ` Avoids: ${v.avoids.join('; ')}.` : ''} Sample lines: ${v.sampleLines.map((l) => `"${l}"`).join(' ')}`,
         `Lying: ${v.shifts.lying}`,
         ...c.secrets.map((s) => `Secret: ${s.text} Tell: ${s.tell}.`),
@@ -115,7 +115,7 @@ export function buildScorerPrompt(content: Pack, turn: ScorableTurn, locationId:
           .map((l) => `- ${l}`),
         ...scene.pressures.map(
           (x) =>
-            `- Underneath, ${nameOf(x.who)}: ${x.kind === 'secret' ? `keeping ${secretText(x.ref) ?? x.text} (${x.approach ?? 'deflect'})` : x.kind === 'tie' ? `the tie with ${x.ref === 'player' ? 'the player' : nameOf(x.ref)}: ${x.text}` : `the aim${x.strength ? ` (${x.strength})` : ''}: ${x.text}`}`
+            `- Underneath, ${nameOf(x.who)}: ${x.kind === 'secret' ? `keeping ${secretText(x.ref) ?? x.text} (${x.approach ?? 'deflect'})` : `the tie with ${x.ref === 'player' ? 'the player' : nameOf(x.ref)}: ${x.text}`}`
         ),
         ...Object.entries(scene.pools).map(([who, pool]) => `- ${nameOf(who)} may draw on: ${pool.map((f) => f.text).join('; ')}`),
         ...plan.walk_ons.map((w) => `- Walk-on ${nameOf(w.id)}: ${w.line}`)

@@ -116,7 +116,7 @@ describe('in a scene', () => {
       location,
       ['vex', 'brask'],
       `scene-${time}`,
-      held ? { aims: {}, held: { between: ['foundry-stop', 'market-stop'] } } : undefined
+      held ? { held: { between: ['foundry-stop', 'market-stop'] } } : undefined
     )
 
   it('boards by words where the car stands, and gets off where it stops, the scene going on', async () => {

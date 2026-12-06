@@ -24,7 +24,7 @@ Scene *data* lives here, below the scene pipeline, so the two don't import each 
 
 **Schedules** (`schedule.ts`, Milestone 6 task 1; npc design §2, time and travel §7): `clockOf` (the clock for this game, "Tue 10 Mar, 21:40"); `hauntNow` (the haunt a character's schedule puts them at, at a time; none for a party member, whose haunts pause); `scheduledAt` (who the schedules put at a place at a time, with their haunts), for the start of a scene's cast and the place view; `aimOf` (Milestone 6 task 3), what someone wants now: the scene setup's aim for them if it has one, else their card's current aim. Every prompt that shows an aim reads it.
 
-**Scene setups** (Milestone 6 task 3): `startScene` takes an optional `setup` (`@engine/world`'s `SceneSetupSchema`: a premise and aims for this scene), kept on the scene as `scene.setup` and saved with it.
+**Scene setups** (Milestone 6 task 3): `startScene` takes an optional `setup` (`@engine/world`'s `SceneSetupSchema`: a premise, and optionally a moving place held still), kept on the scene as `scene.setup` and saved with it.
 
 **Save version 13** (Milestone 6 task 8): `awake` and `upkept` (when the player last woke and the daily upkeep last ran) and `named` (people named to the player). Saves in version 12 are refused.
 

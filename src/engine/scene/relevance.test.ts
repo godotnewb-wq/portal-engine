@@ -10,7 +10,7 @@ import { buildSceneWriterPrompt } from './sceneWriter'
 import { applyTurn } from './turn'
 import { sceneSpeakers } from './writerParts'
 
-// Redesign step 2 (scene system redesign.md §5): what is live each turn, and how strongly. Which secrets, ties and aims
+// Redesign step 2 (scene system redesign.md §5): what is live each turn, and how strongly. Which secrets and ties
 // can press is the scene plan's (scenePlan.test.ts, gather.test.ts); these are the rules every plan shares.
 const ASK = 'Mara, is there a second ledger?'
 const rolled = (degree: CheckResult['degree']) => ({ degree, natural: 10, total: 10, dc: 10 }) as CheckResult
@@ -102,7 +102,7 @@ describe('the repetition tracker', () => {
     ])
   })
 
-  it('counts slang, aim words and gestures for the metrics', () => {
+  it('counts slang and gestures for the metrics', () => {
     const usage = usageOf(fixture, [
       { kind: 'dialogue', speaker: 'mara', text: 'By the book. Who keeps skimming the tallies?' },
       { kind: 'dialogue', speaker: 'tobin', text: 'I could not say, miss.' },
@@ -110,20 +110,7 @@ describe('the repetition tracker', () => {
     ])
     expect(usage).toEqual({
       slang: [{ beat: 1, speaker: 'mara', terms: ['by the book'] }],
-      aim: [{ beat: 1, speaker: 'mara' }],
       gestures: [{ beat: 3, who: 'tobin', gesture: 'polishes his plates' }]
     })
-  })
-
-  it("doesn't count a place or a person the aim names as talk about the aim", () => {
-    const aims = { mara: 'Find out who keeps skimming at the Tally House before Tobin does' }
-    const named = usageOf(fixture, [{ kind: 'dialogue', speaker: 'mara', text: 'Meet me at the Tally House. Tobin knows where.' }], aims)
-    expect(named.aim).toEqual([])
-    const aimed = usageOf(
-      fixture,
-      [{ kind: 'dialogue', speaker: 'mara', text: 'Somebody keeps skimming, and I mean to find out who.' }],
-      aims
-    )
-    expect(aimed.aim).toEqual([{ beat: 1, speaker: 'mara' }])
   })
 })

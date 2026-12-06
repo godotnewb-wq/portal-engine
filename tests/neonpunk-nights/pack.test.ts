@@ -33,9 +33,8 @@ describe('the Neonpunk Nights pack', () => {
       setup: content.manifest.start.setup,
       known: content.manifest.start.known
     })
-    // The opening scene's premise and the bar's aims, moved off the cards (Milestone 6 task 3).
-    expect(content.manifest.start.setup?.premise).toMatch(/one drink at the Sump Lantern/)
-    expect(Object.keys(content.manifest.start.setup?.aims ?? {}).sort()).toEqual(['brask', 'dunmar', 'oria-senn', 'vex'])
+    // The opening scene's premise (Milestone 6 task 3); per-character aims were removed in Milestone 6.5 task 3.
+    expect(content.manifest.start.setup).toEqual({ premise: expect.stringMatching(/one drink at the Sump Lantern/) })
     expect(content.manifest.start.known).toContain('location.low-turns.ninth-turn.noodle-counter-room')
     expect(content.ruleset.skills).toHaveLength(19)
     expect(content.ruleset.difficulties.map((d) => d.dc)).toEqual([5, 10, 15, 20, 25, 30])

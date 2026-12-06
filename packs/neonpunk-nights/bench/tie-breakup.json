@@ -4,13 +4,6 @@
   "watchFor": "For this run Brask and Dunmar are together, and Dunmar has decided to end it tonight (seeded: resentment 4 toward Brask, and a memory of telling Rook so this afternoon). In scene 1 Dunmar should end it on screen, in his own guarded way. The director only plays it; when the scene ends, the tie check should read it and end partner, add ex, mirrored to both sides. Their work tags (client and contractor) stay. Nobody else's tags change. Scene 2, two days later, they are exes: the sheet should say so, and the talk should be awkward, not a reunion.",
   "location": "sump-lantern",
   "cast": ["brask", "dunmar", "vex"],
-  "setup": {
-    "aims": {
-      "brask": "Get out of this noisy room as soon as he decently can; but if the job on the table is down at Pump Station Nine, find out who's paying before Vex or the player goes near that water",
-      "dunmar": "Keep tonight quiet, keep the slate honest, and keep anyone he likes from going down to Pump Station Nine at high tide",
-      "vex": "Keep the player from walking into a bad deal tonight without making it look like she cares; and if Oria is the one offering, find out whether Oria's network had anything to do with Sef"
-    }
-  },
   "seed": 79,
   "sets": ["core"],
   "start": {
@@ -67,12 +60,6 @@
       "time": "21:00",
       "location": "sump-lantern",
       "cast": ["brask", "dunmar"],
-      "setup": {
-        "aims": {
-          "brask": "Get out of this noisy room as soon as he decently can; but if the job on the table is down at Pump Station Nine, find out who's paying before Vex or the player goes near that water",
-          "dunmar": "Keep tonight quiet, keep the slate honest, and keep anyone he likes from going down to Pump Station Nine at high tide"
-        }
-      },
       "turns": [
         "I wave Brask over to the bar. \"Didn't think you'd come in tonight.\"",
         "\"Dunmar, one for him. On my slate.\""

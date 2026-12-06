@@ -78,12 +78,6 @@
         "wants": "to keep the peace"
       }
     ],
-    "strengths": {
-      "vex": "background",
-      "brask": "background",
-      "oria-senn": "pressing",
-      "kesh": "background"
-    },
     "pressures": [
       {
         "who": "oria-senn",
@@ -138,7 +132,6 @@
           "intensity": 3,
           "reason": "the client must stay hidden"
         },
-        "pressure": "pressing",
         "hiding": "The 'private client' is the Aether Grid Corporation, and she owes them; this job pays down her debt.",
         "approach": "lie",
         "kept": [
@@ -154,8 +147,7 @@
           "family": "anger",
           "intensity": 2,
           "reason": "Oria is playing them"
-        },
-        "pressure": "background"
+        }
       },
       {
         "id": "brask",
@@ -166,8 +158,7 @@
           "intensity": 4,
           "reason": "the table is turning on itself",
           "atypical": true
-        },
-        "pressure": "background"
+        }
       }
     ]
   },
@@ -429,10 +420,10 @@
     ],
     "cut": [],
     "recurring": {
-      "vex": 377,
-      "brask": 393,
-      "oria-senn": 434,
-      "kesh": 343
+      "vex": 328,
+      "brask": 345,
+      "oria-senn": 394,
+      "kesh": 312
     },
     "memories": {},
     "recalled": {}
@@ -584,11 +575,6 @@
     },
     "told": [],
     "newFacts": [],
-    "pressures": {
-      "oria-senn": 1,
-      "vex": 0,
-      "brask": 0
-    },
     "tells": [
       "oria-senn.client-is-grid-corporation"
     ],
@@ -608,13 +594,7 @@
     "staying": {},
     "arrivals": [],
     "setup": {
-      "premise": "Vex has talked the player and Brask into one drink at the Sump Lantern. Oria Senn is in her booth at the back, with a job to offer.",
-      "aims": {
-        "brask": "Get out of this noisy room as soon as he decently can; but if the job on the table is down at Pump Station Nine, find out who's paying before Vex or the player goes near that water",
-        "dunmar": "Keep tonight quiet, keep the slate honest, and keep anyone he likes from going down to Pump Station Nine at high tide",
-        "oria-senn": "Get the player to take the retrieval job at Pump Station Nine tonight without learning who the client is; she'd take Brask too, if he knows the station",
-        "vex": "Keep the player from walking into a bad deal tonight without making it look like she cares; and if Oria is the one offering, find out whether Oria's network had anything to do with Sef"
-      }
+      "premise": "Vex has talked the player and Brask into one drink at the Sump Lantern. Oria Senn is in her booth at the back, with a job to offer."
     }
   }
 }
@@ -683,12 +663,6 @@
         "wants": "to make Oria answer"
       }
     ],
-    "strengths": {
-      "vex": "background",
-      "brask": "background",
-      "oria-senn": "pressing",
-      "kesh": "background"
-    },
     "pressures": [
       {
         "who": "oria-senn",
@@ -729,7 +703,6 @@
           "intensity": 3,
           "reason": "they keep asking about the case"
         },
-        "pressure": "pressing",
         "hiding": "The 'private client' is the Aether Grid Corporation, and she owes them; this job pays down her debt.",
         "approach": "deflect",
         "kept": [
@@ -738,8 +711,7 @@
       },
       {
         "id": "vex",
-        "intent": "to make Oria answer",
-        "pressure": "background"
+        "intent": "to make Oria answer"
       }
     ]
   },
@@ -1049,10 +1021,10 @@
     ],
     "cut": [],
     "recurring": {
-      "vex": 368,
-      "brask": 388,
-      "oria-senn": 425,
-      "kesh": 245
+      "vex": 319,
+      "brask": 340,
+      "oria-senn": 384,
+      "kesh": 214
     },
     "memories": {},
     "recalled": {}
@@ -1191,11 +1163,6 @@
       "oria-senn.k1"
     ],
     "newFacts": [],
-    "pressures": {
-      "oria-senn": 1,
-      "vex": 0,
-      "brask": 0
-    },
     "tells": [
       "oria-senn.client-is-grid-corporation"
     ],
@@ -1215,13 +1182,7 @@
     "staying": {},
     "arrivals": [],
     "setup": {
-      "premise": "Vex has talked the player and Brask into one drink at the Sump Lantern. Oria Senn is in her booth at the back, with a job to offer.",
-      "aims": {
-        "brask": "Get out of this noisy room as soon as he decently can; but if the job on the table is down at Pump Station Nine, find out who's paying before Vex or the player goes near that water",
-        "dunmar": "Keep tonight quiet, keep the slate honest, and keep anyone he likes from going down to Pump Station Nine at high tide",
-        "oria-senn": "Get the player to take the retrieval job at Pump Station Nine tonight without learning who the client is; she'd take Brask too, if he knows the station",
-        "vex": "Keep the player from walking into a bad deal tonight without making it look like she cares; and if Oria is the one offering, find out whether Oria's network had anything to do with Sef"
-      }
+      "premise": "Vex has talked the player and Brask into one drink at the Sump Lantern. Oria Senn is in her booth at the back, with a job to offer."
     }
   }
 }
@@ -1293,21 +1254,7 @@
         "wants": "to raise the practical problem"
       }
     ],
-    "strengths": {
-      "vex": "background",
-      "brask": "background",
-      "oria-senn": "urgent",
-      "kesh": "background"
-    },
-    "pressures": [
-      {
-        "who": "oria-senn",
-        "kind": "goal",
-        "ref": "oria-senn",
-        "text": "Get the player to take the retrieval job at Pump Station Nine tonight without learning who the client is; she'd take Brask too, if he knows the station",
-        "strength": "urgent"
-      }
-    ],
+    "pressures": [],
     "pools": {
       "oria-senn": [
         {
@@ -1350,8 +1297,7 @@
           "family": "joy",
           "intensity": 3,
           "reason": "the deal is close"
-        },
-        "pressure": "urgent"
+        }
       },
       {
         "id": "brask",
@@ -1361,8 +1307,7 @@
           "family": "fear",
           "intensity": 5,
           "reason": "the lower level floods at midnight"
-        },
-        "pressure": "background"
+        }
       }
     ],
     "reads": [
@@ -1644,10 +1589,10 @@
     ],
     "cut": [],
     "recurring": {
-      "vex": 368,
-      "brask": 388,
-      "oria-senn": 427,
-      "kesh": 245
+      "vex": 319,
+      "brask": 340,
+      "oria-senn": 386,
+      "kesh": 214
     },
     "memories": {},
     "recalled": {}
@@ -1804,11 +1749,6 @@
       "oria-senn.k3"
     ],
     "newFacts": [],
-    "pressures": {
-      "oria-senn": 2,
-      "vex": 0,
-      "brask": 0
-    },
     "tells": [
       "oria-senn.client-is-grid-corporation"
     ],
@@ -1828,13 +1768,7 @@
     "staying": {},
     "arrivals": [],
     "setup": {
-      "premise": "Vex has talked the player and Brask into one drink at the Sump Lantern. Oria Senn is in her booth at the back, with a job to offer.",
-      "aims": {
-        "brask": "Get out of this noisy room as soon as he decently can; but if the job on the table is down at Pump Station Nine, find out who's paying before Vex or the player goes near that water",
-        "dunmar": "Keep tonight quiet, keep the slate honest, and keep anyone he likes from going down to Pump Station Nine at high tide",
-        "oria-senn": "Get the player to take the retrieval job at Pump Station Nine tonight without learning who the client is; she'd take Brask too, if he knows the station",
-        "vex": "Keep the player from walking into a bad deal tonight without making it look like she cares; and if Oria is the one offering, find out whether Oria's network had anything to do with Sef"
-      }
+      "premise": "Vex has talked the player and Brask into one drink at the Sump Lantern. Oria Senn is in her booth at the back, with a job to offer."
     }
   }
 }

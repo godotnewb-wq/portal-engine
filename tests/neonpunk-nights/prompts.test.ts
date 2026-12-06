@@ -7,7 +7,7 @@ import { playScene, type ScriptedTurn } from '../prompts'
  * Prompt snapshots on Neonpunk Nights (milestone 3.6, task 2; the scene pipeline since Milestone 5 task 9): the Sump
  * Lantern with four of the cast, so three are in focus and one is only also here. Covers a lie with a reading check,
  * felt emotion that carries, shows as tells or breaks through, a reading check aimed at Brask whose difficulty the game
- * sets from his masking (milestone 4b), a detail of the place, a secret pressed live twice, an aim pressing hard,
+ * sets from his masking (milestone 4b), a detail of the place, a secret pressed live twice (aims removed in Milestone 6.5 task 3),
  * a second character keeping a secret, and the four end-of-scene summaries, with feelings toward someone (Oria's, at 2,
  * below the minimum and dropped) and Brask's
  * panic carried out as aftermath; Brask's summary lists more memories than his tier keeps, and Vex's is in the shape
@@ -106,8 +106,7 @@ NARRATION: Brask turns his glass in a slow circle. Kesh checks the time.
           who: 'oria-senn',
           feels: { shade: 'relief', intensity: 3, reason: 'the deal is close' },
           lands: 'a yes, nearly',
-          wants: 'to close the deal',
-          pressure: 'urgent'
+          wants: 'to close the deal'
         },
         {
           who: 'brask',
@@ -116,7 +115,7 @@ NARRATION: Brask turns his glass in a slow circle. Kesh checks the time.
           wants: 'to raise the practical problem'
         }
       ],
-      pressures: [{ who: 'oria-senn', kind: 'goal' }],
+      pressures: [],
       draws_on: [
         { who: 'oria-senn', facts: ['oria-senn.k3', 'oria-senn.k4'] },
         { who: 'brask', facts: ['brask.k1'] }
@@ -187,7 +186,7 @@ describe('prompt snapshots: Neonpunk Nights', () => {
       undefined,
       content.manifest.start.setup
     )
-    // The opening's setup (premise and the bar's aims), as a new game starts it.
+    // The opening's setup (its premise), as a new game starts it.
     // Oria hires the player: an arrangement with the player, stated in her relationship call and asked of them before the memory calls.
     const played = await playScene(content, start, TURNS, SUMMARIES)
     await expect(played.prompts).toMatchFileSnapshot('./__snapshots__/prompts/bar.scene.prompts.txt')

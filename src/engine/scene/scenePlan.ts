@@ -43,7 +43,7 @@ export const RawScenePlanSchema = z.object({
     .catch({ doing: '', uncertain: false }),
   checks: list(PlannedCheckSchema),
   focus: oneOrList(z.string()),
-  moments: list(z.object({ who: z.string(), feels: RawFeelsSchema.optional().catch(undefined), lands: text, wants: text, pressure: text })),
+  moments: list(z.object({ who: z.string(), feels: RawFeelsSchema.optional().catch(undefined), lands: text, wants: text })),
   pressures: list(z.object({ who: z.string(), kind: text, secret: text, with: text, touched: text, approach: text })),
   draws_on: list(z.object({ who: z.string(), facts: oneOrList(z.string()) })),
   details: list(z.object({ who: z.string(), text })),
@@ -93,7 +93,7 @@ export function parseScenePlan(reply: string): RawScenePlan | null {
   }
 }
 
-const KINDS = ['goal', 'secret', 'tie'] as const
+const KINDS = ['secret', 'tie'] as const
 
 /** A line of situation in words: trimmed, no dialogue, cut at `limit` words. */
 function situationLine(raw: string, what: string, limit: number, fix: (why: string) => void): string {
@@ -122,10 +122,8 @@ function tieFor(content: Pack, state: GameState, options: TieOption[], written: 
  * - **Focus:** people present, at most `MAX_SPEAKERS`; when the director gives none, the moments' people.
  * - **Moments:** for people in focus; a feeling checked and eased (`feltNow`); the lines in plain words.
  *   Someone in focus without one is moved out of focus (still present), unless no one has one.
- * - **Aim strength:** a ruleset pressure word, moving at most one step a turn from the gathered strength.
  * - **Pressures:** at most one each, for people in focus, and only from the gathered options: a secret something just
- *   said touched, a tie in play, or an aim stronger than the weakest word (a background aim shapes choices silently
- *   and is never the topic on its own: redesign §5.3).
+ *   said touched, or a tie in play (aims were removed in Milestone 6.5 task 3).
  * - **Facts:** only from the character's gathered pool.
  * - **Checks, walk-ons, departures:** `validateChecks`, `playerChecks`, `validateWalkOns`, `validateLeaves`.
  * - **Time:** one of the ruleset's duration words (`turnTime`); anything else counts as the shortest.
@@ -156,7 +154,6 @@ export function validateScenePlan(
   }
 
   const moments: Moment[] = []
-  const strengths: Record<string, string> = Object.fromEntries(Object.entries(gathered.options).map(([id, o]) => [id, o.goal.strength]))
   for (const m of raw.moments) {
     const id = who(m.who)
     if (!id || !focus.includes(id)) {
@@ -174,17 +171,6 @@ export function validateScenePlan(
       lands: situationLine(m.lands, `${id}'s moment`, MOMENT_WORDS, fix),
       wants: situationLine(m.wants, `what ${id} wants`, MOMENT_WORDS, fix)
     })
-    const goal = gathered.options[id]?.goal
-    const asked = r.pressures.findIndex((w) => w.toLowerCase() === m.pressure.trim().toLowerCase())
-    if (m.pressure.trim() && asked < 0) fix(`${id}: no pressure word "${m.pressure.trim()}"`)
-    if (goal && asked >= 0) {
-      let level = asked
-      if (Math.abs(level - goal.level) > 1) {
-        level = goal.level + Math.sign(level - goal.level)
-        fix(`${id}'s pressure moved one step, to ${r.pressures[level]}`)
-      }
-      strengths[id] = r.pressures[level]!
-    }
   }
   // Someone in focus with no moment would be written as wanting "to answer what was asked", pulling in a speaker
   // with nothing to say (34 times in m5-core-scene): they stay present, out of focus. With no moments at all, focus
@@ -215,14 +201,7 @@ export function validateScenePlan(
       fix(`dropped ${id}'s pressure: no kind "${p.kind.trim()}"`)
       continue
     }
-    if (kind === 'goal') {
-      const strength = strengths[id]!
-      if (r.pressures.indexOf(strength) <= 0) {
-        fix(`dropped ${id}'s aim as a pressure: at ${strength} it shapes their choices, never the topic`)
-        continue
-      }
-      pressures.push({ who: id, kind, ref: id, text: options.goal.text, strength })
-    } else if (kind === 'secret') {
+    if (kind === 'secret') {
       const option = options.secrets.find((s) => s.id === p.secret.trim())
       if (!option) {
         fix(`dropped ${id}'s secret "${p.secret.trim()}": nothing just said touches it`)
@@ -251,14 +230,9 @@ export function validateScenePlan(
     const moment = moments.find((m) => m.who === id)
     if (!id || !moment) continue
     const kind = p.kind.trim().toLowerCase()
-    const ref = kind === 'goal' ? id : p.secret.trim()
+    const ref = p.secret.trim()
     if (pressures.some((live) => live.kind === kind && live.who === id && live.ref === ref)) continue
-    const material =
-      kind === 'goal'
-        ? gathered.options[id]?.goal.text
-        : kind === 'secret'
-          ? characterById(content, id)?.secrets.find((s) => `${id}.${s.id}` === ref)?.text
-          : undefined
+    const material = kind === 'secret' ? characterById(content, id)?.secrets.find((s) => `${id}.${s.id}` === ref)?.text : undefined
     if (!material) continue
     // Backstory can name someone with no character card. The codex already identifies names in prose.
     const names = candidates(material)
@@ -400,7 +374,6 @@ export function validateScenePlan(
       checks,
       focus,
       moments,
-      strengths,
       pressures,
       pools,
       stakes: situationLine(raw.stakes, 'the stakes', STAKES_WORDS, fix),
@@ -456,7 +429,6 @@ export function sceneView(plan: ScenePlan): TurnPlan {
         id,
         intent: m?.wants ?? '',
         ...(m?.feels && { feels: m.feels }),
-        ...(plan.strengths[id] && { pressure: plan.strengths[id] }),
         ...(secret && { hiding: secret.text, approach: secret.approach ?? 'deflect', kept: [secret.ref] })
       }
     })
@@ -481,7 +453,6 @@ export function sceneFallback(content: Pack, state: GameState, gathered: Gathere
     checks: [],
     focus,
     moments: focus.map((who) => ({ who, lands: '', wants: 'to answer what was asked' })),
-    strengths: Object.fromEntries(Object.entries(gathered.options).map(([id, o]) => [id, o.goal.strength])),
     pressures: [],
     pools: {},
     stakes: '',
@@ -502,13 +473,10 @@ export function scenePlanLines(plan: ScenePlan, nameOf: (id: string) => string):
   const pressure = (p: LivePressure) =>
     p.kind === 'secret'
       ? `secret \`${p.ref}\`${p.approach ? ` (${p.approach})` : ''}${p.touched ? `, touched by “${p.touched}”` : ''}`
-      : p.kind === 'tie'
-        ? `tie with ${named(p.ref)}`
-        : `aim${p.strength ? ` (${p.strength})` : ''}: ${p.text}`
+      : `tie with ${named(p.ref)}`
   return [
     ...plan.moments.map(
-      (m) =>
-        `${nameOf(m.who)}: ${m.lands}; wants ${m.wants}${m.feels ? ` (feels ${m.feels.shade} ${m.feels.intensity})` : ''}${plan.strengths[m.who] ? `; aim ${plan.strengths[m.who]}` : ''}`
+      (m) => `${nameOf(m.who)}: ${m.lands}; wants ${m.wants}${m.feels ? ` (feels ${m.feels.shade} ${m.feels.intensity})` : ''}`
     ),
     ...plan.pressures.map((p) => `Underneath, ${nameOf(p.who)}: ${pressure(p)}`),
     ...Object.entries(plan.pools).map(

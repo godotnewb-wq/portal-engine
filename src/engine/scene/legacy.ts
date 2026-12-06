@@ -84,6 +84,14 @@ export interface LegacyPlan {
 /** A turn's plan as a log holds it: a turn plan, or an older log's. */
 export type LoggedPlan = TurnPlan | LegacyPlan
 
+/**
+ * An older log's scene plan without the aims Milestone 6.5 task 3 removed: a logged aim (`kind: "goal"`) no longer
+ * reaches a replayed writer or a read-out.
+ */
+function withoutAims<T extends ScenePlan>(plan: T): T {
+  return plan.pressures ? { ...plan, pressures: plan.pressures.filter((p) => (p.kind as string) !== 'goal') } : plan
+}
+
 /** A turn plan has the scene plan's fields itself; an older log's had them under `scene`, or not at all. */
 const isTurnPlan = (plan: LoggedPlan): plan is TurnPlan => 'focus' in plan && !('scene' in plan)
 
@@ -92,14 +100,21 @@ const isTurnPlan = (plan: LoggedPlan): plan is TurnPlan => 'focus' in plan && !(
  * the speakers and rolled checks of its view; none for a turn another pipeline made.
  */
 export function turnPlanOf(plan: LoggedPlan): TurnPlan | undefined {
-  if (isTurnPlan(plan)) return plan
+  if (isTurnPlan(plan)) return withoutAims(plan)
   if (!plan.scene) return undefined
-  return { ...plan.scene, speakers: plan.speakers, checks: plan.checks, ...(plan.reads && { reads: plan.reads }) }
+  return { ...withoutAims(plan.scene), speakers: plan.speakers, checks: plan.checks, ...(plan.reads && { reads: plan.reads }) }
 }
 
 /** A logged plan in the older shape the read-outs take: a turn plan as its own `scene`, with none of the older fields. */
 export function asLogged(plan: LoggedPlan): LegacyPlan {
-  if (!isTurnPlan(plan)) return { ...plan, exchange: plan.exchange ?? [], reactions: plan.reactions ?? [], texture: plan.texture ?? [] }
+  if (!isTurnPlan(plan))
+    return {
+      ...plan,
+      exchange: plan.exchange ?? [],
+      reactions: plan.reactions ?? [],
+      texture: plan.texture ?? [],
+      ...(plan.scene && { scene: withoutAims(plan.scene) })
+    }
   const { speakers, checks, reads, walk_ons, avoid, leaves, end_scene, player_action } = plan
   return {
     speakers,
@@ -113,7 +128,7 @@ export function asLogged(plan: LoggedPlan): LegacyPlan {
     leaves,
     end_scene,
     player_action,
-    scene: plan
+    scene: withoutAims(plan)
   }
 }
 

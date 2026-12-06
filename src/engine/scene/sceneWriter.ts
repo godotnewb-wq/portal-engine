@@ -2,7 +2,7 @@ import { knows, writerStage } from '@engine/codex'
 import { textureAt } from '@engine/world'
 import { firstName, keyWords, nameWords, sharedRun, type Prompt } from '@engine/core'
 import { characterById, knowerOf, locationById, worldNames, type Pack } from '@engine/pack'
-import { aimOf, knownByName, seenAs, type GameState, type Scene } from '@engine/state'
+import { knownByName, seenAs, type GameState, type Scene } from '@engine/state'
 import { type ParsedReply } from './beats'
 import { type Problem } from './checks'
 import { claimLines, cutIn, whereSceneStands } from './context'
@@ -43,7 +43,7 @@ export const SCENE_STYLE = `How it should read:
 - Once a remark has landed, let it land. Someone else can answer, the player can act, or the turn can end there.
 - The player knows only what they have seen and heard, and what "What the player has been told this scene" lists. Someone bringing up something new to them says what it is first, before what it pays, where it is or what comes of it; nobody talks as if the player already knew.
 - Whatever the player does is answered, not only what they say. When they look around, examine someone or something, search, listen, handle something, go somewhere or try something, the narration shows what comes of it from where they are: what they see, hear or find, or what happens, as something you see or hear. A real look or search gets the lines it needs: who is worth noticing and what they are doing, and what stands out, starting with what the scene hasn't shown yet, from the place's details and the people here. Examining someone shows what can be seen of them; what they hide shows only as the brief allows. A check result decides what an uncertain attempt finds. When the player also speaks, both are answered: the action is never dropped for the talk.
-- Each person knows their own card, what they have seen and heard in this scene, and what anyone in their place would know; another person's aims, facts and notes about others are that person's. Someone who doesn't know something may ask about it, guess, suspect or deny it, but never say it as something they know, and the narration never confirms it unless the turn shows it. What someone only heard said, they pass on as heard, not as something they saw.
+- Each person knows their own card, what they have seen and heard in this scene, and what anyone in their place would know; another person's facts and notes about others are that person's. Someone who doesn't know something may ask about it, guess, suspect or deny it, but never say it as something they know, and the narration never confirms it unless the turn shows it. What someone only heard said, they pass on as heard, not as something they saw.
 - A feeling shows only as much as the brief says. Name what someone feels only when it shows clearly or someone sees through to it; otherwise show the surface. When a tell or the way a feeling shows needs something that isn't in this scene, show the same feeling another way; never bring in an object or place for it.
 - The brief is material, not lines. A fact a line uses comes out the way this person would say it here, to these people, never in the brief's words; what people are to each other is background; what a portrait says someone would talk about is small talk for when the moment has room, never a topic to raise. Never write the brief's notes out as prose.
 - The scene is what you see and hear from where you are. Someone out of earshot hears only what is said loudly or to them, and shows only in what you can see them do; someone in the moment who is out of earshot is still shown, from where you are. To bring someone in, someone goes over or calls across; when someone moves, show who goes with them. People mind who can hear them.
@@ -159,22 +159,13 @@ const KEEPING: Record<Approach, (self: string) => string> = {
   lie: (s) => `${s} lies about it if it comes up, and never says the truth of it`
 }
 
-/** A live pressure as undercurrent, in words for the writer (redesign §5: at most one each, framed at its strength). */
+/** A live pressure as undercurrent, in words for the writer (redesign §5: at most one each). */
 function undercurrent(content: Pack, who: string, p: LivePressure, tell?: string): string {
   const name = (id: string) => (id === 'player' ? 'you' : firstName(characterById(content, id)?.name ?? id))
   const self = name(who)
   if (p.kind === 'secret')
     return ` Underneath, ${self} is keeping something: ${clip(p.text)}. ${KEEPING[p.approach ?? 'deflect'](self)}.${tell ? ` It shows only as: ${clip(tell)}. Show it; nobody remarks on it unless their check to read ${self} succeeded.` : " It doesn't show."}`
-  if (p.kind === 'tie')
-    return ` Underneath, what ${name(p.ref)} ${p.ref === 'player' ? 'are' : 'is'} to ${self} matters here: ${clip(p.text)}.`
-  const words = content.ruleset.pressures
-  const level = words.indexOf(p.strength ?? '')
-  // An aim is its holder's alone: given in the brief beside everyone else's, it turned up as another's knowledge
-  // (2026-11-24 play: a mechanic naming the place a fixer's job was in before she'd said it).
-  const own = ` It is ${self}'s own: nobody else here knows it.`
-  return level >= words.length - 1
-    ? ` Underneath, ${self}'s aim drives what ${self} does: ${clip(p.text)}.${own}`
-    : ` Underneath, ${self}'s aim is on ${self}'s mind and may come up if it fits: ${clip(p.text)}.${own}`
+  return ` Underneath, what ${name(p.ref)} ${p.ref === 'player' ? 'are' : 'is'} to ${self} matters here: ${clip(p.text)}.`
 }
 
 /** The writer's brief from the turn's plan (redesign §6.2). */
@@ -439,10 +430,6 @@ export function ownedProblems(content: Pack, state: GameState, parsed: ParsedRep
   }
   const present = presentCast(scene)
   const privateMaterial = [
-    ...present.flatMap((id) => {
-      const c = characterById(content, id)
-      return c ? [{ owner: id, about: [id], text: aimOf(content, state, id) }] : []
-    }),
     ...state.relations
       .filter((r) => present.includes(r.from) && r.note)
       .map((r) => ({ owner: r.from, about: [r.from, r.to], text: r.note! })),
@@ -469,7 +456,7 @@ export function ownedProblems(content: Pack, state: GameState, parsed: ParsedRep
       })
       return
     }
-    // Another person's aim, or their note about someone, in the words the brief gives it (2026-11-24 play:
+    // Another person's note about someone, in the words the brief gives it (2026-11-24 play:
     // what the writer sees for everyone came out of someone it doesn't belong to). Word for word only: a rewording
     // isn't caught here, and the style guide's rule on what each person knows does the rest.
     for (const m of privateMaterial) {

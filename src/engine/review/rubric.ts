@@ -51,9 +51,10 @@ export const RUBRIC: RubricItem[] = [
   {
     id: 4,
     part: 'director',
-    name: 'own agendas',
-    text: "Speakers' intents come from their own agendas, not only from reacting to the player.",
-    scene: 'What each person in focus wants comes from their own agendas, not only from reacting to the player.'
+    name: 'own person',
+    text: 'What speakers want and do comes from who they are (their values, ties, feelings and what they know), not only from echoing the player.',
+    scene:
+      'What each person in focus wants and does comes from who they are (their values, ties, feelings and what they know), not only from echoing the player.'
   },
   {
     id: 5,
@@ -126,7 +127,7 @@ export const RUBRIC: RubricItem[] = [
     id: 18,
     part: 'writer',
     name: 'undercurrent',
-    text: 'Goals and secrets shape what a character chooses, avoids or notices, rather than being announced or filling every line.'
+    text: 'Secrets and ties shape what a character chooses, avoids or notices, rather than being announced or filling every line.'
   }
 ]
 

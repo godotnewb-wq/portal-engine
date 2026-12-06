@@ -207,10 +207,12 @@ export const CharacterSchema = z.object({
    */
   portrait: z.string(),
   /**
-   * `pressure`: how hard the current aim presses when a scene opens, as one of the ruleset's pressure words (Milestone 5
-   * plan, Q5); the weakest when left out. The `scene` pipeline starts from it; the director moves it a step a turn.
+   * `longTerm`: what they want from life, optional detail that comes up only when the player asks about it or the
+   * action on screen gives them a choice that affects it (Milestone 6.5 task 2, question 1). The everyday aim
+   * (`current`) and its starting strength (`pressure`) were removed in Milestone 6.5 task 3: they pushed every response
+   * into a fixed lane.
    */
-  agenda: z.object({ longTerm: z.array(z.string()).min(1), current: z.string(), pressure: z.string().min(1).optional() }),
+  agenda: z.object({ longTerm: z.array(z.string()).min(1) }),
   /** At least one internal tension. */
   contradictions: z.array(z.string()).min(1),
   voice: VoiceCardSchema,

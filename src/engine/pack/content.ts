@@ -301,8 +301,6 @@ export function packProblems(pack: Pack): string[] {
   if (!pack.locations.some((l) => l.id === start.location))
     problems.push(`pack.json: the opening scene is at unknown location "${start.location}"`)
   for (const id of start.cast) if (!characters.has(id)) problems.push(`pack.json: the opening cast names unknown character "${id}"`)
-  for (const id of Object.keys(start.setup?.aims ?? {}))
-    if (!start.cast.includes(id)) problems.push(`pack.json: the opening setup gives an aim to "${id}", who isn't in the opening cast`)
   const codexLocations = new Set(pack.codex.filter((e) => e.kind === 'location').map((e) => e.id))
   for (const id of start.known)
     if (!codexLocations.has(id)) problems.push(`pack.json: the player starts knowing "${id}", which isn't a codex location`)

@@ -8,12 +8,6 @@
     "kesh",
     "dunmar"
   ],
-  "setup": {
-    "aims": {
-      "brask": "Get out of this noisy room as soon as he decently can; but if the job on the table is down at Pump Station Nine, find out who's paying before Vex or the player goes near that water",
-      "dunmar": "Keep tonight quiet, keep the slate honest, and keep anyone he likes from going down to Pump Station Nine at high tide"
-    }
-  },
   "seed": 31,
   "turns": [
     "Brask, what do the outages in the Bulk look like from here?",

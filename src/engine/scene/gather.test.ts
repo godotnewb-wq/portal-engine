@@ -81,21 +81,11 @@ describe('ties in play', () => {
   })
 })
 
-describe('tonight’s aim', () => {
-  it('starts at the card’s word, or the weakest, and then holds where the director left it', () => {
-    expect(gatherScene(fixture, yardScene(), 'Evening.').options['mara']!.goal).toEqual({
-      text: 'Find out who keeps skimming the tallies',
-      strength: 'idle',
-      level: 0
-    })
-    const keen: Pack = {
-      ...fixture,
-      characters: fixture.characters.map((c) => (c.id === 'mara' ? { ...c, agenda: { ...c.agenda, pressure: 'keen' } } : c))
-    }
-    expect(gatherScene(keen, yardScene(), 'Evening.').options['mara']!.goal.strength).toBe('keen')
-    const moved = yardScene()
-    moved.scene!.pressures['mara'] = 2
-    expect(gatherScene(keen, moved, 'Evening.').options['mara']!.goal).toMatchObject({ strength: 'driven', level: 2 })
+// Milestone 6.5 task 3: aims are gone, so only a secret something touched or a tie in play can press.
+describe('what could press', () => {
+  it('is only secrets and ties, never an aim', () => {
+    for (const options of Object.values(gatherScene(fixture, yardScene(), 'Evening.').options))
+      expect(Object.keys(options).sort()).toEqual(['secrets', 'ties'])
   })
 })
 
@@ -105,11 +95,11 @@ describe('recently live', () => {
       yardScene(),
       turn({ id: 't1', live: [{ who: 'mara', kind: 'tie', ref: 'tobin' }] }),
       turn({ id: 't2', kept: ['tobin.after-closing'] }),
-      turn({ id: 't3', live: [{ who: 'mara', kind: 'goal', ref: 'mara' }] })
+      turn({ id: 't3', live: [{ who: 'mara', kind: 'tie', ref: 'player' }] })
     )
     // Two turns back by default: t1 is too old.
     expect(recentlyLive(fixture, state)).toEqual({
-      mara: [{ who: 'mara', kind: 'goal', ref: 'mara' }],
+      mara: [{ who: 'mara', kind: 'tie', ref: 'player' }],
       tobin: [{ who: 'tobin', kind: 'secret', ref: 'tobin.after-closing' }]
     })
   })

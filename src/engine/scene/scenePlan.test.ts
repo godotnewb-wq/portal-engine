@@ -93,18 +93,6 @@ describe('focus and moments', () => {
   })
 })
 
-describe('aim strength', () => {
-  it('starts from the gathered strength and moves at most one step', () => {
-    expect(check('Evening.', { moments: [{ who: 'mara', lands: 'a', wants: 'b', pressure: 'driven' }] })).toMatchObject({
-      plan: { strengths: { mara: 'keen', tobin: 'idle' } },
-      corrections: ["mara's pressure moved one step, to keen"]
-    })
-    expect(check('Evening.', { moments: [{ who: 'mara', lands: 'a', wants: 'b', pressure: 'frantic' }] }).corrections).toEqual([
-      'mara: no pressure word "frantic"'
-    ])
-  })
-})
-
 describe('pressures', () => {
   it('take a secret only when something just said touches it, with the game’s trigger', () => {
     const touched = check('Is there a second ledger?', {
@@ -142,16 +130,10 @@ describe('pressures', () => {
     ])
   })
 
-  it('take an aim only above the weakest word: a background aim shapes choices, never the topic', () => {
+  // Milestone 6.5 task 3: aims were removed, so a goal is no kind of pressure.
+  it('take no aim', () => {
     expect(check('Evening.', { pressures: [{ who: 'mara', kind: 'goal' }] }).corrections).toEqual([
-      "dropped mara's aim as a pressure: at idle it shapes their choices, never the topic"
-    ])
-    const keen = check('Evening.', {
-      moments: [{ who: 'mara', lands: 'a', wants: 'b', pressure: 'keen' }],
-      pressures: [{ who: 'mara', kind: 'goal' }]
-    })
-    expect(keen.plan.pressures).toEqual([
-      { who: 'mara', kind: 'goal', ref: 'mara', text: 'Find out who keeps skimming the tallies', strength: 'keen' }
+      'dropped mara\'s pressure: no kind "goal"'
     ])
   })
 

@@ -62,7 +62,7 @@ export interface TurnTrace {
   }
   /** The beats as shown, each traced to its line in the reply it came from and to the plan item it carries out. */
   beats: BeatTrace[]
-  /** Slang, aim words and gestures in the beats shown (scene system redesign.md §11); older logs have none. */
+  /** Slang and gestures in the beats shown (scene system redesign.md §11); older logs have none, or an aim count too. */
   usage?: Usage
   /** `dropped`: tags that didn't parse or named no one here, then tags that parsed but don't count (`acceptTags`), each with why. */
   tags: { parsed: Tags; dropped: string[] }
@@ -92,7 +92,7 @@ export interface TurnTrace {
 
 /**
  * A turn's trace once the player cut in after `after` beats (Milestone 5 task 8c): the beats shown stay as `beats`, the
- * rest move to `cut`, and the usage counts (slang, aim words, gestures) keep only the beats shown, so metrics, the
+ * rest move to `cut`, and the usage counts (slang, gestures) keep only the beats shown, so metrics, the
  * scorer and transcripts read what happened. Works on a trace or its logged record; a cut at or past the end is none.
  */
 export function cutTrace<T extends Pick<TurnTrace, 'beats' | 'usage' | 'interrupted' | 'cut'>>(trace: T, after: number): T {
@@ -101,7 +101,6 @@ export function cutTrace<T extends Pick<TurnTrace, 'beats' | 'usage' | 'interrup
   const keep = Math.max(1, Math.floor(after))
   const usage = trace.usage && {
     slang: trace.usage.slang.filter((u) => u.beat <= keep),
-    aim: trace.usage.aim.filter((u) => u.beat <= keep),
     gestures: trace.usage.gestures.filter((u) => u.beat <= keep)
   }
   return {
@@ -142,8 +141,6 @@ export interface CastSnapshot {
   /** Toward the player. */
   meters?: Meters
   departed?: boolean
-  /** Their aim in this scene when its setup gives one (Milestone 6 task 3), so the scorer reads the aim the scene had. */
-  aim?: string
 }
 
 export interface CheckTrace {
@@ -195,8 +192,7 @@ export function castSnapshot(state: GameState): CastSnapshot[] {
     comfort: scene.comfort[id] ?? 3,
     expression: scene.expressions[id] ?? 'neutral',
     ...(state.meters[id] && { meters: state.meters[id] }),
-    ...(scene.departed.includes(id) && { departed: true }),
-    ...(scene.setup?.aims[id] && { aim: scene.setup.aims[id] })
+    ...(scene.departed.includes(id) && { departed: true })
   }))
 }
 

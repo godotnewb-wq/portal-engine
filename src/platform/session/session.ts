@@ -203,7 +203,7 @@ export class GameSession {
     if (this.busy) throw new Error('A turn is still running.')
     this.replaced()
     this.current = createInitialState(this.pack, seed)
-    // The opening scene is the one with the pack's setup: its premise and its people's aims (Milestone 6 task 3).
+    // The opening scene is the one with the pack's setup: its premise (Milestone 6 task 3).
     const { location, cast, setup } = this.pack.manifest.start
     return this.beginScene(location, cast, undefined, setup)
   }

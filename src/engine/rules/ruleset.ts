@@ -185,12 +185,6 @@ export const RulesetSchema = z.object({
       upgrade: { revisits: 3, apartDays: 7 }
     }),
   /**
-   * How hard a character's aim for the scene presses on them, weakest first (e.g. "idle", "keen", "driven"). The
-   * director picks a word each turn; the weakest keeps the aim out of the writer's brief, the strongest makes it
-   * what drives them (scene system redesign.md §5.3).
-   */
-  pressures: z.array(z.string().min(1)).min(2),
-  /**
    * Lines the game narrates itself, in the pack's words, with `{name}` for a character's first name. `departure`: a
    * planned departure the turn's kept prose doesn't show (milestone 3.6, task 6a), so nobody vanishes without a word.
    */
@@ -285,7 +279,6 @@ export function rulesetProblems(r: Ruleset): string[] {
     'scale word',
     r.wordScale.map((w) => w.word)
   )
-  unique('pressure word', r.pressures)
   unique(
     'duration word',
     r.clock.durations.map((d) => d.word)

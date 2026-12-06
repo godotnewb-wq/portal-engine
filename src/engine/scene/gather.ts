@@ -4,7 +4,7 @@ import { tagWord, type Character } from '@engine/characters'
 import { recall } from '@engine/memory'
 import { modifier, rankOf } from '@engine/rules'
 import { characterById, locationById, type Pack } from '@engine/pack'
-import { aimOf, type GameState } from '@engine/state'
+import { type GameState } from '@engine/state'
 import { type Briefs } from './brief'
 import { canSay, sceneFacts, toldPlayer } from './facts'
 import { knowerIn, turnLore, type TurnLore } from './lore'
@@ -41,16 +41,8 @@ export interface TieOption {
   how: TieReach
 }
 
-/** Their aim and how hard it presses now: the card's starting word until the director has moved it. */
-export interface GoalOption {
-  text: string
-  strength: string
-  /** The strength as an index into the ruleset's pressure words, weakest first. */
-  level: number
-}
-
+/** What could press on someone this turn: a secret something just touched, or a tie in play (aims removed in Milestone 6.5 task 3). */
 export interface PressureOptions {
-  goal: GoalOption
   secrets: SecretOption[]
   ties: TieOption[]
 }
@@ -58,7 +50,7 @@ export interface PressureOptions {
 /** A pressure played live on a turn, as the state keeps it (`Turn.live`). */
 export interface LiveRecord {
   who: string
-  kind: 'goal' | 'secret' | 'tie'
+  kind: 'secret' | 'tie'
   ref: string
 }
 
@@ -223,17 +215,6 @@ export function readersOf(content: Pack, state: GameState, holder: string): Read
     .slice(0, MAX_READERS)
 }
 
-/**
- * Their aim at its current strength: the scene setup's aim or the card's (`aimOf`), pressing where the director left
- * it this scene, else at the card's word, else the weakest.
- */
-export function goalOption(content: Pack, state: GameState, c: Character): GoalOption {
-  const words = content.ruleset.pressures
-  const start = c.agenda.pressure ? Math.max(0, words.indexOf(c.agenda.pressure)) : 0
-  const level = state.scene!.pressures[c.id] ?? start
-  return { text: aimOf(content, state, c.id), strength: words[level]!, level }
-}
-
 /** What was live for each character present in the last turns, from `Turn.live`, and from `kept` in turns `situation` made. */
 export function recentlyLive(content: Pack, state: GameState): Record<string, LiveRecord[]> {
   const turns = state.scene!.turns.slice(-content.ruleset.scene.recentTurns).reverse()
@@ -307,7 +288,7 @@ export function gatherScene(
   for (const id of presentCast(state.scene!)) {
     const c = characterById(content, id)
     if (!c) continue
-    options[id] = { goal: goalOption(content, state, c), secrets: secrets[id] ?? [], ties: tieOptions(content, state, c, input) }
+    options[id] = { secrets: secrets[id] ?? [], ties: tieOptions(content, state, c, input) }
     pools[id] = poolOf(content, state, c, briefs, brought)
   }
   const readers = Object.fromEntries(

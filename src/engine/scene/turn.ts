@@ -279,12 +279,7 @@ export function applyTurn(content: Pack, state: GameState, written: TurnWritten)
   // came out and the new details. The situation plan's moves added the facts they drew on here, until Milestone 5 task 9.
   const told = scene.told
 
-  // How hard each speaker's aim pressed this turn, so the next can move it only a step; and which secrets' tells have shown.
-  const pressures = { ...scene.pressures }
-  for (const s of written.plan.speakers) {
-    const level = s.pressure ? content.ruleset.pressures.indexOf(s.pressure) : -1
-    if (level >= 0) pressures[s.id] = level
-  }
+  // Which secrets' tells have shown.
   const tells = [...new Set([...scene.tells, ...written.plan.speakers.flatMap((s) => (s.tell && s.kept ? s.kept : []))])]
 
   // When each held secret was last active (milestone 4b: dormancy); a keep counts over being shown or brought up.
@@ -315,7 +310,6 @@ export function applyTurn(content: Pack, state: GameState, written: TurnWritten)
         // A natural close is offered, never forced (task 9): the next turn clears it.
         offered: written.plan.end_scene,
         told,
-        pressures,
         tells
       }
     },

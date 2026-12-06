@@ -7,7 +7,7 @@ Return only this JSON object:
   "player_action": {"doing", "uncertain", "reading"},
   "checks": [{"id","who","skill","difficulty","target","stakes","cost","edge","edge_reason"}],
   "focus": ["id"],
-  "moments": [{"who","feels","lands","wants","pressure"}],
+  "moments": [{"who","feels","lands","wants"}],
   "pressures": [{"who","kind","secret","with","touched","approach"}],
   "draws_on": [{"who","facts"}],
   "details": [{"who","text"}],
@@ -21,14 +21,14 @@ Return only this JSON object:
   "draw_in": ["id"], "stays": [{"who","reason"}]
 }
 
-- People are in the moment. What someone says and does comes from what just happened: what was said to them, who is there, how they feel right now. Their aims, secrets and ties are part of them and press only when the moment touches them.
+- People are in the moment. What someone says and does comes from what just happened: what was said to them, who is there, how they feel right now. Their secrets and ties are part of them and press only when the moment touches them.
 - Plan from where the scene stands: what it has settled (where people are, what was asked, offered, agreed, refused or ordered, and at what price) stays settled. A moment, a fact or a detail never undoes it unless someone is meant to change their mind, and then the moment says so.
 - player_action: doing: everything the player says and does this turn, every part, in plain words; the writer answers all of it. uncertain: true only for an attempt whose outcome is in doubt (persuading, sneaking, climbing, fixing, studying someone closely). Talking someone into what they don't want to do is an attempt (persuading, bargaining, bluffing, threatening); plain talk and questions are not. reading: the id of the person the player is trying to read (watching their face, studying them, looking for a lie); leave it out otherwise. Asking a question is not reading.
 - checks: only for an uncertain attempt by the player or a character, or someone reading another. At most 2. who is "player" or a character id. skill is one of: fight, sneak, notice, talk, bluff. difficulty is one of: routine, tough, grim; leave it out for a reading check, since the game sets it. target: the one being read. stakes: a complete sentence saying what happens on success, with the actor named. cost: a second complete sentence stating a concrete complication if this succeeds at a cost. Keep it possible in this scene.
 - Seeing through someone: when a person in focus dodges or lies about a live secret, and "could see through" names someone below, give the first of them a Notice check with the holder as target, unless the moment gives them no reason to look. Success means they notice the dodge, never what is hidden. The player reads only the person player_action.reading names.
 - focus: who the moment is about, at most 3; usually whoever was spoken to and whoever would answer. Anyone else present may react to what was just said, briefly, but starts no topic of their own. Someone out of the player's earshot can be in focus: the writer shows them from where the player is, by what they do, not what they say.
-- moments: one for each person in focus. feels: what they really feel now, whatever they show: {"shade","family","intensity","reason"}; shade from the list below, family only when the shade is under more than one, intensity 1 to 5, reason in a few words. Leave it out to keep what they felt before. A mask hides a feeling and never lessens it; a feeling eases at most one step a turn. lands: how what was just said or done lands on them, in plain situational words: about the people and the exchange, never the room. The place's sights and sounds are the writer's, and put in a moment they became something to talk about. wants: what they want right now, in this exchange; often simply to answer, help, get it right, or be left alone. Each at most 30 words, never dialogue. pressure: how hard their aim presses now, one of: idle, keen, driven (weakest first); most of the time idle; it moves at most one step a turn.
-- pressures: at most one per person in focus, and usually none. Only from "What could press" below. kind is "secret" (secret: its id; approach: deflect, partial truth, lie; touched: the words that touched it), "tie" (with: the other person's id, or "player"), or "goal" (their aim, only above idle). A pressure is an undercurrent: it shapes what they choose, avoid or notice, and is rarely what they talk about.
+- moments: one for each person in focus. feels: what they really feel now, whatever they show: {"shade","family","intensity","reason"}; shade from the list below, family only when the shade is under more than one, intensity 1 to 5, reason in a few words. Leave it out to keep what they felt before. A mask hides a feeling and never lessens it; a feeling eases at most one step a turn. lands: how what was just said or done lands on them, in plain situational words: about the people and the exchange, never the room. The place's sights and sounds are the writer's, and put in a moment they became something to talk about. wants: what they want right now, in this exchange; often simply to answer, help, get it right, or be left alone. Each at most 30 words, never dialogue.
+- pressures: at most one per person in focus, and usually none. Only from "What could press" below. kind is "secret" (secret: its id; approach: deflect, partial truth, lie; touched: the words that touched it) or "tie" (with: the other person's id, or "player"). A pressure is an undercurrent: it shapes what they choose, avoid or notice, and is rarely what they talk about.
 - draws_on: ids from a person's list under "Facts they could draw on", only when what was just said asks for something they know. A fact on hand gets used, so give none unless a line needs it; most turns need none.
 - details: a concrete detail a person in focus will need that no listed fact holds (a price, a time, a place, a name), as bare data, a label and a value ("the pay: sixty a head"), never what someone does or says, and never a secret. At most 2; most turns need none.
 - stakes: what this turn could settle or change, and what a check result would change. Not what will happen: the writer finds that in the moment.
@@ -44,7 +44,7 @@ Return only this JSON object:
 - Shades by family: sad: glum, sore; mad: sore, livid; startled (in the moment only): jolted.
 
 Example. The player sits down at the table and asks Ada, a dock clerk, whether the night boat came in; Ben, who owes Ada money, is at the table. Nothing touches a secret.
-{"player_action": {"doing": "sits down at the table and asks Ada about the night boat", "uncertain": false}, "checks": [], "focus": ["ada", "ben"], "moments": [{"who": "ada", "lands": "a plain question about her own ledger; she likes being asked", "wants": "to get the time right", "pressure": "idle"}, {"who": "ben", "lands": "the boat means Ada will be paid tonight, and so will he be asked", "wants": "to stay out of it", "pressure": "idle"}], "pressures": [{"who": "ben", "kind": "tie", "with": "ada"}], "draws_on": [{"who": "ada", "facts": ["ada.k2"]}], "stakes": "whether the player learns when the boat docked, and whether Ben's debt comes up", "walk_ons": [], "avoid": [], "time": "a breath"}
+{"player_action": {"doing": "sits down at the table and asks Ada about the night boat", "uncertain": false}, "checks": [], "focus": ["ada", "ben"], "moments": [{"who": "ada", "lands": "a plain question about her own ledger; she likes being asked", "wants": "to get the time right"}, {"who": "ben", "lands": "the boat means Ada will be paid tonight, and so will he be asked", "wants": "to stay out of it"}], "pressures": [{"who": "ben", "kind": "tie", "with": "ada"}], "draws_on": [{"who": "ada", "facts": ["ada.k2"]}], "stakes": "whether the player learns when the boat docked, and whether Ben's debt comes up", "walk_ons": [], "avoid": [], "time": "a breath"}
 
 # World: Testhold
 Testhold is a small walled town of two wards. The Guild runs the yard where goods change hands.
@@ -88,7 +88,6 @@ Who: Guild tally-keeper who knows everyone in the yard
 Cue: With strangers Mara is brisk; with friends she teases.
 Nature: closed, aloof
 Cares about: a ledger that balances (much) · rages: law
-Wants now: Find out who keeps skimming the tallies
 Mood now: busy, curious; felt as glum, 1 of 5; it shows as: hidden. Comfort 3/5.
 Toward the player: warmth: civil; bond: loose
 Toward others here: Tobin: rival · warmth: civil; bond: loose
@@ -102,7 +101,6 @@ Who: Night porter in the yard
 Cue: With strangers Tobin is shy; with friends he talks about the yard horses.
 Nature: soft
 Cares about: kin (some)
-Wants now: Keep anyone from asking about last night
 Mood now: uneasy; felt as sore (sad), 2 of 5; it shows as: hidden. Comfort 3/5.
 Toward the player: warmth: civil; bond: loose · employer: took him on for the night shift last month
 Secret [tobin.after-closing] (in short): Tobin let someone into the yard after closing.
@@ -125,8 +123,8 @@ mara: 0, tobin: 0
 Mara would back the player up.
 
 # What could press on each person this turn (at most one each; usually none)
-- Mara Quill [mara]. Aim (idle): Find out who keeps skimming the tallies. Ties in play: Tobin [tobin] (rival).
-- Tobin [tobin]. Aim (idle): Keep anyone from asking about last night. Ties in play: Kit [player] (employer).
+- Mara Quill [mara]. Ties in play: Tobin [tobin] (rival).
+- Tobin [tobin]. Ties in play: Kit [player] (employer).
 
 # Facts they could draw on: none this turn.
 
@@ -147,7 +145,7 @@ Return only this JSON object:
   "player_action": {"doing", "uncertain", "reading"},
   "checks": [{"id","who","skill","difficulty","target","stakes","cost","edge","edge_reason"}],
   "focus": ["id"],
-  "moments": [{"who","feels","lands","wants","pressure"}],
+  "moments": [{"who","feels","lands","wants"}],
   "pressures": [{"who","kind","secret","with","touched","approach"}],
   "draws_on": [{"who","facts"}],
   "details": [{"who","text"}],
@@ -161,14 +159,14 @@ Return only this JSON object:
   "draw_in": ["id"], "stays": [{"who","reason"}]
 }
 
-- People are in the moment. What someone says and does comes from what just happened: what was said to them, who is there, how they feel right now. Their aims, secrets and ties are part of them and press only when the moment touches them.
+- People are in the moment. What someone says and does comes from what just happened: what was said to them, who is there, how they feel right now. Their secrets and ties are part of them and press only when the moment touches them.
 - Plan from where the scene stands: what it has settled (where people are, what was asked, offered, agreed, refused or ordered, and at what price) stays settled. A moment, a fact or a detail never undoes it unless someone is meant to change their mind, and then the moment says so.
 - player_action: doing: everything the player says and does this turn, every part, in plain words; the writer answers all of it. uncertain: true only for an attempt whose outcome is in doubt (persuading, sneaking, climbing, fixing, studying someone closely). Talking someone into what they don't want to do is an attempt (persuading, bargaining, bluffing, threatening); plain talk and questions are not. reading: the id of the person the player is trying to read (watching their face, studying them, looking for a lie); leave it out otherwise. Asking a question is not reading.
 - checks: only for an uncertain attempt by the player or a character, or someone reading another. At most 2. who is "player" or a character id. skill is one of: fight, sneak, notice, talk, bluff. difficulty is one of: routine, tough, grim; leave it out for a reading check, since the game sets it. target: the one being read. stakes: a complete sentence saying what happens on success, with the actor named. cost: a second complete sentence stating a concrete complication if this succeeds at a cost. Keep it possible in this scene.
 - Seeing through someone: when a person in focus dodges or lies about a live secret, and "could see through" names someone below, give the first of them a Notice check with the holder as target, unless the moment gives them no reason to look. Success means they notice the dodge, never what is hidden. The player reads only the person player_action.reading names.
 - focus: who the moment is about, at most 3; usually whoever was spoken to and whoever would answer. Anyone else present may react to what was just said, briefly, but starts no topic of their own. Someone out of the player's earshot can be in focus: the writer shows them from where the player is, by what they do, not what they say.
-- moments: one for each person in focus. feels: what they really feel now, whatever they show: {"shade","family","intensity","reason"}; shade from the list below, family only when the shade is under more than one, intensity 1 to 5, reason in a few words. Leave it out to keep what they felt before. A mask hides a feeling and never lessens it; a feeling eases at most one step a turn. lands: how what was just said or done lands on them, in plain situational words: about the people and the exchange, never the room. The place's sights and sounds are the writer's, and put in a moment they became something to talk about. wants: what they want right now, in this exchange; often simply to answer, help, get it right, or be left alone. Each at most 30 words, never dialogue. pressure: how hard their aim presses now, one of: idle, keen, driven (weakest first); most of the time idle; it moves at most one step a turn.
-- pressures: at most one per person in focus, and usually none. Only from "What could press" below. kind is "secret" (secret: its id; approach: deflect, partial truth, lie; touched: the words that touched it), "tie" (with: the other person's id, or "player"), or "goal" (their aim, only above idle). A pressure is an undercurrent: it shapes what they choose, avoid or notice, and is rarely what they talk about.
+- moments: one for each person in focus. feels: what they really feel now, whatever they show: {"shade","family","intensity","reason"}; shade from the list below, family only when the shade is under more than one, intensity 1 to 5, reason in a few words. Leave it out to keep what they felt before. A mask hides a feeling and never lessens it; a feeling eases at most one step a turn. lands: how what was just said or done lands on them, in plain situational words: about the people and the exchange, never the room. The place's sights and sounds are the writer's, and put in a moment they became something to talk about. wants: what they want right now, in this exchange; often simply to answer, help, get it right, or be left alone. Each at most 30 words, never dialogue.
+- pressures: at most one per person in focus, and usually none. Only from "What could press" below. kind is "secret" (secret: its id; approach: deflect, partial truth, lie; touched: the words that touched it) or "tie" (with: the other person's id, or "player"). A pressure is an undercurrent: it shapes what they choose, avoid or notice, and is rarely what they talk about.
 - draws_on: ids from a person's list under "Facts they could draw on", only when what was just said asks for something they know. A fact on hand gets used, so give none unless a line needs it; most turns need none.
 - details: a concrete detail a person in focus will need that no listed fact holds (a price, a time, a place, a name), as bare data, a label and a value ("the pay: sixty a head"), never what someone does or says, and never a secret. At most 2; most turns need none.
 - stakes: what this turn could settle or change, and what a check result would change. Not what will happen: the writer finds that in the moment.
@@ -184,7 +182,7 @@ Return only this JSON object:
 - Shades by family: sad: glum, sore; mad: sore, livid; startled (in the moment only): jolted.
 
 Example. The player sits down at the table and asks Ada, a dock clerk, whether the night boat came in; Ben, who owes Ada money, is at the table. Nothing touches a secret.
-{"player_action": {"doing": "sits down at the table and asks Ada about the night boat", "uncertain": false}, "checks": [], "focus": ["ada", "ben"], "moments": [{"who": "ada", "lands": "a plain question about her own ledger; she likes being asked", "wants": "to get the time right", "pressure": "idle"}, {"who": "ben", "lands": "the boat means Ada will be paid tonight, and so will he be asked", "wants": "to stay out of it", "pressure": "idle"}], "pressures": [{"who": "ben", "kind": "tie", "with": "ada"}], "draws_on": [{"who": "ada", "facts": ["ada.k2"]}], "stakes": "whether the player learns when the boat docked, and whether Ben's debt comes up", "walk_ons": [], "avoid": [], "time": "a breath"}
+{"player_action": {"doing": "sits down at the table and asks Ada about the night boat", "uncertain": false}, "checks": [], "focus": ["ada", "ben"], "moments": [{"who": "ada", "lands": "a plain question about her own ledger; she likes being asked", "wants": "to get the time right"}, {"who": "ben", "lands": "the boat means Ada will be paid tonight, and so will he be asked", "wants": "to stay out of it"}], "pressures": [{"who": "ben", "kind": "tie", "with": "ada"}], "draws_on": [{"who": "ada", "facts": ["ada.k2"]}], "stakes": "whether the player learns when the boat docked, and whether Ben's debt comes up", "walk_ons": [], "avoid": [], "time": "a breath"}
 
 # World: Testhold
 Testhold is a small walled town of two wards. The Guild runs the yard where goods change hands.
@@ -228,7 +226,6 @@ Who: Guild tally-keeper who knows everyone in the yard
 Cue: With strangers Mara is brisk; with friends she teases.
 Nature: closed, aloof
 Cares about: a ledger that balances (much) · rages: law
-Wants now: Find out who keeps skimming the tallies
 Mood now: busy, curious; felt as glum, 1 of 5; it shows as: hidden. Comfort 3/5.
 Toward the player: warmth: civil; bond: loose
 Toward others here: Tobin: rival · warmth: civil; bond: loose
@@ -243,7 +240,6 @@ Who: Night porter in the yard
 Cue: With strangers Tobin is shy; with friends he talks about the yard horses.
 Nature: soft
 Cares about: kin (some)
-Wants now: Keep anyone from asking about last night
 Mood now: uneasy; felt as sore (sad), 2 of 5; it shows as: leaking. Comfort 3/5.
 Toward the player: warmth: civil; bond: loose · employer: took him on for the night shift last month
 Toward others here: Mara: warmth: civil; bond: loose
@@ -275,8 +271,8 @@ Mara would back the player up.
 - Turn 1: Kit has noticed Mara guarding the tally book.
 
 # What could press on each person this turn (at most one each; usually none)
-- Mara Quill [mara]. Aim (idle): Find out who keeps skimming the tallies. Secret [mara.two-books], touched by "second ledger". Could see through Mara: Tobin [tobin], who knows Mara (has worked under her a year). Ties in play: Tobin [tobin] (rival).
-- Tobin [tobin]. Aim (idle): Keep anyone from asking about last night. Ties in play: Kit [player] (employer); Mara [mara].
+- Mara Quill [mara]. Secret [mara.two-books], touched by "second ledger". Could see through Mara: Tobin [tobin], who knows Mara (has worked under her a year). Ties in play: Tobin [tobin] (rival).
+- Tobin [tobin]. Ties in play: Kit [player] (employer); Mara [mara].
 
 # Facts they could draw on (ids for draws_on)
 Mara Quill [mara]:

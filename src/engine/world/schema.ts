@@ -49,16 +49,14 @@ export function textureAt(texture: TextureCard, time: number): { sights: string[
 }
 
 /**
- * A scene's setup (time and travel §6, decided 2026-11-29): a premise in words and aims for named characters, given to
- * the opening, the director and the writer. The pack's opening scene has one (`pack.json` `start.setup`), and so can a
+ * A scene's setup (time and travel §6, decided 2026-11-29): a premise in words, given to the opening, the director and
+ * the writer, and optionally a moving place held still. Per-character aims were removed in Milestone 6.5 task 3. The pack's opening scene has one (`pack.json` `start.setup`), and so can a
  * bench scenario: that's where a staged scene's situation lives (a car stalled between stops, a job to offer), so the
  * cards fit any day. A scene in play outside the opening has none.
  */
 export const SceneSetupSchema = z
   .object({
     premise: z.string().min(1).optional(),
-    /** By character id: what they want in this scene, in place of their card's current aim. */
-    aims: z.record(IdSchema, z.string().min(1)).default({}),
     /** A place that moves, held where it is for the scene (Milestone 6 task 5b): a tram stalled between stops. */
     held: HeldSchema.optional()
   })

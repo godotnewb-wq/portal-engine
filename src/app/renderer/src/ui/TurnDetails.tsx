@@ -245,10 +245,8 @@ function TurnTab({
                         {x.approach && ` (${x.approach})`}
                         {x.touched && <span className="muted"> · touched by “{x.touched}”</span>}
                       </>
-                    ) : x.kind === 'tie' ? (
-                      `the tie with ${x.ref === 'player' ? 'the player' : nameOf(x.ref)}`
                     ) : (
-                      `the aim${x.strength ? ` (${x.strength})` : ''}: ${x.text}`
+                      `the tie with ${x.ref === 'player' ? 'the player' : nameOf(x.ref)}`
                     )}
                   </li>
                 ))}
@@ -389,11 +387,7 @@ function PeopleTab({ details, people, nameOf }: { details: Details; people: stri
             <ul>
               {moment ? (
                 <li>
-                  In the moment: {moment.lands}{' '}
-                  <span className="muted">
-                    · wants {moment.wants}
-                    {plan.scene!.strengths[id] && ` · aim ${plan.scene!.strengths[id]}`}
-                  </span>
+                  In the moment: {moment.lands} <span className="muted">· wants {moment.wants}</span>
                 </li>
               ) : plan.scene ? (
                 <li className="muted">Here, not in focus: may react or say a little.</li>
@@ -414,9 +408,7 @@ function PeopleTab({ details, people, nameOf }: { details: Details; people: stri
                   Underneath:{' '}
                   {pressing.kind === 'secret'
                     ? `secret ${pressing.ref}`
-                    : pressing.kind === 'tie'
-                      ? `the tie with ${pressing.ref === 'player' ? 'the player' : nameOf(pressing.ref)}`
-                      : 'the aim'}
+                    : `the tie with ${pressing.ref === 'player' ? 'the player' : nameOf(pressing.ref)}`}
                   {pressing.approach && ` (${pressing.approach})`}
                 </li>
               )}

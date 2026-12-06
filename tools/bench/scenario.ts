@@ -148,7 +148,7 @@ export const LaterSceneSchema = z.object({
   reloadAfter: z.array(z.number().int().positive()).default([]),
   /** Turns of this scene (1-based) the player cuts in on, after how many of their beats (Milestone 5 task 8c). */
   interrupts: z.array(InterruptSchema).default([]),
-  /** This scene's premise and aims (Milestone 6 task 3); none when left out, the pack's opening setup with `"start"`. */
+  /** This scene's premise (Milestone 6 task 3); none when left out, the pack's opening setup with `"start"`. */
   setup: z.union([z.literal('start'), SceneSetupSchema]).optional(),
   /** The time of day it opens at (Milestone 6 task 11): that day, or the next if the clock is past it. Left out, where the clock is. */
   time: TimeOfDaySchema.optional(),
@@ -193,8 +193,8 @@ export const ScenarioSchema = z.object({
   /** Turns of the first scene the player cuts in on, and after how many beats (Milestone 5 task 8c). */
   interrupts: z.array(InterruptSchema).default([]),
   /**
-   * The first scene's setup (Milestone 6 task 3): its premise and its people's aims, as a staged scene has them now
-   * that the cards fit any day. `"start"` takes the pack's opening setup.
+   * The first scene's setup (Milestone 6 task 3): its premise (and a moving place held still), as a staged scene has
+   * it now that the cards fit any day. `"start"` takes the pack's opening setup.
    */
   setup: z.union([z.literal('start'), SceneSetupSchema]).optional(),
   /**
@@ -302,8 +302,6 @@ export function scenarioProblems(content: Pack, scenario: Scenario): string[] {
     for (const i of scene.interrupts)
       if (i.turn > scene.turns.length) problems.push(`a cut-in is outside the scripted turns (turn ${i.turn})${at}`)
     const setup = scene.setup === 'start' ? content.manifest.start.setup : scene.setup
-    for (const id of Object.keys(setup?.aims ?? {}))
-      if (!scene.cast.includes(id)) problems.push(`the setup gives an aim to "${id}", who isn't in the scene${at}`)
     // A setup that holds a place that moves still names its stops (Milestone 6 task 5b).
     const held = setup?.held
     if (held && location) {

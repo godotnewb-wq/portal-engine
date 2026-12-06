@@ -285,20 +285,18 @@ export interface Metrics {
     agreement: { both: number; same: number; humanBadMarkedBad: number; humanBad: number; aiBadFlaggedBad: number; aiBad: number }
   }
   /**
-   * Relevance (scene system redesign.md §11): how often a speaker keeps a secret, how many lines use slang or
-   * talk about the speaker's aim, gestures repeated within a scene, and how many characters speak a turn. Rates over
-   * logs without usage counts (before redesign step 2) are NaN.
+   * Relevance (scene system redesign.md §11): how often a speaker keeps a secret, how many lines use slang, gestures
+   * repeated within a scene, and how many characters speak a turn. Rates over logs without usage counts (before
+   * redesign step 2) are NaN. The aim-line rate was retired with aims in Milestone 6.5 task 3.
    */
   relevance: {
     liveSecretRate: number
     slangRate: number
-    aimRate: number
     gestureRepeatsPerTurn: number
     /** Milestone 5: the same, per scene (the redesign's target is none twice). */
     gestureRepeatsPerScene: number
     speakersPerTurn: number
     slangBySpeaker: Record<string, number>
-    aimBySpeaker: Record<string, number>
   }
   errors: Record<string, number>
 }
@@ -487,17 +485,14 @@ export function relevanceOf(turns: Omit<TurnTrace, 'calls'>[]): Metrics['relevan
   const per = (hits: { speaker: string }[]) =>
     Object.fromEntries(Object.entries(count(hits.map((h) => h.speaker))).map(([k, v]) => [k, share(v, linesBy[k] ?? 0)]))
   const slang = counted.flatMap((t) => t.usage!.slang)
-  const aim = counted.flatMap((t) => t.usage!.aim)
   const rate = (n: number) => (counted.length === 0 ? Number.NaN : share(n, lines.length))
   return {
     liveSecretRate: share(slots.filter((s) => s.hiding).length, slots.length),
     slangRate: rate(slang.length),
-    aimRate: rate(aim.length),
     gestureRepeatsPerTurn: counted.length === 0 ? Number.NaN : share(gestureRepeats(counted), counted.length),
     gestureRepeatsPerScene: counted.length === 0 ? Number.NaN : share(gestureRepeats(counted), new Set(counted.map((t) => t.sceneId)).size),
     speakersPerTurn: avg(turns.map((t) => new Set(t.beats.flatMap((b) => (b.beat.kind === 'dialogue' ? [b.beat.speaker] : []))).size)),
-    slangBySpeaker: per(slang),
-    aimBySpeaker: per(aim)
+    slangBySpeaker: per(slang)
   }
 }
 
@@ -541,7 +536,6 @@ export function headline(m: Metrics): [string, number, 'lower' | 'higher' | 'inf
     ['speakers / turn', m.relevance.speakersPerTurn, 'info'],
     ['live secret rate', m.relevance.liveSecretRate, 'lower'],
     ['slang line rate', m.relevance.slangRate, 'lower'],
-    ['aim line rate', m.relevance.aimRate, 'lower'],
     ['gesture repeats / turn', m.relevance.gestureRepeatsPerTurn, 'lower'],
     ['gesture repeats / scene', m.relevance.gestureRepeatsPerScene, 'lower'],
     ['beats / turn', m.pacing.beatsPerTurn, 'info'],
@@ -573,7 +567,7 @@ export function renderMetrics(m: Metrics, nameOf: (id: string) => string = (id) 
     `- **Longest silence (turns):** ${list(named(m.cast.longestSilence))}`,
     `- **Dialogue words:** ${list(named(m.cast.dialogueWords))}`,
     `- **Checks:** ${m.checks.total}; skills ${list(m.checks.skills)}; difficulties ${list(m.checks.difficulties)}`,
-    `- **Slang lines by speaker:** ${list(named(m.relevance.slangBySpeaker), pct)}; **aim lines by speaker:** ${list(named(m.relevance.aimBySpeaker), pct)}`,
+    `- **Slang lines by speaker:** ${list(named(m.relevance.slangBySpeaker), pct)}`,
     `- **Repeated phrases:** ${m.repetition.top.map(([g, n]) => `"${g}" ×${n}`).join(', ') || '—'}`,
     `- **Flags:** ${m.flags.beatsFlagged} beats, ${m.flags.turnFlags} turns; reasons ${list(m.flags.byReason)}`,
     `- **Flags by speaker:** ${

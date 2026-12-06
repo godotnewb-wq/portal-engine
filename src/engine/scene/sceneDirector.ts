@@ -28,7 +28,7 @@ Return only this JSON object:
   "player_action": {"doing", "uncertain", "reading"},
   "checks": [{"id","who","skill","difficulty","target","stakes","cost","edge","edge_reason"}],
   "focus": ["id"],
-  "moments": [{"who","feels","lands","wants","pressure"}],
+  "moments": [{"who","feels","lands","wants"}],
   "pressures": [{"who","kind","secret","with","touched","approach"}],
   "draws_on": [{"who","facts"}],
   "details": [{"who","text"}],
@@ -42,14 +42,14 @@ Return only this JSON object:
   "draw_in": ["id"], "stays": [{"who","reason"}]
 }
 
-- People are in the moment. What someone says and does comes from what just happened: what was said to them, who is there, how they feel right now. Their aims, secrets and ties are part of them and press only when the moment touches them.
+- People are in the moment. What someone says and does comes from what just happened: what was said to them, who is there, how they feel right now. Their secrets and ties are part of them and press only when the moment touches them.
 - Plan from where the scene stands: what it has settled (where people are, what was asked, offered, agreed, refused or ordered, and at what price) stays settled. A moment, a fact or a detail never undoes it unless someone is meant to change their mind, and then the moment says so.
 - player_action: doing: everything the player says and does this turn, every part, in plain words; the writer answers all of it. uncertain: true only for an attempt whose outcome is in doubt (persuading, sneaking, climbing, fixing, studying someone closely). Talking someone into what they don't want to do is an attempt (persuading, bargaining, bluffing, threatening); plain talk and questions are not. reading: the id of the person the player is trying to read (watching their face, studying them, looking for a lie); leave it out otherwise. Asking a question is not reading.
 - checks: only for an uncertain attempt by the player or a character, or someone reading another. At most ${MAX_CHECKS}. who is "player" or a character id. skill is one of: ${r.skills.map((x) => x.id).join(', ')}. difficulty is one of: ${r.difficulties.map((d) => d.word).join(', ')}; leave it out for a reading check, since the game sets it. target: the one being read. stakes: a complete sentence saying what happens on success, with the actor named. cost: a second complete sentence stating a concrete complication if this succeeds at a cost. Keep it possible in this scene.
 - Seeing through someone: when a person in focus dodges or lies about a live secret, and "could see through" names someone below, give the first of them a ${r.skills.find((s) => s.id === r.people.reading.skill)?.name ?? r.people.reading.skill} check with the holder as target, unless the moment gives them no reason to look. Success means they notice the dodge, never what is hidden. The player reads only the person player_action.reading names.
 - focus: who the moment is about, at most ${MAX_SPEAKERS}; usually whoever was spoken to and whoever would answer. Anyone else present may react to what was just said, briefly, but starts no topic of their own. Someone out of the player's earshot can be in focus: the writer shows them from where the player is, by what they do, not what they say.
-- moments: one for each person in focus. feels: what they really feel now, whatever they show: {"shade","family","intensity","reason"}; shade from the list below, family only when the shade is under more than one, intensity 1 to 5, reason in a few words. Leave it out to keep what they felt before. A mask hides a feeling and never lessens it; a feeling eases at most one step a turn. lands: how what was just said or done lands on them, in plain situational words: about the people and the exchange, never the room. The place's sights and sounds are the writer's, and put in a moment they became something to talk about. wants: what they want right now, in this exchange; often simply to answer, help, get it right, or be left alone. Each at most ${MOMENT_WORDS} words, never dialogue. pressure: how hard their aim presses now, one of: ${r.pressures.join(', ')} (weakest first); most of the time ${r.pressures[0]}; it moves at most one step a turn.
-- pressures: at most one per person in focus, and usually none. Only from "What could press" below. kind is "secret" (secret: its id; approach: ${APPROACHES.join(', ')}; touched: the words that touched it), "tie" (with: the other person's id, or "player"), or "goal" (their aim, only above ${r.pressures[0]}). A pressure is an undercurrent: it shapes what they choose, avoid or notice, and is rarely what they talk about.
+- moments: one for each person in focus. feels: what they really feel now, whatever they show: {"shade","family","intensity","reason"}; shade from the list below, family only when the shade is under more than one, intensity 1 to 5, reason in a few words. Leave it out to keep what they felt before. A mask hides a feeling and never lessens it; a feeling eases at most one step a turn. lands: how what was just said or done lands on them, in plain situational words: about the people and the exchange, never the room. The place's sights and sounds are the writer's, and put in a moment they became something to talk about. wants: what they want right now, in this exchange; often simply to answer, help, get it right, or be left alone. Each at most ${MOMENT_WORDS} words, never dialogue.
+- pressures: at most one per person in focus, and usually none. Only from "What could press" below. kind is "secret" (secret: its id; approach: ${APPROACHES.join(', ')}; touched: the words that touched it) or "tie" (with: the other person's id, or "player"). A pressure is an undercurrent: it shapes what they choose, avoid or notice, and is rarely what they talk about.
 - draws_on: ids from a person's list under "Facts they could draw on", only when what was just said asks for something they know. A fact on hand gets used, so give none unless a line needs it; most turns need none.
 - details: a concrete detail a person in focus will need that no listed fact holds (a price, a time, a place, a name), as bare data, a label and a value ("the pay: sixty a head"), never what someone does or says, and never a secret. At most ${r.scene.details}; most turns need none.
 - stakes: what this turn could settle or change, and what a check result would change. Not what will happen: the writer finds that in the moment.
@@ -65,7 +65,7 @@ Return only this JSON object:
 - Shades by family: ${shadeNames(r)}.
 
 Example. The player sits down at the table and asks Ada, a dock clerk, whether the night boat came in; Ben, who owes Ada money, is at the table. Nothing touches a secret.
-{"player_action": {"doing": "sits down at the table and asks Ada about the night boat", "uncertain": false}, "checks": [], "focus": ["ada", "ben"], "moments": [{"who": "ada", "lands": "a plain question about her own ledger; she likes being asked", "wants": "to get the time right", "pressure": "${r.pressures[0]}"}, {"who": "ben", "lands": "the boat means Ada will be paid tonight, and so will he be asked", "wants": "to stay out of it", "pressure": "${r.pressures[0]}"}], "pressures": [{"who": "ben", "kind": "tie", "with": "ada"}], "draws_on": [{"who": "ada", "facts": ["ada.k2"]}], "stakes": "whether the player learns when the boat docked, and whether Ben's debt comes up", "walk_ons": [], "avoid": [], "time": "${r.clock.durations[0]!.word}"}`
+{"player_action": {"doing": "sits down at the table and asks Ada about the night boat", "uncertain": false}, "checks": [], "focus": ["ada", "ben"], "moments": [{"who": "ada", "lands": "a plain question about her own ledger; she likes being asked", "wants": "to get the time right"}, {"who": "ben", "lands": "the boat means Ada will be paid tonight, and so will he be asked", "wants": "to stay out of it"}], "pressures": [{"who": "ben", "kind": "tie", "with": "ada"}], "draws_on": [{"who": "ada", "facts": ["ada.k2"]}], "stakes": "whether the player learns when the boat docked, and whether Ben's debt comes up", "walk_ons": [], "avoid": [], "time": "${r.clock.durations[0]!.word}"}`
 
 /** What the game gathered, for the director: what could press on each person, who could see through them, and what was live lately. */
 function pressureLines(content: Pack, state: GameState, g: Gathered): string[] {
@@ -74,7 +74,7 @@ function pressureLines(content: Pack, state: GameState, g: Gathered): string[] {
   return presentCast(state.scene!).flatMap((id) => {
     const o = g.options[id]
     if (!o) return []
-    const parts = [`Aim (${o.goal.strength}): ${o.goal.text.replace(/[.\s]+$/, '')}`]
+    const parts: string[] = []
     for (const s of o.secrets) parts.push(`Secret [${s.id}], touched by "${s.by}"`)
     const readers = g.readers[id] ?? []
     if (readers.length > 0)
@@ -87,10 +87,8 @@ function pressureLines(content: Pack, state: GameState, g: Gathered): string[] {
       )
     const recent = g.recent[id] ?? []
     if (recent.length > 0)
-      parts.push(
-        `Live lately: ${recent.map((x) => (x.kind === 'tie' ? `tie to ${first(x.ref)}` : x.kind === 'secret' ? `secret [${x.ref}]` : 'aim')).join(', ')}`
-      )
-    return [`- ${name(id)} [${id}]. ${parts.join('. ')}.`]
+      parts.push(`Live lately: ${recent.map((x) => (x.kind === 'tie' ? `tie to ${first(x.ref)}` : `secret [${x.ref}]`)).join(', ')}`)
+    return parts.length > 0 ? [`- ${name(id)} [${id}]. ${parts.join('. ')}.`] : []
   })
 }
 
@@ -139,6 +137,7 @@ export function buildSceneDirectorPrompt(
   // What each turn changed, all of the scene (Q4 gave the last turn's only; widened 2026-11-25 for continuity).
   const stands = whereSceneStands(state.scene)
   const pools = poolLines(content, state, gathered)
+  const pressing = pressureLines(content, state, gathered)
   const room = inRoomLines(content, state, true)
   const sched = scheduleLines(content, state)
   const logged = loggedLines(content, state)
@@ -146,7 +145,9 @@ export function buildSceneDirectorPrompt(
     ...so.before,
     stands.length > 0 && `# Where the scene stands (all of it stays true unless someone changes it on screen)\n${stands.join('\n')}`,
     ...so.after,
-    `# What could press on each person this turn (at most one each; usually none)\n${pressureLines(content, state, gathered).join('\n')}`,
+    pressing.length > 0
+      ? `# What could press on each person this turn (at most one each; usually none)\n${pressing.join('\n')}`
+      : '# What could press on each person this turn: nothing.',
     pools.length > 0
       ? `# Facts they could draw on (ids for draws_on)\n${pools.join('\n\n')}`
       : '# Facts they could draw on: none this turn.',

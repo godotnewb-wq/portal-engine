@@ -37,7 +37,8 @@ describe('the always-on brief', () => {
     expect(mara).toContain('Cue: ')
     expect(mara).toMatch(/Nature: .+/)
     expect(mara).toMatch(/Cares about: a ledger that balances/)
-    expect(mara).toContain('Wants now: Find out who keeps skimming the tallies')
+    // Aims were removed in Milestone 6.5 task 3.
+    expect(mara).not.toContain('Wants now')
     // Nothing touches the yard, the guild or Tobin: no knowledge, goals or contradictions this turn.
     expect(mara).not.toContain('[mara.k1]')
     expect(mara).not.toContain("Become the Guild's chief clerk")
@@ -243,7 +244,7 @@ describe('content words', () => {
 
 describe('two characters at the same stages', () => {
   // npc design §13: two characters with the same layers must stay distinguishable. The stages are only a line of the
-  // director's brief; the cue, what they care about in their own words, their aims and their voice are the card's own.
+  // director's brief; the cue, what they care about in their own words and their voice are the card's own.
   const twin = { ...fixture.characters.find((c) => c.id === 'tobin')!, layers: fixture.characters.find((c) => c.id === 'mara')!.layers }
   const pack: Pack = { ...fixture, characters: fixture.characters.map((c) => (c.id === 'tobin' ? twin : c)) }
 
@@ -251,7 +252,7 @@ describe('two characters at the same stages', () => {
     const { sheets } = buildBriefs(pack, yardScene(), 'Evening.')
     const line = (id: string, label: string) => sheets[id]!.split('\n').find((l) => l.startsWith(label))
     expect(line('mara', 'Nature:')).toBe(line('tobin', 'Nature:'))
-    for (const label of ['Who:', 'Cue:', 'Wants now:', 'Lying tell:']) expect(line('mara', label)).not.toBe(line('tobin', label))
+    for (const label of ['Who:', 'Cue:', 'Lying tell:']) expect(line('mara', label)).not.toBe(line('tobin', label))
   })
 
   it('reach the writer through their own portraits and voices, never the stages', () => {

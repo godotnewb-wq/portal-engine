@@ -268,7 +268,7 @@ export async function runTurn(
         }
       }),
       beats: beatTraces,
-      usage: usageOf(content, beats, state.scene?.setup?.aims),
+      usage: usageOf(content, beats),
       tags: { parsed: parsed.tags, dropped: [...parsed.droppedTags, ...accepted.rejected] },
       cost: {
         calls: calls.length,

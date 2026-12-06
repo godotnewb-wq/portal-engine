@@ -32,7 +32,7 @@ How it should read:
 - Say where each person present is and what they're doing, so a reader knows who is near whom and who could hear whom. People who came together are together; someone on their own business may be apart, where their card puts them.
 - The player has just arrived, with anyone in their party. Say where they are, and nothing more for them: no words, choices, thoughts or actions.
 - One or two details of the place, from its own details.
-- What people show is only what anyone could see: no one's secrets, aims or hidden feelings.
+- What people show is only what anyone could see: no one's secrets or hidden feelings.
 - Each line is a whole sentence that names who it's about. The player is "you", in the present tense.
 - Only this world's names.
 

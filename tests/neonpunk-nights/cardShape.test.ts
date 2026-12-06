@@ -23,14 +23,10 @@ describe('a character card keeps its trade to one strand (issue 4)', () => {
   })
 
   // Milestone 6 task 3: a card is read on any day at any haunt, so what one scene needs goes in that scene's setup.
-  it('sends back an aim or a role tied to one night or moment', () => {
+  it('sends back a role tied to one night or moment', () => {
     const c = card('vex')
-    c.agenda.current = 'Get the player out of the bar tonight'
     c.role = 'Courier, on this car for the night run'
-    expect(cardShapeProblems(c)).toEqual([
-      expect.stringMatching(/^vex: the current aim ".+" is tied to one night or moment \("tonight"\)/),
-      expect.stringMatching(/^vex: the role ".+" is tied to one night or moment \("on this car"\)/)
-    ])
+    expect(cardShapeProblems(c)).toEqual([expect.stringMatching(/^vex: the role ".+" is tied to one night or moment \("on this car"\)/)])
   })
 
   it('needs work beside an occupation', () => {

@@ -508,7 +508,6 @@
     "consolidate": { "min": 5, "days": 14, "words": 60 },
     "upgrade": { "revisits": 3, "apartDays": 7 }
   },
-  "pressures": ["background", "pressing", "urgent"],
   "narration": { "departure": "{name} leaves." },
   "bookkeeper": { "newDetails": 3 },
   "clock": {

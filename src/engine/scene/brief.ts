@@ -4,7 +4,7 @@ import { caresAbout, feelingWords, nature, tagWord, type Character, type TieTag 
 import { shown } from './feelings'
 import { characterById, locationById, placeIdOf, type Pack } from '@engine/pack'
 import { meterWords, type Ruleset } from '@engine/rules'
-import { absenceWords, aimOf, carrying, knownByName, seenAs, type GameState, type Relation } from '@engine/state'
+import { absenceWords, carrying, knownByName, seenAs, type GameState, type Relation } from '@engine/state'
 import { learnedSecrets, recall } from '@engine/memory'
 import { presentCast } from './sceneText'
 
@@ -470,7 +470,6 @@ export function recurringLines(content: Pack, state: GameState, c: Character, ti
     `Cue: ${firstSentence(c.portrait)}`,
     natureLine && `Nature: ${natureLine}`,
     cares && `Cares about: ${cares}`,
-    `Wants now: ${aimOf(content, state, c.id)}`,
     moodLine(content, state, c.id),
     ...carriedLines(content, state, c.id, present),
     meters &&

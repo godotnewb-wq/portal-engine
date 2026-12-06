@@ -72,7 +72,7 @@ describe('no two of the cast read alike', () => {
     for (const ids of byNature.values()) {
       if (ids.length < 2) continue
       const [a, b] = ids.map((id) => cast.find((c) => c.id === id)!)
-      expect(a!.agenda.current).not.toBe(b!.agenda.current)
+      expect(a!.agenda.longTerm).not.toEqual(b!.agenda.longTerm)
       expect(a!.voice.shifts.lying).not.toBe(b!.voice.shifts.lying)
     }
   })

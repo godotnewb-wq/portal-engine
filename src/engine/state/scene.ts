@@ -131,10 +131,10 @@ export const TurnSchema = z.object({
   kept: z.array(z.string()).optional(),
   /**
    * The pressures the `scene` pipeline played live this turn (Milestone 5 plan, task 1): who, what kind, and what it
-   * was (a goal by its holder's id, a secret by its fact id, a tie by the other person). The next turns' gathering reads
+   * was (a secret by its fact id, a tie by the other person). The next turns' gathering reads
    * them as recently live. Absent when none, and in turns made by `situation`, which keeps secrets in `kept`.
    */
-  live: z.array(z.object({ who: z.string(), kind: z.enum(['goal', 'secret', 'tie']), ref: z.string() })).optional(),
+  live: z.array(z.object({ who: z.string(), kind: z.enum(['secret', 'tie']), ref: z.string() })).optional(),
   /**
    * Reading checks that succeeded this turn (npc design §7, milestone 4b): who saw through to what someone felt, for
    * the reader's end-of-scene memory. `hiding`: the one read was keeping a secret, so the reader saw that something
@@ -250,7 +250,7 @@ export const SceneSchema = z.object({
    */
   opening: z.array(BeatSchema).optional(),
   /**
-   * The scene's setup, if it has one (Milestone 6 task 3): a premise and aims for named characters, from the pack's
+   * The scene's setup, if it has one (Milestone 6 task 3): a premise (and a moving place held still), from the pack's
    * opening scene or a bench scenario. A scene in play outside the opening has none.
    */
   setup: SceneSetupSchema.optional(),
@@ -320,8 +320,6 @@ export const SceneSchema = z.object({
    * they come from each turn's records (`turn`: the one that said it, so newer records can replace them).
    */
   newFacts: z.array(z.object({ id: z.string(), text: z.string(), by: z.string(), turn: z.string().optional() })).default([]),
-  /** How hard each character's aim presses now, as an index into the ruleset's pressure words; moves a step a turn. */
-  pressures: z.record(z.string(), z.number().int().nonnegative()).default({}),
   /** Secrets (fact ids) whose tell the writer has already been given this scene: a tell shows once unless someone looks closely. */
   tells: z.array(z.string()).default([]),
   /** Tie changes with the player that wait for the player's answer (an arrangement needs their agreement; relationships §3). */

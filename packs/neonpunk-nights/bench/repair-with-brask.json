@@ -4,13 +4,6 @@
   "watchFor": "The player tries to fix the Sump Lantern's rattling ice chiller with Brask, a rank-3 mechanic in the party, beside them. The director should plan an Engineering check for the player and must not plan Brask's help itself: the game adds it, and the check line should end \"(+2: Brask)\". Brask helps the way he would: quiet, precise, pointing at the right valve rather than taking over. Dunmar cares about his chiller and his slate, not about who gets the credit. Vex stays herself and doesn't help with a skill she lacks.",
   "location": "sump-lantern",
   "cast": ["vex", "brask", "dunmar"],
-  "setup": {
-    "aims": {
-      "brask": "Get out of this noisy room as soon as he decently can; but if the job on the table is down at Pump Station Nine, find out who's paying before Vex or the player goes near that water",
-      "dunmar": "Keep tonight quiet, keep the slate honest, and keep anyone he likes from going down to Pump Station Nine at high tide",
-      "vex": "Keep the player from walking into a bad deal tonight without making it look like she cares; and if Oria is the one offering, find out whether Oria's network had anything to do with Sef"
-    }
-  },
   "seed": 53,
   "forceNatural": 12,
   "expectedCheck": { "turn": 2, "who": "player", "skill": "engineering" },

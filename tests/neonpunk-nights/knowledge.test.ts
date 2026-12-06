@@ -4,6 +4,7 @@ import { buildOpeningPrompt, ownedProblems, parseReply, sceneSpeakers } from '@e
 import { content } from './support'
 
 // The 2026-11-24 play session: a mechanic said what a fixer's aim and a bartender's note held, as his own knowledge.
+// Aims were removed in Milestone 6.5 task 3; what someone else knows is still theirs.
 const bar = () => startScene(content, createInitialState(content, 5), 'sump-lantern', ['vex', 'brask', 'oria-senn', 'dunmar'])
 const problems = (line: string) => {
   const state = bar()
@@ -11,10 +12,7 @@ const problems = (line: string) => {
 }
 
 describe('what each person knows (2026-11-24 play)', () => {
-  it("sends back someone else's aim or note said word for word, and lets its owner say it", () => {
-    expect(problems('Brask: "She wants us to take the retrieval job at Pump Station Nine tonight."').map((p) => p.fix)).toEqual([
-      expect.stringMatching(/^Beat 1: Brask says what is Oria's own \(".+"\)\. Have Brask ask, guess or say nothing about it\.$/)
-    ])
+  it('sends back what someone else knows said word for word, and lets its owner say it', () => {
     expect(problems('Brask: "Oria Senn pays her booth\'s tab on the first of every month, never late."')).toHaveLength(1)
     expect(problems('Dunmar: "Oria Senn pays her booth\'s tab on the first of every month, never late."')).toEqual([])
     expect(problems('Brask: "She always pays. Nobody says what for."')).toEqual([])
