@@ -163,7 +163,9 @@ describe('the scene writer’s brief', () => {
       })
     expect(check('success')).toBe('- You spot the loose board.')
     expect(check('cost')).toBe('- You spot the loose board. Your boot knocks against it.')
-    expect(check('failure')).toBe('- You fail. This does not happen: You spot the loose board. Show the attempt not coming off.')
+    expect(check('failure')).toBe(
+      '- You fail. This does not happen, not in part, not halfway, and not as a promise for later: You spot the loose board. Show the attempt not coming off.'
+    )
     // A character's failed lie with no secret behind it: the card's way of lying shows (Milestone 6.5 task 4).
     const bluff = { id: 'b', who: 'tobin', skill: 'bluff', difficulty: 'routine', stakes: 'Tobin passes off the crate as his.' }
     expect(checkEvent(fixture, { ...bluff, result: { degree: 'failure' } as never })).toBe(

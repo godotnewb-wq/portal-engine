@@ -158,8 +158,10 @@ export function checkEvent(content: Pack, check: PlannedCheck, plan?: Pick<TurnP
   }
   // A failure says what doesn't happen, never the success as a plain statement (2026-12-07: quoted as "the intended
   // outcome", the success pulled the writer toward a partial win; checks honored 4.30 → 3.74 against the baseline's
-  // "This does not happen: …"). Candidate wording, to be judged by a writer replay.
-  if (degree === 'failure') return `- ${who} ${you ? 'fail' : 'fails'}. This does not happen: ${outcome}. Show the attempt not coming off.`
+  // "This does not happen: …"; kept after a replay). Nor any part of it (2026-12-07: a failed "Ada agrees to pay
+  // triple" came out as double, a conditional triple, or a smaller sum up front). Meeting halfway is a success at a cost.
+  if (degree === 'failure')
+    return `- ${who} ${you ? 'fail' : 'fails'}. This does not happen, not in part, not halfway, and not as a promise for later: ${outcome}. Show the attempt not coming off.`
   if (degree === 'cost') {
     const target = check.target && characterById(content, check.target)
     const observed =
