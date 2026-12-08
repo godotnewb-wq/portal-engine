@@ -230,7 +230,7 @@ export function validateScenePlan(
         continue
       }
       // The game found what touched it; a quote the director invented doesn't replace that.
-      if (p.touched.trim() && !said.includes(p.touched.trim().toLowerCase()))
+      if (option.how !== 'follow-up' && p.touched.trim() && !said.includes(p.touched.trim().toLowerCase()))
         fix(`${id}'s secret: "${p.touched.trim()}" isn't in what was just said; "${option.by}" touched it`)
       const approach = APPROACHES.find((a) => a === p.approach.trim().toLowerCase()) ?? 'deflect'
       if (p.approach.trim() && approach !== p.approach.trim().toLowerCase())

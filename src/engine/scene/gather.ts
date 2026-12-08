@@ -10,6 +10,7 @@ import { canSay, sceneFacts, toldPlayer } from './facts'
 import { knowerIn, turnLore, type TurnLore } from './lore'
 import { statsOf } from './resolve'
 import { secretDisplay, touchOf, type SecretScan } from './secrets'
+import { hasOwnTopic } from './addressed'
 import { buildBriefs } from './sheets'
 import { presentCast } from './sceneText'
 import type { LivePressure, PoolFact, SecretTouch, TieReach } from './planShape'
@@ -25,9 +26,9 @@ import type { LivePressure, PoolFact, SecretTouch, TieReach } from './planShape'
 export interface SecretOption {
   id: string
   text: string
-  /** What touched it: one of its keywords, its subject, or someone it names who isn't here. */
+  /** What touched it: one of its keywords, its subject, someone it names who isn't here, or the player following up. */
   how: SecretTouch
-  /** The keyword, the subject's title or the person's name, as the game found it. */
+  /** The keyword, the subject's title or the person's name, as the game found it; for a follow-up, the player's words. */
   by: string
 }
 
@@ -134,9 +135,12 @@ function secretOptions(content: Pack, state: GameState, input: string): Record<s
       (last?.beats ?? []).filter((b) => !(b.kind === 'dialogue' && b.speaker === holder)).map((b) => b.text)
     )
   // A secret live last turn comes back only when the player's own words touch it: with the subject still in the air,
-  // the same secret pressed turn after turn (24 of 57 live secrets in m5-full-scene-2). Others carrying on don't.
+  // the same secret pressed turn after turn (24 of 57 live secrets in m5-full-scene-2). Others carrying on don't. The
+  // player following up in words with no topic of their own ("Then at least tell me why you won't") is pressing the same
+  // thing, so it stays live (2026-12-07 replay: dropped there, the writer was never told to keep it, and gave it away).
   const wasLive = new Set((last?.live ?? []).filter((l) => l.kind === 'secret').map((l) => l.ref))
   const fromPlayer = scanOf([input], [])
+  const followUp = wasLive.size > 0 && !hasOwnTopic(content, state, input)
   const present = new Set(presentCast(state.scene!))
   const out: Record<string, SecretOption[]> = {}
   for (const holder of content.characters.filter((c) => present.has(c.id) && c.secrets.length > 0).map((c) => c.id)) {
@@ -157,7 +161,9 @@ function secretOptions(content: Pack, state: GameState, input: string): Record<s
         ? { id: shown.id, text: s.text, how: touch.how === 'keyword' ? 'keyword' : 'subject', by: touch.words }
         : person
           ? { id: shown.id, text: s.text, how: 'person', by: person }
-          : undefined
+          : again && followUp
+            ? { id: shown.id, text: s.text, how: 'follow-up', by: input.trim() }
+            : undefined
       if (option) (out[c.id] ??= []).push(option)
     }
   }

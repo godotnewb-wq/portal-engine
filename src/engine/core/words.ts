@@ -29,12 +29,18 @@ export const stemWord = (w: string): string => {
   return x
 }
 
-/** Lower-case words with contractions split off ("didn't" → "did", "t"), hyphenated words joined. */
+/**
+ * Lower-case words with contractions split off ("didn't" → "did", "not"), hyphenated words joined. "Won't", "can't" and
+ * "shan't" lose more than "n't" ("won't" read as "wo" and "not" became a topic word, 2026-12-07 replay).
+ */
 export const wordsOf = (t: string): string[] =>
   t
     .toLowerCase()
     .replace(/[’‘]/g, "'")
     .replace(/(\p{L})-(\p{L})/gu, '$1$2')
+    .replace(/\bwon't\b/g, 'will not')
+    .replace(/\bshan't\b/g, 'shall not')
+    .replace(/\bcan't\b/g, 'can not')
     .replace(/n't\b/g, ' not')
     .replace(/'/g, ' ')
     .replace(/[^\p{L}\p{N} ]+/gu, ' ')

@@ -51,3 +51,19 @@ describe('the scene setup in the logs and the replay', () => {
     expect(sceneSetup({ ...older, session }, 'tram-small-talk')).toBeUndefined()
   })
 })
+
+// 2026-12-07: without what was live, a secret live last turn read as fresh in a replay, and a follow-up kept it where
+// play had dropped it.
+describe('what was live in the turns before', () => {
+  it('comes back in a scenario made from a logged turn, as the logged plan played it', () => {
+    const secret = { who: 'kesh', kind: 'secret' as const, ref: 'kesh.bent-the-book', text: 'x', how: 'keyword' as const }
+    const pressed: SessionLog = {
+      ...log,
+      turns: log.turns.map((t, i) =>
+        i === 0 ? { ...t, director: { ...t.director, plan: { ...t.director.plan, pressures: [secret] } as typeof t.director.plan } } : t
+      )
+    }
+    const state = scenarioState(content, toScenario(pressed, 2))
+    expect(state.scene!.turns[0]!.live).toEqual([{ who: 'kesh', kind: 'secret', ref: 'kesh.bent-the-book' }])
+  })
+})

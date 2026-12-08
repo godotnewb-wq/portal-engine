@@ -109,8 +109,11 @@ export interface Read {
   hiding?: boolean
 }
 
-/** What touched a secret, as the gathering found it: one of its keywords, its subject, or someone it names who isn't here. */
-export type SecretTouch = 'keyword' | 'subject' | 'person'
+/**
+ * What touched a secret, as the gathering found it: one of its keywords, its subject, someone it names who isn't here, or
+ * the player following up on it the turn after it was live, in words with no topic of their own.
+ */
+export type SecretTouch = 'keyword' | 'subject' | 'person' | 'follow-up'
 /** How a tie is in play: the other person is here, or was just named. */
 export type TieReach = 'present' | 'named'
 

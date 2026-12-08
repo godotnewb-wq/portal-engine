@@ -90,4 +90,15 @@ describe('a secret and its holder’s own words', () => {
     expect(live(vexAgain)).toEqual([])
     expect(live(vexAgain, 'So who is the client, Oria?')).toEqual([CLIENT])
   })
+
+  // 2026-12-07 replay (check-fails-honored-3 turn 3): "Then at least tell me why you won't" dropped the conductor's
+  // secret, so the writer was never told to keep it, and gave it away.
+  it('live last turn: the player following up in words with no topic of their own keeps it live', () => {
+    const quiet = after([{ kind: 'dialogue', speaker: 'oria-senn', text: 'That’s all I can say.' }], wasLive)
+    expect(gatherScene(content, quiet, "Fine. Then at least tell me why you won't.").options['oria-senn']!.secrets).toEqual([
+      { id: CLIENT, text: expect.any(String), how: 'follow-up', by: "Fine. Then at least tell me why you won't." }
+    ])
+    expect(live(quiet, 'What’s the eel like tonight?')).toEqual([])
+    expect(live(after([{ kind: 'dialogue', speaker: 'oria-senn', text: 'That’s all I can say.' }]), 'Fine. Then why?')).toEqual([])
+  })
 })

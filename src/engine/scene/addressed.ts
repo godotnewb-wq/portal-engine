@@ -46,11 +46,25 @@ export const TOPICLESS = new Set(
   (
     'look glance stare watch eye eyebrow brow nod shrug smile grin frown sigh lean sit stand turn raise raised lift lifted ' +
     'ask say said tell think thought know knew want need mean see hear feel guess wonder right sure fine good okay thing something anything ' +
-    'nothing everything someone anyone really maybe still take accept agree deal alright yes yeah sure fine done'
+    'nothing everything someone anyone really maybe still take accept agree deal alright yes yeah sure fine done least'
   )
     .split(' ')
     .map(stemWord)
 )
+
+/**
+ * Whether the player's words carry a topic of their own: a key word that isn't topicless or the name of someone present.
+ * "Fine. Then at least tell me why you won't." carries none: it follows up on what is open.
+ */
+export function hasOwnTopic(content: Pack, state: GameState, input: string): boolean {
+  const names = new Set(
+    presentCast(state.scene!).flatMap((id) => {
+      const c = characterById(content, id)
+      return c ? keyWords(c.name) : []
+    })
+  )
+  return keyWords(input).some((w) => !names.has(w) && !TOPICLESS.has(w))
+}
 
 const PRONOUN = /\b(he|she|they|him|her|them|his|their)\b/i
 

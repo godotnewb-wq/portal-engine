@@ -1,7 +1,7 @@
 import { describe, expect, it } from 'vitest'
 import type { GameState, Turn } from '@engine/state'
 import { fixture, yardScene } from '@tests/fixture'
-import { addressedIn, answersAsked, askedAbout, toEveryone } from './addressed'
+import { addressedIn, answersAsked, askedAbout, hasOwnTopic, toEveryone } from './addressed'
 import { gatherScene } from './gather'
 import { RawScenePlanSchema, validateScenePlan } from './scenePlan'
 
@@ -61,6 +61,12 @@ describe('what the turn asks about', () => {
 
   it('is nothing for a turn with no words that carry a topic, so nothing is filtered', () => {
     expect(askedAbout(fixture, yardScene(), 'Mara?', ['mara']).size).toBe(0)
+  })
+
+  it('finds no topic in a follow-up like "Then at least tell me why you won\u2019t" (2026-12-07: read as "least", "wo")', () => {
+    expect(askedAbout(fixture, yardScene(), "Fine. Then at least tell me why you won't.", []).size).toBe(0)
+    expect(hasOwnTopic(fixture, yardScene(), "Fine. Then at least tell me why you won't, Mara.")).toBe(false)
+    expect(hasOwnTopic(fixture, yardScene(), 'Then tell me about the ledger.')).toBe(true)
   })
 })
 

@@ -1,7 +1,25 @@
 import type { Pack } from '@engine/pack'
 import { currentFlags, type FlagRecord } from '@engine/review'
-import { buildSceneWriterPrompt, parseReply, sceneSpeakers, type TurnLlm, turnPlanOf, usageOf, writerChecks } from '@engine/scene'
+import {
+  buildBriefs,
+  buildSceneWriterPrompt,
+  gatherScene,
+  parseReply,
+  parseScenePlan,
+  sceneSpeakers,
+  sceneView,
+  settlePlan,
+  turnLore,
+  type TurnLlm,
+  type TurnPlan,
+  turnPlanOf,
+  usageOf,
+  validateScenePlan,
+  writerChecks
+} from '@engine/scene'
+import type { GameState } from '@engine/state'
 import { nameFrom, type Beat } from '@engine/state'
+import type { TurnRecord } from '@platform/logs'
 import { replyText, type Prompt } from '@engine/core'
 import { promptOf, sections, type SessionLog } from '@platform/logs'
 import { scenarioContent, scenarioState } from '../bench/scenario'
@@ -47,6 +65,8 @@ export interface Replay {
   drift: { changed: string[]; gone: string[] }
   /** The logged prompt was sent as it was, not rebuilt: the "before" of a change, on any checkout. */
   asLogged?: boolean
+  /** The plan was validated again from the director's logged reply, with what the current code corrected. */
+  replanned?: { corrections: string[] }
   played: Beat[]
   /** Flags on the played turn: by beat, and `0` for the turn as a whole. */
   flags: Map<number, string[]>
@@ -113,6 +133,29 @@ export function echoesOf(beats: Beat[], prompt: Prompt, leaveOut: string[]): Ech
 }
 
 /**
+ * The director's logged reply validated again by the current code (2026-12-07): what the game gathers and what
+ * validation keeps or drops, so a change there is tried on the plan it would make, without a new director call. The
+ * rolls stay as played: the logged checks, with their results, replace the new plan's.
+ */
+export function replanned(
+  content: Pack,
+  state: GameState,
+  log: SessionLog,
+  turn: TurnRecord,
+  logged: TurnPlan
+): { plan: TurnPlan; corrections: string[] } {
+  const call = log.calls.get(turn.director.callId)
+  if (!call) throw new Error(`${log.session.id} turn ${turn.turn}: the logged director call is missing, so it can't be replanned.`)
+  const raw = parseScenePlan(replyText(call.reply))
+  if (!raw) throw new Error(`${log.session.id} turn ${turn.turn}: the logged director reply isn't a scene plan.`)
+  const lore = turnLore(content, state, turn.input)
+  const gathered = gatherScene(content, state, turn.input, lore, buildBriefs(content, state, turn.input, lore))
+  const checked = validateScenePlan(content, state, raw, gathered, turn.input)
+  const plan = { ...sceneView(checked.plan), checks: logged.checks, ...(logged.reads && { reads: logged.reads }) }
+  return { plan: settlePlan(content, state, plan, turn.input), corrections: checked.corrections }
+}
+
+/**
  * Replays one logged turn's writer `samples` times: on the prompt rebuilt from the current code and pack, or with
  * `asLogged` on the logged prompt itself, so a change's "before" needs no older checkout.
  */
@@ -123,7 +166,8 @@ export async function replayTurn(
   write: Write,
   samples: number,
   flags: FlagRecord[] = log.flags,
-  asLogged = false
+  asLogged = false,
+  replan = false
 ): Promise<Replay> {
   const turn = log.turns[n - 1]
   if (!turn) throw new Error(`${log.session.id} has ${log.turns.length} turns; there is no turn ${n}.`)
@@ -140,14 +184,17 @@ export async function replayTurn(
     flags: byBeat,
     samples: []
   }
-  const plan = turnPlanOf(turn.director.plan)
-  if (!plan)
+  const loggedPlan = turnPlanOf(turn.director.plan)
+  if (!loggedPlan)
     return { ...base, skipped: `played on the ${turn.director.pipeline ?? 'situation'} pipeline; only scene turns can be replayed` }
 
   const scenario = toScenario(log, n, flags)
   const played = scenarioContent(content, scenario)
   // As the turn did: whoever the player's words name is known by name from this turn's prompts on.
   const state = nameFrom(played, scenarioState(played, scenario), [turn.input])
+  if (asLogged && replan) throw new Error("--as-logged sends the logged prompt; it can't also be replanned.")
+  const again = replan ? replanned(played, state, log, turn, loggedPlan) : undefined
+  const plan = again?.plan ?? loggedPlan
   const call = log.calls.get(turn.writer.callId)
   if (asLogged && !call) throw new Error(`${log.session.id} turn ${n}: the logged writer call is missing, so it can't be sent as logged.`)
   const rebuilt = buildSceneWriterPrompt(played, state, plan, turn.input)
@@ -177,7 +224,13 @@ export async function replayTurn(
       return { beats: [], problems: [], echoes: [], gestures: 0, ms: Date.now() - started, error: (error as Error).message }
     }
   }
-  return { ...base, drift, ...(asLogged && { asLogged }), samples: await Promise.all(Array.from({ length: samples }, one)) }
+  return {
+    ...base,
+    drift,
+    ...(asLogged && { asLogged }),
+    ...(again && { replanned: { corrections: again.corrections } }),
+    samples: await Promise.all(Array.from({ length: samples }, one))
+  }
 }
 
 /**
@@ -263,6 +316,11 @@ export function renderReplays(content: Pack, replays: Replay[], header: { label?
         changed.length + gone.length === 0
           ? 'Prompt: the same as the one logged.'
           : `Prompt: rebuilt from the current code and pack; ${[changed.length > 0 && `changed or new: ${changed.join(', ')}`, gone.length > 0 && `gone: ${gone.join(', ')}`].filter(Boolean).join('; ')}.`,
+        ''
+      )
+    if (r.replanned)
+      out.push(
+        `Plan: validated again from the logged director reply.${r.replanned.corrections.length > 0 ? ` Corrections: ${r.replanned.corrections.join('; ')}.` : ''}`,
         ''
       )
     out.push('### As played', '')

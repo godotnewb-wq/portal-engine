@@ -79,7 +79,12 @@ function pressureLines(content: Pack, state: GameState, g: Gathered): string[] {
     const o = g.options[id]
     if (!o) return []
     const parts: string[] = []
-    for (const s of o.secrets) parts.push(`Secret [${s.id}], touched by "${s.by}"`)
+    for (const s of o.secrets)
+      parts.push(
+        s.how === 'follow-up'
+          ? `Secret [${s.id}], still live: the player is following up on it ("${s.by}")`
+          : `Secret [${s.id}], touched by "${s.by}"`
+      )
     const readers = g.readers[id] ?? []
     if (readers.length > 0)
       parts.push(

@@ -1,6 +1,6 @@
 import { BookkeepingSchema, type Turn } from '@engine/state'
 import { currentFlags } from '@engine/review'
-import { asLogged, SHOWN_WHEN_CUT } from '@engine/scene'
+import { asLogged, liveRecords, SHOWN_WHEN_CUT, turnPlanOf } from '@engine/scene'
 import type { SessionLog, TurnRecord } from '@platform/logs'
 import { StartSchema, type Scenario } from '../bench/scenario'
 import { sceneLocation, sceneSetup } from './load'
@@ -11,6 +11,7 @@ import { sceneLocation, sceneSetup } from './load'
  */
 const asTurn = (t: TurnRecord, log?: SessionLog): Turn => {
   const records = withRecords(t, log)
+  const plan = turnPlanOf(t.director.plan)
   const stands = (id: string) =>
     (records.records?.checks ?? []).some((c) => c.id === id && (SHOWN_WHEN_CUT as readonly string[]).includes(c.shown ?? ''))
   return {
@@ -32,6 +33,8 @@ const asTurn = (t: TurnRecord, log?: SessionLog): Turn => {
         line: c.line
       })),
     speakers: asLogged(t.director.plan).speakers.map((s) => s.id),
+    // What was live, as play kept it: without it, a secret live last turn read as fresh in a replay (2026-12-07).
+    ...(plan && { live: liveRecords(plan) }),
     ...records,
     ...(t.interrupted && { interrupted: t.interrupted })
   }

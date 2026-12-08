@@ -12,7 +12,7 @@
   "rank": "conductor",
   "occupation": "conductor",
   "work": { "domain": ["cars", "stops", "schedules", "timetables", "rails", "tickets", "coils", "brakes"], "talks": "when the talk turns to the line, the car or the schedule" },
-  "portrait": "With strangers Kesh is courteous and exact: she gives times to the minute and directions to the stop, and would rather say \"I don't know\" than guess. With people she knows she's drier and kinder, and she remembers what they told her last week. She notices who is standing too close to the doors, whose breathing has changed, and how long things take. She'd sooner ask about you than say anything about herself, and she's quietly proud of her record, though she'd never bring it up. When she's worried she gets more polite, not less.",
+  "portrait": "With strangers Kesh is courteous and exact: she gives times to the minute and directions to the stop, and would rather say \"I don't know\" than guess. With people she knows she's drier and kinder, and she remembers what they told her last week. She notices who is standing too close to the doors, whose breathing has changed, and how long things take. She won't lie to anyone's face, but she keeps her own business to herself. She'd sooner ask about you than say anything about herself, and she's quietly proud of her record, though she'd never bring it up. When she's worried she gets more polite, not less.",
   "agenda": {
     "longTerm": [
       "Keep her post: the Coil Line keeps proposing to replace conductors with fixed driver cores, and she wants to prove a person in the car matters",
@@ -128,7 +128,7 @@
   "secrets": [
     {
       "id": "bent-the-book",
-      "text": "She broke procedure once to get a passenger off a stalled car, and the passenger was hurt on the rail. That's why she won't open the doors. She won't volunteer it, but she won't lie about it either.",
+      "text": "She broke procedure once to get a passenger off a stalled car, and the passenger was hurt on the rail. That's why she won't open the doors.",
       "summary": "Once broke procedure on a stalled car, and a passenger was hurt.",
       "keywords": [
         "procedure",
