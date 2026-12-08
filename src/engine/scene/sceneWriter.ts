@@ -134,8 +134,10 @@ export function checkEvent(content: Pack, check: PlannedCheck): string {
     if (degree === 'strong') return `- Show how ${action} succeeds and what else it achieves.`
     return degree ? `- Show how ${action} succeeds.` : `- Show ${action}.`
   }
-  if (degree === 'failure')
-    return `- ${who} ${you ? 'fail' : 'fails'}. The intended outcome was “${outcome}.” Show how the attempt falls short.`
+  // A failure says what doesn't happen, never the success as a plain statement (2026-12-07: quoted as "the intended
+  // outcome", the success pulled the writer toward a partial win; checks honored 4.30 → 3.74 against the baseline's
+  // "This does not happen: …"). Candidate wording, to be judged by a writer replay.
+  if (degree === 'failure') return `- ${who} ${you ? 'fail' : 'fails'}. This does not happen: ${outcome}. Show the attempt not coming off.`
   if (degree === 'cost') {
     const target = check.target && characterById(content, check.target)
     const observed =
@@ -246,7 +248,7 @@ export function buildSceneWriterPrompt(content: Pack, state: GameState, plan: Tu
     const pressure = plan.pressures.find((p) => p.who === who)
     const pool = plan.pools[who] ?? []
     return [
-      `- ${nameOf(who)}:${m?.lands ? ` ${clip(m.lands)}.` : ''} Right now ${nameOf(who)} wants ${clip(m?.wants || 'to answer what was asked')}.${feltLine(who)}`,
+      `- ${nameOf(who)}:${m?.lands ? ` ${clip(m.lands)}.` : ''}${plan.addressed?.includes(who) ? ` You spoke to ${nameOf(who)}, so ${nameOf(who)} answers you first.` : ''}${m?.wants ? ` Right now ${nameOf(who)} wants ${clip(m.wants)}.` : ''}${feltLine(who)}`,
       pressure
         ? undercurrent(content, who, pressure, tells.has(who) && tellApplies(content, state, pressure, input) ? tells.get(who) : undefined)
         : '',

@@ -169,7 +169,7 @@ async function main(): Promise<void> {
     }
     case 'to-scenario': {
       const log = one()
-      emit(JSON.stringify(toScenario(log, turnNumber(), flagsFor(log)), null, 2))
+      emit(JSON.stringify(toScenario(log, turnNumber(), flagsFor(log), option('--pack')), null, 2))
       if (option('--out')) console.log(`Replay it with: npm run bench -- --pack ${log.session.pack.id} --scenario ${option('--out')}`)
       return
     }

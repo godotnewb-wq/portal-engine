@@ -1,5 +1,5 @@
 import type { CallTrace } from '@engine/core'
-import { asLogged, FUNCTION_WORDS, gestureKey, plainWords, planLines, statesFact, type TurnTrace } from '@engine/scene'
+import { answersAsked, asLogged, FUNCTION_WORDS, gestureKey, plainWords, planLines, statesFact, type TurnTrace } from '@engine/scene'
 import { currentFlags, RUBRIC, type FlagRecord, type ScoreRecord } from '@engine/review'
 import type { ErrorRecord } from '@platform/logs'
 
@@ -12,6 +12,8 @@ export interface MetricInput {
   flags: FlagRecord[]
   scores: ScoreRecord[]
   errors: ErrorRecord[]
+  /** What the bookkeeper recorded as said on screen each turn (milestone 4c), for the railroading measure; absent in older inputs. */
+  said?: { turnId: string; said: { fact: string; text: string; by: string }[] }[]
 }
 
 const avg = (xs: number[]) => (xs.length === 0 ? 0 : xs.reduce((a, b) => a + b, 0) / xs.length)
@@ -296,6 +298,12 @@ export interface Metrics {
     /** Milestone 5: the same, per scene (the redesign's target is none twice). */
     gestureRepeatsPerScene: number
     speakersPerTurn: number
+    /**
+     * Railroading (Milestone 6.5 task 4, decided 2026-12-06): facts said on screen, a turn, by someone the player didn't
+     * address, sharing no key word with what the turn asked about (the plan's `asked`). Over turns whose plan records
+     * what was asked and whose bookkeeper ran; NaN when there are none (runs before task 4).
+     */
+    unaskedFactsPerTurn: number
     slangBySpeaker: Record<string, number>
   }
   errors: Record<string, number>
@@ -471,13 +479,33 @@ export function metrics(inputs: MetricInput[]): Metrics {
         aiBad: aiBad.length
       }
     },
-    relevance: relevanceOf(turns),
+    relevance: { ...relevanceOf(turns), unaskedFactsPerTurn: unaskedFacts(inputs) },
     errors: count(inputs.flatMap((i) => i.errors.map((e) => e.where)))
   }
 }
 
 /** The relevance metrics (redesign step 2) over a set of turns. */
-export function relevanceOf(turns: Omit<TurnTrace, 'calls'>[]): Metrics['relevance'] {
+/** Facts said on screen by someone the player didn't address, about nothing the turn asked about, a turn (railroading). */
+export function unaskedFacts(inputs: Pick<MetricInput, 'turns' | 'said'>[]): number {
+  let turns = 0
+  let unasked = 0
+  for (const input of inputs) {
+    const said = new Map((input.said ?? []).map((s) => [s.turnId, s.said]))
+    for (const t of input.turns) {
+      const plan = asLogged(t.director.plan).scene
+      const records = said.get(t.turnId)
+      if (!plan?.asked || !records) continue
+      turns++
+      const asked = new Set(plan.asked)
+      unasked += records.filter(
+        (s) => s.by !== 'player' && !plan.toEveryone && !(plan.addressed ?? []).includes(s.by) && !answersAsked(s.text, asked)
+      ).length
+    }
+  }
+  return turns === 0 ? Number.NaN : unasked / turns
+}
+
+export function relevanceOf(turns: Omit<TurnTrace, 'calls'>[]): Omit<Metrics['relevance'], 'unaskedFactsPerTurn'> {
   const slots = turns.flatMap((t) => asLogged(t.director.plan).speakers)
   const counted = turns.filter((t) => t.usage)
   const lines = counted.flatMap((t) => t.beats.filter((b) => b.beat.kind === 'dialogue').map((b) => ({ t, b })))
@@ -536,6 +564,7 @@ export function headline(m: Metrics): [string, number, 'lower' | 'higher' | 'inf
     ['speakers / turn', m.relevance.speakersPerTurn, 'info'],
     ['live secret rate', m.relevance.liveSecretRate, 'lower'],
     ['slang line rate', m.relevance.slangRate, 'lower'],
+    ['unasked facts said / turn', m.relevance.unaskedFactsPerTurn, 'lower'],
     ['gesture repeats / turn', m.relevance.gestureRepeatsPerTurn, 'lower'],
     ['gesture repeats / scene', m.relevance.gestureRepeatsPerScene, 'lower'],
     ['beats / turn', m.pacing.beatsPerTurn, 'info'],

@@ -228,7 +228,7 @@ function TurnTab({
           <ul>
             {plan.scene.moments.map((m) => (
               <li key={m.who}>
-                <b>{nameOf(m.who)}</b>: {m.lands} <span className="muted">· wants {m.wants}</span>
+                <b>{nameOf(m.who)}</b>: {m.lands} {m.wants && <span className="muted">· wants {m.wants}</span>}
               </li>
             ))}
           </ul>
@@ -387,7 +387,7 @@ function PeopleTab({ details, people, nameOf }: { details: Details; people: stri
             <ul>
               {moment ? (
                 <li>
-                  In the moment: {moment.lands} <span className="muted">· wants {moment.wants}</span>
+                  In the moment: {moment.lands} {moment.wants && <span className="muted">· wants {moment.wants}</span>}
                 </li>
               ) : plan.scene ? (
                 <li className="muted">Here, not in focus: may react or say a little.</li>

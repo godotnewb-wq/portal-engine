@@ -238,6 +238,10 @@
       "oria-senn",
       "vex"
     ],
+    "asked": [
+      "oria",
+      "client"
+    ],
     "moments": [
       {
         "who": "oria-senn",

@@ -117,7 +117,7 @@ describe('the scene writer’s brief', () => {
     expect(writer.system).toMatch(/## Mara\n[\s\S]*### Mara's voice/)
     expect(writer.system).toMatch(/## Tobin\n(?![\s\S]*### Tobin's voice)/)
     expect(writer.user).toMatch(
-      /# What each person brings to this exchange \(one conversation, not a turn each; draw on it when the conversation reaches it\)\n- Mara: the question she has no good answer to\. Right now Mara wants to close it down\./
+      /# What each person brings to this exchange \(one conversation, not a turn each; draw on it when the conversation reaches it\)\n- Mara: the question she has no good answer to\. You spoke to Mara, so Mara answers you first\. Right now Mara wants to close it down\./
     )
     expect(writer.user).toMatch(
       /Underneath, Mara is keeping something: [^\n]*\. Mara lies about it if it comes up, and never says the truth of it\./
@@ -131,7 +131,7 @@ describe('the scene writer’s brief', () => {
     for (const sample of mara.voice.sampleLines) expect(writer.system).not.toContain(sample)
     expect(writer.user).toContain("# What's at stake\nwhether Kit believes there is one book")
     expect(writer.user).toContain(
-      '# What the rolls decided (this happens; honor it)\n- Tobin fails. The intended outcome was “Tobin sees the lie for what it is.” Show how the attempt falls short.'
+      '# What the rolls decided (this happens; honor it)\n- Tobin fails. This does not happen: Tobin sees the lie for what it is. Show the attempt not coming off.'
     )
     expect(writer.user).not.toContain('# The scene ends this turn')
     // What the director read the player as doing comes with their words (2026-11-25 play: a look around went unanswered).
@@ -163,7 +163,7 @@ describe('the scene writer’s brief', () => {
       })
     expect(check('success')).toBe('- You spot the loose board.')
     expect(check('cost')).toBe('- You spot the loose board. Your boot knocks against it.')
-    expect(check('failure')).toBe('- You fail. The intended outcome was “You spot the loose board.” Show how the attempt falls short.')
+    expect(check('failure')).toBe('- You fail. This does not happen: You spot the loose board. Show the attempt not coming off.')
   })
 })
 

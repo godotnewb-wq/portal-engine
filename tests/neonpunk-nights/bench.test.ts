@@ -324,6 +324,14 @@ describe('run inputs and comparability', () => {
     expect(md).toMatch(/## What differs between the runs\n\n- /)
     expect(md).toContain('Compared: 1 matching scenario plays. Left out of the shared metrics (3 of 6 plays):')
     expect(md).toContain('## Metrics (matching scenario plays)')
+    // Milestone 6.5 task 4: compared anyway when asked, and listed as such.
+    const all = comparability(a, b, { includeChanged: true })
+    expect(all.matched.map(([x]) => x.id)).toEqual(['deception-caught', 'deception-uncaught'])
+    expect(all.changedIncluded).toEqual(['deception-uncaught'])
+    expect(all.differences).toContain('scenario deception-uncaught: its content differs (compared anyway, --include-changed)')
+    expect(compareRuns(content, a, b, { includeChanged: true })).toContain(
+      'Compared: 2 matching scenario plays, including 1 scenarios whose content changed (--include-changed).'
+    )
   })
 
   it('flags a run with no recorded inputs and matches it on scenario, repeat and seed alone', async () => {

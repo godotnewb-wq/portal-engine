@@ -37,8 +37,8 @@ export const RUBRIC: RubricItem[] = [
     id: 1,
     part: 'director',
     name: 'speaker choice',
-    text: 'Speakers follow the priority rules: whoever was addressed, an urgent agenda, low comfort, longest silent.',
-    scene: 'Focus follows the priority rules: whoever was addressed, an urgent agenda, low comfort, longest silent.'
+    text: 'Speakers start from the player: whoever was addressed answers first; others only when what just happened touches them.',
+    scene: 'Focus starts from the player: whoever was addressed answers first; others only when what just happened touches them.'
   },
   { id: 2, part: 'director', name: 'focus rotation', text: 'Focus rotates across turns; nobody fades out.', applies: notFirst },
   {
@@ -69,7 +69,7 @@ export const RUBRIC: RubricItem[] = [
     name: 'usable plan',
     text: 'The plan itself, not the prose: texture, contrast and avoid fields are specific and usable.',
     scene:
-      'The plan itself, not the prose: each moment says plainly how what happened lands and what the person wants now; the pressures fit what touched them; the stakes name what could change.'
+      'The plan itself, not the prose: each moment says plainly how what happened lands, and what the person wants when that explains their response; the pressures fit what touched them; stakes are stated when someone faces a decision, and left out otherwise.'
   },
   {
     id: 7,

@@ -132,7 +132,7 @@ export interface Moment {
   feels?: Feeling
   /** How what just happened lands on them, in plain situational words. */
   lands: string
-  /** What they want right now, in this exchange. */
+  /** An immediate intention, when it explains how they respond; empty when their answer speaks for itself (task 4). */
   wants: string
 }
 
@@ -164,6 +164,12 @@ export interface ScenePlan {
   reads?: Read[]
   /** Who the moment is about, at most `MAX_SPEAKERS`. Anyone else present may react or say a little. */
   focus: string[]
+  /** Whom the player addressed this turn (task 4): in focus, and answering the player first. Absent when no one. */
+  addressed?: string[]
+  /** The player put a question to everyone present (task 4). */
+  toEveryone?: boolean
+  /** What the turn asks about, as key words (`askedAbout`), for the facts drawn on and the bench's railroading measure. */
+  asked?: string[]
   moments: Moment[]
   /** Older logs only: each present character's aim strength after that turn (aims removed in Milestone 6.5 task 3). */
   strengths?: Record<string, string>

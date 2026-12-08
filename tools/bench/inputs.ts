@@ -110,6 +110,8 @@ export interface Comparability {
   matched: [ScenarioRun, ScenarioRun][]
   /** Plays left out of the shared numbers, and why. */
   left: string[]
+  /** Scenarios whose content changed between the runs and were compared anyway (`--include-changed`). */
+  changedIncluded: string[]
   /** A run recorded no inputs (it predates them), so matches rest on scenario, repeat and seed alone. */
   unknown: ('A' | 'B')[]
 }
@@ -127,7 +129,11 @@ interface Side {
   scenarios: ScenarioRun[]
 }
 
-export function comparability(a: Side, b: Side): Comparability {
+/**
+ * `includeChanged` (Milestone 6.5 task 4, decided 2026-12-06): compare plays whose scenario changed between the runs
+ * too, listed as such, for a change that touched every scenario on purpose (task 3 removed the setups' aims).
+ */
+export function comparability(a: Side, b: Side, { includeChanged = false }: { includeChanged?: boolean } = {}): Comparability {
   const differences: string[] = []
   const differ = (what: string, x: unknown, y: unknown) => {
     if (JSON.stringify(x) !== JSON.stringify(y)) differences.push(`${what}: A ${show(x)}, B ${show(y)}`)
@@ -154,6 +160,7 @@ export function comparability(a: Side, b: Side): Comparability {
 
   const matched: Comparability['matched'] = []
   const left: string[] = []
+  const changedIncluded: string[] = []
   const play = (r: ScenarioRun) => `${r.id} #${r.repeat} (seed ${r.seed})`
   for (const ra of a.scenarios) {
     const rb = b.scenarios.find((r) => r.id === ra.id && r.repeat === ra.repeat && r.seed === ra.seed)
@@ -163,16 +170,21 @@ export function comparability(a: Side, b: Side): Comparability {
     }
     const fa = a.inputs?.scenarios[ra.id]
     const fb = b.inputs?.scenarios[rb.id]
-    if (fa && fb && fa !== fb) left.push(`${play(ra)}: the scenario changed between the runs`)
+    const changedHere = !!fa && !!fb && fa !== fb
+    if (changedHere && !includeChanged) left.push(`${play(ra)}: the scenario changed between the runs`)
     else if (ra.error || rb.error)
       left.push(`${play(ra)}: stopped in ${ra.error && rb.error ? 'both runs' : ra.error ? 'A' : 'B'} (${ra.error ?? rb.error})`)
-    else matched.push([ra, rb])
+    else {
+      matched.push([ra, rb])
+      if (changedHere && !changedIncluded.includes(ra.id)) changedIncluded.push(ra.id)
+    }
   }
   for (const rb of b.scenarios)
     if (!a.scenarios.some((r) => r.id === rb.id && r.repeat === rb.repeat && r.seed === rb.seed)) left.push(`${play(rb)}: only in B`)
   const changed = new Set(left.filter((l) => l.endsWith('changed between the runs')).map((l) => l.split(' #')[0]!))
   for (const id of changed) differences.push(`scenario ${id}: its content differs`)
-  return { differences, matched, left, unknown }
+  for (const id of changedIncluded) differences.push(`scenario ${id}: its content differs (compared anyway, --include-changed)`)
+  return { differences, matched, left, unknown, changedIncluded }
 }
 
 const show = (x: unknown): string =>

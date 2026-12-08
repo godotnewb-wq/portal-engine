@@ -114,7 +114,8 @@ describe('going along', () => {
         })
       )
     )
-    expect(out.corrections).toEqual([])
+    // The player spoke to Tobin, so he is in focus (Milestone 6.5 task 4).
+    expect(out.corrections).toEqual(['added tobin to focus: the player addressed them'])
     expect(out.state.accompanying).toEqual([
       { id: 'tobin', reason: 'keeping the player company', until: 'until morning', since: 22 * 60 + 1 }
     ])

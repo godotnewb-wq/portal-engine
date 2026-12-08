@@ -7,7 +7,7 @@ import { fixture, yardScene } from '@tests/fixture'
 import { scenePlan } from '@tests/scenePlan'
 import { parseReply } from './beats'
 import { audienceOf, watchingWalkOns, readingDifficulty, shown } from './feelings'
-import { settlePlan } from './plan'
+import { feltNow, settlePlan } from './plan'
 import { buildSceneWriterPrompt } from './sceneWriter'
 import { applyTurn } from './turn'
 import { sceneSpeakers } from './writerParts'
@@ -242,7 +242,7 @@ describe('reading through the mask', () => {
     ])
     const brief = buildSceneWriterPrompt(fixture, yardScene(), plan, ASK).user
     expect(brief).toMatch(
-      /- Tobin: the question again\. Right now Tobin wants to get it dropped\. Feels sore \(mad\)[^\n]*Mara sees through to it and may say so\./
+      /- Tobin: the question again\. You spoke to Tobin, so Tobin answers you first\. Right now Tobin wants to get it dropped\. Feels sore \(mad\)[^\n]*Mara sees through to it and may say so\./
     )
     expect(buildSceneWriterPrompt(fixture, yardScene(), settled('player', 'success'), ASK).user).toContain('You see through to it.')
     const next = applyTurn(fixture, yardScene(), { id: 't1', input: ASK, plan, beats: [], tags: parseReply('', []).tags, dice: 1 })
@@ -280,15 +280,46 @@ describe('reading through the mask', () => {
   it('refuses a feeling not in the ruleset with a correction, and the one from before carries', () => {
     const { plan, corrections } = planOf(
       yardScene(),
-      reading([], { moments: [{ who: 'tobin', feels: { shade: 'livid', family: 'sad', intensity: 4 }, lands: 'x', wants: 'x' }] }),
+      // A shade under several families, named with one it isn't under (a single-family shade is read under its own).
+      reading([], { moments: [{ who: 'tobin', feels: { shade: 'sore', family: 'startled', intensity: 3 }, lands: 'x', wants: 'x' }] }),
       ASK
     )
     expect(plan.speakers[0]!.feels).toBeUndefined()
-    expect(corrections).toContain('tobin\'s feeling: "livid" isn\'t listed under "sad"; their feeling from before carries')
+    expect(corrections).toContain('tobin\'s feeling: "sore" isn\'t listed under "startled"; their feeling from before carries')
   })
 
   it('no longer reads the writer’s MOOD tag', () => {
     const parsed = parseReply('Tobin: "Nobody."\n[Tobin: MOOD rattled]', sceneSpeakers(fixture, yardScene()))
     expect(parsed.droppedTags).toEqual(['[Tobin: MOOD rattled]'])
+  })
+})
+
+// Milestone 6.5 task 4 (2026-12-06): a family's name where a shade belongs, or a single-family shade under the wrong
+// family, is read rather than refused, so the director's change of feeling isn't lost.
+describe('a feeling the director names loosely', () => {
+  const felt = (shade: string, intensity: number, family?: string) => {
+    const fix: string[] = []
+    const out = feltNow(fixture, yardScene(), 'mara', { shade, intensity, ...(family && { family }) }, (why) => fix.push(why))
+    return { feels: out.feels, fix }
+  }
+
+  it('takes a family’s shade whose range holds the intensity', () => {
+    expect(felt('mad', 5).feels).toMatchObject({ shade: 'livid', family: 'mad', intensity: 5 })
+    expect(felt('Mad', 2).feels).toMatchObject({ shade: 'sore', family: 'mad', intensity: 2 })
+    expect(felt('sad', 1)).toEqual({
+      feels: expect.objectContaining({ shade: 'glum', family: 'sad', intensity: 1 }),
+      fix: ['mara\'s feeling: "sad" is a family, not a shade; read as glum at 1']
+    })
+  })
+
+  it('reads a single-family shade under its own family', () => {
+    expect(felt('glum', 2, 'mad')).toEqual({
+      feels: expect.objectContaining({ shade: 'glum', family: 'sad' }),
+      fix: ['mara\'s feeling: "glum" isn\'t listed under "mad"; read under sad']
+    })
+  })
+
+  it('still refuses a word that is neither, and the feeling from before carries', () => {
+    expect(felt('fear', 3)).toEqual({ fix: ['mara\'s feeling: "fear" isn\'t a shade; their feeling from before carries'] })
   })
 })

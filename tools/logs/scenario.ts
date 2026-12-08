@@ -3,7 +3,7 @@ import { currentFlags } from '@engine/review'
 import { asLogged, SHOWN_WHEN_CUT } from '@engine/scene'
 import type { SessionLog, TurnRecord } from '@platform/logs'
 import { StartSchema, type Scenario } from '../bench/scenario'
-import { sceneLocation } from './load'
+import { sceneLocation, sceneSetup } from './load'
 
 /**
  * A logged turn as the state keeps it, for a scenario's history, with the bookkeeper's last records for it, if any. A
@@ -54,11 +54,12 @@ const withRecords = (t: TurnRecord, log?: SessionLog): Pick<Turn, 'records'> => 
  * against changed prompts. `watchFor` is filled from the turn's flags and notes. Not carried over: memories from
  * earlier scenes and relations between characters, which the logs don't hold; the scenario uses the pack's.
  */
-export function toScenario(log: SessionLog, n: number, flags = log.flags): Scenario {
+export function toScenario(log: SessionLog, n: number, flags = log.flags, pack?: string): Scenario {
   const turn = log.turns[n - 1]
   if (!turn) throw new Error(`${log.session.id} has ${log.turns.length} turns; there is no turn ${n}.`)
   const location = sceneLocation(log, turn.sceneId)
   if (!location) throw new Error(`Turn ${n}'s scene has no recorded location.`)
+  const setup = sceneSetup(log, turn.sceneId, pack)
   const before = log.turns.filter((t) => t.sceneId === turn.sceneId && t.turn < turn.turn)
   const present = turn.cast.before.filter((c) => !c.departed)
   const notes = [...currentFlags(flags.filter((f) => f.turnSession === log.session.id && f.turnId === turn.turnId)).values()].map(
@@ -71,6 +72,8 @@ export function toScenario(log: SessionLog, n: number, flags = log.flags): Scena
     watchFor: [`Replays turn ${n} of ${log.session.id}: "${turn.input}".`, ...notes].join(' '),
     location,
     cast: present.map((c) => c.id),
+    // The scene's premise and a place held still, so the replay's prompts carry "The situation" as play's did.
+    ...(setup && { setup }),
     // The logged turn's cast as it was: the schedules don't add or take anyone (Milestone 6 task 11).
     scheduled: false,
     inRoom: [],

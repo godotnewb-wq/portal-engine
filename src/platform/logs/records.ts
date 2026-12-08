@@ -4,6 +4,7 @@ import type { CallTrace, Prompt } from '@engine/core'
 import type { ConsolidationTrace, SceneEndTrace, RelationshipTrace } from '@engine/relationships'
 import type { BookkeeperTrace, OpeningTrace, TurnTrace } from '@engine/scene'
 import type { PlaceEvent } from '@platform/session'
+import type { SceneSetup } from '@engine/world'
 
 /**
  * The log layout (milestone 2, A2): a folder per session, a file per concern, each file with one writer, joined by
@@ -77,7 +78,8 @@ export type BookkeepingRecord = Omit<BookkeeperTrace, 'calls'> & { calls: string
 
 /** `scenes.jsonl`. */
 export type SceneRecord =
-  | { type: 'start'; sceneId: string; at: string; location: string; cast: string[] }
+  /** `setup`: the scene's premise and a moving place held still, when it has one (logged since Milestone 6.5). */
+  | { type: 'start'; sceneId: string; at: string; location: string; cast: string[]; setup?: SceneSetup }
   | ({ type: 'end' } & Omit<SceneEndTrace, 'calls'> & { calls: string[] })
   | ({ type: 'consolidation' } & Omit<ConsolidationTrace, 'calls'> & { calls: string[] })
   | ({ type: 'ties' } & Omit<RelationshipTrace, 'calls'> & { calls: string[] })

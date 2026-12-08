@@ -443,10 +443,10 @@ const cell = (text: string) => text.replace(/\|/g, '\\|').replace(/\n/g, '<br>')
  * both runs recorded it), then each scenario they share, turn by turn, with the beats in two columns. Each run is
  * named as it recorded, not from whichever pack is loaded now.
  */
-export function compareRuns(content: Pack, a: BenchRun, b: BenchRun): string {
+export function compareRuns(content: Pack, a: BenchRun, b: BenchRun, options: { includeChanged?: boolean } = {}): string {
   const namesA = namesOf(content, a)
   const namesB = namesOf(content, b)
-  const c = comparability(a, b)
+  const c = comparability(a, b, options)
   const plays = a.scenarios.length + b.scenarios.length
   const lines = [
     `# Bench comparison: ${a.label} vs ${b.label}`,
@@ -468,7 +468,7 @@ export function compareRuns(content: Pack, a: BenchRun, b: BenchRun): string {
       : []),
     ...(c.differences.length > 0 ? c.differences.map((d) => `- ${d}`) : ['- No recorded input differs.']),
     '',
-    `Compared: ${c.matched.length} matching scenario plays.${c.left.length > 0 ? ` Left out of the shared metrics (${c.left.length} of ${plays} plays):` : ''}`,
+    `Compared: ${c.matched.length} matching scenario plays${c.changedIncluded.length > 0 ? `, including ${c.changedIncluded.length} scenarios whose content changed (--include-changed)` : ''}.${c.left.length > 0 ? ` Left out of the shared metrics (${c.left.length} of ${plays} plays):` : ''}`,
     ...c.left.map((l) => `- ${l}`),
     '',
     `| Run | ${STAT_HEADS.join(' | ')} |`,

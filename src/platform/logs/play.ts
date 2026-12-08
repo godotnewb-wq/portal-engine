@@ -8,7 +8,7 @@ import { currentFlags, FlagSchema, type Flag, type FlagRecord, type ScoreRecord 
 import { callTrace, findSessions, readFlags, readSession } from './reader'
 import { promptVersion, type BookkeepingRecord, type CallRecord, type SessionRecord, type TurnRecord } from './records'
 import { LogSession } from './writer'
-import type { PlaceEvent } from '@platform/session'
+import type { PlaceEvent, SceneInfo } from '@platform/session'
 
 /** A call as the Turn details panel shows it: no prompt or reply, just what it cost and who answered. */
 export interface CallSummary {
@@ -159,7 +159,7 @@ export class PlayLogs {
     return this.open()?.id ?? null
   }
 
-  turn(trace: TurnTrace, scene: { location: string; cast: string[] }): TurnDetails | null {
+  turn(trace: TurnTrace, scene: SceneInfo): TurnDetails | null {
     const log = this.open()
     if (!log) return null
     if (!this.scenes.has(trace.sceneId)) {
@@ -175,7 +175,7 @@ export class PlayLogs {
   }
 
   /** The scene's opening, after its start record: the scene starts in the logs when it opens, not at its first turn. */
-  opening(trace: OpeningTrace, scene: { location: string; cast: string[] }): void {
+  opening(trace: OpeningTrace, scene: SceneInfo): void {
     const log = this.open()
     if (!log) return
     if (!this.scenes.has(trace.sceneId)) {

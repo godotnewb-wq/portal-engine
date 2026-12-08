@@ -11,6 +11,7 @@ import { sceneFacts } from './facts'
 import { validateAccompanying, validateMove, validateUnaccompanying } from './travel'
 import { timeUp, validateDrawIn, validateStays } from './room'
 import { sharedBeyond, sharedWords } from './phrases'
+import { addressedIn, answersAsked, askedAbout, toEveryone } from './addressed'
 import {
   list,
   MAX_CHECKS,
@@ -119,12 +120,14 @@ function tieFor(content: Pack, state: GameState, options: TieOption[], written: 
 /**
  * Checks the scene plan against the scene and what the game gathered, and fixes what it can; every change is a
  * correction, counted for the bench and the logs.
- * - **Focus:** people present, at most `MAX_SPEAKERS`; when the director gives none, the moments' people.
+ * - **Focus:** people present, at most `MAX_SPEAKERS`; when the director gives none, the moments' people. Whoever the
+ *   player addressed is always in focus, first (task 4).
  * - **Moments:** for people in focus; a feeling checked and eased (`feltNow`); the lines in plain words.
  *   Someone in focus without one is moved out of focus (still present), unless no one has one.
  * - **Pressures:** at most one each, for people in focus, and only from the gathered options: a secret something just
  *   said touched, or a tie in play (aims were removed in Milestone 6.5 task 3).
- * - **Facts:** only from the character's gathered pool.
+ * - **Facts:** only from the character's gathered pool, and only one that shares a word with what the turn asks about
+ *   (`askedAbout`, task 4).
  * - **Checks, walk-ons, departures:** `validateChecks`, `playerChecks`, `validateWalkOns`, `validateLeaves`.
  * - **Time:** one of the ruleset's duration words (`turnTime`); anything else counts as the shortest.
  * - **Travel:** a destination the player knows or one nearby, and who comes along (`validateMove`); who starts or stops
@@ -181,6 +184,25 @@ export function validateScenePlan(
         focus.splice(focus.indexOf(id), 1)
         fix(`${id} is in focus with no moment: here, out of focus`)
       }
+
+  // Whoever the player addressed answers them first, so they are always in focus (task 4; W15: the person addressed was
+  // turned toward someone else). Without a moment of the director's, the writer has them answer what was asked.
+  const addressed = addressedIn(content, state, input)
+  for (const id of addressed) {
+    if (!focus.includes(id)) {
+      if (focus.length >= MAX_SPEAKERS) {
+        const out = [...focus].reverse().find((x) => !addressed.includes(x))
+        if (!out) continue
+        focus.splice(focus.indexOf(out), 1)
+        const at = moments.findIndex((m) => m.who === out)
+        if (at >= 0) moments.splice(at, 1)
+        fix(`${out} left focus for ${id}, whom the player addressed`)
+      }
+      focus.unshift(id)
+      fix(`added ${id} to focus: the player addressed them`)
+    }
+    if (moments.length > 0 && !moments.some((m) => m.who === id)) moments.unshift({ who: id, lands: '', wants: '' })
+  }
 
   const pressures: LivePressure[] = []
   const { texts, written } = justSaid(state, input)
@@ -282,6 +304,10 @@ export function validateScenePlan(
     else if (n >= r.scene.details) fix(`dropped ${id}'s detail "${text}": over the limit of ${r.scene.details}`)
     else (pools[id] ??= []).push({ id: `detail.${scene.turns.length + 1}.${n + 1}`, text, source: 'plan', unheard: true })
   }
+  const asked = askedAbout(content, state, input, addressed)
+  // The person the player asked needs what they know to answer (decided 2026-12-06: 23 of the 39 facts the check
+  // dropped in m65-task4-scored were the addressed person's own), and a question to the group asks everyone.
+  const askedOf = (id: string) => addressed.includes(id) || toEveryone(input, addressed)
   for (const d of raw.draws_on) {
     const id = who(d.who)
     if (!id || !focus.includes(id)) {
@@ -292,6 +318,10 @@ export function validateScenePlan(
     for (const f of d.facts.map((x) => x.trim().replace(/^\[|\]$/g, ''))) {
       const fact = offered.find((x) => x.id === f)
       if (!fact) fix(`${id} can't draw on "${f}": not in their pool`)
+      // A fact handed over gets said (W5: a flood fact nobody asked about became a line), so one that shares nothing
+      // with what the turn asks about stays off (task 4, *tune*). A detail the director adds for stated terms stays.
+      else if (asked.size > 0 && !askedOf(id) && !answersAsked(fact.text, asked))
+        fix(`${id} can't draw on "${f}": nothing in it answers what was asked`)
       else if (!(pools[id] ?? []).includes(fact)) (pools[id] ??= []).push(fact)
     }
   }
@@ -373,6 +403,9 @@ export function validateScenePlan(
       player_action: { doing: raw.player_action.doing.trim(), uncertain: raw.player_action.uncertain, ...(reading && { reading }) },
       checks,
       focus,
+      ...(addressed.length > 0 && { addressed }),
+      ...(toEveryone(input, addressed) && { toEveryone: true }),
+      ...(asked.size > 0 && { asked: [...asked] }),
       moments,
       pressures,
       pools,
@@ -476,7 +509,8 @@ export function scenePlanLines(plan: ScenePlan, nameOf: (id: string) => string):
       : `tie with ${named(p.ref)}`
   return [
     ...plan.moments.map(
-      (m) => `${nameOf(m.who)}: ${m.lands}; wants ${m.wants}${m.feels ? ` (feels ${m.feels.shade} ${m.feels.intensity})` : ''}`
+      (m) =>
+        `${nameOf(m.who)}${plan.addressed?.includes(m.who) ? ' (addressed)' : ''}: ${m.lands || '(answers the player)'}${m.wants ? `; wants ${m.wants}` : ''}${m.feels ? ` (feels ${m.feels.shade} ${m.feels.intensity})` : ''}`
     ),
     ...plan.pressures.map((p) => `Underneath, ${nameOf(p.who)}: ${pressure(p)}`),
     ...Object.entries(plan.pools).map(

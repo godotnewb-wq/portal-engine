@@ -166,7 +166,7 @@ async function main(): Promise<void> {
     const [runA, runB] = [readRun(resolve(a)), readRun(resolve(b))]
     mkdirSync(outRoot, { recursive: true })
     const path = join(outRoot, `compare-${stamp()}.md`)
-    writeFileSync(path, compareRuns(loadPack(packDir(runA.pack)), runA, runB))
+    writeFileSync(path, compareRuns(loadPack(packDir(runA.pack)), runA, runB, { includeChanged: flag('--include-changed') }))
     console.log(`Comparison written to ${path}`)
     return
   }

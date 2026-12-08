@@ -4,7 +4,7 @@ import { join } from 'node:path'
 import type { CallTrace } from '@engine/core'
 import type { ConsolidationTrace, SceneEndTrace, RelationshipTrace } from '@engine/relationships'
 import type { BookkeeperTrace, OpeningTrace, TurnTrace } from '@engine/scene'
-import type { PlaceEvent } from '@platform/session'
+import type { PlaceEvent, SceneInfo } from '@platform/session'
 import type { FlagRecord, ScoreRecord } from '@engine/review'
 import {
   FILES,
@@ -87,7 +87,7 @@ export class LogSession {
     this.append(FILES.turns, { ...rest, calls: this.calls(calls) } satisfies TurnRecord)
   }
 
-  sceneStart(scene: { sceneId: string; location: string; cast: string[] }, now = new Date()): void {
+  sceneStart(scene: SceneInfo & { sceneId: string }, now = new Date()): void {
     this.append(FILES.scenes, { type: 'start', ...scene, at: now.toISOString() } satisfies SceneRecord)
   }
 

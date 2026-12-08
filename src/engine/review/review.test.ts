@@ -86,21 +86,21 @@ describe('the AI scorer, versions 2 to 4 (Milestone 5 tasks 6 and 8; Milestone 6
   })
   const write = async () => 'NARRATION: The lamp ticks.\nMara: "One book, Kit." She closes it with both hands.\nTobin: "Long night."'
 
-  it('is version 4, with the three new items on every turn and no aims', () => {
-    expect(SCORER_VERSION).toBe(4)
+  it('is version 5, with the three new items on every turn and no aims', () => {
+    expect(SCORER_VERSION).toBe(5)
     expect(RUBRIC.slice(-3).map((i) => `${i.id}. ${i.name}`)).toEqual(['16. in the moment', '17. responds to meaning', '18. undercurrent'])
   })
 
   it('on a scene turn: the plan items in its own words, the plan as itself, and the paragraphs marked', async () => {
     const { trace } = await runTurn(fixture, yardScene(13), 'Is there a second ledger, Mara?', { direct: async () => SCENE, write })
     const { system, user } = buildScorerPrompt(fixture, trace, 'the-yard')
-    expect(system).toMatch(/^1\. \[director\] Focus follows the priority rules/m)
+    expect(system).toMatch(/^1\. \[director\] Focus starts from the player/m)
     expect(system).toMatch(/^6\. \[director\] The plan itself, not the prose: each moment says plainly/m)
     expect(system).toMatch(/^8\. \[writer\] The people in focus carry the scene\. Anyone else present may react or say a little/m)
     expect(system).toMatch(/^14\. \[writer\] Length within the guide \(about 4 to 6 paragraphs, marked ¶\)/m)
     expect(system).toMatch(/^18\. \[writer\] Secrets and ties shape/m)
     expect(system).toMatch(/^4\. \[director\] What each person in focus wants and does comes from who they are/m)
-    expect(user).toContain('- Mara: the question she dreads; wants to close it down')
+    expect(user).toContain('- Mara (addressed): the question she dreads; wants to close it down')
     expect(user).toMatch(/- Underneath, Mara: keeping .+ \(lie\)/)
     expect(user).toContain('- Stakes: whether Kit believes there is one book')
     expect(user).not.toContain('Texture:')

@@ -65,11 +65,57 @@ export function feltNow(
 /**
  * A feeling from the plan, checked against the ruleset (npc design §7): an unknown shade, a family the shade isn't
  * listed under, or no intensity is refused with a correction, and the character's feeling from before carries.
+ *
+ * Two slips are read rather than refused (Milestone 6.5 task 4, 2026-12-06: 69 refusals in m65-task4-fixes, twice the
+ * baseline, nearly all a family's name where a shade belongs, so the director's change of feeling was lost):
+ * - a family's name ("fear") takes that family's shade whose typical range holds the intensity, else the nearest;
+ * - a shade under one family only, named with the wrong family, takes its own family.
+ * Each is a correction, counted as before.
  */
 function readFeels(r: Ruleset, who: string, raw: z.infer<typeof RawFeelsSchema> | undefined): { feels?: Feeling; problem?: string } {
   if (!raw || (!raw.shade.trim() && !raw.intensity)) return {}
   const read = readFeeling(r, raw)
-  return 'feeling' in read ? { feels: read.feeling } : { problem: `${who}'s feeling: ${read.problem}; their feeling from before carries` }
+  if ('feeling' in read) return { feels: read.feeling }
+  const fixed = familyAsShade(r, raw) ?? wrongFamily(r, raw)
+  if (fixed) {
+    const again = readFeeling(r, fixed.raw)
+    if ('feeling' in again) return { feels: again.feeling, problem: `${who}'s feeling: ${fixed.why}` }
+  }
+  return { problem: `${who}'s feeling: ${read.problem}; their feeling from before carries` }
+}
+
+type RawFeels = z.infer<typeof RawFeelsSchema>
+
+const intensityOf = (raw: RawFeels): number =>
+  typeof raw.intensity === 'number' ? raw.intensity : Number(String(raw.intensity ?? '').trim())
+
+/** A family's name written as the shade: the family's shade whose typical range holds the intensity, else the nearest. */
+function familyAsShade(r: Ruleset, raw: RawFeels): { raw: RawFeels; why: string } | undefined {
+  const pool = r.people.emotions
+  const written = normalize(raw.shade)
+  const family = pool.families.find((f) => normalize(f.id) === written || normalize(f.name) === written)
+  if (!family) return undefined
+  const intensity = intensityOf(raw)
+  if (!Number.isInteger(intensity)) return undefined
+  const shades = pool.shades.filter((s) => s.families.includes(family.id))
+  const distance = (s: (typeof shades)[number]) =>
+    intensity < s.intensity[0] ? s.intensity[0] - intensity : intensity > s.intensity[1] ? intensity - s.intensity[1] : 0
+  const shade = [...shades].sort((a, b) => distance(a) - distance(b))[0]
+  if (!shade) return undefined
+  return {
+    raw: { ...raw, shade: shade.word, family: family.id },
+    why: `"${raw.shade.trim()}" is a family, not a shade; read as ${shade.word} at ${intensity}`
+  }
+}
+
+/** A shade under one family only, named with another family: its own family. */
+function wrongFamily(r: Ruleset, raw: RawFeels): { raw: RawFeels; why: string } | undefined {
+  const shade = r.people.emotions.shades.find((s) => normalize(s.word) === normalize(raw.shade))
+  if (!shade || shade.families.length !== 1 || !raw.family?.trim()) return undefined
+  return {
+    raw: { ...raw, family: shade.families[0]! },
+    why: `"${shade.word}" isn't listed under "${raw.family.trim()}"; read under ${shade.families[0]}`
+  }
 }
 
 const normalize = (s: string) => s.trim().toLowerCase().replace(/[_-]+/g, ' ').replace(/\s+/g, ' ')

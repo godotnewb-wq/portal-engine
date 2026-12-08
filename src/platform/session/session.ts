@@ -49,6 +49,7 @@ import {
   stateProblems,
   type GameState,
   type SaveSummary,
+  type Scene,
   type SlotId
 } from '@engine/state'
 import { bookkeepWithin } from '@platform/roles'
@@ -80,10 +81,26 @@ export interface SessionSaves {
   load(slotId: SlotId): GameState
 }
 
+/**
+ * The scene a logged turn or opening belongs to: where, who, and its setup when it has one (Milestone 6.5), so a replay
+ * rebuilds the scene's premise and a moving place held still.
+ */
+export interface SceneInfo {
+  location: string
+  cast: string[]
+  setup?: SceneSetup
+}
+
+const sceneInfo = (scene: Scene): SceneInfo => ({
+  location: scene.locationId,
+  cast: scene.cast,
+  ...(scene.setup && { setup: scene.setup })
+})
+
 /** What the session tells whoever keeps the logs. Every hook is optional. */
 export interface SessionHooks {
-  turn?(trace: TurnOutcome['trace'], scene: { location: string; cast: string[] }): void
-  opening?(trace: OpeningTrace, scene: { location: string; cast: string[] }): void
+  turn?(trace: TurnOutcome['trace'], scene: SceneInfo): void
+  opening?(trace: OpeningTrace, scene: SceneInfo): void
   bookkeeping?(trace: BookkeeperTrace, late: boolean): void
   cut?(cut: { sceneId: string; turnId: string; after: number; of: number }): void
   ties?(trace: RelationshipTrace): void
@@ -293,7 +310,7 @@ export class GameSession {
       if (!scene) throw new Error('No scene in progress.')
       try {
         const opened = await establishScene(this.pack, state, this.llm().turn.write)
-        this.options.hooks?.opening?.(opened.trace, { location: scene.locationId, cast: scene.cast })
+        this.options.hooks?.opening?.(opened.trace, sceneInfo(scene))
         this.current = opened.state
       } catch (error) {
         this.failed('turn', error, { sceneId: scene.id })
@@ -357,7 +374,7 @@ export class GameSession {
         this.failed('turn', error, { turnId, sceneId: scene.id })
         throw error
       }
-      this.options.hooks?.turn?.(outcome.trace, { location: scene.locationId, cast: scene.cast })
+      this.options.hooks?.turn?.(outcome.trace, sceneInfo(scene))
       this.pending = { turnId: outcome.written.id, before: state, written: outcome.written, settled: false }
       this.current = outcome.state
       this.changed()

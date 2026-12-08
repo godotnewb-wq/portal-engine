@@ -16,6 +16,7 @@ npm run bench -- --score                        run the AI scorer on the run whe
 npm run bench -- --scenario turn.json           a scenario file from elsewhere, e.g. made by npm run logs -- to-scenario
 npm run bench -- --mock                         no LLM: checks the harness, not the prose
 npm run bench -- --compare bench-output/<run A> bench-output/<run B>
+npm run bench -- --compare <run A> <run B> --include-changed   compare plays whose scenario changed between the runs too, listed as such (Milestone 6.5)
 npm run bench -- --fill bench-output/<run>      re-play the run's stopped plays into it, up to two tries each
 ```
 

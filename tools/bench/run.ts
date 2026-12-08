@@ -255,7 +255,8 @@ export async function runScenario(
       }
       game.resume({ ...state, scene: { ...state.scene!, id: sceneId } })
       run.scenes?.push(part)
-      session?.sceneStart({ sceneId, location: scene.location, cast: scene.cast })
+      const setup = game.state!.scene!.setup
+      session?.sceneStart({ sceneId, location: scene.location, cast: scene.cast, ...(setup && { setup }) })
       // Each scene opens as in play (Milestone 5 task 8): its opening written before its first turn. A scenario that
       // carries history or an opening (one made from a logged turn) opens as it was.
       where = 'turn'
@@ -473,7 +474,8 @@ export const metricInputOf = (run: ScenarioRun) => ({
   calls: callsOf(run),
   flags: run.flags ?? [],
   scores: run.scores ?? [],
-  errors: run.error ? [{ at: '', where: 'turn' as const, message: run.error }] : []
+  errors: run.error ? [{ at: '', where: 'turn' as const, message: run.error }] : [],
+  said: (run.bookkeeping ?? []).map((b) => ({ turnId: b.turnId, said: b.records.said }))
 })
 
 /** A scene's turns in a scenario run with several scenes. */

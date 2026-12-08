@@ -42,6 +42,10 @@
       "vex",
       "brask"
     ],
+    "asked": [
+      "oria",
+      "client"
+    ],
     "moments": [
       {
         "who": "oria-senn",
@@ -645,6 +649,12 @@
       "oria-senn",
       "vex"
     ],
+    "asked": [
+      "forget",
+      "client",
+      "sealed",
+      "case"
+    ],
     "moments": [
       {
         "who": "oria-senn",
@@ -1229,6 +1239,29 @@
     "focus": [
       "oria-senn",
       "brask"
+    ],
+    "toEveryone": true,
+    "asked": [
+      "go",
+      "pay",
+      "time",
+      "hour",
+      "minute",
+      "midnight",
+      "noon",
+      "morning",
+      "evening",
+      "night",
+      "tonight",
+      "tomorrow",
+      "today",
+      "tide",
+      "clock",
+      "late",
+      "early",
+      "soon",
+      "business",
+      "client"
     ],
     "moments": [
       {
