@@ -247,10 +247,15 @@ export function validateLeaves(content: Pack, state: GameState, raw: string[], f
   })
 }
 
+/** A character's lie that failed (the ruleset's `people.lying` skill): code says what it looks like (Milestone 6.5 task 4). */
+export const failedLie = (r: Ruleset, check: PlannedCheck): boolean =>
+  check.who !== 'player' && !!r.people.lying && check.skill === r.people.lying.skill && check.result?.degree === 'failure'
+
 /**
  * The plan once its checks are rolled. A kept secret's tell is given to the writer the first time in a scene, or again
  * when someone else's check this turn succeeded (they were looking closely); otherwise the secret is kept without
- * showing. A reading check that succeeded sees through to what its target feels.
+ * showing. A failed lie always shows its tell: the secret's, or the card's way of lying when the secret has none. A
+ * reading check that succeeded sees through to what its target feels.
  */
 export function settlePlan(content: Pack, state: GameState, plan: TurnPlan, input = ''): TurnPlan {
   const scene = state.scene!
@@ -258,11 +263,14 @@ export function settlePlan(content: Pack, state: GameState, plan: TurnPlan, inpu
   const speakers = plan.speakers.map((s) => {
     if (!s.kept?.length) return s
     const pressure = plan.pressures.find((p) => p.who === s.id && p.kind === 'secret')
-    if (!pressure || !tellApplies(content, state, pressure, input)) return s
+    const lied = plan.checks.some((c) => c.who === s.id && failedLie(content.ruleset, c))
+    if (!pressure || (!lied && !tellApplies(content, state, pressure, input))) return s
     const secrets = s.kept
     const watched = plan.checks.some((c) => c.who !== s.id && passed.has(c.id))
     const first = secrets.some((id) => !scene.tells.includes(id))
-    const tells = (characterById(content, s.id)?.secrets ?? []).filter((x) => secrets.includes(`${s.id}.${x.id}`)).map((x) => x.tell)
+    const card = characterById(content, s.id)
+    const tells = (card?.secrets ?? []).filter((x) => secrets.includes(`${s.id}.${x.id}`)).flatMap((x) => (x.tell ? [x.tell] : []))
+    if (lied) return { ...s, tell: tells.length > 0 ? tells.join('; ') : card!.voice.shifts.lying }
     return (first || watched) && tells.length > 0 ? { ...s, tell: tells.join('; ') } : s
   })
   // A reading check that succeeded sees through to what the target feels (npc design §7): the writer may show the

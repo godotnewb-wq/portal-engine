@@ -29,6 +29,19 @@ export const ONE_NIGHT =
   /\b(?:tonight|tonight's|this evening|this morning|this afternoon|in (?:half an|an|a few) (?:hour|hours|minutes?)|right now|on this car|this car)\b/i
 
 /** "talk about A, B and C", "talk about A or B": a portrait sentence listing topics (two or more after "talk about"). */
+/**
+ * Words a tell or the way someone lies quotes ("calls people 'darling'"). Said in an example line too, they are the
+ * person's everyday voice, and the tell no longer shows a lie (2026-12-07: a fixer's "darling" was in every scene).
+ */
+const QUOTED = /(?:^|[\s(])['"‘“]([^'"‘’“”]+)['"’”](?=[\s.,;:!?)]|$)/g
+/**
+ * A secret's text saying how its holder behaves about it ("she won't volunteer it, but she won't lie about it"): the
+ * writer read it as leave to tell it when asked (2026-12-07). How they keep it is the director's approach for the turn;
+ * when they'd tell it, `revealWhen` and `disclose`; a trait such as never lying, the portrait.
+ */
+export const SECRET_CONDUCT =
+  /\b(?:won['’]t|will not|wouldn['’]t|would never|refuses? to|never)\s+(?:\w+\s+){0,2}?(?:tell|say|volunteer|admit|lie|deny|mention|confess)\b/i
+
 export const TOPIC_LIST = /\btalk(?:s|ing)?\s+about\b[^.;]*?(?:,|\band\b|\bor\b)/i
 
 const plain = (t: string): string[] =>
@@ -159,6 +172,24 @@ export function cardShapeProblems(c: Character, names: readonly string[] = []): 
       Boolean
     )
     if (why.length > 0) problems.push(`${c.id}: example line ${i + 1} "${clip(line)}" ${why.join(', ')}. ${fix}`)
+  })
+  // A tell said in the everyday voice hides the lie it should show.
+  const lying = [...c.tells, ...c.secrets.flatMap((s) => (s.tell ? [s.tell] : [])), c.voice.shifts.lying]
+  const quoted = [...new Set(lying.flatMap((t) => [...t.matchAll(QUOTED)].map((m) => m[1]!.trim().toLowerCase())))]
+  for (const q of quoted) {
+    const w = ` ${wordsOf(q).join(' ')} `
+    const line = c.voice.sampleLines.findIndex((l) => ` ${wordsOf(l).join(' ')} `.includes(w))
+    if (w.trim() && line >= 0)
+      problems.push(
+        `${c.id}: example line ${line + 1} "${clip(c.voice.sampleLines[line]!)}" says "${q}", which a tell or the way they lie quotes: said every day, it no longer shows a lie. Keep it out of the example lines, or give the tell something else`
+      )
+  }
+  c.secrets.forEach((s, i) => {
+    const m = s.text?.match(SECRET_CONDUCT)
+    if (m)
+      problems.push(
+        `${c.id}: secret ${i + 1} says how they behave about it ("${m[0]}"): a secret's text says what is hidden and what it would cost. How they keep it is the director's; when they'd tell it, revealWhen and disclose; a trait like never lying, the portrait`
+      )
   })
   // The same fact in two places on a card is said twice as often (a bartender's knowledge and his note on a regular both saying when she pays her tab).
   for (let i = 0; i < facts.length; i++)

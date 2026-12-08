@@ -319,6 +319,8 @@ export function rulesetProblems(r: Ruleset): string[] {
   problems.push(...peopleProblems(r.people, r.ties, meters))
   if (!r.skills.some((s) => s.id === r.people.reading.skill))
     problems.push(`people.reading.skill names unknown skill "${r.people.reading.skill}"`)
+  if (r.people.lying && !r.skills.some((s) => s.id === r.people.lying!.skill))
+    problems.push(`people.lying.skill names unknown skill "${r.people.lying.skill}"`)
   for (const [level, w] of Object.entries(r.people.reading.difficulty))
     if (!r.difficulties.some((d) => d.word === w)) problems.push(`people.reading.difficulty gives "${level}" the unknown difficulty "${w}"`)
   const upTo = r.people.reading.harderUpTo

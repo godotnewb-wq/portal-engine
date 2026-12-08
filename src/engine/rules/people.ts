@@ -101,6 +101,12 @@ export const PeopleRulesSchema = z.object({
    */
   reading: z.object({ skill: id, difficulty: z.record(word, word), harder: z.array(word).default([]), harderUpTo: word.optional() }),
   /**
+   * Lying (Milestone 6.5 task 4, 2026-12-07): the skill a character lies with. A failed lie is written by code, not by
+   * the director's success turned around: it comes out unconvincing and the liar's tell shows plainly, while a secret
+   * behind it stays kept. Left out, a lie's check reads like any other.
+   */
+  lying: z.object({ skill: id }).optional(),
+  /**
    * Aftermath (§7, milestone 4b; all *tune*): a feeling at scene end of at least `minIntensity`, or one with a Core
    * memory, lingers; it loses 1 intensity every `fadeDays` in-game days and ends at 0. A character carries at most `max`
    * general aftermath entries and `towardMax` feelings toward any one person; one more replaces the weakest. A feeling

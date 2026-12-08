@@ -103,6 +103,7 @@
       ]
     },
     "reading": { "skill": "notice", "difficulty": { "bare": "routine", "thin": "tough", "thick": "grim" }, "harder": ["closed"] },
+    "lying": { "skill": "bluff" },
     "aftermath": {
       "minIntensity": 4,
       "towardMin": 3,

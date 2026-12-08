@@ -41,6 +41,12 @@ describe('rulesetProblems: reading people (milestone 4b)', () => {
       'people.reading.difficulty gives "thick" the unknown difficulty "brutal"'
     ])
   })
+
+  it('needs the lying skill, when there is one, to be the ruleset’s', () => {
+    expect(rulesetProblems({ ...R, people: { ...R.people, lying: { skill: 'juggle' } } })).toEqual([
+      'people.lying.skill names unknown skill "juggle"'
+    ])
+  })
 })
 
 describe('rulesetProblems: meters', () => {

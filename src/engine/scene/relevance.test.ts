@@ -60,6 +60,34 @@ describe('a kept secret’s tell', () => {
     expect(ledger(after, 'success').speakers[0]!.tell).toBe('Gives exact numbers')
     expect(ledger(after, 'failure').speakers[0]!.tell).toBeUndefined()
   })
+
+  // Milestone 6.5 task 4 (2026-12-07): a failed lie, turned around from the director's success, came out as the smooth
+  // lie. Code says what it looks like: unconvincing, the tell plain, the secret still kept.
+  it('always shows on a failed lie, and the writer is told the lie doesn’t hold', () => {
+    const state = yardScene()
+    const lie = (s: GameState, degree: CheckResult['degree']) => {
+      const { plan } = scenePlan(fixture, s, ASK, {
+        player_action: { doing: 'asks Mara about a second ledger', uncertain: false },
+        checks: [
+          { id: 'lie', who: 'mara', skill: 'bluff', difficulty: 'routine', stakes: 'Mara keeps the second ledger out of it, smoothly.' }
+        ],
+        focus: ['mara'],
+        moments: [{ who: 'mara', lands: 'the question she dreads' }],
+        pressures: [{ who: 'mara', kind: 'secret', secret: 'mara.two-books', touched: 'second ledger', approach: 'lie' }]
+      })
+      return settlePlan(fixture, s, { ...plan, checks: plan.checks.map((c) => ({ ...c, result: rolled(degree) })) })
+    }
+    // Shown once already: a successful lie keeps it hidden, a failed one shows it.
+    const after = withScene(state, { tells: ['mara.two-books'] })
+    expect(lie(after, 'success').speakers[0]!.tell).toBeUndefined()
+    const failed = lie(after, 'failure')
+    expect(failed.speakers[0]!.tell).toBe('Gives exact numbers')
+    const user = buildSceneWriterPrompt(fixture, after, failed, ASK).user
+    expect(user).toContain(
+      "- Mara fails: the lie doesn't hold. It comes out unconvincing, and the tell shows plainly: gives exact numbers. Mara still never says the hidden part. Nobody remarks on it unless their check to read Mara succeeded."
+    )
+    expect(user).not.toContain('This does not happen: Mara keeps')
+  })
 })
 
 describe('the repetition tracker', () => {

@@ -89,6 +89,31 @@ describe('a character card keeps its trade to one strand (issue 4)', () => {
       expect.stringMatching(/example lines: 2 of 3 .* line 2 "I fix things\." \[fix\]; line 3 "Fixing it now\." \[fix\]/)
     ])
   })
+  // 2026-12-07: a fixer's lying tell, "calls people 'darling'", was also in her example line, so she said it in every
+  // scene and the tell showed nothing.
+  it('sends back an example line that says the words a tell or the way they lie quotes', () => {
+    const c = card('oria-senn')
+    expect(cardShapeProblems(c, worldNames(content))).toEqual([])
+    c.voice.sampleLines = [...c.voice.sampleLines, "Sit down, darling. You're looming."]
+    expect(cardShapeProblems(c, worldNames(content))).toEqual([
+      expect.stringMatching(/^oria-senn: example line \d+ ".+" says "darling", which a tell or the way they lie quotes/)
+    ])
+    // A contraction's apostrophe isn't a quote: "won't meet your eyes" quotes nothing.
+    const b = card('brask')
+    b.voice.sampleLines = [...b.voice.sampleLines, "Won't meet your eyes, that one."]
+    expect(cardShapeProblems(b, worldNames(content))).toEqual([])
+  })
+
+  // 2026-12-07: a conductor's secret ended "she won't volunteer it, but she won't lie about it either", and asked
+  // straight out, the writer read that as leave to tell it.
+  it('sends back a secret that says how its holder behaves about it', () => {
+    const c = card('kesh')
+    expect(cardShapeProblems(c, worldNames(content))).toEqual([])
+    c.secrets = c.secrets.map((s) => ({ ...s, text: `${s.text} She won't volunteer it, but she won't lie about it either.` }))
+    expect(cardShapeProblems(c, worldNames(content))).toEqual([
+      expect.stringMatching(/^kesh: secret 1 says how they behave about it \("won't volunteer"\)/)
+    ])
+  })
 })
 
 // A mood held all evening isn't re-staged every turn: its display line reaches the writer once, and again when it rises.

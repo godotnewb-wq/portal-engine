@@ -9,6 +9,7 @@ import { claimLines, cutIn, whereSceneStands } from './context'
 import { canSay, sceneFacts } from './facts'
 import { feelingsNow, feltWords, shown, shownWords } from './feelings'
 import { tellApplies } from './gather'
+import { failedLie } from './plan'
 import { childGuard } from './guard'
 import { knowersOf } from '@engine/memory'
 import { type Approach, type LivePressure, type PlannedCheck, type TurnPlan } from './planShape'
@@ -120,10 +121,31 @@ export function placeDetails(texture: { sights: string[]; sounds: string[]; smel
 
 const clip = (t: string) => t.trim().replace(/[.\s]+$/, '')
 
-/** A check's result as the event the writer should portray. Logged checks can predate explicit costs. */
-export function checkEvent(content: Pack, check: PlannedCheck): string {
+/**
+ * A check's result as the event the writer should portray. Logged checks can predate explicit costs. A character's
+ * failed lie is written here, not from the director's success turned around (2026-12-07 replay: "This does not happen:
+ * Ada keeps the buyer's name out of it…" against "never says the truth of it" came out as the smooth lie): it doesn't
+ * hold, the tell shows plainly, and a secret behind it stays kept.
+ */
+export function checkEvent(content: Pack, check: PlannedCheck, plan?: Pick<TurnPlan, 'speakers'>): string {
   const you = check.who === 'player'
   const who = you ? 'You' : firstName(characterById(content, check.who)!.name)
+  // A failed read is written here too (2026-12-07 replay: turned around, "This does not happen: Ben notices Ada
+  // dodging the question" still had Ben call the dodge in 2–3 of 10 drafts once the lie showed): the reader takes the
+  // other at face value, and nobody hands the reader what they missed.
+  const target = check.target && check.target !== 'player' ? characterById(content, check.target) : undefined
+  if (check.result?.degree === 'failure' && target && check.skill === content.ruleset.people.reading.skill) {
+    const them = firstName(target.name)
+    return you
+      ? `- You fail to read ${them}: nothing in ${them} gives away more than ${them} means to, and nobody points out a dodge for you.`
+      : `- ${who} fails to read ${them}: ${who} takes ${them} at face value. ${who} doesn't remark on a dodge, a tell or a hidden reason, and doesn't press for one.`
+  }
+  if (failedLie(content.ruleset, check)) {
+    const speaker = plan?.speakers.find((s) => s.id === check.who)
+    const tell = clip(speaker?.tell ?? characterById(content, check.who)!.voice.shifts.lying)
+    const shows = tell.charAt(0).toLowerCase() + tell.slice(1)
+    return `- ${who} fails: the lie doesn't hold. It comes out unconvincing, and the tell shows plainly: ${shows}.${speaker?.kept?.length ? ` ${who} still never says the hidden part.` : ''} Nobody remarks on it unless their check to read ${who} succeeded.`
+  }
   const stakes = clip(check.stakes).replace(/^whether\s+/i, '')
   const outcome = stakes.charAt(0).toUpperCase() + stakes.slice(1)
   const degree = check.result?.degree
@@ -153,11 +175,13 @@ export function checkEvent(content: Pack, check: PlannedCheck): string {
 
 /**
  * How someone keeps a live secret, in words (task 8c bench run, 2026-11-25): given only as "(deflect)", a fixer told to
- * deflect named part of what she was hiding. Each says what they do instead and that the hidden part stays unsaid.
+ * deflect named part of what she was hiding. Each says what they do instead and that the hidden part stays unsaid, even
+ * asked straight out (2026-12-07 replay: asked "why won't you?", a conductor keeping hers told it in 2 of 5 drafts).
  */
 const KEEPING: Record<Approach, (self: string) => string> = {
-  deflect: (s) => `${s} steers away from it and never says it, or any part of it`,
-  'partial truth': (s) => `${s} may say something true near it, but never the hidden part`,
+  deflect: (s) => `${s} steers away from it and never says it, or any part of it, even asked straight out`,
+  'partial truth': (s) =>
+    `${s} may say something true near it, but never the hidden part: asked straight out, ${s} gives a true answer that leaves it out`,
   lie: (s) => `${s} lies about it if it comes up, and never says the truth of it`
 }
 
@@ -332,7 +356,7 @@ export function buildSceneWriterPrompt(content: Pack, state: GameState, plan: Tu
     plan.checks.some((c) => c.result) &&
       `# What the rolls decided (this happens; honor it)\n${plan.checks
         .filter((c) => c.result)
-        .map((c) => checkEvent(content, c))
+        .map((c) => checkEvent(content, c, plan))
         .join('\n')}`,
     'Write the scene from where it stands: it answers everything the player just said and did, and every line after it follows from the one before it.'
   ]

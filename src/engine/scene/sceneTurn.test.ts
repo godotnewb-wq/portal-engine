@@ -131,7 +131,7 @@ describe('the scene writer’s brief', () => {
     for (const sample of mara.voice.sampleLines) expect(writer.system).not.toContain(sample)
     expect(writer.user).toContain("# What's at stake\nwhether Kit believes there is one book")
     expect(writer.user).toContain(
-      '# What the rolls decided (this happens; honor it)\n- Tobin fails. This does not happen: Tobin sees the lie for what it is. Show the attempt not coming off.'
+      "# What the rolls decided (this happens; honor it)\n- Tobin fails to read Mara: Tobin takes Mara at face value. Tobin doesn't remark on a dodge, a tell or a hidden reason, and doesn't press for one."
     )
     expect(writer.user).not.toContain('# The scene ends this turn')
     // What the director read the player as doing comes with their words (2026-11-25 play: a look around went unanswered).
@@ -164,6 +164,21 @@ describe('the scene writer’s brief', () => {
     expect(check('success')).toBe('- You spot the loose board.')
     expect(check('cost')).toBe('- You spot the loose board. Your boot knocks against it.')
     expect(check('failure')).toBe('- You fail. This does not happen: You spot the loose board. Show the attempt not coming off.')
+    // A character's failed lie with no secret behind it: the card's way of lying shows (Milestone 6.5 task 4).
+    const bluff = { id: 'b', who: 'tobin', skill: 'bluff', difficulty: 'routine', stakes: 'Tobin passes off the crate as his.' }
+    expect(checkEvent(fixture, { ...bluff, result: { degree: 'failure' } as never })).toBe(
+      "- Tobin fails: the lie doesn't hold. It comes out unconvincing, and the tell shows plainly: hums. Nobody remarks on it unless their check to read Tobin succeeded."
+    )
+    expect(checkEvent(fixture, { ...bluff, result: { degree: 'success' } as never })).toBe('- Tobin passes off the crate as his.')
+    // A failed read: the reader takes the other at face value, and nobody hands the player what they missed.
+    const read = { id: 'r', who: 'tobin', skill: 'notice', difficulty: 'routine', target: 'mara', stakes: 'Tobin notices Mara dodging.' }
+    expect(checkEvent(fixture, { ...read, result: { degree: 'failure' } as never })).toBe(
+      "- Tobin fails to read Mara: Tobin takes Mara at face value. Tobin doesn't remark on a dodge, a tell or a hidden reason, and doesn't press for one."
+    )
+    expect(checkEvent(fixture, { ...read, who: 'player', result: { degree: 'failure' } as never })).toBe(
+      '- You fail to read Mara: nothing in Mara gives away more than Mara means to, and nobody points out a dodge for you.'
+    )
+    expect(checkEvent(fixture, { ...read, result: { degree: 'success' } as never })).toBe('- Tobin notices Mara dodging.')
   })
 })
 
