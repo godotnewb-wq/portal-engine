@@ -304,6 +304,11 @@ export interface Metrics {
      * what was asked and whose bookkeeper ran; NaN when there are none (runs before task 4).
      */
     unaskedFactsPerTurn: number
+    /**
+     * Facts handed to the writer without what they're for (Milestone 6.5 task 5): the director's `draws_on` gives each a
+     * `for`; a share of the facts on hand, not counting the director's own details. NaN with none on hand.
+     */
+    factsWithoutForRate: number
     slangBySpeaker: Record<string, number>
   }
   errors: Record<string, number>
@@ -514,7 +519,13 @@ export function relevanceOf(turns: Omit<TurnTrace, 'calls'>[]): Omit<Metrics['re
     Object.fromEntries(Object.entries(count(hits.map((h) => h.speaker))).map(([k, v]) => [k, share(v, linesBy[k] ?? 0)]))
   const slang = counted.flatMap((t) => t.usage!.slang)
   const rate = (n: number) => (counted.length === 0 ? Number.NaN : share(n, lines.length))
+  const onHand = turns.flatMap((t) =>
+    Object.values(asLogged(t.director.plan).scene?.pools ?? {})
+      .flat()
+      .filter((f) => f.source !== 'plan')
+  )
   return {
+    factsWithoutForRate: onHand.length === 0 ? Number.NaN : share(onHand.filter((f) => !f.for?.trim()).length, onHand.length),
     liveSecretRate: share(slots.filter((s) => s.hiding).length, slots.length),
     slangRate: rate(slang.length),
     gestureRepeatsPerTurn: counted.length === 0 ? Number.NaN : share(gestureRepeats(counted), counted.length),
@@ -565,6 +576,7 @@ export function headline(m: Metrics): [string, number, 'lower' | 'higher' | 'inf
     ['live secret rate', m.relevance.liveSecretRate, 'lower'],
     ['slang line rate', m.relevance.slangRate, 'lower'],
     ['unasked facts said / turn', m.relevance.unaskedFactsPerTurn, 'lower'],
+    ['facts without what they are for', m.relevance.factsWithoutForRate, 'lower'],
     ['gesture repeats / turn', m.relevance.gestureRepeatsPerTurn, 'lower'],
     ['gesture repeats / scene', m.relevance.gestureRepeatsPerScene, 'lower'],
     ['beats / turn', m.pacing.beatsPerTurn, 'info'],

@@ -113,7 +113,8 @@
           "id": "vex.k1",
           "text": "Oria Senn has lied to her before, smoothly, about a run that went bad; Vex didn't catch it until afterward",
           "source": "card",
-          "unheard": true
+          "unheard": true,
+          "for": "someone asks whether Oria can be believed"
         }
       ]
     },

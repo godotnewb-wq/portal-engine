@@ -3,7 +3,8 @@ import type { GameState, Turn } from '@engine/state'
 import { fixture, yardScene } from '@tests/fixture'
 import { addressedIn, answersAsked, askedAbout, hasOwnTopic, toEveryone } from './addressed'
 import { gatherScene } from './gather'
-import { RawScenePlanSchema, validateScenePlan } from './scenePlan'
+import { RawScenePlanSchema, sceneView, validateScenePlan } from './scenePlan'
+import { buildSceneWriterPrompt } from './sceneWriter'
 
 // Milestone 6.5 task 4 (turn walkthrough W5, W15): the turn starts from what the player did. Whoever the player
 // addressed answers first, and a fact handed over answers something the player asked about.
@@ -139,5 +140,43 @@ describe('a question to everyone', () => {
     expect(toEveryone('Do you two know the way?', [])).toBe(true)
     expect(toEveryone("We'll take it.", [])).toBe(false)
     expect(toEveryone('Mara, should we go?', ['mara'])).toBe(false)
+  })
+})
+
+// Milestone 6.5 task 5 (decided 2026-12-08 after a wording test): the facts on hand reach the writer set apart, each
+// with what it is for, as the director gives it.
+describe('the facts on hand in the writer’s brief', () => {
+  const ASK = 'Mara, was anyone in the yard after closing?'
+  const plan = (fact: string | { id: string; for: string }) => {
+    const state = yardScene()
+    const gathered = gatherScene(fixture, state, ASK)
+    gathered.pools['mara'] = [{ id: 'mara.k1', text: 'Tobin was in the yard after closing', source: 'card', unheard: true }]
+    const raw = RawScenePlanSchema.parse({
+      focus: ['mara'],
+      moments: [{ who: 'mara', lands: 'a fair question' }],
+      draws_on: [{ who: 'mara', facts: [fact] }],
+      details: [{ who: 'mara', text: 'the gate: locked at nine' }]
+    })
+    const { plan } = validateScenePlan(fixture, state, raw, gathered, ASK)
+    return { state, plan: sceneView(plan) }
+  }
+
+  it('keeps what the director says a fact is for, as the words after "If"', () => {
+    const { plan: p } = plan({ id: 'mara.k1', for: 'If someone asks who was in the yard.' })
+    expect(p.pools['mara']).toContainEqual(expect.objectContaining({ id: 'mara.k1', for: 'someone asks who was in the yard' }))
+    // A bare id, as older replies give it, has none.
+    expect(plan('mara.k1').plan.pools['mara']!.find((f) => f.id === 'mara.k1')!.for).toBeUndefined()
+  })
+
+  it('sets them apart, on that condition, and leaves the director’s details with the person', () => {
+    const { state, plan: p } = plan({ id: 'mara.k1', for: 'someone asks who was in the yard' })
+    const user = buildSceneWriterPrompt(fixture, state, p, ASK).user
+    expect(user).toContain(
+      '# What they know, if it comes up (background: most turns use none of it; a fact is said only when the conversation asks for it)\n- If someone asks who was in the yard, Mara knows: Tobin was in the yard after closing.'
+    )
+    expect(user).toContain('May draw on, if a line needs it: the gate: locked at nine.')
+    expect(user).not.toContain('[new to the player]')
+    const bare = plan('mara.k1')
+    expect(buildSceneWriterPrompt(fixture, bare.state, bare.plan, ASK).user).toContain('- Mara knows: Tobin was in the yard after closing.')
   })
 })

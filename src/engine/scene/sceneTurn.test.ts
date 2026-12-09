@@ -352,7 +352,7 @@ describe('the director’s concrete details (task 4: a move’s `new`)', () => {
         'dropped mara\'s detail "Tobin let someone in after closing": it says a secret'
       ])
     )
-    expect(llm.prompts[1]!.user).toContain('May draw on, if a line needs it: two pennies a crate [new to the player]')
+    expect(llm.prompts[1]!.user).toContain('May draw on, if a line needs it: two pennies a crate.')
     expect(out.state.scene!.newFacts).toEqual([expect.objectContaining({ text: 'two pennies a crate', by: 'mara' })])
   })
 })

@@ -412,7 +412,12 @@ function PeopleTab({ details, people, nameOf }: { details: Details; people: stri
                   {pressing.approach && ` (${pressing.approach})`}
                 </li>
               )}
-              {pool.length > 0 && <li>May draw on: {pool.map((f) => (f.source === 'plan' ? `“${f.text}”` : f.id)).join(', ')}</li>}
+              {pool.length > 0 && (
+                <li>
+                  May draw on:{' '}
+                  {pool.map((f) => (f.source === 'plan' ? `“${f.text}”` : `${f.id}${f.for ? ` (if ${f.for})` : ''}`)).join(', ')}
+                </li>
+              )}
               <li>
                 Felt: {feeling(speaker?.feels ?? reaction?.feels ?? after?.feeling)}
                 {speaker && !speaker.feels && moodOf(speaker) && <span className="muted"> · mood words: {moodOf(speaker)}</span>}

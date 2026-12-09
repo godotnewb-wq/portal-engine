@@ -9,20 +9,21 @@
 //   npm run logs -- blind <session> [--count 10] [--seed 1] [--key key.md]
 //   npm run logs -- to-scenario <session> --turn N [--out file.json]
 //   npm run logs -- show <session> --turn N                     one turn in full, prompts and raw replies
-//   npm run logs -- rewrite <paths…> [--turn N | --sample N [--seed S]] [--samples 3] [--as-logged | --replan] [--label x] [--out file.md] [--config …]
+//   npm run logs -- rewrite <paths…> [--turn N | --sample N [--seed S]] [--samples 3] [--as-logged | --replan] [--facts-for f.json] [--label x] [--out file.md] [--config …]
 //                                                               a logged scene turn's writer again, on the current
 //                                                               prompts and the logged plan; without --turn, every
 //                                                               flagged scene turn under the paths; --sample N takes N
 //                                                               scene turns spread across the sessions, flagged or not;
 //                                                               --as-logged sends the logged prompt; --replan validates
-//                                                               the logged director reply again with the current code
+//                                                               the logged director reply again with the current code;
+//                                                               --facts-for: what each fact is for, for older logs
 //   npm run logs -- score <paths…> [--config bench.config.json] AI-score turns not yet scored by this scorer version
 //   npm run logs -- flag <session> --turn N [--beat n] --rating bad [--reason voice,generic] [--note "…"]
 //                                                               flag a beat or turn of a bench run (play is flagged in the app)
 //
 // Output goes to stdout unless --out names a file. --pack <id or folder> when a session's pack isn't in packs/.
 
-import { mkdirSync, writeFileSync } from 'node:fs'
+import { mkdirSync, readFileSync, writeFileSync } from 'node:fs'
 import { join, resolve } from 'node:path'
 import { isConfigured } from '@llm'
 import { FlagSchema, RATINGS, type Rating } from '@engine/review'
@@ -192,6 +193,8 @@ async function main(): Promise<void> {
       const write = turnLlm(settings).write
       const content = packFor(logs[0]!, option('--pack'))
       const replays: Replay[] = []
+      const forFile = option('--facts-for')
+      const wording = forFile ? { factsFor: JSON.parse(readFileSync(resolve(forFile), 'utf8')) as Record<string, string> } : {}
       const sampled = option('--sample') ? Number(option('--sample')) : undefined
       if (sampled !== undefined && (!Number.isInteger(sampled) || sampled < 1)) throw new Error('--sample is a number of turns, 1 or more')
       const picks = sampled
@@ -199,7 +202,7 @@ async function main(): Promise<void> {
         : logs.flatMap((log) => (option('--turn') ? [turnNumber()] : flaggedTurns(log, flagsFor(log))).map((turn) => ({ log, turn })))
       for (const { log, turn: n } of picks) {
         console.error(`▸ ${log.session.id} turn ${n}: ${samples} sample${samples === 1 ? '' : 's'}`)
-        replays.push(await replayTurn(content, log, n, write, samples, flagsFor(log), flag('--as-logged'), flag('--replan')))
+        replays.push(await replayTurn(content, log, n, write, samples, flagsFor(log), flag('--as-logged'), flag('--replan'), wording))
       }
       if (replays.length === 0) throw new Error('No turns to replay. Name one with --turn N, or take some with --sample N.')
       const label = option('--label')

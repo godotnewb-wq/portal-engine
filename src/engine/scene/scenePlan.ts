@@ -46,7 +46,8 @@ export const RawScenePlanSchema = z.object({
   focus: oneOrList(z.string()),
   moments: list(z.object({ who: z.string(), feels: RawFeelsSchema.optional().catch(undefined), lands: text, wants: text })),
   pressures: list(z.object({ who: z.string(), kind: text, secret: text, with: text, touched: text, approach: text })),
-  draws_on: list(z.object({ who: z.string(), facts: oneOrList(z.string()) })),
+  // Each fact with what it is for (task 5); a bare id, as older replies give it, is read with none.
+  draws_on: list(z.object({ who: z.string(), facts: oneOrList(z.union([z.string(), z.object({ id: z.string(), for: text })])) })),
   details: list(z.object({ who: z.string(), text })),
   stakes: text,
   walk_ons: list(z.object({ id: z.string(), line: z.string() })),
@@ -305,6 +306,12 @@ export function validateScenePlan(
     else (pools[id] ??= []).push({ id: `detail.${scene.turns.length + 1}.${n + 1}`, text, source: 'plan', unheard: true })
   }
   const asked = askedAbout(content, state, input, addressed)
+  /** What a fact is for, as the clause after "If" the writer gets (task 5): no leading "if", no closing stop. */
+  const forClause = (t: string) =>
+    t
+      .trim()
+      .replace(/^if\s+/i, '')
+      .replace(/[.\s]+$/, '')
   // The person the player asked needs what they know to answer (decided 2026-12-06: 23 of the 39 facts the check
   // dropped in m65-task4-scored were the addressed person's own), and a question to the group asks everyone.
   const askedOf = (id: string) => addressed.includes(id) || toEveryone(input, addressed)
@@ -315,14 +322,16 @@ export function validateScenePlan(
       continue
     }
     const offered = gathered.pools[id] ?? []
-    for (const f of d.facts.map((x) => x.trim().replace(/^\[|\]$/g, ''))) {
+    for (const given of d.facts) {
+      const f = (typeof given === 'string' ? given : given.id).trim().replace(/^\[|\]$/g, '')
+      const why = forClause(typeof given === 'string' ? '' : given.for)
       const fact = offered.find((x) => x.id === f)
       if (!fact) fix(`${id} can't draw on "${f}": not in their pool`)
       // A fact handed over gets said (W5: a flood fact nobody asked about became a line), so one that shares nothing
       // with what the turn asks about stays off (task 4, *tune*). A detail the director adds for stated terms stays.
       else if (asked.size > 0 && !askedOf(id) && !answersAsked(fact.text, asked))
         fix(`${id} can't draw on "${f}": nothing in it answers what was asked`)
-      else if (!(pools[id] ?? []).includes(fact)) (pools[id] ??= []).push(fact)
+      else if (!(pools[id] ?? []).some((x) => x.id === fact.id)) (pools[id] ??= []).push(why ? { ...fact, for: why } : fact)
     }
   }
 

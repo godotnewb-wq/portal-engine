@@ -272,15 +272,14 @@ export function buildSceneWriterPrompt(content: Pack, state: GameState, plan: Tu
   const momentLine = (who: string) => {
     const m = plan.moments.find((x) => x.who === who)
     const pressure = plan.pressures.find((p) => p.who === who)
-    const pool = plan.pools[who] ?? []
+    // The director's details stay with the person: they are the terms meant to be stated this turn.
+    const pool = (plan.pools[who] ?? []).filter((f) => f.source === 'plan')
     return [
       `- ${nameOf(who)}:${m?.lands ? ` ${clip(m.lands)}.` : ''}${plan.addressed?.includes(who) ? ` You spoke to ${nameOf(who)}, so ${nameOf(who)} answers you first.` : ''}${m?.wants ? ` Right now ${nameOf(who)} wants ${clip(m.wants)}.` : ''}${feltLine(who)}`,
       pressure
         ? undercurrent(content, who, pressure, tells.has(who) && tellApplies(content, state, pressure, input) ? tells.get(who) : undefined)
         : '',
-      pool.length > 0
-        ? ` May draw on, if a line needs it: ${pool.map((f) => `${clip(f.text)} ${f.unheard ? '[new to the player]' : "[already said; don't repeat it]"}`).join('; ')}.`
-        : ''
+      pool.length > 0 ? ` May draw on, if a line needs it: ${pool.map((f) => clip(f.text)).join('; ')}.` : ''
     ].join('')
   }
   const around = present.filter((id) => !plan.focus.includes(id))
@@ -294,6 +293,18 @@ export function buildSceneWriterPrompt(content: Pack, state: GameState, plan: Tu
     (l) => ![...undercurrentTies].some((p) => l.startsWith(p))
   )
   const knowledge = knowledgeLines(content, state, plan)
+  // What they know, apart from what they bring (Milestone 6.5 task 5, decided 2026-12-08): in each person's paragraph,
+  // a fact on hand got said whether asked or not (56–62% of those offered before task 4, 38% after). Set apart as
+  // background, each with what it is for, a replay of eight turns said none of 18 unneeded facts (inline: 9) and every
+  // needed one.
+  const known = plan.focus.flatMap((who) =>
+    (plan.pools[who] ?? [])
+      .filter((f) => f.source !== 'plan')
+      .map(
+        (f) =>
+          `- ${f.for?.trim() ? `If ${clip(f.for)}, ${nameOf(who)} knows: ` : `${nameOf(who)} knows: `}${clip(f.text)}.${f.unheard ? '' : " [already said; don't repeat it]"}`
+      )
+  )
   const claims = claimLines(content, state)
   const recent = Object.entries(used).map(
     ([id, u]) => `- ${nameOf(id)}: ${[...u.slang.map((t) => `"${t}"`), ...u.gestures.map(wholeWords)].join('; ')}`
@@ -331,6 +342,8 @@ export function buildSceneWriterPrompt(content: Pack, state: GameState, plan: Tu
     logged.length > 0 && `# Walk-ons seen here before (the same people; keep them as they were)\n${logged.join('\n')}`,
     ties.length > 0 &&
       `# How people here stand with each other (background, never said as written; each line is what the first person knows of the second, and theirs alone)\n${ties.join('\n')}`,
+    known.length > 0 &&
+      `# What they know, if it comes up (background: most turns use none of it; a fact is said only when the conversation asks for it)\n${known.join('\n')}`,
     knowledge.length > 0 && `# Who knows what\n${knowledge.join('\n')}`,
     plan.stakes && `# What's at stake\n${plan.stakes}`,
     plan.leaves.length > 0 &&

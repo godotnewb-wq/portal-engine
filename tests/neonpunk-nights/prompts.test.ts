@@ -45,7 +45,7 @@ const TURNS: ScriptedTurn[] = [
         { who: 'oria-senn', kind: 'secret', secret: 'oria-senn.client-is-grid-corporation', touched: 'who is the client', approach: 'lie' }
       ],
       draws_on: [
-        { who: 'vex', facts: ['vex.k1'] },
+        { who: 'vex', facts: [{ id: 'vex.k1', for: 'someone asks whether Oria can be believed' }] },
         { who: 'brask', facts: ['brask.k5'] }
       ],
       details: [{ who: 'brask', text: 'condensation dripping from an Aether-cooled pipe overhead' }],

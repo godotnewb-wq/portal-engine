@@ -65,6 +65,8 @@ export interface Replay {
   drift: { changed: string[]; gone: string[] }
   /** The logged prompt was sent as it was, not rebuilt: the "before" of a change, on any checkout. */
   asLogged?: boolean
+  /** How many facts on hand had what they're for. */
+  factsFor?: number
   /** The plan was validated again from the director's logged reply, with what the current code corrected. */
   replanned?: { corrections: string[] }
   played: Beat[]
@@ -156,6 +158,28 @@ export function replanned(
 }
 
 /**
+ * What each fact on hand is for, from a file (`--facts-for`), for logs whose director didn't give it (before Milestone
+ * 6.5 task 5): `{ "<session>#<turn>#<fact id>": "someone asks what she does" }`. It was task 5's wording test.
+ */
+export interface FactsWording {
+  factsFor?: Record<string, string>
+}
+
+/** The plan with what each fact is for, from `--facts-for`, where the file gives it for this turn. */
+export function withFactsFor(plan: TurnPlan, session: string, turn: number, given: Record<string, string>): TurnPlan {
+  const pools = Object.fromEntries(
+    Object.entries(plan.pools).map(([who, facts]) => [
+      who,
+      facts.map((f) => {
+        const why = given[`${session}#${turn}#${f.id}`]
+        return why ? { ...f, for: why } : f
+      })
+    ])
+  )
+  return { ...plan, pools }
+}
+
+/**
  * Replays one logged turn's writer `samples` times: on the prompt rebuilt from the current code and pack, or with
  * `asLogged` on the logged prompt itself, so a change's "before" needs no older checkout.
  */
@@ -167,7 +191,8 @@ export async function replayTurn(
   samples: number,
   flags: FlagRecord[] = log.flags,
   asLogged = false,
-  replan = false
+  replan = false,
+  wording: FactsWording = {}
 ): Promise<Replay> {
   const turn = log.turns[n - 1]
   if (!turn) throw new Error(`${log.session.id} has ${log.turns.length} turns; there is no turn ${n}.`)
@@ -194,7 +219,8 @@ export async function replayTurn(
   const state = nameFrom(played, scenarioState(played, scenario), [turn.input])
   if (asLogged && replan) throw new Error("--as-logged sends the logged prompt; it can't also be replanned.")
   const again = replan ? replanned(played, state, log, turn, loggedPlan) : undefined
-  const plan = again?.plan ?? loggedPlan
+  const planned = again?.plan ?? loggedPlan
+  const plan = wording.factsFor ? withFactsFor(planned, log.session.id, n, wording.factsFor) : planned
   const call = log.calls.get(turn.writer.callId)
   if (asLogged && !call) throw new Error(`${log.session.id} turn ${n}: the logged writer call is missing, so it can't be sent as logged.`)
   const rebuilt = buildSceneWriterPrompt(played, state, plan, turn.input)
@@ -228,6 +254,9 @@ export async function replayTurn(
     ...base,
     drift,
     ...(asLogged && { asLogged }),
+    factsFor: Object.values(plan.pools)
+      .flat()
+      .filter((f) => f.for).length,
     ...(again && { replanned: { corrections: again.corrections } }),
     samples: await Promise.all(Array.from({ length: samples }, one))
   }
@@ -318,6 +347,7 @@ export function renderReplays(content: Pack, replays: Replay[], header: { label?
           : `Prompt: rebuilt from the current code and pack; ${[changed.length > 0 && `changed or new: ${changed.join(', ')}`, gone.length > 0 && `gone: ${gone.join(', ')}`].filter(Boolean).join('; ')}.`,
         ''
       )
+    if (r.factsFor) out.push(`Facts: ${r.factsFor} with what they're for.`, '')
     if (r.replanned)
       out.push(
         `Plan: validated again from the logged director reply.${r.replanned.corrections.length > 0 ? ` Corrections: ${r.replanned.corrections.join('; ')}.` : ''}`,

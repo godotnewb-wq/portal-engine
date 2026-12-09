@@ -9,7 +9,7 @@ Return only this JSON object:
   "focus": ["id"],
   "moments": [{"who","feels","lands","wants"}],
   "pressures": [{"who","kind","secret","with","touched","approach"}],
-  "draws_on": [{"who","facts"}],
+  "draws_on": [{"who","facts":[{"id","for"}]}],
   "details": [{"who","text"}],
   "stakes": "...",
   "walk_ons": [{"id","line"}],
@@ -30,7 +30,7 @@ Return only this JSON object:
 - focus: who the moment is about, at most 3. Start with whoever the player addressed, then anyone who would naturally answer or is directly affected by what the player did; add no one just because they have something of their own. Anyone else present may react to what was just said, briefly, but starts no topic of their own. Someone out of the player's earshot can be in focus: the writer shows them from where the player is, by what they do, not what they say.
 - moments: one for each person in focus. feels: what they really feel now, whatever they show: {"shade","family","intensity","reason"}; shade from the list below (a shade, never a family's name), family only when the shade is under more than one, intensity 1 to 5, reason in a few words. Leave it out to keep what they felt before, but only while its reason still holds: when the reason has weakened or passed (the question was answered, the worry turned out wrong, the danger left), give the feeling at a lower intensity, or a new one. A feeling that holds needs no showing. A mask hides a feeling and never lessens it; a feeling eases at most one step a turn. lands: how what was just said or done lands on them, in plain situational words: about the people and the exchange, never the room. The place's sights and sounds are the writer's, and put in a moment they became something to talk about. A moment is planned before the dice: when a check decides how someone responds (agreeing, believing, giving way), their lands and wants hold whatever it rolls: how the demand lands and what they want to protect, never that they are already willing, will agree or are convinced. wants: optional. Leave it out when their answer speaks for itself. Give it only when an immediate intention explains how they respond (keeping a friend's confidence, getting someone out of a bad deal), as something they do toward the person in front of them, never watching, testing, hiding or steering. Each at most 30 words, never dialogue.
 - pressures: at most one per person in focus, and usually none. Only from "What could press" below. kind is "secret" (secret: its id; approach: deflect, partial truth, lie; touched: the words that touched it) or "tie" (with: the other person's id, or "player"). A pressure is an undercurrent: it shapes what they choose, avoid or notice, and is rarely what they talk about. Someone keeping a secret keeps it this turn, even asked straight out: their moment and the stakes never make telling it the question. They tell it only when their sheet says they would tell the player now, and then it is no pressure.
-- draws_on: ids from a person's list under "Facts they could draw on", only for what the player just asked about, or for the terms someone is stating this turn (the job, the price, the time, the place), so nobody has to make them up. A fact on hand gets used, so give none unless a line needs it; most turns need none.
+- draws_on: ids from a person's list under "Facts they could draw on", only for what the player just asked about, or for the terms someone is stating this turn (the job, the price, the time, the place), so nobody has to make them up. A fact on hand gets used, so give none unless a line needs it; most turns need none. Each is {"id","for"}: for says when it is needed, as the words after "If" ("someone asks whether the boat came in", "they come to the price"); the writer is given the fact only on that condition.
 - details: a concrete detail a person in focus will need that no listed fact holds (a price, a time, a place, a name), as bare data, a label and a value ("the pay: sixty a head"), never what someone does or says, and never a secret. At most 2; most turns need none.
 - stakes: usually leave it out. Give it only when someone faces a concrete decision this turn (to agree, refuse, pay, open a door, hold the car): the decision, in a sentence. A check's own stakes already say what success accomplishes; add scene stakes on a checked turn only for a further decision. Never a thread nobody raised, and never a question the scene has settled. Not what will happen: the writer finds that in the moment.
 - A plan gives nobody knowledge. Someone may ask about another's secret, guess, suspect or deny it; a secret is confirmed only by its holder, by someone who knows it, or by what is shown on screen.
@@ -45,7 +45,7 @@ Return only this JSON object:
 - Shades by family: grief: mourning, sorrow, loss, regret, longing; fear: nervousness, worry, dread, panic, jealousy; anger: jealousy, irritation, frustration, resentment, bitterness, contempt, disgust, feeling betrayed, rage; shame: regret, disgust, embarrassment, guilt, humiliation; hurt: jealousy, bitterness, feeling betrayed, slighted, disappointment, rejected; affection: longing, fondness, admiration, tenderness, protectiveness; joy: relief, delight, hope, pride, excitement, elation; gratitude: appreciation, thankfulness, indebtedness; surprise (in the moment only): startle, amazement, shock.
 
 Example. The player sits down at the table and asks Ada, a dock clerk, whether the night boat came in; Ben, who owes Ada money, is at the table. Nothing touches a secret, and nothing is being decided.
-{"player_action": {"doing": "sits down at the table and asks Ada about the night boat", "uncertain": false}, "checks": [], "focus": ["ada"], "moments": [{"who": "ada", "lands": "a plain question about her own ledger; she likes being asked"}], "pressures": [], "draws_on": [{"who": "ada", "facts": ["ada.k2"]}], "walk_ons": [], "avoid": [], "time": "a moment"}
+{"player_action": {"doing": "sits down at the table and asks Ada about the night boat", "uncertain": false}, "checks": [], "focus": ["ada"], "moments": [{"who": "ada", "lands": "a plain question about her own ledger; she likes being asked"}], "pressures": [], "draws_on": [{"who": "ada", "facts": [{"id": "ada.k2", "for": "someone asks whether the night boat came in"}]}], "walk_ons": [], "avoid": [], "time": "a moment"}
 
 Example. Next, the player asks Ada to hold the boat for a friend who is running late. Ada likes the player and is willing to consider it, so it is her decision, with no check; had she refused and the player kept pushing, it would be an attempt with a check.
 {"player_action": {"doing": "asks Ada to hold the night boat for a friend who is late", "uncertain": false}, "checks": [], "focus": ["ada"], "moments": [{"who": "ada", "lands": "a favor from a friend, and the boat can wait a few minutes", "wants": "to help without the harbor office hearing of it"}], "pressures": [], "stakes": "whether Ada holds the boat", "walk_ons": [], "avoid": [], "time": "a moment"}
@@ -385,8 +385,8 @@ Nothing yet beyond what they can see.
 
 # What each person brings to this exchange (one conversation, not a turn each; draw on it when the conversation reaches it)
 - Oria: the one question she came to dodge. Right now Oria wants to keep the client hidden. Feels dread: the client must stay hidden. Only the surface shows. Underneath, Oria is keeping something: The 'private client' is the Aether Grid Corporation, and she owes them; this job pays down her debt. Oria lies about it if it comes up, and never says the truth of it. It shows only as: Becomes over-formal and calls people 'darling' when lying. Show it; nobody remarks on it unless their check to read Oria succeeded.
-- Vex: an answer too smooth to be true. Right now Vex wants to catch the lie. Feels irritation: Oria is playing them. Only the surface shows. May draw on, if a line needs it: Oria Senn has lied to her before, smoothly, about a run that went bad; Vex didn't catch it until afterward [new to the player].
-- Brask: the table turning sharp. Right now Brask wants to keep the peace. Feels worry: the table is turning on itself. It shows only in small tells: his ears go back and his answers get short and exact. May draw on, if a line needs it: condensation dripping from an Aether-cooled pipe overhead [new to the player]; He has never met Oria Senn but has heard that she always gets paid, and that nobody says what the jobs were [new to the player].
+- Vex: an answer too smooth to be true. Right now Vex wants to catch the lie. Feels irritation: Oria is playing them. Only the surface shows.
+- Brask: the table turning sharp. Right now Brask wants to keep the peace. Feels worry: the table is turning on itself. It shows only in small tells: his ears go back and his answers get short and exact. May draw on, if a line needs it: condensation dripping from an Aether-cooled pipe overhead.
 
 # Also here (not in this conversation: a look, or a short word when someone speaks to them or about them, and nothing more; a feeling that shows is in how they react)
 - Kesh. Feels worry. Only the surface shows.
@@ -400,6 +400,10 @@ Nothing yet beyond what they can see.
 - Brask → you: friend; Rook has run errands for half his tenants; he's patched Rook's coat zip twice and never charged
 - Brask → Vex: best friend; she dragged him to his first bar six years ago and has dragged him to every one since; he's fixed everything she owns
 - Brask → Oria: a name he's heard for years and never met; wary of her on Vex's account
+
+# What they know, if it comes up (background: most turns use none of it; a fact is said only when the conversation asks for it)
+- If someone asks whether Oria can be believed, Vex knows: Oria Senn has lied to her before, smoothly, about a run that went bad; Vex didn't catch it until afterward.
+- Brask knows: He has never met Oria Senn but has heard that she always gets paid, and that nobody says what the jobs were.
 
 # Who knows what
 - Oria's secret, which Oria is keeping. Only Oria knows it here. Vex, Brask and Kesh don't, so they may ask about it, guess or deny it, but never say it as something known.
@@ -427,7 +431,7 @@ Return only this JSON object:
   "focus": ["id"],
   "moments": [{"who","feels","lands","wants"}],
   "pressures": [{"who","kind","secret","with","touched","approach"}],
-  "draws_on": [{"who","facts"}],
+  "draws_on": [{"who","facts":[{"id","for"}]}],
   "details": [{"who","text"}],
   "stakes": "...",
   "walk_ons": [{"id","line"}],
@@ -448,7 +452,7 @@ Return only this JSON object:
 - focus: who the moment is about, at most 3. Start with whoever the player addressed, then anyone who would naturally answer or is directly affected by what the player did; add no one just because they have something of their own. Anyone else present may react to what was just said, briefly, but starts no topic of their own. Someone out of the player's earshot can be in focus: the writer shows them from where the player is, by what they do, not what they say.
 - moments: one for each person in focus. feels: what they really feel now, whatever they show: {"shade","family","intensity","reason"}; shade from the list below (a shade, never a family's name), family only when the shade is under more than one, intensity 1 to 5, reason in a few words. Leave it out to keep what they felt before, but only while its reason still holds: when the reason has weakened or passed (the question was answered, the worry turned out wrong, the danger left), give the feeling at a lower intensity, or a new one. A feeling that holds needs no showing. A mask hides a feeling and never lessens it; a feeling eases at most one step a turn. lands: how what was just said or done lands on them, in plain situational words: about the people and the exchange, never the room. The place's sights and sounds are the writer's, and put in a moment they became something to talk about. A moment is planned before the dice: when a check decides how someone responds (agreeing, believing, giving way), their lands and wants hold whatever it rolls: how the demand lands and what they want to protect, never that they are already willing, will agree or are convinced. wants: optional. Leave it out when their answer speaks for itself. Give it only when an immediate intention explains how they respond (keeping a friend's confidence, getting someone out of a bad deal), as something they do toward the person in front of them, never watching, testing, hiding or steering. Each at most 30 words, never dialogue.
 - pressures: at most one per person in focus, and usually none. Only from "What could press" below. kind is "secret" (secret: its id; approach: deflect, partial truth, lie; touched: the words that touched it) or "tie" (with: the other person's id, or "player"). A pressure is an undercurrent: it shapes what they choose, avoid or notice, and is rarely what they talk about. Someone keeping a secret keeps it this turn, even asked straight out: their moment and the stakes never make telling it the question. They tell it only when their sheet says they would tell the player now, and then it is no pressure.
-- draws_on: ids from a person's list under "Facts they could draw on", only for what the player just asked about, or for the terms someone is stating this turn (the job, the price, the time, the place), so nobody has to make them up. A fact on hand gets used, so give none unless a line needs it; most turns need none.
+- draws_on: ids from a person's list under "Facts they could draw on", only for what the player just asked about, or for the terms someone is stating this turn (the job, the price, the time, the place), so nobody has to make them up. A fact on hand gets used, so give none unless a line needs it; most turns need none. Each is {"id","for"}: for says when it is needed, as the words after "If" ("someone asks whether the boat came in", "they come to the price"); the writer is given the fact only on that condition.
 - details: a concrete detail a person in focus will need that no listed fact holds (a price, a time, a place, a name), as bare data, a label and a value ("the pay: sixty a head"), never what someone does or says, and never a secret. At most 2; most turns need none.
 - stakes: usually leave it out. Give it only when someone faces a concrete decision this turn (to agree, refuse, pay, open a door, hold the car): the decision, in a sentence. A check's own stakes already say what success accomplishes; add scene stakes on a checked turn only for a further decision. Never a thread nobody raised, and never a question the scene has settled. Not what will happen: the writer finds that in the moment.
 - A plan gives nobody knowledge. Someone may ask about another's secret, guess, suspect or deny it; a secret is confirmed only by its holder, by someone who knows it, or by what is shown on screen.
@@ -463,7 +467,7 @@ Return only this JSON object:
 - Shades by family: grief: mourning, sorrow, loss, regret, longing; fear: nervousness, worry, dread, panic, jealousy; anger: jealousy, irritation, frustration, resentment, bitterness, contempt, disgust, feeling betrayed, rage; shame: regret, disgust, embarrassment, guilt, humiliation; hurt: jealousy, bitterness, feeling betrayed, slighted, disappointment, rejected; affection: longing, fondness, admiration, tenderness, protectiveness; joy: relief, delight, hope, pride, excitement, elation; gratitude: appreciation, thankfulness, indebtedness; surprise (in the moment only): startle, amazement, shock.
 
 Example. The player sits down at the table and asks Ada, a dock clerk, whether the night boat came in; Ben, who owes Ada money, is at the table. Nothing touches a secret, and nothing is being decided.
-{"player_action": {"doing": "sits down at the table and asks Ada about the night boat", "uncertain": false}, "checks": [], "focus": ["ada"], "moments": [{"who": "ada", "lands": "a plain question about her own ledger; she likes being asked"}], "pressures": [], "draws_on": [{"who": "ada", "facts": ["ada.k2"]}], "walk_ons": [], "avoid": [], "time": "a moment"}
+{"player_action": {"doing": "sits down at the table and asks Ada about the night boat", "uncertain": false}, "checks": [], "focus": ["ada"], "moments": [{"who": "ada", "lands": "a plain question about her own ledger; she likes being asked"}], "pressures": [], "draws_on": [{"who": "ada", "facts": [{"id": "ada.k2", "for": "someone asks whether the night boat came in"}]}], "walk_ons": [], "avoid": [], "time": "a moment"}
 
 Example. Next, the player asks Ada to hold the boat for a friend who is running late. Ada likes the player and is willing to consider it, so it is her decision, with no check; had she refused and the player kept pushing, it would be an attempt with a check.
 {"player_action": {"doing": "asks Ada to hold the night boat for a friend who is late", "uncertain": false}, "checks": [], "focus": ["ada"], "moments": [{"who": "ada", "lands": "a favor from a friend, and the boat can wait a few minutes", "wants": "to help without the harbor office hearing of it"}], "pressures": [], "stakes": "whether Ada holds the boat", "walk_ons": [], "avoid": [], "time": "a moment"}
@@ -804,7 +808,7 @@ Vex has talked the player and Brask into one drink at the Sump Lantern. Oria Sen
 Nothing yet beyond what they can see.
 
 # What each person brings to this exchange (one conversation, not a turn each; draw on it when the conversation reaches it)
-- Oria: another question she won't answer. Right now Oria wants to steer back to the fee. Feels frustration: they keep asking about the case. Only the surface shows. Underneath, Oria is keeping something: The 'private client' is the Aether Grid Corporation, and she owes them; this job pays down her debt. Oria steers away from it and never says it, or any part of it, even asked straight out. It doesn't show. May draw on, if a line needs it: The job: retrieve a sealed case from Pump Station Nine's flooded lower level before a rival crew does [new to the player].
+- Oria: another question she won't answer. Right now Oria wants to steer back to the fee. Feels frustration: they keep asking about the case. Only the surface shows. Underneath, Oria is keeping something: The 'private client' is the Aether Grid Corporation, and she owes them; this job pays down her debt. Oria steers away from it and never says it, or any part of it, even asked straight out. It doesn't show.
 - Vex: a dodge. Right now Vex wants to make Oria answer. Feels irritation: Oria is playing them, as before. Only the surface shows.
 
 # Also here (not in this conversation: a look, or a short word when someone speaks to them or about them, and nothing more; a feeling that shows is in how they react)
@@ -816,6 +820,9 @@ Nothing yet beyond what they can see.
 - Vex → you: friend; a dozen jobs together; covers for Rook more than she'd admit, and keeps a tally of who owes whom
 - Vex → Brask: best friend
 - Vex → Oria: client; ran sealed packets for her twice; both paid on time, and one went bad in a way Oria smoothed over too easily
+
+# What they know, if it comes up (background: most turns use none of it; a fact is said only when the conversation asks for it)
+- Oria knows: The job: retrieve a sealed case from Pump Station Nine's flooded lower level before a rival crew does.
 
 # Who knows what
 - Oria's secret, which Oria is keeping. Only Oria knows it here. Vex, Brask and Kesh don't, so they may ask about it, guess or deny it, but never say it as something known.
@@ -854,7 +861,7 @@ Return only this JSON object:
   "focus": ["id"],
   "moments": [{"who","feels","lands","wants"}],
   "pressures": [{"who","kind","secret","with","touched","approach"}],
-  "draws_on": [{"who","facts"}],
+  "draws_on": [{"who","facts":[{"id","for"}]}],
   "details": [{"who","text"}],
   "stakes": "...",
   "walk_ons": [{"id","line"}],
@@ -875,7 +882,7 @@ Return only this JSON object:
 - focus: who the moment is about, at most 3. Start with whoever the player addressed, then anyone who would naturally answer or is directly affected by what the player did; add no one just because they have something of their own. Anyone else present may react to what was just said, briefly, but starts no topic of their own. Someone out of the player's earshot can be in focus: the writer shows them from where the player is, by what they do, not what they say.
 - moments: one for each person in focus. feels: what they really feel now, whatever they show: {"shade","family","intensity","reason"}; shade from the list below (a shade, never a family's name), family only when the shade is under more than one, intensity 1 to 5, reason in a few words. Leave it out to keep what they felt before, but only while its reason still holds: when the reason has weakened or passed (the question was answered, the worry turned out wrong, the danger left), give the feeling at a lower intensity, or a new one. A feeling that holds needs no showing. A mask hides a feeling and never lessens it; a feeling eases at most one step a turn. lands: how what was just said or done lands on them, in plain situational words: about the people and the exchange, never the room. The place's sights and sounds are the writer's, and put in a moment they became something to talk about. A moment is planned before the dice: when a check decides how someone responds (agreeing, believing, giving way), their lands and wants hold whatever it rolls: how the demand lands and what they want to protect, never that they are already willing, will agree or are convinced. wants: optional. Leave it out when their answer speaks for itself. Give it only when an immediate intention explains how they respond (keeping a friend's confidence, getting someone out of a bad deal), as something they do toward the person in front of them, never watching, testing, hiding or steering. Each at most 30 words, never dialogue.
 - pressures: at most one per person in focus, and usually none. Only from "What could press" below. kind is "secret" (secret: its id; approach: deflect, partial truth, lie; touched: the words that touched it) or "tie" (with: the other person's id, or "player"). A pressure is an undercurrent: it shapes what they choose, avoid or notice, and is rarely what they talk about. Someone keeping a secret keeps it this turn, even asked straight out: their moment and the stakes never make telling it the question. They tell it only when their sheet says they would tell the player now, and then it is no pressure.
-- draws_on: ids from a person's list under "Facts they could draw on", only for what the player just asked about, or for the terms someone is stating this turn (the job, the price, the time, the place), so nobody has to make them up. A fact on hand gets used, so give none unless a line needs it; most turns need none.
+- draws_on: ids from a person's list under "Facts they could draw on", only for what the player just asked about, or for the terms someone is stating this turn (the job, the price, the time, the place), so nobody has to make them up. A fact on hand gets used, so give none unless a line needs it; most turns need none. Each is {"id","for"}: for says when it is needed, as the words after "If" ("someone asks whether the boat came in", "they come to the price"); the writer is given the fact only on that condition.
 - details: a concrete detail a person in focus will need that no listed fact holds (a price, a time, a place, a name), as bare data, a label and a value ("the pay: sixty a head"), never what someone does or says, and never a secret. At most 2; most turns need none.
 - stakes: usually leave it out. Give it only when someone faces a concrete decision this turn (to agree, refuse, pay, open a door, hold the car): the decision, in a sentence. A check's own stakes already say what success accomplishes; add scene stakes on a checked turn only for a further decision. Never a thread nobody raised, and never a question the scene has settled. Not what will happen: the writer finds that in the moment.
 - A plan gives nobody knowledge. Someone may ask about another's secret, guess, suspect or deny it; a secret is confirmed only by its holder, by someone who knows it, or by what is shown on screen.
@@ -890,7 +897,7 @@ Return only this JSON object:
 - Shades by family: grief: mourning, sorrow, loss, regret, longing; fear: nervousness, worry, dread, panic, jealousy; anger: jealousy, irritation, frustration, resentment, bitterness, contempt, disgust, feeling betrayed, rage; shame: regret, disgust, embarrassment, guilt, humiliation; hurt: jealousy, bitterness, feeling betrayed, slighted, disappointment, rejected; affection: longing, fondness, admiration, tenderness, protectiveness; joy: relief, delight, hope, pride, excitement, elation; gratitude: appreciation, thankfulness, indebtedness; surprise (in the moment only): startle, amazement, shock.
 
 Example. The player sits down at the table and asks Ada, a dock clerk, whether the night boat came in; Ben, who owes Ada money, is at the table. Nothing touches a secret, and nothing is being decided.
-{"player_action": {"doing": "sits down at the table and asks Ada about the night boat", "uncertain": false}, "checks": [], "focus": ["ada"], "moments": [{"who": "ada", "lands": "a plain question about her own ledger; she likes being asked"}], "pressures": [], "draws_on": [{"who": "ada", "facts": ["ada.k2"]}], "walk_ons": [], "avoid": [], "time": "a moment"}
+{"player_action": {"doing": "sits down at the table and asks Ada about the night boat", "uncertain": false}, "checks": [], "focus": ["ada"], "moments": [{"who": "ada", "lands": "a plain question about her own ledger; she likes being asked"}], "pressures": [], "draws_on": [{"who": "ada", "facts": [{"id": "ada.k2", "for": "someone asks whether the night boat came in"}]}], "walk_ons": [], "avoid": [], "time": "a moment"}
 
 Example. Next, the player asks Ada to hold the boat for a friend who is running late. Ada likes the player and is willing to consider it, so it is her decision, with no check; had she refused and the player kept pushing, it would be an attempt with a check.
 {"player_action": {"doing": "asks Ada to hold the night boat for a friend who is late", "uncertain": false}, "checks": [], "focus": ["ada"], "moments": [{"who": "ada", "lands": "a favor from a friend, and the boat can wait a few minutes", "wants": "to help without the harbor office hearing of it"}], "pressures": [], "stakes": "whether Ada holds the boat", "walk_ons": [], "avoid": [], "time": "a moment"}
@@ -1230,8 +1237,8 @@ Vex has talked the player and Brask into one drink at the Sump Lantern. Oria Sen
 - The job: retrieve a sealed case from Pump Station Nine's flooded lower level before a rival crew does
 
 # What each person brings to this exchange (one conversation, not a turn each; draw on it when the conversation reaches it)
-- Oria: a yes, nearly. Right now Oria wants to close the deal. Feels relief: the deal is close. It shows only in small tells: laughs, genuinely, and leans in. May draw on, if a line needs it: The client will pay triple the usual rate, and has told her nothing about why [new to the player]; A rival crew has been asking about the same station [new to the player].
-- Brask: a deadline he knows is wrong. Right now Brask wants to raise the practical problem. Feels panic: the lower level floods at midnight. It shows clearly, in their own way: his ears go back and his answers get short and exact. Vex sees through to it and may say so. May draw on, if a line needs it: He has serviced the Drowned Saints' skim pump in Pump Station Nine's upper gallery for two years; the lower level floods with the tide around midnight [new to the player].
+- Oria: a yes, nearly. Right now Oria wants to close the deal. Feels relief: the deal is close. It shows only in small tells: laughs, genuinely, and leans in.
+- Brask: a deadline he knows is wrong. Right now Brask wants to raise the practical problem. Feels panic: the lower level floods at midnight. It shows clearly, in their own way: his ears go back and his answers get short and exact. Vex sees through to it and may say so.
 
 # Also here (not in this conversation: a look, or a short word when someone speaks to them or about them, and nothing more; a feeling that shows is in how they react)
 - Vex. Feels irritation: Oria is playing them, as before. Only the surface shows.
@@ -1243,6 +1250,11 @@ Vex has talked the player and Brask into one drink at the Sump Lantern. Oria Sen
 - Brask → you: friend; Rook has run errands for half his tenants; he's patched Rook's coat zip twice and never charged
 - Brask → Vex: best friend
 - Brask → Oria: a name he's heard for years and never met; wary of her on Vex's account
+
+# What they know, if it comes up (background: most turns use none of it; a fact is said only when the conversation asks for it)
+- Oria knows: The client will pay triple the usual rate, and has told her nothing about why.
+- Oria knows: A rival crew has been asking about the same station.
+- Brask knows: He has serviced the Drowned Saints' skim pump in Pump Station Nine's upper gallery for two years; the lower level floods with the tide around midnight.
 
 # What's at stake
 whether the crew takes the job before midnight
@@ -1411,8 +1423,8 @@ Vex has talked the player and Brask into one drink at the Sump Lantern. Oria Sen
 - The job: retrieve a sealed case from Pump Station Nine's flooded lower level before a rival crew does
 
 # What each person brings to this exchange (one conversation, not a turn each; draw on it when the conversation reaches it)
-- Oria: a yes, nearly. Right now Oria wants to close the deal. Feels relief: the deal is close. It shows only in small tells: laughs, genuinely, and leans in. May draw on, if a line needs it: The client will pay triple the usual rate, and has told her nothing about why [new to the player]; A rival crew has been asking about the same station [new to the player].
-- Brask: a deadline he knows is wrong. Right now Brask wants to raise the practical problem. Feels panic: the lower level floods at midnight. It shows clearly, in their own way: his ears go back and his answers get short and exact. Vex sees through to it and may say so. May draw on, if a line needs it: He has serviced the Drowned Saints' skim pump in Pump Station Nine's upper gallery for two years; the lower level floods with the tide around midnight [new to the player].
+- Oria: a yes, nearly. Right now Oria wants to close the deal. Feels relief: the deal is close. It shows only in small tells: laughs, genuinely, and leans in.
+- Brask: a deadline he knows is wrong. Right now Brask wants to raise the practical problem. Feels panic: the lower level floods at midnight. It shows clearly, in their own way: his ears go back and his answers get short and exact. Vex sees through to it and may say so.
 
 # Also here (not in this conversation: a look, or a short word when someone speaks to them or about them, and nothing more; a feeling that shows is in how they react)
 - Vex. Feels irritation: Oria is playing them, as before. Only the surface shows.
@@ -1424,6 +1436,11 @@ Vex has talked the player and Brask into one drink at the Sump Lantern. Oria Sen
 - Brask → you: friend; Rook has run errands for half his tenants; he's patched Rook's coat zip twice and never charged
 - Brask → Vex: best friend
 - Brask → Oria: a name he's heard for years and never met; wary of her on Vex's account
+
+# What they know, if it comes up (background: most turns use none of it; a fact is said only when the conversation asks for it)
+- Oria knows: The client will pay triple the usual rate, and has told her nothing about why.
+- Oria knows: A rival crew has been asking about the same station.
+- Brask knows: He has serviced the Drowned Saints' skim pump in Pump Station Nine's upper gallery for two years; the lower level floods with the tide around midnight.
 
 # What's at stake
 whether the crew takes the job before midnight

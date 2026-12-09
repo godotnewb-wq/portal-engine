@@ -126,6 +126,12 @@ export interface PoolFact {
   source: 'card' | 'memory' | 'lore' | 'place' | 'plan'
   /** The player hasn't been told it on screen this scene. */
   unheard: boolean
+  /**
+   * What it is for, from the director's `draws_on` (Milestone 6.5 task 5, decided 2026-12-08 after the wording test):
+   * the question it answers or the terms it states, as the clause after "If" ("someone asks when the boat leaves"). The
+   * writer gets the fact only on that condition. Left out by a director that didn't give it, and on older logs.
+   */
+  for?: string
 }
 
 /** How what just happened lands on someone in focus, and what they want right now (Q3: `feels` plus a line in words). */
