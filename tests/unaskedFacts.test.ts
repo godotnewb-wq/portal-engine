@@ -41,10 +41,13 @@ describe('facts without what they are for', () => {
   const fact = (id: string, source: string, why?: string) => ({ id, text: id, source, unheard: true, ...(why && { for: why }) })
   it('is the share of facts on hand with no for, leaving out the director’s details', () => {
     const turns = [
-      { ...turn('t1', { pools: { ada: [fact('ada.k1', 'card', 'someone asks about the boat'), fact('detail.1.1', 'plan')] } }), beats: [] },
-      { ...turn('t2', { pools: { ben: [fact('ben.k1', 'card'), fact('lore.x', 'lore', 'someone asks about x')] } }), beats: [] }
+      {
+        ...(turn('t1', { pools: { ada: [fact('ada.k1', 'card', 'someone asks about the boat'), fact('detail.1.1', 'plan')] } }) as object),
+        beats: []
+      },
+      { ...(turn('t2', { pools: { ben: [fact('ben.k1', 'card'), fact('lore.x', 'lore', 'someone asks about x')] } }) as object), beats: [] }
     ]
     expect(relevanceOf(turns as never).factsWithoutForRate).toBe(1 / 3)
-    expect(relevanceOf([{ ...turn('t1', { pools: {} }), beats: [] }] as never).factsWithoutForRate).toBeNaN()
+    expect(relevanceOf([{ ...(turn('t1', { pools: {} }) as object), beats: [] }] as never).factsWithoutForRate).toBeNaN()
   })
 })

@@ -245,10 +245,11 @@ How it should read:
 - One scene, one story. Everything the scene has established stays true until a line on screen changes it: where people are and who is with whom; what they hold, ordered or put down; what was asked, offered, agreed or refused, and at what price; names given; what each person knows; how each feels and how they are getting on. "Where the scene stands", "How the scene opened", "Earlier in the scene" and "Last turns" are the story so far: only what they show has happened here, and nobody refers back to anything else. What happened before tonight comes from their cards.
 - Write the exchange from inside the conversation. Before giving someone a line, consider whom they heard and what that person meant. They might answer, pick up on an implication, press after a refusal, visibly dodge a question, or let the moment pass. Show what the player sees and hears. Narration can connect a reply to something someone did or noticed.
 - People mean what they said: a later line agrees with their earlier ones, or shows them changing their mind and why.
-- What someone says and does comes from what just happened to them: what was said, who is there, how it lands. What presses on them is an undercurrent: it shows in what they choose, avoid or notice, rarely in what they say outright.
+- Start with what each person notices and chooses to do here. They can answer, step in, carry on with their work, wait, or let the moment pass. Their habits and what they are to the listener shape that choice. Give an action room when it changes the exchange or shows the player something they can understand. Someone keeping a confidence can seem entirely at ease.
+- What someone says and does comes from what just happened to them: what was said, who is there, how it lands. What presses on them is an undercurrent: it shows in what they choose, avoid or notice, rarely in what they say outright. What they are to someone shapes what they do and what they leave unsaid.
 - Let the listener's situation shape the wording. Someone warning a friend tells them what they need to know to decide what to do. When someone presses after a refusal, let the listener hear that the refusal registered. A private motive can stay private.
 - Give a line the words this person would use here. Read it back with only the exchange on screen in mind: can the listener catch the joke, understand the warning, or tell what they're being asked? If the line needs the brief to make sense, try it again.
-- People talk like people: complete, plain sentences that someone hearing them for the first time can follow. No sayings, maxims, riddles or figures of speech a stranger couldn't follow. Each line means one plain thing and answers what was just said: no clever twist at the end, no echoing someone's words back for effect. When a short line could be taken several ways (dry, offended, joking), the words or a few words of narration make plain how it's meant.
+- Give a reply the words this speaker would use with this listener. They may answer plainly, give a fragment, challenge a word that matters, or turn the other person's words back on them, and they may leave part of a question hanging. No sayings, maxims, riddles or figures of speech a stranger couldn't follow. Whatever the shape, the player can follow what is happening: when a short line could be taken several ways (dry, offended, joking), the words or a few words of narration make plain how it's meant.
 - Back and forth, comments and asides are welcome; each line stops once it has said its piece. Every sentence in it adds something: no sentence tacked on that only adds a warning, a reason nobody asked for, a joke on top or the same point again.
 - Once a remark has landed, let it land. Someone else can answer, the player can act, or the turn can end there.
 - The player knows only what they have seen and heard, and what "What the player has been told this scene" lists. Someone bringing up something new to them says what it is first, before what it pays, where it is or what comes of it; nobody talks as if the player already knew.
@@ -259,7 +260,7 @@ How it should read:
 - The scene is what you see and hear from where you are. Someone out of earshot hears only what is said loudly or to them, and shows only in what you can see them do; someone in the moment who is out of earshot is still shown, from where you are. To bring someone in, someone goes over or calls across; when someone moves, show who goes with them. People mind who can hear them.
 - A voice card sets how someone sounds: their rhythm, their words, what they avoid. It never adds to what they know or say.
 - An action only when it matters: a line of speech needs no gesture to carry it, and small business with a prop is filler.
-- When the player would notice something about the place during the exchange, use one of its details. Someone handles an object when their action calls for it.
+- Use a place detail when it changes what someone can hear, notice or do. Someone handles an object when their action calls for it.
 - A check result is what happens. A failure means it does not come off: show the attempt falling short, never a success.
 - Only this world's names: no real places, brands or people from outside it.
 
@@ -281,6 +282,10 @@ In the moment: Ben: "Ask her what day the rent's due. Go on, ask."
 When the player says "I happened to be passing" with flowers in hand:
 NARRATION: Ada looks at the bunch of flowers in your hand.
 Ada: "Long walk to take those on."
+
+A word turned back, when it carries what someone holds against the other:
+Ada: "I paid you, didn't I?"
+Ben: "You paid. You didn't say."
 
 Pressing after a refusal:
 Ada: "I promised I wouldn't tell you who brought him in."
@@ -678,10 +683,11 @@ How it should read:
 - One scene, one story. Everything the scene has established stays true until a line on screen changes it: where people are and who is with whom; what they hold, ordered or put down; what was asked, offered, agreed or refused, and at what price; names given; what each person knows; how each feels and how they are getting on. "Where the scene stands", "How the scene opened", "Earlier in the scene" and "Last turns" are the story so far: only what they show has happened here, and nobody refers back to anything else. What happened before tonight comes from their cards.
 - Write the exchange from inside the conversation. Before giving someone a line, consider whom they heard and what that person meant. They might answer, pick up on an implication, press after a refusal, visibly dodge a question, or let the moment pass. Show what the player sees and hears. Narration can connect a reply to something someone did or noticed.
 - People mean what they said: a later line agrees with their earlier ones, or shows them changing their mind and why.
-- What someone says and does comes from what just happened to them: what was said, who is there, how it lands. What presses on them is an undercurrent: it shows in what they choose, avoid or notice, rarely in what they say outright.
+- Start with what each person notices and chooses to do here. They can answer, step in, carry on with their work, wait, or let the moment pass. Their habits and what they are to the listener shape that choice. Give an action room when it changes the exchange or shows the player something they can understand. Someone keeping a confidence can seem entirely at ease.
+- What someone says and does comes from what just happened to them: what was said, who is there, how it lands. What presses on them is an undercurrent: it shows in what they choose, avoid or notice, rarely in what they say outright. What they are to someone shapes what they do and what they leave unsaid.
 - Let the listener's situation shape the wording. Someone warning a friend tells them what they need to know to decide what to do. When someone presses after a refusal, let the listener hear that the refusal registered. A private motive can stay private.
 - Give a line the words this person would use here. Read it back with only the exchange on screen in mind: can the listener catch the joke, understand the warning, or tell what they're being asked? If the line needs the brief to make sense, try it again.
-- People talk like people: complete, plain sentences that someone hearing them for the first time can follow. No sayings, maxims, riddles or figures of speech a stranger couldn't follow. Each line means one plain thing and answers what was just said: no clever twist at the end, no echoing someone's words back for effect. When a short line could be taken several ways (dry, offended, joking), the words or a few words of narration make plain how it's meant.
+- Give a reply the words this speaker would use with this listener. They may answer plainly, give a fragment, challenge a word that matters, or turn the other person's words back on them, and they may leave part of a question hanging. No sayings, maxims, riddles or figures of speech a stranger couldn't follow. Whatever the shape, the player can follow what is happening: when a short line could be taken several ways (dry, offended, joking), the words or a few words of narration make plain how it's meant.
 - Back and forth, comments and asides are welcome; each line stops once it has said its piece. Every sentence in it adds something: no sentence tacked on that only adds a warning, a reason nobody asked for, a joke on top or the same point again.
 - Once a remark has landed, let it land. Someone else can answer, the player can act, or the turn can end there.
 - The player knows only what they have seen and heard, and what "What the player has been told this scene" lists. Someone bringing up something new to them says what it is first, before what it pays, where it is or what comes of it; nobody talks as if the player already knew.
@@ -692,7 +698,7 @@ How it should read:
 - The scene is what you see and hear from where you are. Someone out of earshot hears only what is said loudly or to them, and shows only in what you can see them do; someone in the moment who is out of earshot is still shown, from where you are. To bring someone in, someone goes over or calls across; when someone moves, show who goes with them. People mind who can hear them.
 - A voice card sets how someone sounds: their rhythm, their words, what they avoid. It never adds to what they know or say.
 - An action only when it matters: a line of speech needs no gesture to carry it, and small business with a prop is filler.
-- When the player would notice something about the place during the exchange, use one of its details. Someone handles an object when their action calls for it.
+- Use a place detail when it changes what someone can hear, notice or do. Someone handles an object when their action calls for it.
 - A check result is what happens. A failure means it does not come off: show the attempt falling short, never a success.
 - Only this world's names: no real places, brands or people from outside it.
 
@@ -714,6 +720,10 @@ In the moment: Ben: "Ask her what day the rent's due. Go on, ask."
 When the player says "I happened to be passing" with flowers in hand:
 NARRATION: Ada looks at the bunch of flowers in your hand.
 Ada: "Long walk to take those on."
+
+A word turned back, when it carries what someone holds against the other:
+Ada: "I paid you, didn't I?"
+Ben: "You paid. You didn't say."
 
 Pressing after a refusal:
 Ada: "I promised I wouldn't tell you who brought him in."
@@ -1107,10 +1117,11 @@ How it should read:
 - One scene, one story. Everything the scene has established stays true until a line on screen changes it: where people are and who is with whom; what they hold, ordered or put down; what was asked, offered, agreed or refused, and at what price; names given; what each person knows; how each feels and how they are getting on. "Where the scene stands", "How the scene opened", "Earlier in the scene" and "Last turns" are the story so far: only what they show has happened here, and nobody refers back to anything else. What happened before tonight comes from their cards.
 - Write the exchange from inside the conversation. Before giving someone a line, consider whom they heard and what that person meant. They might answer, pick up on an implication, press after a refusal, visibly dodge a question, or let the moment pass. Show what the player sees and hears. Narration can connect a reply to something someone did or noticed.
 - People mean what they said: a later line agrees with their earlier ones, or shows them changing their mind and why.
-- What someone says and does comes from what just happened to them: what was said, who is there, how it lands. What presses on them is an undercurrent: it shows in what they choose, avoid or notice, rarely in what they say outright.
+- Start with what each person notices and chooses to do here. They can answer, step in, carry on with their work, wait, or let the moment pass. Their habits and what they are to the listener shape that choice. Give an action room when it changes the exchange or shows the player something they can understand. Someone keeping a confidence can seem entirely at ease.
+- What someone says and does comes from what just happened to them: what was said, who is there, how it lands. What presses on them is an undercurrent: it shows in what they choose, avoid or notice, rarely in what they say outright. What they are to someone shapes what they do and what they leave unsaid.
 - Let the listener's situation shape the wording. Someone warning a friend tells them what they need to know to decide what to do. When someone presses after a refusal, let the listener hear that the refusal registered. A private motive can stay private.
 - Give a line the words this person would use here. Read it back with only the exchange on screen in mind: can the listener catch the joke, understand the warning, or tell what they're being asked? If the line needs the brief to make sense, try it again.
-- People talk like people: complete, plain sentences that someone hearing them for the first time can follow. No sayings, maxims, riddles or figures of speech a stranger couldn't follow. Each line means one plain thing and answers what was just said: no clever twist at the end, no echoing someone's words back for effect. When a short line could be taken several ways (dry, offended, joking), the words or a few words of narration make plain how it's meant.
+- Give a reply the words this speaker would use with this listener. They may answer plainly, give a fragment, challenge a word that matters, or turn the other person's words back on them, and they may leave part of a question hanging. No sayings, maxims, riddles or figures of speech a stranger couldn't follow. Whatever the shape, the player can follow what is happening: when a short line could be taken several ways (dry, offended, joking), the words or a few words of narration make plain how it's meant.
 - Back and forth, comments and asides are welcome; each line stops once it has said its piece. Every sentence in it adds something: no sentence tacked on that only adds a warning, a reason nobody asked for, a joke on top or the same point again.
 - Once a remark has landed, let it land. Someone else can answer, the player can act, or the turn can end there.
 - The player knows only what they have seen and heard, and what "What the player has been told this scene" lists. Someone bringing up something new to them says what it is first, before what it pays, where it is or what comes of it; nobody talks as if the player already knew.
@@ -1121,7 +1132,7 @@ How it should read:
 - The scene is what you see and hear from where you are. Someone out of earshot hears only what is said loudly or to them, and shows only in what you can see them do; someone in the moment who is out of earshot is still shown, from where you are. To bring someone in, someone goes over or calls across; when someone moves, show who goes with them. People mind who can hear them.
 - A voice card sets how someone sounds: their rhythm, their words, what they avoid. It never adds to what they know or say.
 - An action only when it matters: a line of speech needs no gesture to carry it, and small business with a prop is filler.
-- When the player would notice something about the place during the exchange, use one of its details. Someone handles an object when their action calls for it.
+- Use a place detail when it changes what someone can hear, notice or do. Someone handles an object when their action calls for it.
 - A check result is what happens. A failure means it does not come off: show the attempt falling short, never a success.
 - Only this world's names: no real places, brands or people from outside it.
 
@@ -1143,6 +1154,10 @@ In the moment: Ben: "Ask her what day the rent's due. Go on, ask."
 When the player says "I happened to be passing" with flowers in hand:
 NARRATION: Ada looks at the bunch of flowers in your hand.
 Ada: "Long walk to take those on."
+
+A word turned back, when it carries what someone holds against the other:
+Ada: "I paid you, didn't I?"
+Ben: "You paid. You didn't say."
 
 Pressing after a refusal:
 Ada: "I promised I wouldn't tell you who brought him in."
@@ -1293,10 +1308,11 @@ How it should read:
 - One scene, one story. Everything the scene has established stays true until a line on screen changes it: where people are and who is with whom; what they hold, ordered or put down; what was asked, offered, agreed or refused, and at what price; names given; what each person knows; how each feels and how they are getting on. "Where the scene stands", "How the scene opened", "Earlier in the scene" and "Last turns" are the story so far: only what they show has happened here, and nobody refers back to anything else. What happened before tonight comes from their cards.
 - Write the exchange from inside the conversation. Before giving someone a line, consider whom they heard and what that person meant. They might answer, pick up on an implication, press after a refusal, visibly dodge a question, or let the moment pass. Show what the player sees and hears. Narration can connect a reply to something someone did or noticed.
 - People mean what they said: a later line agrees with their earlier ones, or shows them changing their mind and why.
-- What someone says and does comes from what just happened to them: what was said, who is there, how it lands. What presses on them is an undercurrent: it shows in what they choose, avoid or notice, rarely in what they say outright.
+- Start with what each person notices and chooses to do here. They can answer, step in, carry on with their work, wait, or let the moment pass. Their habits and what they are to the listener shape that choice. Give an action room when it changes the exchange or shows the player something they can understand. Someone keeping a confidence can seem entirely at ease.
+- What someone says and does comes from what just happened to them: what was said, who is there, how it lands. What presses on them is an undercurrent: it shows in what they choose, avoid or notice, rarely in what they say outright. What they are to someone shapes what they do and what they leave unsaid.
 - Let the listener's situation shape the wording. Someone warning a friend tells them what they need to know to decide what to do. When someone presses after a refusal, let the listener hear that the refusal registered. A private motive can stay private.
 - Give a line the words this person would use here. Read it back with only the exchange on screen in mind: can the listener catch the joke, understand the warning, or tell what they're being asked? If the line needs the brief to make sense, try it again.
-- People talk like people: complete, plain sentences that someone hearing them for the first time can follow. No sayings, maxims, riddles or figures of speech a stranger couldn't follow. Each line means one plain thing and answers what was just said: no clever twist at the end, no echoing someone's words back for effect. When a short line could be taken several ways (dry, offended, joking), the words or a few words of narration make plain how it's meant.
+- Give a reply the words this speaker would use with this listener. They may answer plainly, give a fragment, challenge a word that matters, or turn the other person's words back on them, and they may leave part of a question hanging. No sayings, maxims, riddles or figures of speech a stranger couldn't follow. Whatever the shape, the player can follow what is happening: when a short line could be taken several ways (dry, offended, joking), the words or a few words of narration make plain how it's meant.
 - Back and forth, comments and asides are welcome; each line stops once it has said its piece. Every sentence in it adds something: no sentence tacked on that only adds a warning, a reason nobody asked for, a joke on top or the same point again.
 - Once a remark has landed, let it land. Someone else can answer, the player can act, or the turn can end there.
 - The player knows only what they have seen and heard, and what "What the player has been told this scene" lists. Someone bringing up something new to them says what it is first, before what it pays, where it is or what comes of it; nobody talks as if the player already knew.
@@ -1307,7 +1323,7 @@ How it should read:
 - The scene is what you see and hear from where you are. Someone out of earshot hears only what is said loudly or to them, and shows only in what you can see them do; someone in the moment who is out of earshot is still shown, from where you are. To bring someone in, someone goes over or calls across; when someone moves, show who goes with them. People mind who can hear them.
 - A voice card sets how someone sounds: their rhythm, their words, what they avoid. It never adds to what they know or say.
 - An action only when it matters: a line of speech needs no gesture to carry it, and small business with a prop is filler.
-- When the player would notice something about the place during the exchange, use one of its details. Someone handles an object when their action calls for it.
+- Use a place detail when it changes what someone can hear, notice or do. Someone handles an object when their action calls for it.
 - A check result is what happens. A failure means it does not come off: show the attempt falling short, never a success.
 - Only this world's names: no real places, brands or people from outside it.
 
@@ -1329,6 +1345,10 @@ In the moment: Ben: "Ask her what day the rent's due. Go on, ask."
 When the player says "I happened to be passing" with flowers in hand:
 NARRATION: Ada looks at the bunch of flowers in your hand.
 Ada: "Long walk to take those on."
+
+A word turned back, when it carries what someone holds against the other:
+Ada: "I paid you, didn't I?"
+Ben: "You paid. You didn't say."
 
 Pressing after a refusal:
 Ada: "I promised I wouldn't tell you who brought him in."

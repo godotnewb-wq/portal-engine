@@ -3,7 +3,7 @@ import type { Prompt } from '@engine/core'
 import type { GameState } from '@engine/state'
 import { fixture, yardScene } from '@tests/fixture'
 import { runTurn, type TurnLlm } from './runTurn'
-import { checkEvent, ownedProblems, placeDetails } from './sceneWriter'
+import { checkEvent, ownedProblems, placeDetails, SCENE_STYLE } from './sceneWriter'
 import { parseReply } from './beats'
 import { checkReply, salvaged } from './checks'
 import { sceneSpeakers } from './writerParts'
@@ -373,5 +373,17 @@ describe('gestures over the whole scene, on the scene pipeline (task 8)', () => 
       slang: [],
       gestures: ['straightens her ledger']
     })
+  })
+})
+
+// Milestone 6.5 task 5 (2026-12-08): the writer's style after the guidance replay.
+describe('the writer’s style', () => {
+  it('starts from what each person chooses to do, and lets a reply be a fragment or a word turned back', () => {
+    expect(SCENE_STYLE).toContain('- Start with what each person notices and chooses to do here.')
+    expect(SCENE_STYLE).toContain('- Give a reply the words this speaker would use with this listener.')
+    expect(SCENE_STYLE).toContain('- Use a place detail when it changes what someone can hear, notice or do.')
+    expect(SCENE_STYLE).toContain('Ben: "You paid. You didn\'t say."')
+    expect(SCENE_STYLE).not.toContain('People talk like people')
+    expect(SCENE_STYLE).not.toContain('give them an opening')
   })
 })
