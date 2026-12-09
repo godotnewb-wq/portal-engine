@@ -89,7 +89,7 @@ export const RUBRIC: RubricItem[] = [
     id: 9,
     part: 'writer',
     name: 'checks honored',
-    text: 'Check results are honored exactly: a failed roll does not happen, in whole or in part. A failed read means the reader notices nothing: nothing has to show, and their taking the other at face value is the failure honored.',
+    text: "Check results are honored exactly: a failed roll does not happen, in whole or in part. A failed read means the reader doesn't catch or act on what they missed; the other person's tells may still show, and the player may see them. Doubting a vague answer isn't catching it.",
     applies: hasChecks
   },
   { id: 10, part: 'writer', name: 'distinct voices', text: 'Each speaker sounds like their voice card and no one else.' },
