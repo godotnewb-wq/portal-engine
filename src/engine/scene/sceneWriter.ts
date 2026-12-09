@@ -152,7 +152,7 @@ export function checkEvent(content: Pack, check: PlannedCheck, plan?: Pick<TurnP
     const them = firstName(target.name)
     return you
       ? `- You fail to read ${them}: nothing in ${them} gives away more than ${them} means to, and nobody points out a dodge for you.`
-      : `- ${who} fails to read ${them}: ${who} takes ${them} at face value. ${who} doesn't remark on a dodge, a tell or a hidden reason, and doesn't press for one.`
+      : `- ${who} fails to read ${them}: ${who} takes ${them} at face value, whatever ${who} suspected going in. ${who} doesn't remark on a dodge, a tell or a hidden reason, and doesn't press for one.`
   }
   if (failedLie(content.ruleset, check)) {
     const speaker = plan?.speakers.find((s) => s.id === check.who)
@@ -359,7 +359,13 @@ export function buildSceneWriterPrompt(content: Pack, state: GameState, plan: Tu
     known.length > 0 &&
       `# What they know, if it comes up (background: most turns use none of it; a fact is said only when the conversation asks for it)\n${known.join('\n')}`,
     knowledge.length > 0 && `# Who knows what\n${knowledge.join('\n')}`,
-    plan.stakes && `# What's at stake\n${plan.stakes}`,
+    // A kept secret is never what the turn turns on (2026-12-09 scored run: told the rule, the director still made the
+    // stakes "whether Ada gives a real reason" in all three plays, and she told it in one). Said by code beside them.
+    plan.stakes &&
+      `# What's at stake\n${plan.stakes}${plan.pressures
+        .filter((p) => p.kind === 'secret' && plan.focus.includes(p.who))
+        .map((p) => `\n${nameOf(p.who)} keeps the secret underneath, whatever this turns on.`)
+        .join('')}`,
     plan.leaves.length > 0 &&
       `# Leaving this turn\n${listed(plan.leaves.map(nameOf))} ${plan.leaves.length === 1 ? 'leaves' : 'leave'}. Show them going.`,
     plan.move && `# Setting off\n${settingOffText(content, state, plan.move)}`,

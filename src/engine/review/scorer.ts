@@ -13,7 +13,7 @@ import { itemsFor, itemText, type ScorableTurn } from './rubric'
  * item 6 judges the plan, not the prose (it was grading whether the beats paid off the stakes), and item 8 on a scene
  * turn no longer counts anyone present who isn't in focus as unlisted (the scene plan lets them say a little).
  */
-export const SCORER_VERSION = 5
+export const SCORER_VERSION = 6
 
 /** One rubric score, with the reason in a line. */
 export interface ItemScore {
