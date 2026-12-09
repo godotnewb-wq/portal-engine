@@ -37,7 +37,8 @@ import { inRoomLines, loggedLines, scheduleLines } from './room'
  * chooses to do comes first; a reply in this speaker's words to this listener, which may be a fragment or a word turned
  * back, where it once had to be complete, plain sentences with no echo; a place detail when it changes what someone hears,
  * notices or does. A rule giving a second speaker an opening was tried and left out: people outside the moment spoke in
- * 15 of 39 drafts against 9.
+ * 15 of 39 drafts against 9. Open questions stay open (2026-12-08): asked what a badge meant, the writer made it a
+ * sister's, a Grid inspector's and a failed run's in turn; asked what a case looked like, a "Grid's mark" on it.
  */
 export const SCENE_STYLE = `How it should read:
 - One scene, one story. Everything the scene has established stays true until a line on screen changes it: where people are and who is with whom; what they hold, ordered or put down; what was asked, offered, agreed or refused, and at what price; names given; what each person knows; how each feels and how they are getting on. "Where the scene stands", "How the scene opened", "Earlier in the scene" and "Last turns" are the story so far: only what they show has happened here, and nobody refers back to anything else. What happened before tonight comes from their cards.
@@ -53,6 +54,7 @@ export const SCENE_STYLE = `How it should read:
 - The player knows only what they have seen and heard, and what "What the player has been told this scene" lists. Someone bringing up something new to them says what it is first, before what it pays, where it is or what comes of it; nobody talks as if the player already knew.
 - Whatever the player does is answered, not only what they say. When they look around, examine someone or something, search, listen, handle something, go somewhere or try something, the narration shows what comes of it from where they are: what they see, hear or find, or what happens, as something you see or hear. A real look or search gets the lines it needs: who is worth noticing and what they are doing, and what stands out, starting with what the scene hasn't shown yet, from the place's details and the people here. Examining someone shows what can be seen of them; what they hide shows only as the brief allows. A check result decides what an uncertain attempt finds. When the player also speaks, both are answered: the action is never dropped for the talk.
 - Each person knows their own card, what they have seen and heard in this scene, and what anyone in their place would know; another person's facts and notes about others are that person's. Someone who doesn't know something may ask about it, guess, suspect or deny it, but never say it as something they know, and the narration never confirms it unless the turn shows it. What someone only heard said, they pass on as heard, not as something they saw.
+- Don't settle what the scene leaves open: what an object is, who is behind something, what a job holds. Unless the brief says, people don't know it, or keep it to themselves. Small things anyone here could see or say are yours to fill in.
 - A feeling shows only as much as the brief says. Name what someone feels only when it shows clearly or someone sees through to it; otherwise show the surface. When a tell or the way a feeling shows needs something that isn't in this scene, show the same feeling another way; never bring in an object or place for it.
 - The brief is material, not lines. A fact a line uses comes out the way this person would say it here, to these people, never in the brief's words; what people are to each other is background; what a portrait says someone would talk about is small talk for when the moment has room, never a topic to raise. Never write the brief's notes out as prose.
 - The scene is what you see and hear from where you are. Someone out of earshot hears only what is said loudly or to them, and shows only in what you can see them do; someone in the moment who is out of earshot is still shown, from where you are. To bring someone in, someone goes over or calls across; when someone moves, show who goes with them. People mind who can hear them.
@@ -466,6 +468,28 @@ export function recitedProblems(
  * not keywords: a secret's keywords are what touch it, and saying "the client" gives nothing away. A run that is also in
  * what the speaker knows (lore open to them, their own facts) is theirs to say: a place's news is often in a card too.
  */
+/**
+ * Words before a run that make it asked about, not said: wanting or not knowing, asking, wondering, "whether" and "if"
+ * (2026-12-08). A plain "I know …" is a claim, so "know" alone doesn't count.
+ */
+const ASKING =
+  /\b(?:wants? to know|wanted to know|like to know|need to know|don'?t know|doesn'?t know|didn'?t know|do (?:you|they|we) know|does (?:she|he|it) know|no idea|ask(?:s|ed|ing)?|wonder(?:s|ed|ing)?|whether|if)\b/
+
+/**
+ * Whether a run of another's words sits in a question or a wish to know: in a sentence ending with "?", or after a word
+ * of asking or not knowing in the same sentence (2026-12-08 replay: "I want to know what's in the case" and "we don't
+ * know what's in the case" were sent back as saying what only the holder knew, in 2 of 3 drafts). Asking isn't saying.
+ */
+function askedAbout(line: string, run: string): boolean {
+  return line.split(/(?<=[.!?])\s+/).some((sentence) => {
+    const words = ` ${plainWords(sentence).join(' ')} `
+    const at = words.indexOf(` ${run} `)
+    if (at < 0) return false
+    if (sentence.trim().endsWith('?')) return true
+    return ASKING.test(`${words.slice(0, at)} ${run.split(' ')[0]}`)
+  })
+}
+
 export function ownedProblems(content: Pack, state: GameState, parsed: ParsedReply): Problem[] {
   const scene = state.scene!
   const facts = sceneFacts(content, state).filter((f) => f.kind === 'knows' || f.kind === 'secret')
@@ -497,7 +521,9 @@ export function ownedProblems(content: Pack, state: GameState, parsed: ParsedRep
     for (const f of facts) {
       const knows = canSay(scene, f, b.speaker) || (f.kind === 'secret' && knowersOf(state, f.id, f.text).includes(b.speaker))
       if (knows) continue
-      const hit = runs(f.text, OWNED_PHRASE_WORDS).find((r) => said.includes(` ${r} `) && !ownWords(b.speaker).includes(` ${r} `))
+      const hit = runs(f.text, OWNED_PHRASE_WORDS).find(
+        (r) => said.includes(` ${r} `) && !ownWords(b.speaker).includes(` ${r} `) && !askedAbout(b.text, r)
+      )
       if (!hit) continue
       const holder = firstName(characterById(content, f.owner)?.name ?? f.owner)
       const speaker = firstName(characterById(content, b.speaker)?.name ?? b.speaker)
@@ -514,7 +540,9 @@ export function ownedProblems(content: Pack, state: GameState, parsed: ParsedRep
     // isn't caught here, and the style guide's rule on what each person knows does the rest.
     for (const m of privateMaterial) {
       if (m.about.includes(b.speaker)) continue
-      const hit = runs(m.text, OWNED_PHRASE_WORDS).find((r) => said.includes(` ${r} `) && !ownWords(b.speaker).includes(` ${r} `))
+      const hit = runs(m.text, OWNED_PHRASE_WORDS).find(
+        (r) => said.includes(` ${r} `) && !ownWords(b.speaker).includes(` ${r} `) && !askedAbout(b.text, r)
+      )
       if (!hit) continue
       const holder = firstName(characterById(content, m.owner)?.name ?? m.owner)
       const speaker = firstName(characterById(content, b.speaker)?.name ?? b.speaker)

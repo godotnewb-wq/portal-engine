@@ -18,6 +18,16 @@ describe('what each person knows (2026-11-24 play)', () => {
     expect(problems('Brask: "She always pays. Nobody says what for."')).toEqual([])
   })
 
+  // 2026-12-08 replay: Vex wanting to know what was in Oria's case was sent back as saying what only Oria knew.
+  it('lets someone ask about it, or say they want to know it', () => {
+    const fact = 'on the first of every month, never late'
+    expect(problems(`Brask: "Does she pay ${fact}?"`)).toEqual([])
+    expect(problems(`Brask: "I'd like to know if she pays ${fact}."`)).toEqual([])
+    expect(problems(`Brask: "We don't know whether she pays ${fact}."`)).toEqual([])
+    expect(problems(`Brask: "She pays ${fact}. I've seen the slate."`)).toHaveLength(1)
+    expect(problems(`Brask: "I know she pays ${fact}."`)).toHaveLength(1)
+  })
+
   it('gives the opening a walk-on as anyone would see them', () => {
     expect(buildOpeningPrompt(content, bar()).user).toContain(
       '# Also around (not by name)\n- a card player at the next table: wiry goblin woman'
