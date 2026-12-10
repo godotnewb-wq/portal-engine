@@ -2,7 +2,7 @@ import type { GameState, Scene } from '@engine/state'
 import { type Ruleset } from '@engine/rules'
 import { characterById, locationById, type Pack } from '@engine/pack'
 import { textureAt, tierById } from '@engine/world'
-import { sceneFacts } from './facts'
+import { factWords, sceneFacts } from './facts'
 import { type TurnLore } from './lore'
 import { willingHelpers } from './resolve'
 import { childGuard } from './guard'
@@ -85,7 +85,7 @@ export function sceneSoFar(content: Pack, state: GameState, lore: TurnLore): { b
     recent.length > 0 ? `# Last turns\n${recent.map((t) => turnText(content, player.name, t)).join('\n\n')}` : '# The scene opens now.',
     cutIn(content, state) && `# Cut in\n${cutIn(content, state)}`,
     said.length > 0
-      ? `# Already said on screen (anyone present can use these)\n${said.map((f) => `- [${f.id}] ${f.text}`).join('\n')}`
+      ? `# Already said on screen (anyone present can use these; what someone said is theirs, true only as far as they know)\n${said.map((f) => `- [${f.id}] ${factWords(content, state, f)}`).join('\n')}`
       : '# Nothing has been said on screen yet.',
     claims.length > 0 && `# Claimed but never confirmed (claims, not facts: anyone may doubt or deny them)\n${claims.join('\n')}`,
     `# Turns since each last spoke\n${present.map((id) => `${id}: ${quiet[id]}`).join(', ')}`,

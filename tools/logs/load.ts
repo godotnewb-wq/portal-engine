@@ -49,7 +49,8 @@ export function metricInput(log: SessionLog, siblings?: SessionLog[]): MetricInp
     flags: flagsFor(log, siblings),
     scores: log.scores,
     errors: log.errors,
-    said: log.bookkeeping.map((b) => ({ turnId: b.turnId, said: b.records.said }))
+    said: log.bookkeeping.map((b) => ({ turnId: b.turnId, said: b.records.said })),
+    checks: log.bookkeeping.map((b) => ({ turnId: b.turnId, checks: b.records.checks }))
   }
 }
 

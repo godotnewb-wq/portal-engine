@@ -3,7 +3,9 @@ import type { Prompt } from '@engine/core'
 import type { GameState } from '@engine/state'
 import { fixture, yardScene } from '@tests/fixture'
 import { runTurn, type TurnLlm } from './runTurn'
-import { checkEvent, ownedProblems, placeDetails, SCENE_STYLE } from './sceneWriter'
+import { buildSceneWriterPrompt, checkEvent, ownedProblems, placeDetails, SCENE_STYLE } from './sceneWriter'
+import { settlePlan } from './plan'
+import { scenePlan } from '@tests/scenePlan'
 import { parseReply } from './beats'
 import { checkReply, salvaged } from './checks'
 import { sceneSpeakers } from './writerParts'
@@ -292,7 +294,7 @@ describe('the place’s details for the scene writer', () => {
     const state = yard()
     const llm = scripted(LEDGER, [SCENE])
     await runTurn(fixture, state, 'Is there a second ledger, Mara?', llm)
-    expect(llm.prompts[1]!.user).toMatch(/# The place's details \(about one each turn, worked into what happens\)\n- /)
+    expect(llm.prompts[1]!.user).toMatch(/# The place's details \(one when it changes what someone hears, notices or does\)\n- /)
     const texture = {
       sights: ['a lamp swinging over the scales', 'crates stacked to the rafters'],
       sounds: ['gulls over the water'],
@@ -384,9 +386,55 @@ describe('the writer’s style', () => {
   it('starts from what each person chooses to do, and lets a reply be a fragment or a word turned back', () => {
     expect(SCENE_STYLE).toContain('- Start with what each person notices and chooses to do here.')
     expect(SCENE_STYLE).toContain('- Give a reply the words this speaker would use with this listener.')
-    expect(SCENE_STYLE).toContain('- Use a place detail when it changes what someone can hear, notice or do.')
+    expect(SCENE_STYLE).toContain(
+      '- Use a place detail when it changes what someone can hear, notice or do, and otherwise a small one now and then'
+    )
     expect(SCENE_STYLE).toContain('Ben: "You paid. You didn\'t say."')
     expect(SCENE_STYLE).not.toContain('People talk like people')
     expect(SCENE_STYLE).not.toContain('give them an opening')
+  })
+})
+
+// Milestone 6.5 task 5, after the second scored run (2026-12-09): fixes the writer's brief makes in code.
+describe('the writer’s brief after task 5’s scored runs', () => {
+  const plan = (over: Record<string, unknown> = {}) =>
+    scenePlan(fixture, yard(), 'Mara, was anyone here after closing?', {
+      player_action: { doing: 'asks Mara who was here after closing', uncertain: false },
+      checks: [],
+      focus: ['mara', 'tobin'],
+      moments: [
+        { who: 'mara', lands: 'a question she would rather not answer' },
+        { who: 'tobin', lands: "he can hear Mara's voice going careful", wants: 'to back Kit' }
+      ],
+      ...over
+    }).plan
+
+  it('gives a failed reader nothing seen, whatever their moment said, and keeps what they want', () => {
+    const p = plan({ checks: [{ id: 'read', who: 'tobin', skill: 'notice', target: 'mara', stakes: 'Tobin notices Mara dodging' }] })
+    const failed = settlePlan(fixture, yard(), { ...p, checks: p.checks.map((c) => ({ ...c, result: { degree: 'failure' } as never })) })
+    const user = buildSceneWriterPrompt(fixture, yard(), failed, 'Mara, was anyone here after closing?').user
+    expect(user).toContain('- Tobin: watches Mara and finds nothing out of the ordinary. Right now Tobin wants to back Kit.')
+    expect(user).not.toContain('going careful')
+  })
+
+  it('tells the writer what someone carries in from before the scene, without the numbers', () => {
+    const state = yard()
+    const carried = {
+      ...state,
+      aftermath: [
+        {
+          owner: 'mara',
+          shade: 'sore',
+          family: 'sad',
+          intensity: 4,
+          reason: 'the guild audited her books this morning',
+          since: state.time,
+          scene: 'earlier',
+          fadedOn: Math.floor(state.time / 1440)
+        }
+      ]
+    }
+    const user = buildSceneWriterPrompt(fixture, carried, plan(), 'Mara, was anyone here after closing?').user
+    expect(user).toContain("On Mara's mind from before this scene: the guild audited her books this morning.")
   })
 })

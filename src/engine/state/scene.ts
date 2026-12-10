@@ -68,8 +68,12 @@ export const BookkeepingSchema = z.object({
   said: z
     .array(z.object({ fact: z.string(), text: z.string(), by: z.string(), words: z.string().default(''), unowned: z.boolean().optional() }))
     .default([]),
-  /** Concrete details the prose stated as settled that no fact holds; anyone present may repeat them. */
-  new: z.array(z.object({ text: z.string(), by: z.string() })).default([]),
+  /**
+   * Concrete details the prose stated as settled that no fact holds; anyone present may repeat them, as what `by` said
+   * (Milestone 6.5 task 6). `conflicts`: the id of a fact someone here knows, or the place's news, that the detail can't
+   * be true alongside, as the bookkeeper found it (W2: a flood "after four" said beside the lore's "around midnight").
+   */
+  new: z.array(z.object({ text: z.string(), by: z.string(), conflicts: z.string().optional() })).default([]),
   /**
    * What is actually different after the turn; compared with the director's `change` in the logs. The `scene` pipeline's
    * next director reads it, for that turn only (Milestone 5 plan, Q4); `situation`'s doesn't.
@@ -319,7 +323,9 @@ export const SceneSchema = z.object({
    * Details said on screen that no sheet holds (a price, a count): anyone present can use them. Since milestone 4c
    * they come from each turn's records (`turn`: the one that said it, so newer records can replace them).
    */
-  newFacts: z.array(z.object({ id: z.string(), text: z.string(), by: z.string(), turn: z.string().optional() })).default([]),
+  newFacts: z
+    .array(z.object({ id: z.string(), text: z.string(), by: z.string(), turn: z.string().optional(), conflicts: z.string().optional() }))
+    .default([]),
   /** Secrets (fact ids) whose tell the writer has already been given this scene: a tell shows once unless someone looks closely. */
   tells: z.array(z.string()).default([]),
   /** Tie changes with the player that wait for the player's answer (an arrangement needs their agreement; relationships §3). */

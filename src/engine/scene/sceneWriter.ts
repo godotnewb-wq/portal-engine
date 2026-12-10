@@ -2,11 +2,12 @@ import { knows, writerStage } from '@engine/codex'
 import { textureAt } from '@engine/world'
 import { firstName, keyWords, nameWords, sharedRun, type Prompt } from '@engine/core'
 import { characterById, knowerOf, locationById, worldNames, type Pack } from '@engine/pack'
-import { knownByName, seenAs, type GameState, type Scene } from '@engine/state'
+import { intensityOn, knownByName, seenAs, type GameState, type Scene } from '@engine/state'
+import { dayOf } from '@engine/time'
 import { type ParsedReply } from './beats'
 import { type Problem } from './checks'
 import { claimLines, cutIn, whereSceneStands } from './context'
-import { canSay, sceneFacts } from './facts'
+import { canSay, factWords, sceneFacts } from './facts'
 import { feelingsNow, feltWords, shown, shownWords } from './feelings'
 import { tellApplies } from './gather'
 import { failedLie } from './plan'
@@ -60,7 +61,7 @@ export const SCENE_STYLE = `How it should read:
 - The scene is what you see and hear from where you are. Someone out of earshot hears only what is said loudly or to them, and shows only in what you can see them do; someone in the moment who is out of earshot is still shown, from where you are. To bring someone in, someone goes over or calls across; when someone moves, show who goes with them. People mind who can hear them.
 - A voice card sets how someone sounds: their rhythm, their words, what they avoid. It never adds to what they know or say.
 - An action only when it matters: a line of speech needs no gesture to carry it, and small business with a prop is filler.
-- Use a place detail when it changes what someone can hear, notice or do. Someone handles an object when their action calls for it.
+- Use a place detail when it changes what someone can hear, notice or do, and otherwise a small one now and then, so the place stays present. Someone handles an object when their action calls for it.
 - A check result is what happens. A failure means it does not come off: show the attempt falling short, never a success.
 - Only this world's names: no real places, brands or people from outside it.
 
@@ -258,7 +259,7 @@ export function buildSceneWriterPrompt(content: Pack, state: GameState, plan: Tu
   const sheets = new Set(facts.map((f) => f.id))
   const heard = scene.turns.flatMap((t) => (t.records?.said ?? []).filter((f) => !sheets.has(f.fact) && scene.told.includes(f.fact)))
   const told = [
-    ...facts.filter((f) => f.kind === 'said' || scene.told.includes(f.id)),
+    ...facts.filter((f) => f.kind === 'said' || scene.told.includes(f.id)).map((f) => ({ text: factWords(content, state, f) })),
     ...heard.filter((f, i) => heard.findIndex((x) => x.fact === f.fact) === i).map((f) => ({ text: f.text }))
   ]
   const felt = feelingsNow(state, plan)
@@ -283,13 +284,31 @@ export function buildSceneWriterPrompt(content: Pack, state: GameState, plan: Tu
     return ` Feels ${feltWords(content.ruleset, f)}${how}. ${shownWords(display && !held ? s : { ...s, display: undefined })}.${[...new Set(reads)].join('')}`
   }
   const tells = new Map(plan.speakers.flatMap((s) => (s.tell ? [[s.id, s.tell]] : [])))
+  // A failed read (2026-12-09): the reader's moment, planned before the dice, can say what they'd see ("this is not
+  // quite her rulebook voice"); after a failed roll it gives way to finding nothing.
+  const missed = new Map(
+    plan.checks
+      .filter(
+        (c) => c.result?.degree === 'failure' && c.target && c.target !== 'player' && c.skill === content.ruleset.people.reading.skill
+      )
+      .map((c) => [c.who, c.target!])
+  )
+  // What they carry in from before the scene (2026-12-09): the director's sheet has it ("someone left a dead courier's
+  // badge in her booth tonight, as a warning"), its plan often doesn't pass it on, and the writer, told not to settle what
+  // the brief leaves open, couldn't say what the scene was about. The cause, never the numbers.
+  const onMind = (who: string) =>
+    state.aftermath
+      .filter((a) => a.owner === who && !a.toward && a.reason.trim() && intensityOn(content.ruleset, a, dayOf(state.time)) > 0)
+      .map((a) => clip(a.reason))
   const momentLine = (who: string) => {
     const m = plan.moments.find((x) => x.who === who)
+    const before = onMind(who)
+    const lands = missed.has(who) ? `watches ${nameOf(missed.get(who)!)} and finds nothing out of the ordinary` : m?.lands
     const pressure = plan.pressures.find((p) => p.who === who)
     // The director's details stay with the person: they are the terms meant to be stated this turn.
     const pool = (plan.pools[who] ?? []).filter((f) => f.source === 'plan')
     return [
-      `- ${nameOf(who)}:${m?.lands ? ` ${clip(m.lands)}.` : ''}${plan.addressed?.includes(who) ? ` You spoke to ${nameOf(who)}, so ${nameOf(who)} answers you first.` : ''}${m?.wants ? ` Right now ${nameOf(who)} wants ${clip(m.wants)}.` : ''}${feltLine(who)}`,
+      `- ${nameOf(who)}:${lands ? ` ${clip(lands)}.` : ''}${plan.addressed?.includes(who) ? ` You spoke to ${nameOf(who)}, so ${nameOf(who)} answers you first.` : ''}${m?.wants ? ` Right now ${nameOf(who)} wants ${clip(m.wants)}.` : ''}${feltLine(who)}${before.length > 0 ? ` On ${nameOf(who)}'s mind from before this scene: ${before.join('; ')}.` : ''}`,
       pressure
         ? undercurrent(content, who, pressure, tells.has(who) && tellApplies(content, state, pressure, input) ? tells.get(who) : undefined)
         : '',
@@ -325,7 +344,12 @@ export function buildSceneWriterPrompt(content: Pack, state: GameState, plan: Tu
   )
   const stands = whereSceneStands(scene)
   const doing = plan.player_action?.doing?.trim()
-  const details = placeDetails(textureAt(location.texture, state.time), scene)
+  const texture = textureAt(location.texture, state.time)
+  const details = placeDetails(texture, scene)
+  // The place shouldn't vanish (2026-12-09: with details only when they mattered, whole tram turns lost the car). When
+  // the last turns used none, the writer is asked for one small one.
+  const placeQuiet =
+    scene.turns.length >= RECENT_USE_TURNS && details.length === [...texture.sights, ...texture.sounds, ...texture.smells].length
   const listed = (names: string[]) => (names.length <= 1 ? (names[0] ?? '') : `${names.slice(0, -1).join(', ')} and ${names.at(-1)}`)
 
   const why = whyHereLines(content, state, 'you')
@@ -339,7 +363,7 @@ export function buildSceneWriterPrompt(content: Pack, state: GameState, plan: Tu
     outsideNow(content, state) && `# Outside\n${outsideNow(content, state)}`,
     why.length > 0 && `# Why each person is here\n${why.join('\n')}`,
     details.length > 0 &&
-      `# The place's details (about one each turn, worked into what happens)\n${details.map((d) => `- ${d}`).join('\n')}`,
+      `# The place's details (one when it changes what someone hears, notices or does${placeQuiet ? '; the last turns showed none, so work one small one in this turn' : ''})\n${details.map((d) => `- ${d}`).join('\n')}`,
     told.length > 0
       ? `# What the player has been told this scene\n${told.map((f) => `- ${f.text}`).join('\n')}`
       : '# What the player has been told this scene\nNothing yet beyond what they can see.',

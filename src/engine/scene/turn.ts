@@ -200,7 +200,13 @@ export function applyRecords(state: GameState, records: Bookkeeping): GameState 
   const newFacts = [...kept]
   for (const n of records.new)
     if (!newFacts.some((f) => f.text === n.text))
-      newFacts.push({ id: `said.${newFacts.length + 1}`, text: n.text, by: n.by, turn: turn.id })
+      newFacts.push({
+        id: `said.${newFacts.length + 1}`,
+        text: n.text,
+        by: n.by,
+        turn: turn.id,
+        ...(n.conflicts && { conflicts: n.conflicts })
+      })
   const { exposed: _e, topics: _t, toldSecrets: _s, toldFacts: _f, ...rest } = turn
   const recorded = {
     ...rest,

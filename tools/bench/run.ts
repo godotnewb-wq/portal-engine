@@ -475,7 +475,8 @@ export const metricInputOf = (run: ScenarioRun) => ({
   flags: run.flags ?? [],
   scores: run.scores ?? [],
   errors: run.error ? [{ at: '', where: 'turn' as const, message: run.error }] : [],
-  said: (run.bookkeeping ?? []).map((b) => ({ turnId: b.turnId, said: b.records.said }))
+  said: (run.bookkeeping ?? []).map((b) => ({ turnId: b.turnId, said: b.records.said })),
+  checks: (run.bookkeeping ?? []).map((b) => ({ turnId: b.turnId, checks: b.records.checks }))
 })
 
 /** A scene's turns in a scenario run with several scenes. */

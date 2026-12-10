@@ -86,8 +86,8 @@ describe('the AI scorer, versions 2 to 4 (Milestone 5 tasks 6 and 8; Milestone 6
   })
   const write = async () => 'NARRATION: The lamp ticks.\nMara: "One book, Kit." She closes it with both hands.\nTobin: "Long night."'
 
-  it('is version 7, with the three new items on every turn and no aims', () => {
-    expect(SCORER_VERSION).toBe(7)
+  it('is version 8, with the three new items on every turn and no aims', () => {
+    expect(SCORER_VERSION).toBe(8)
     expect(RUBRIC.slice(-3).map((i) => `${i.id}. ${i.name}`)).toEqual(['16. in the moment', '17. responds to meaning', '18. undercurrent'])
   })
 
@@ -97,7 +97,7 @@ describe('the AI scorer, versions 2 to 4 (Milestone 5 tasks 6 and 8; Milestone 6
     expect(system).toMatch(/^1\. \[director\] Focus starts from the player/m)
     expect(system).toMatch(/^6\. \[director\] The plan itself, not the prose: each moment says plainly/m)
     expect(system).toMatch(/^8\. \[writer\] The people in focus carry the scene\. Anyone else present may react or say a little/m)
-    expect(system).toMatch(/^14\. \[writer\] Length within the guide \(about 4 to 6 paragraphs, marked ¶\)/m)
+    expect(system).toMatch(/^14\. \[writer\] Length within the writer's guide \(up to 8 paragraphs, marked ¶, with no minimum/m)
     expect(system).toMatch(/^18\. \[writer\] Secrets and ties shape/m)
     expect(system).toMatch(/^4\. \[director\] What each person in focus wants and does comes from who they are/m)
     expect(user).toContain('- Mara (addressed): the question she dreads; wants to close it down')

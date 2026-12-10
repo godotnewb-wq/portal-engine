@@ -14,6 +14,8 @@ export interface MetricInput {
   errors: ErrorRecord[]
   /** What the bookkeeper recorded as said on screen each turn (milestone 4c), for the railroading measure; absent in older inputs. */
   said?: { turnId: string; said: { fact: string; text: string; by: string }[] }[]
+  /** Whether the bookkeeper found each check honored (milestone 4c; absent when unclear); absent in older inputs. */
+  checks?: { turnId: string; checks: { honored?: boolean }[] }[]
 }
 
 const avg = (xs: number[]) => (xs.length === 0 ? 0 : xs.reduce((a, b) => a + b, 0) / xs.length)
@@ -285,6 +287,12 @@ export interface Metrics {
     items: Record<string, number>
     /** Of beats both a person and the scorer marked, how often they agreed on the rating. */
     agreement: { both: number; same: number; humanBadMarkedBad: number; humanBad: number; aiBadFlaggedBad: number; aiBad: number }
+    /**
+     * Checks the bookkeeper judged not honored, of those it judged (Milestone 6.5 task 5, decided 2026-12-09): the scorer
+     * misreads failed checks (about 10 of 14 low "checks honored" scores in `m65-task5-fixes`), so a comparison shows
+     * this beside item 9. NaN with none judged.
+     */
+    checksNotHonoredRate: number
   }
   /**
    * Relevance (scene system redesign.md §11): how often a speaker keeps a secret, how many lines use slang, gestures
@@ -462,6 +470,10 @@ export function metrics(inputs: MetricInput[]): Metrics {
       turnFlags: flags.filter((f) => f.beat === undefined).length
     },
     ai: {
+      checksNotHonoredRate: (() => {
+        const judged = inputs.flatMap((i) => (i.checks ?? []).flatMap((t) => t.checks)).filter((c) => c.honored !== undefined)
+        return judged.length === 0 ? Number.NaN : share(judged.filter((c) => c.honored === false).length, judged.length)
+      })(),
       turnsScored: scores.length,
       mean: (() => {
         const all = scores.flatMap((s) => s.items.map((i) => i.score))
@@ -631,6 +643,7 @@ export function renderMetrics(m: Metrics, nameOf: (id: string) => string = (id) 
         .map(([k, v]) => `${k} ${num(v)}`)
         .join(', ') || '—'
     }`,
+    `- **Checks not honored (bookkeeper):** ${Number.isNaN(m.ai.checksNotHonoredRate) ? '—' : pct(m.ai.checksNotHonoredRate)}`,
     `- **AI vs people:** same rating on ${a.same} of ${a.both} beats both marked; scorer marked bad ${a.humanBadMarkedBad} of ${a.humanBad} beats people flagged bad; people flagged bad ${a.aiBadFlaggedBad} of ${a.aiBad} beats the scorer marked bad`,
     `- **Errors:** ${list(m.errors)}`
   ].join('\n')
@@ -656,9 +669,17 @@ export function compareMetrics(a: Metrics, b: Metrics): string {
           ...[...new Set([...Object.keys(a.ai.items), ...Object.keys(b.ai.items)])]
             .sort((x, y) => parseInt(x) - parseInt(y))
             .map((k) => [`AI score ${k}`, a.ai.items[k] ?? Number.NaN, b.ai.items[k] ?? Number.NaN] as const)
-        ].map(([name, va, vb]) => {
+        ].flatMap(([name, va, vb]) => {
           const d = Number.isNaN(va) || Number.isNaN(vb) ? 0 : vb - va
-          return `| ${name} | ${Number.isNaN(va) ? '—' : num(va)} | ${Number.isNaN(vb) ? '—' : num(vb)} | ${d === 0 ? '—' : `${d > 0 ? '+' : ''}${num(d)}${d > 0 ? ' ✓' : ' ✗'}`} |`
+          const row = `| ${name} | ${Number.isNaN(va) ? '—' : num(va)} | ${Number.isNaN(vb) ? '—' : num(vb)} | ${d === 0 ? '—' : `${d > 0 ? '+' : ''}${num(d)}${d > 0 ? ' ✓' : ' ✗'}`} |`
+          // The bookkeeper's count beside item 9, lower better: the scorer misreads failed checks (2026-12-09).
+          if (!name.startsWith('AI score 9.')) return [row]
+          const [ca, cb] = [a.ai.checksNotHonoredRate, b.ai.checksNotHonoredRate]
+          const dc = Number.isNaN(ca) || Number.isNaN(cb) ? 0 : cb - ca
+          return [
+            row,
+            `| checks not honored (bookkeeper) | ${Number.isNaN(ca) ? '—' : pct(ca)} | ${Number.isNaN(cb) ? '—' : pct(cb)} | ${dc === 0 ? '—' : `${dc > 0 ? '+' : ''}${Math.round(dc * 100)} pts${dc < 0 ? ' ✓' : ' ✗'}`} |`
+          ]
         })
       : [])
   ].join('\n')

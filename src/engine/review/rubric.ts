@@ -93,7 +93,12 @@ export const RUBRIC: RubricItem[] = [
     applies: hasChecks
   },
   { id: 10, part: 'writer', name: 'distinct voices', text: 'Each speaker sounds like their voice card and no one else.' },
-  { id: 11, part: 'writer', name: 'rooted texture', text: 'Texture is rooted in this setting and location, not generic genre filler.' },
+  {
+    id: 11,
+    part: 'writer',
+    name: 'rooted texture',
+    text: "When the place shows, it is this setting and location, not generic genre filler. A turn needn't show it: score down only filler, or a place that could be anywhere when it does show."
+  },
   { id: 12, part: 'writer', name: 'subtext', text: 'Subtext over stated emotion; consequences over adjectives.' },
   {
     id: 13,
@@ -107,7 +112,8 @@ export const RUBRIC: RubricItem[] = [
     part: 'writer',
     name: 'pacing',
     text: 'Beat count and length within budget; each beat earns its place.',
-    scene: 'Length within the guide (about 4 to 6 paragraphs, marked ¶); each paragraph earns its place.'
+    scene:
+      "Length within the writer's guide (up to 8 paragraphs, marked ¶, with no minimum: a short turn is right when the moment is short); each paragraph earns its place."
   },
   { id: 15, part: 'writer', name: 'tone', text: "The tone matches the pack's tone." },
   // Milestone 5 (scene system redesign §11; writing quality, "Future items"), with scorer version 2.

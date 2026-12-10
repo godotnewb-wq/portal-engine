@@ -1,6 +1,7 @@
 import { describe, expect, it } from 'vitest'
 import { BookkeepingSchema, MemorySchema, TurnSchema, type Beat, type GameState } from '@engine/state'
 import { applyRecords } from './turn'
+import { factWords, sceneFacts } from './facts'
 import { fixture, yardScene } from '@tests/fixture'
 import {
   bookkeep,
@@ -135,7 +136,7 @@ describe('when a secret comes out (J, K)', () => {
       [say('tobin', 'Nobody came by after closing.')],
       [{ how: 'around', words: 'Nobody came by after closing' }],
       {},
-      { new: [{ text: 'nobody came by after closing', at: 1 }] }
+      { new: [{ text: 'nobody came by after closing', at: 1, conflicts: '' }] }
     )
     expect(r.new).toEqual([])
     expect(r.refused.join(' | ')).toMatch(/claim or a guess/)
@@ -282,12 +283,12 @@ describe('the other records', () => {
       {},
       {
         new: [
-          { text: 'three pennies', at: 1 },
-          { text: 'by the bell', at: 1 },
-          { text: 'let someone in after closing', at: 2 },
-          { text: 'at the east gate', at: 1 },
-          { text: 'a third detail', at: 1 },
-          { text: 'nowhere', at: 9 }
+          { text: 'three pennies', at: 1, conflicts: '' },
+          { text: 'by the bell', at: 1, conflicts: '' },
+          { text: 'let someone in after closing', at: 2, conflicts: '' },
+          { text: 'at the east gate', at: 1, conflicts: '' },
+          { text: 'a third detail', at: 1, conflicts: '' },
+          { text: 'nowhere', at: 9, conflicts: '' }
         ]
       }
     )
@@ -459,7 +460,7 @@ describe('part of a secret (Q11)', () => {
       beats,
       [{ at: 1, how: 'partial', words: 'Someone was let in after closing' }],
       {},
-      { new: [{ text: 'Someone was let in after closing', at: 1 }] }
+      { new: [{ text: 'Someone was let in after closing', at: 1, conflicts: '' }] }
     )
     expect(r.partial).toEqual([{ secret: TOBIN, by: 'mara', at: 1, words: 'Someone was let in after closing' }])
     expect(r.out).toEqual([])
@@ -550,5 +551,74 @@ describe('applying the records discovers the places and haunts', () => {
     )
     expect(after.knownHaunts).toEqual({ wren: [0] })
     expect(applyRecords(after, records)).toEqual(after)
+  })
+})
+
+// Milestone 6.5 task 6 (W2, W3, W16): a detail said on screen is its speaker's, one that can't be true alongside what
+// someone here knows is marked, and an offer is never an agreement.
+describe('keeping the record true (task 6)', () => {
+  it('shows the bookkeeper what people here know, and tells it an offer is not an agreement', () => {
+    const p = buildBookkeeperPrompt(fixture, yardScene(), turn([say('tobin', 'Nothing happened.')]))
+    expect(p.user).toContain(
+      'What people here know, and what has been said (for conflicts):\n- [mara.k1] Tobin was in the yard after closing'
+    )
+    expect(p.system).toContain('An offer, a demand or a proposal is made, not accepted')
+  })
+
+  it('keeps a conflict with a fact it was shown, and refuses one it wasn’t, keeping the detail', () => {
+    const r = check(
+      yardScene(),
+      [say('tobin', 'I locked up at six and went straight home.')],
+      [],
+      {},
+      {
+        new: [
+          { text: 'Tobin went straight home at six', at: 1, conflicts: 'mara.k1' },
+          { text: 'the gate was locked at six', at: 1, conflicts: 'lore.nowhere' }
+        ]
+      }
+    )
+    expect(r.new).toEqual([
+      { text: 'Tobin went straight home at six', by: 'tobin', conflicts: 'mara.k1' },
+      { text: 'the gate was locked at six', by: 'tobin' }
+    ])
+    expect(r.refused.join(' | ')).toMatch(/conflicts with "lore\.nowhere", which isn't a fact listed/)
+  })
+
+  it('reads a said detail as its speaker’s, and marks one that conflicts', () => {
+    const state = yardScene()
+    const said: GameState = {
+      ...state,
+      scene: {
+        ...state.scene!,
+        newFacts: [
+          { id: 'said.1', text: 'three pennies a crate', by: 'tobin' },
+          { id: 'said.2', text: 'Tobin went straight home at six', by: 'tobin', conflicts: 'mara.k1' },
+          { id: 'said.3', text: 'the lamp is out', by: 'narration' }
+        ]
+      }
+    }
+    const words = sceneFacts(fixture, said)
+      .filter((f) => f.kind === 'said')
+      .map((f) => factWords(fixture, said, f))
+    expect(words).toEqual([
+      'Tobin said: three pennies a crate',
+      "Tobin said: Tobin went straight home at six (this doesn't fit what Mara knows: Tobin was in the yard after closing; don't build on it)",
+      'the lamp is out'
+    ])
+  })
+})
+
+describe('applying the records keeps who said a detail, and what it conflicts with (task 6)', () => {
+  it('copies both into the scene’s said details', () => {
+    const scene = yardScene()
+    const state = { ...scene, scene: { ...scene.scene!, turns: [TurnSchema.parse({ id: 't1', player: 'Where were you?', beats: [] })] } }
+    const records = BookkeepingSchema.parse({
+      source: 'bookkeeper',
+      new: [{ text: 'Tobin went straight home at six', by: 'tobin', conflicts: 'mara.k1' }]
+    })
+    expect(applyRecords(state, records).scene!.newFacts).toEqual([
+      { id: 'said.1', text: 'Tobin went straight home at six', by: 'tobin', turn: 't1', conflicts: 'mara.k1' }
+    ])
   })
 })

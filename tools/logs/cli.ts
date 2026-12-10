@@ -17,6 +17,9 @@
 //                                                               --as-logged sends the logged prompt; --replan validates
 //                                                               the logged director reply again with the current code;
 //                                                               --facts-for: what each fact is for, for older logs
+//   npm run logs -- bookkeep <paths…> [--turn N | --sample N [--seed S]] [--samples 2] [--label x] [--out file.md]
+//                                                               a logged scene turn's bookkeeper again, on the current
+//                                                               prompt and checks (Milestone 6.5 task 6)
 //   npm run logs -- score <paths…> [--config bench.config.json] AI-score turns not yet scored by this scorer version
 //   npm run logs -- flag <session> --turn N [--beat n] --rating bad [--reason voice,generic] [--note "…"]
 //                                                               flag a beat or turn of a bench run (play is flagged in the app)
@@ -28,11 +31,12 @@ import { join, resolve } from 'node:path'
 import { isConfigured } from '@llm'
 import { FlagSchema, RATINGS, type Rating } from '@engine/review'
 import { LogSession } from '@platform/logs'
-import { scorerLlm, turnLlm } from '@platform/roles'
+import { bookkeeperLlm, scorerLlm, turnLlm } from '@platform/roles'
 import { benchSettings, modelsOf } from '../bench/config'
 import { renderTokenRows, tokenRows } from '../bench/records'
 import { flagsFor, metricInput, namer, packFor, sessionsAt } from './load'
 import { metrics, renderMetrics } from './metrics'
+import { renderBookkeeperReplays, replayBookkeeper, type BookkeeperReplay } from './bookkeep'
 import { blindTest, renderFlags } from './review'
 import { toScenario } from './scenario'
 import { scoreSession } from './score'
@@ -214,6 +218,47 @@ async function main(): Promise<void> {
         mkdirSync(dir, { recursive: true })
         const stamp = new Date().toISOString().replace(/[:.]/g, '-').slice(0, 19)
         const file = join(dir, `rewrite-${stamp}${label ? `-${label.replace(/[^\w-]+/g, '-')}` : ''}.md`)
+        writeFileSync(file, text)
+        console.log(`Written to ${file}`)
+      }
+      return
+    }
+    case 'bookkeep': {
+      // The bookkeeper replay (Milestone 6.5 task 6): a logged turn's bookkeeper again, on the current prompt and checks.
+      const logs = sessionsAt(paths)
+      if (option('--turn') && logs.length !== 1)
+        throw new Error(`--turn needs one session folder; ${paths.join(', ')} holds ${logs.length}.`)
+      const samples = Number(option('--samples') ?? 2)
+      if (!Number.isInteger(samples) || samples < 1 || samples > 10) throw new Error('--samples is a number from 1 to 10')
+      const settings = benchSettings(option('--config') ?? join(ROOT, 'bench.config.json'), process.env)
+      if (!isConfigured(settings.bookkeeper) && !isConfigured(settings.summary) && !isConfigured(settings.writer))
+        throw new Error('No model for the bookkeeper. Set "bookkeeper" (or "summary", or "writer") in bench.config.json.')
+      const call = bookkeeperLlm(settings)
+      const content = packFor(logs[0]!, option('--pack'))
+      const sampled = option('--sample') ? Number(option('--sample')) : undefined
+      if (sampled !== undefined && (!Number.isInteger(sampled) || sampled < 1)) throw new Error('--sample is a number of turns, 1 or more')
+      const picks = sampled
+        ? sampleTurns(logs, sampled, Number(option('--seed') ?? 1))
+        : option('--turn')
+          ? [{ log: logs[0]!, turn: turnNumber() }]
+          : []
+      if (picks.length === 0) throw new Error('No turns to replay. Name one with --turn N, or take some with --sample N.')
+      const replays: BookkeeperReplay[] = []
+      for (const { log, turn: n } of picks) {
+        console.error(`▸ ${log.session.id} turn ${n}: ${samples} sample${samples === 1 ? '' : 's'}`)
+        replays.push(await replayBookkeeper(content, log, n, call, samples))
+      }
+      const label = option('--label')
+      const text = renderBookkeeperReplays(content, replays, {
+        ...(label && { label }),
+        model: modelsOf(settings).bookkeeper ?? settings.bookkeeper.model
+      })
+      if (option('--out')) emit(text)
+      else {
+        const dir = join(ROOT, 'bench-output')
+        mkdirSync(dir, { recursive: true })
+        const stamp = new Date().toISOString().replace(/[:.]/g, '-').slice(0, 19)
+        const file = join(dir, `bookkeep-${stamp}${label ? `-${label.replace(/[^\w-]+/g, '-')}` : ''}.md`)
         writeFileSync(file, text)
         console.log(`Written to ${file}`)
       }
