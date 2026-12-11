@@ -41,6 +41,38 @@ const SecretOutSchema = z.object({
   how: z.enum(['confirmed', 'discovered']),
   to: z.array(z.string())
 })
+/**
+ * One change to the terms on the table (Milestone 6.5 task 6). `kind`: an offer or demand made (`offer`), a
+ * counteroffer to `term` (`counter`), its acceptance, refusal or withdrawal. `by` is who did it, from the line.
+ */
+export const TermChangeSchema = z.object({
+  kind: z.enum(['offer', 'counter', 'accept', 'decline', 'withdraw']),
+  /** The term this change is about; for an offer or counteroffer, the id it opens. */
+  term: z.string().optional(),
+  /** For a counteroffer: the term it answers. */
+  answers: z.string().optional(),
+  what: z.string().default(''),
+  by: z.string(),
+  at: AtSchema,
+  words: z.string().default('')
+})
+export type TermChange = z.infer<typeof TermChangeSchema>
+/**
+ * A term on the table: who put it forward, to whom it stands, the exact terms (price, schedule, conditions), and what
+ * became of it. `open` until accepted, declined, withdrawn or countered; a counteroffer is a term of its own that
+ * answers another (`answers`). Payment is not tracked here: it needs a payment event (facts design §8).
+ */
+export const TermSchema = z.object({
+  id: z.string(),
+  by: z.string(),
+  what: z.string(),
+  turn: z.string(),
+  answers: z.string().optional(),
+  status: z.enum(['open', 'accepted', 'declined', 'withdrawn', 'countered']),
+  closedBy: z.string().optional(),
+  closedTurn: z.string().optional()
+})
+export type Term = z.infer<typeof TermSchema>
 /** A secret that came up without coming out: a guess, a leak (said as known by someone who couldn't know it), or a case left for review. */
 const SecretNoteSchema = z.object({ secret: z.string(), by: z.string(), at: AtSchema, words: z.string(), why: z.string().optional() })
 
@@ -69,11 +101,11 @@ export const BookkeepingSchema = z.object({
     .array(z.object({ fact: z.string(), text: z.string(), by: z.string(), words: z.string().default(''), unowned: z.boolean().optional() }))
     .default([]),
   /**
-   * Concrete details the prose stated as settled that no fact holds; anyone present may repeat them, as what `by` said
-   * (Milestone 6.5 task 6). `conflicts`: the id of a fact someone here knows, or the place's news, that the detail can't
-   * be true alongside, as the bookkeeper found it (W2: a flood "after four" said beside the lore's "around midnight").
+   * What the turn did to the terms on the table (Milestone 6.5 task 6; facts design §8): an offer or demand made, a
+   * counteroffer, an acceptance, a refusal or a withdrawal, each with who did it (from the line, never the reply) and
+   * the exact terms. Ordinary detail stays in the conversation and is not recorded (facts design §8).
    */
-  new: z.array(z.object({ text: z.string(), by: z.string(), conflicts: z.string().optional() })).default([]),
+  terms: z.array(TermChangeSchema).default([]),
   /**
    * What is actually different after the turn; compared with the director's `change` in the logs. The `scene` pipeline's
    * next director reads it, for that turn only (Milestone 5 plan, Q4); `situation`'s doesn't.
@@ -320,12 +352,11 @@ export const SceneSchema = z.object({
   /** Facts said on screen this scene, by id (characters' knowledge and secrets, the place's news), so a fact is introduced the first time and anyone present can repeat it after. */
   told: z.array(z.string()).default([]),
   /**
-   * Details said on screen that no sheet holds (a price, a count): anyone present can use them. Since milestone 4c
-   * they come from each turn's records (`turn`: the one that said it, so newer records can replace them).
+   * The terms on the table this scene (Milestone 6.5 task 6): offers and demands with who made them, the exact terms,
+   * and what became of them. Built from the turns' records (`termsOf`), so applying a turn's records again changes
+   * nothing; scene-only, gone when the scene closes.
    */
-  newFacts: z
-    .array(z.object({ id: z.string(), text: z.string(), by: z.string(), turn: z.string().optional(), conflicts: z.string().optional() }))
-    .default([]),
+  terms: z.array(TermSchema).default([]),
   /** Secrets (fact ids) whose tell the writer has already been given this scene: a tell shows once unless someone looks closely. */
   tells: z.array(z.string()).default([]),
   /** Tie changes with the player that wait for the player's answer (an arrangement needs their agreement; relationships §3). */

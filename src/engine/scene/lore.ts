@@ -66,7 +66,9 @@ export function turnLore(content: Pack, state: GameState, input: string, overrid
   const recent = scene.turns.slice(-RECENT_TURNS)
   // What the player typed matches in any case; what the model wrote is stricter about capitalized names (codex layers).
   const texts = [input, ...recent.map((t) => t.player)]
-  const written = [...recent.flatMap((t) => t.beats.map((b) => b.text)), scene.summary]
+  // The three turns the prompts show, never the running summary (task 9, S1): the summary keeps the scene's opening for
+  // good, so lore named there came up every turn after (the 25-turn mock: 187 tokens of lore at turn 5, 756 by turn 20).
+  const written = recent.flatMap((t) => t.beats.map((b) => b.text))
   const budgets = loreBudgets(content.ruleset, overrides)
   const layers = loreLayers(
     content.codex,

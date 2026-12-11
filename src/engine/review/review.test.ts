@@ -86,8 +86,8 @@ describe('the AI scorer, versions 2 to 4 (Milestone 5 tasks 6 and 8; Milestone 6
   })
   const write = async () => 'NARRATION: The lamp ticks.\nMara: "One book, Kit." She closes it with both hands.\nTobin: "Long night."'
 
-  it('is version 8, with the three new items on every turn and no aims', () => {
-    expect(SCORER_VERSION).toBe(8)
+  it('is version 9, with the three new items on every turn, no aims, and focus that follows the player', () => {
+    expect(SCORER_VERSION).toBe(9)
     expect(RUBRIC.slice(-3).map((i) => `${i.id}. ${i.name}`)).toEqual(['16. in the moment', '17. responds to meaning', '18. undercurrent'])
   })
 

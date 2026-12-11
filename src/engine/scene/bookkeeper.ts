@@ -3,10 +3,11 @@ import { firstName, namesCharacter, traced, type CallTrace, type LlmReply, type 
 import { readFeeling, shadeList } from '@engine/characters'
 import { characterById, placeNamed, placeOfLocation, type Pack } from '@engine/pack'
 import { knowersOf, learnedSecrets } from '@engine/memory'
-import type { Beat, Bookkeeping, GameState } from '@engine/state'
+import type { Beat, Bookkeeping, GameState, Term, TermChange } from '@engine/state'
 import { NEW_FACT_WORDS } from './plan'
 import { canSay, sceneFacts } from './facts'
 import { statesFact } from './phrases'
+import { termLines } from './terms'
 import { nowText } from './when'
 import { presentCast, speakerName, turnText } from './sceneText'
 import { type TurnWritten } from './planShape'
@@ -66,7 +67,8 @@ export interface WrittenBookkeeping {
   secrets: WrittenSecret[]
   /** Facts from the writer's pool that a line stated (the `scene` pipeline only). */
   facts: { id: string; at: unknown; words: string }[]
-  new: { text: string; at: unknown; conflicts: string }[]
+  /** Changes to the terms on the table (Milestone 6.5 task 6). */
+  terms: { kind: string; term: string; answers: string; what: string; at: unknown; words: string }[]
   changed: string
   moods: Record<string, unknown>[]
   checks: Record<string, unknown>[]
@@ -88,13 +90,16 @@ export interface BookkeeperTrace {
 type Turned = Pick<TurnWritten, 'input' | 'beats' | 'plan'>
 
 /**
- * What a new detail is checked against (Milestone 6.5 task 6): the knowledge of everyone present, the place's news, and
- * the details said on screen so far that don't already conflict with something. Never secrets.
+ * Other facts the people speaking this turn know (Milestone 6.5 task 6): their own knowledge, and the place's news,
+ * that the writer wasn't offered. A speaker may say what they know unasked; recorded, the player has heard it and it
+ * isn't introduced again (bookkeeper replay of 2026-12-09: a speaker's own fact, said unoffered, was lost). Only the
+ * speakers' facts, so the list stays short. Never secrets.
  */
-export function knownHere(content: Pack, before: GameState): { id: string; text: string }[] {
-  const scene = before.scene!
+export function speakersKnow(content: Pack, before: GameState, written: Turned): { id: string; text: string }[] {
+  const speakers = new Set(written.beats.flatMap((b) => (b.kind === 'dialogue' ? [b.speaker] : [])))
+  const pool = offered(written)
   return sceneFacts(content, before)
-    .filter((f) => f.kind === 'knows' || f.kind === 'place' || (f.kind === 'said' && !scene.newFacts.find((n) => n.id === f.id)?.conflicts))
+    .filter((f) => !pool.has(f.id) && ((f.kind === 'knows' && speakers.has(f.owner)) || f.kind === 'place'))
     .map((f) => ({ id: f.id, text: f.text }))
 }
 
@@ -107,21 +112,12 @@ function offered(written: Turned): Map<string, { text: string; to: string[] }> {
 }
 
 /**
- * A pool fact the prose said: the player has heard it, and `unowned` marks a speaker who couldn't have known it. A director's detail (`detail.*`) has no sheet behind it, so it
- * becomes a new detail anyone present may repeat, as a move's `new` did before (task 4).
+ * A pool fact the prose said: the player has heard it, and `unowned` marks a speaker who couldn't have known it. A
+ * director's detail (`detail.*`) is recorded the same way; with no sheet behind it, its text is what the writer is shown
+ * as told (since Milestone 6.5 task 6, which stopped recording ordinary details as facts).
  */
-function heard(
-  records: Bookkeeping,
-  newFacts: { text: string }[],
-  id: string,
-  text: string,
-  by: string,
-  words: string,
-  unowned = false
-): void {
-  if (id.startsWith('detail.')) {
-    if (![...newFacts, ...records.new].some((n) => n.text === text)) records.new.push({ text, by })
-  } else if (!records.said.some((x) => x.fact === id)) records.said.push({ fact: id, text, by, words, ...(unowned && { unowned }) })
+function heard(records: Bookkeeping, id: string, text: string, by: string, words: string, unowned = false): void {
+  if (!records.said.some((x) => x.fact === id)) records.said.push({ fact: id, text, by, words, ...(unowned && { unowned }) })
 }
 
 /** A character's secret by its fact id (`<holder>.<secret>`). */
@@ -171,7 +167,7 @@ function task(content: Pack, limit: number): string {
   return `You keep the records for one turn of a visual-novel RPG scene. You read what was written and report what it did on screen. You don't judge whether anything was allowed; the game does that.
 
 Reply with only a JSON object:
-{"secrets": [{"id": "...", "at": 1, "how": "stated", "words": "...", "answers": "player"}], "facts": [{"id": "...", "at": 1, "words": "..."}], "new": [{"text": "...", "at": 1, "conflicts": "..."}], "changed": "...", "moods": [{"id": "...", "shade": "...", "family": "...", "intensity": 1}], "checks": [{"id": "...", "shown": "doesn't happen", "at": 1, "words": "..."}], "places": [{"name": "...", "at": 1, "words": "..."}], "haunts": [{"who": "...", "place": "...", "at": 1, "words": "..."}]}
+{"secrets": [{"id": "...", "at": 1, "how": "stated", "words": "...", "answers": "player"}], "facts": [{"id": "...", "at": 1, "words": "..."}], "terms": [{"kind": "offer", "term": "...", "answers": "...", "what": "...", "at": 1, "words": "..."}], "changed": "...", "moods": [{"id": "...", "shade": "...", "family": "...", "intensity": 1}], "checks": [{"id": "...", "shown": "doesn't happen", "at": 1, "words": "..."}], "places": [{"name": "...", "at": 1, "words": "..."}], "haunts": [{"who": "...", "place": "...", "at": 1, "words": "..."}]}
 
 - secrets: each secret from the list whose hidden part this turn's lines or narration touched, in the order it happened. Each is listed by what is hidden, then in full. Only the hidden part counts: the background around it (a job, a place, a price, who is involved, what people there already know) is not the secret, and talk about it is none of these. id: from the list. at: "player" for the player's words, or the number of the line. words: the words that did it, copied exactly from that line. how is one of:
   - "stated": the whole hidden part said as true and known, outright or by confirming it ("Yes, that's what's in it", answering a question about it). Then answers: what it confirms, "player", an earlier line's number, or "earlier" for the turn before. A denial, or a line that says or implies the opposite, is never "stated", and neither is saying one doesn't know or won't say.
@@ -181,8 +177,8 @@ Reply with only a JSON object:
   - "evidence": the prose shows the hidden part itself, so anyone looking would know (a box opened and its contents seen, a letter read out).
   - "unclear": you can't tell which.
   Most turns touch none: [].
-- facts: each fact from the list below that a line said as true, or that the narration showed: id from the list, at the line's number, words copied exactly from that line. Asking about it, denying it or hinting at it doesn't count. Most turns use one or two, or none: [].
-- new: concrete details a line states as settled that no secret and no earlier turn holds: a price, a time, a place, a name, a promise. At most ${limit}, each in a few plain words, with the line it is from. A guess, or anything about a secret, is not a detail. conflicts: the id of a fact under "What people here know" that the detail can't be true alongside (a different time, place, price or person for the same thing), or leave it out; a detail that adds to a fact doesn't conflict with it. Most turns have none: [].
+- facts: each fact under "Facts the writer could use" that a line said as true, or that the narration showed, and each fact under "Other things the speakers know" that the one who knows it said: id from the list, at the line's number, words copied exactly from that line. Asking about it, denying it or hinting at it doesn't count, and neither does a line that says its opposite or only part of it. Most turns use one or two, or none: [].
+- terms: each change this turn to the terms on the table, in the order it happened. kind is "offer" (an offer or a demand: what someone will give or wants, on what terms), "counter" (a counteroffer to an earlier term: answers is its id), "accept", "decline" or "withdraw" (term: the id from "Terms on the table", or "new" for one made earlier this turn). what: the exact terms as the line gives them (amount, price, schedule, conditions), only as exact as the line: "it's not far" gives no distance; for "accept", "decline" or "withdraw", what is accepted, refused or withdrawn. at and words: the line, words copied exactly. An offer, a demand or a counteroffer is not an agreement: "accept" only when the one it was made to says yes on screen, and for the player only in the player's own words. Saying an open offer again is no change. At most ${limit} offers and counteroffers. Most turns have none: [].
 - changed: one sentence on what is actually different after this turn; "" if nothing is. An offer, a demand or a proposal is made, not accepted: it is agreed only when the one agreeing says so on screen, and the player only in the player's own words.
 - moods: each character present whose feeling the prose shows: where it seemed to land, as a shade from the list below (family only when the shade is listed under more than one) and intensity 1 to 5. Leave out anyone it doesn't show.
 - checks: for each check below, whether what "If it works" describes happens in the lines: shown is "happens", "at a cost" (it happens, at a price the lines show), "doesn't happen" (the person misses it, fails, or is turned down) or "unclear" (the lines don't show either way). Judge that person's attempt only: someone else's dodge landing is the attempt failing. at and words: the line that shows it, copied exactly; for "unclear", none.
@@ -200,21 +196,19 @@ export function buildBookkeeperPrompt(content: Pack, before: GameState, written:
   const checks = written.plan.checks.filter((c) => c.line)
   const earlier = scene.turns.at(-1)
   const pool = offered(written)
+  const others = speakersKnow(content, before, written)
+  const terms = termLines(content, before)
   return {
-    system: task(content, content.ruleset.bookkeeper.newDetails),
+    system: task(content, content.ruleset.bookkeeper.terms),
     user: [
       `Present: ${[...present, `and the player, ${player} (${before.player.pronouns})`].join(', ')}.`,
       // The time (Milestone 6 task 2), so time words in the prose ("this late", "at this hour") read against it.
       `Now: ${nowText(content, before)}`,
       `Secrets to watch:\n${candidates.length > 0 ? candidates.map((c) => `- [${c.id}] ${firstName(characterById(content, c.holder)!.name)}'s secret: ${c.hidden}. In full: ${c.text}`).join('\n') : '(none)'}`,
       `Facts the writer could use:\n${pool.size > 0 ? [...pool].map(([id, f]) => `- [${id}] ${f.text}`).join('\n') : '(none)'}`,
-      // What a new detail is checked against (task 6, W2 and W16): what the people here know, the place's news, and what
-      // has been said on screen, so a detail that can't be true alongside one of them is marked, not taken as material.
-      `What people here know, and what has been said (for conflicts):\n${
-        knownHere(content, before)
-          .map((f) => `- [${f.id}] ${f.text}`)
-          .join('\n') || '(none)'
-      }`,
+      // What a speaker may say unasked (task 6): their own knowledge and the place's news, not offered this turn.
+      others.length > 0 && `Other things the speakers know:\n${others.map((f) => `- [${f.id}] ${f.text}`).join('\n')}`,
+      `Terms on the table:\n${terms.length > 0 ? terms.join('\n') : '(none)'}`,
       // The attempt, never its result: asked whether the prose kept a result it was told, the bookkeeper said yes to
       // every check (13 of 13 in Milestone 5's third scene run, where the AI scorer found two played the wrong way).
       `Checks this turn:\n${checks.length > 0 ? checks.map((c) => `- [${c.id}] ${speakerName(content, c.who)} tries ${c.skill}${c.target ? ` on ${speakerName(content, c.target)}` : ''}. If it works: ${c.stakes}`).join('\n') : '(none)'}`,
@@ -251,7 +245,14 @@ export function parseBookkeeping(reply: string): WrittenBookkeeping | undefined 
       ...(o['answers'] !== undefined && o['answers'] !== null && o['answers'] !== '' && { answers: o['answers'] })
     })),
     facts: objects(raw['facts']).map((o) => ({ id: str(o['id']), at: o['at'], words: str(o['words']) })),
-    new: objects(raw['new']).map((o) => ({ text: str(o['text']), at: o['at'], conflicts: str(o['conflicts']).replace(/^\[|\]$/g, '') })),
+    terms: objects(raw['terms']).map((o) => ({
+      kind: str(o['kind']).toLowerCase(),
+      term: str(o['term']).replace(/^\[|\]$/g, ''),
+      answers: str(o['answers']).replace(/^\[|\]$/g, ''),
+      what: str(o['what']),
+      at: o['at'],
+      words: str(o['words'])
+    })),
     changed: str(raw['changed']),
     moods: objects(raw['moods']),
     checks: objects(raw['checks']),
@@ -276,9 +277,23 @@ function quoted(words: string, line: string): boolean {
   const text = ` ${norm(line)} `
   return parts.length > 0 && parts.every((p) => text.includes(` ${p} `))
 }
-const overlaps = (a: string, b: string) => {
-  const [x, y] = [norm(a), norm(b)]
-  return x.length > 0 && y.length > 0 && (x.includes(y) || y.includes(x))
+
+const SMALL_WORDS = new Set(['the', 'and', 'for', 'but', 'with', 'from', 'that', 'this', 'are', 'was', 'will', 'has', 'have', 'its', 'not'])
+const keyWords = (t: string) =>
+  new Set(
+    norm(t)
+      .split(' ')
+      .filter((w) => w.length > 2 && !SMALL_WORDS.has(w))
+  )
+/**
+ * Whether a detail says again, in other words, what a record this turn already holds (task 6): at least three of its
+ * words, and most of the shorter one's (bookkeeper replay of 2026-12-09: "the pay: forty cinders a head, half on the
+ * case, half on delivery" and "The job pays forty cinders a head, half on pickup, half on delivery" in one reply).
+ */
+export function repeats(a: string, b: string): boolean {
+  const [x, y] = [keyWords(a), keyWords(b)]
+  const shared = [...x].filter((w) => y.has(w)).length
+  return shared >= 3 && shared / Math.min(x.size, y.size) >= 0.6
 }
 
 /** Where a record came from: the player's words or a beat's number, read leniently ("3", 3, "line 3", "player"). */
@@ -289,6 +304,61 @@ function readAt(at: unknown, beats: Beat[]): 'player' | number | undefined {
   return Number.isInteger(n) && n >= 1 && n <= beats.length ? n : undefined
 }
 const order = (at: 'player' | number) => (at === 'player' ? 0 : at)
+
+/** The bookkeeper's term changes, checked (Milestone 6.5 task 6): each kept change carries the id it concerns or opens. */
+function checkTerms(raw: WrittenBookkeeping['terms'], before: Term[], written: Turned, refused: string[], limit: number): TermChange[] {
+  const out: TermChange[] = []
+  // The terms as they stand while this turn's changes are read in order: earlier turns', then this turn's.
+  const open = new Map(before.filter((t) => t.status === 'open').map((t) => [t.id, { by: t.by, what: t.what }]))
+  let next = before.length + 1
+  let made = 0
+  const lineOf = (at: 'player' | number) => (at === 'player' ? written.input : written.beats[at - 1]!.text)
+  for (const c of raw) {
+    const what = `term ${c.kind || '(no kind)'}${c.what ? ` "${c.what}"` : ''}`
+    const at = readAt(c.at, written.beats)
+    const beat = typeof at === 'number' ? written.beats[at - 1] : undefined
+    const by = at === 'player' ? 'player' : beat?.kind === 'dialogue' ? beat.speaker : undefined
+    if (!['offer', 'counter', 'accept', 'decline', 'withdraw'].includes(c.kind)) refused.push(`${what}: not a kind of change`)
+    else if (at === undefined) refused.push(`${what}: no such line (${str(c.at) || 'none given'})`)
+    else if (!by) refused.push(`${what}: terms are made in speech, not narration`)
+    else if (c.words && !quoted(c.words, lineOf(at)))
+      refused.push(`${what}: "${c.words}" isn't in ${at === 'player' ? "the player's words" : `line ${at}`}`)
+    else if (c.kind === 'offer' || c.kind === 'counter') {
+      const answers = c.kind === 'counter' ? c.answers : undefined
+      const same = [...open].find(([, t]) => t.by === by && (norm(t.what) === norm(c.what) || repeats(c.what, t.what)))
+      if (!c.what) refused.push(`${what}: no terms given`)
+      else if (c.what.split(/\s+/).length > NEW_FACT_WORDS) refused.push(`${what}: over ${NEW_FACT_WORDS} words`)
+      else if (answers !== undefined && !open.has(answers)) refused.push(`${what}: answers "${answers}", which isn't an open term`)
+      else if (answers !== undefined && open.get(answers)!.by === by) refused.push(`${what}: a counteroffer to one's own term`)
+      else if (same) refused.push(`${what}: says ${same[0]} again; no change`)
+      else if (made >= limit) refused.push(`${what}: over the limit of ${limit}`)
+      else {
+        const id = `term.${next++}`
+        made++
+        if (answers !== undefined) open.delete(answers)
+        open.set(id, { by, what: c.what })
+        out.push({ kind: c.kind, term: id, ...(answers !== undefined && { answers }), what: c.what, by, at, words: c.words })
+      }
+    } else {
+      // "new", or no id: the latest term made this turn that this change can concern.
+      const mine = c.kind === 'withdraw'
+      const id =
+        c.term && c.term !== 'new'
+          ? c.term
+          : [...out].reverse().find((x) => (x.kind === 'offer' || x.kind === 'counter') && open.has(x.term!) && (x.by === by) === mine)
+              ?.term
+      const term = id ? open.get(id) : undefined
+      if (!id || !term) refused.push(`${what}: "${c.term || 'none given'}" isn't an open term`)
+      else if (mine && term.by !== by) refused.push(`${what}: only ${term.by} can withdraw ${id}`)
+      else if (!mine && term.by === by) refused.push(`${what}: ${by} can't ${c.kind} their own ${id}`)
+      else {
+        open.delete(id)
+        out.push({ kind: c.kind as TermChange['kind'], term: id, what: c.what || term.what, by, at, words: c.words })
+      }
+    }
+  }
+  return out
+}
 
 /**
  * Checks the bookkeeper's reply against the turn and the state before it, and turns it into the turn's records.
@@ -311,7 +381,7 @@ export function checkBookkeeping(content: Pack, before: GameState, written: Turn
     unresolved: [],
     partial: [],
     said: [],
-    new: [],
+    terms: [],
     moods: [],
     checks: [],
     places: [],
@@ -393,11 +463,21 @@ export function checkBookkeeping(content: Pack, before: GameState, written: Turn
   // the narration. A line by someone who couldn't know it is the writer's leak (`ownedProblems`): it teaches no one.
   const pool = offered(written)
   const facts = new Map(sceneFacts(content, before).map((f) => [f.id, f]))
+  const others = new Set(speakersKnow(content, before, written).map((f) => f.id))
   for (const f of raw.facts) {
     const at = readAt(f.at, written.beats)
     const what = `fact ${f.id || '(no id)'}`
-    const fact = pool.get(f.id)
-    if (!fact) refused.push(`${what}: not on the list`)
+    const sheet = facts.get(f.id)
+    // A fact not offered this turn, said by the one who knows it (or the place's news, by anyone), was said all the same
+    // (task 6): refused, the turn recorded nothing and the fact stayed "new to the player" (bookkeeper replay of 2026-12-09).
+    const unoffered =
+      !pool.has(f.id) && sheet && others.has(f.id) && at !== undefined && at !== 'player'
+        ? byOf(at) === 'narration'
+          ? sheet.kind === 'place'
+          : canSay(scene, sheet, byOf(at))
+        : false
+    const fact = pool.get(f.id) ?? (unoffered ? { text: sheet!.text, to: [] as string[] } : undefined)
+    if (!fact) refused.push(`${what}: ${others.has(f.id) ? 'not said by the one who knows it' : 'not on the list'}`)
     else if (at === undefined) refused.push(`${what}: no such line (${str(f.at) || 'none given'})`)
     else if (at === 'player') refused.push(`${what}: the player's words`)
     else if (!quoted(f.words, lineOf(at))) refused.push(`${what}: "${f.words}" isn't in line ${at}`)
@@ -405,32 +485,15 @@ export function checkBookkeeping(content: Pack, before: GameState, written: Turn
       // Said aloud, it was heard, whoever said it: refused, it stayed "new to the player" and came back (m5-task4, 32
       // refusals). Whether the speaker could know it is the writer's check; the record only marks that they couldn't.
       const by = byOf(at)
-      const sheet = facts.get(f.id)
       const could = by === 'narration' || fact.to.includes(by) || (sheet !== undefined && canSay(scene, sheet, by))
-      heard(records, scene.newFacts, f.id, fact.text, by, f.words, !could)
+      heard(records, f.id, fact.text, by, f.words, !could)
     }
   }
 
-  const known = new Set(knownHere(content, before).map((f) => f.id))
-  // A detail can't bring back as common ground what was only claimed or guessed about a secret.
-  const claims = [...records.leaks, ...records.guesses, ...records.around, ...records.partial, ...records.unresolved].map((n) => n.words)
-  const limit = content.ruleset.bookkeeper.newDetails
-  for (const n of raw.new) {
-    const at = readAt(n.at, written.beats)
-    const what = `new "${n.text}"`
-    if (!n.text) continue
-    if (at === undefined) refused.push(`${what}: no such line (${str(n.at) || 'none given'})`)
-    else if (n.text.split(/\s+/).length > NEW_FACT_WORDS) refused.push(`${what}: over ${NEW_FACT_WORDS} words`)
-    else if (claims.some((c) => overlaps(c, n.text))) refused.push(`${what}: it is a claim or a guess about a secret`)
-    else if ([...scene.newFacts, ...records.new].some((f) => norm(f.text) === norm(n.text))) continue
-    else if (records.new.length >= limit) refused.push(`${what}: over the limit of ${limit}`)
-    else {
-      // A conflict is kept only with a fact the bookkeeper was shown (task 6); the detail stays either way.
-      const conflicts = n.conflicts && known.has(n.conflicts) ? n.conflicts : undefined
-      if (n.conflicts && !conflicts) refused.push(`${what}: conflicts with "${n.conflicts}", which isn't a fact listed`)
-      records.new.push({ text: n.text, by: byOf(at), ...(conflicts && { conflicts }) })
-    }
-  }
+  // Terms (task 6; facts design §8): who did it comes from the line, never the reply; a term is made in speech; an
+  // offer, demand or counteroffer is no agreement; only the one it was made to accepts or refuses it, and only its
+  // maker withdraws it; saying an open term again changes nothing.
+  records.terms = checkTerms(raw.terms, scene.terms, written, refused, content.ruleset.bookkeeper.terms)
   if (raw.changed) records.changed = raw.changed
 
   for (const m of raw.moods) {
@@ -518,7 +581,7 @@ export function checkBookkeeping(content: Pack, before: GameState, written: Turn
  * its words, the same test as `ownedProblems`. Secrets are never taken from the plan: only the bookkeeper's records
  * bring one out. The turn is marked unaudited.
  */
-export function planBookkeeping(_content: Pack, before: GameState, written: Turned): Bookkeeping {
+export function planBookkeeping(_content: Pack, _before: GameState, written: Turned): Bookkeeping {
   const records: Bookkeeping = {
     source: 'plan',
     out: [],
@@ -528,7 +591,7 @@ export function planBookkeeping(_content: Pack, before: GameState, written: Turn
     unresolved: [],
     partial: [],
     said: [],
-    new: [],
+    terms: [],
     moods: [],
     checks: [],
     places: [],
@@ -538,7 +601,7 @@ export function planBookkeeping(_content: Pack, before: GameState, written: Turn
   }
   for (const [id, f] of offered(written)) {
     const line = written.beats.find((b) => b.kind === 'dialogue' && f.to.includes(b.speaker) && statesFact(f.text, b.text))
-    if (line && line.kind === 'dialogue') heard(records, before.scene!.newFacts, id, f.text, line.speaker, '')
+    if (line && line.kind === 'dialogue') heard(records, id, f.text, line.speaker, '')
   }
   return records
 }

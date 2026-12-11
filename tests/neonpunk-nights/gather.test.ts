@@ -87,7 +87,7 @@ describe('a secret and its holder’s own words', () => {
   const wasLive = [{ who: 'oria-senn', kind: 'secret' as const, ref: CLIENT }]
   it('live last turn: Vex still on about the client doesn’t keep it live; the player asking does', () => {
     const vexAgain = after([{ kind: 'dialogue', speaker: 'vex', text: 'Still waiting to hear who this client is.' }], wasLive)
-    expect(live(vexAgain)).toEqual([])
+    expect(live(vexAgain, 'Another round, Dunmar.')).toEqual([])
     expect(live(vexAgain, 'So who is the client, Oria?')).toEqual([CLIENT])
   })
 

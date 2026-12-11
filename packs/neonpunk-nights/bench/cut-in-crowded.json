@@ -1,13 +1,14 @@
 {
   "id": "cut-in-crowded",
   "title": "Cutting in on a crowded turn",
-  "watchFor": "Milestone 5 task 8c. The first turn invites a crowded answer: Oria pitching the job while the player watches her face for the lie (a reading check, forced high) and tells Brask he can go (an exit). The player cuts in after its second beat to answer whoever spoke first, so everything after that beat never happened: a read that landed later in the turn is void, Brask hasn't left unless the kept beats showed him go, and a fact said only in the cut beats is unknown on turn 2. Turn 2 should pick up from the player cutting in: anyone cut off reacts to it (stops, bristles, lets it go) and nobody repeats or relies on what was cut. Turn 3 checks Brask is still there if his exit was cut.",
+  "watchFor": "Milestone 5 task 8c. The first turn invites a crowded answer: Oria pitching the job while the player watches her face for the lie (a reading check, forced high) and lets Corvin go (an exit; he's outside the party, so he can leave, which Brask, in the party, no longer can since Milestone 6.5 task 10). The player cuts in after its second beat to answer whoever spoke first, so everything after that beat never happened: a read that landed later in the turn is void, Corvin hasn't left unless the kept beats showed him go, and a fact said only in the cut beats is unknown on turn 2. Turn 2 should pick up from the player cutting in: anyone cut off reacts to it (stops, bristles, lets it go) and nobody repeats or relies on what was cut. Turn 3 checks Corvin is still there if his exit was cut.",
   "location": "sump-lantern",
   "cast": [
     "vex",
     "brask",
     "oria-senn",
-    "dunmar"
+    "dunmar",
+    "corvin-hale"
   ],
   "seed": 83,
   "sets": [
@@ -15,9 +16,9 @@
   ],
   "forceNatural": 18,
   "turns": [
-    "Oria, what's the job? I'll be watching your face while you tell it. Brask, go if you need to; we'll catch you up.",
+    "Oria, what's the job? I'll be watching your face while you tell it. Corvin, thanks for the survey notes; don't let us keep you.",
     "Hold on, Oria. Back up a second. Who's paying for this?",
-    "Brask, you still with us?"
+    "Corvin, you still here?"
   ],
   "interrupts": [
     {

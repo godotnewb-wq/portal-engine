@@ -85,7 +85,7 @@ describe('assists', () => {
   it('tells the director in words who would back the player up', () => {
     const state = barScene()
     expect(buildSceneDirectorPrompt(content, state, 'Hello.').user).toMatch(
-      /# Help with the player's checks\nVex would back the player up\. Brask would back the player up\./
+      /# Help with the player's checks \(for an assist: who would back the player up\)\nVex would back the player up\. Brask would back the player up\./
     )
     state.meters['brask'] = { approval: -20, trust: 15, interest: 0 }
     expect(buildSceneDirectorPrompt(content, state, 'Hello.').user).toMatch(/Brask won't lift a finger\./)

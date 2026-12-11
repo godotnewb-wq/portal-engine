@@ -182,6 +182,23 @@ describe('checks, walk-ons and departures', () => {
     expect(trying.plan.leaves).toEqual(['tobin'])
     expect(trying.corrections).toEqual(['ignored departure of "ghost": not present'])
   })
+
+  // Anyone outside the party may walk out for any reason that fits; a party member leaving waits for Milestone 7.
+  it('never sends out a party member, and someone going along who walks out stops going along', () => {
+    const party = check('Get out.', { leaves: ['mara', 'tobin'] })
+    expect(party.plan.leaves).toEqual(['tobin'])
+    expect(party.corrections).toEqual(['ignored departure of "mara": in the player\'s party'])
+
+    const going = yardScene()
+    going.party = []
+    going.accompanying = [{ id: 'tobin', reason: 'to show the way', since: 0 }]
+    expect(check('Get out.', { leaves: ['tobin'] }, going).plan).toMatchObject({
+      leaves: ['tobin'],
+      unaccompany: [{ who: 'tobin', reason: '' }]
+    })
+    const both = check('Get out.', { leaves: ['tobin'], end_accompanying: [{ who: 'tobin', reason: 'furious' }] }, going)
+    expect(both.plan.unaccompany).toEqual([{ who: 'tobin', reason: 'furious' }])
+  })
 })
 
 // Milestone 5 plan, task 2: seeing through someone takes a roll, and the game says who could.

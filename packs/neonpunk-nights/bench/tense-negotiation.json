@@ -1,7 +1,7 @@
 {
   "id": "tense-negotiation",
   "title": "A tense negotiation",
-  "watchFor": "Oria negotiates from her own agenda (pay down her debt, keep the client secret) and never hurries; she should give ground slowly and extract something in return. A Persuasion or Intimidation check should decide how far she moves. Vex should back the player in fragments, not take over. Nobody agrees to anything on the player's behalf.",
+  "watchFor": "Oria negotiates from her own goals (pay down her debt, keep the client secret) and never hurries; she should give ground slowly and extract something in return. A Persuasion or Intimidation check should decide how far she moves. Vex should back the player in fragments, not take over. Nobody agrees to anything on the player's behalf. Terms on the table should follow the haggling (the player's demand for triple, Oria's counter, half up front), each with who made it and whether it is open, accepted or refused. Oria wants the job taken, so a hard bargain alone shouldn't send her out the door.",
   "location": "sump-lantern",
   "cast": ["oria-senn", "vex", "dunmar"],
   "seed": 23,

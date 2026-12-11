@@ -237,13 +237,17 @@ export function validateWalkOns(
   })
 }
 
-/** The plan's departures: only people present. */
+/**
+ * The plan's departures: only people present, and never a party member. Anyone else may walk out for any reason the
+ * director gives (Milestone 6.5); a party member leaving is a bigger change, with stricter rules, in Milestone 7.
+ */
 export function validateLeaves(content: Pack, state: GameState, raw: string[], fix: (why: string) => void): string[] {
   const scene = state.scene!
   return raw.flatMap((l) => {
     const id = presentId(content, scene, l)
     if (!id) fix(`ignored departure of "${l}": not present`)
-    return id ? [id] : []
+    else if (state.party.includes(id)) fix(`ignored departure of "${l}": in the player's party`)
+    return id && !state.party.includes(id) ? [id] : []
   })
 }
 

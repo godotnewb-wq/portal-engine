@@ -2,7 +2,10 @@
 {
   "input": "So, Oria, who is the client, really?",
   "fallback": false,
-  "corrections": [],
+  "corrections": [
+    "vex can't draw on \"vex.k1\": not in their pool",
+    "brask can't draw on \"brask.k5\": not in their pool"
+  ],
   "plan": {
     "pipeline": "scene",
     "player_action": {
@@ -66,8 +69,8 @@
           "intensity": 2,
           "reason": "Oria is playing them"
         },
-        "lands": "an answer too smooth to be true",
-        "wants": "to catch the lie"
+        "lands": "Oria taking the question too easily, in the voice Vex has heard her use before",
+        "wants": ""
       },
       {
         "who": "brask",
@@ -100,21 +103,6 @@
           "text": "condensation dripping from an Aether-cooled pipe overhead",
           "source": "plan",
           "unheard": true
-        },
-        {
-          "id": "brask.k5",
-          "text": "He has never met Oria Senn but has heard that she always gets paid, and that nobody says what the jobs were",
-          "source": "card",
-          "unheard": true
-        }
-      ],
-      "vex": [
-        {
-          "id": "vex.k1",
-          "text": "Oria Senn has lied to her before, smoothly, about a run that went bad; Vex didn't catch it until afterward",
-          "source": "card",
-          "unheard": true,
-          "for": "someone asks whether Oria can be believed"
         }
       ]
     },
@@ -146,7 +134,7 @@
       },
       {
         "id": "vex",
-        "intent": "to catch the lie",
+        "intent": "",
         "feels": {
           "shade": "irritation",
           "family": "anger",
@@ -356,7 +344,7 @@
   },
   "brief": {
     "budget": 500,
-    "used": 206,
+    "used": 96,
     "selected": [
       {
         "id": "oria-senn.k3",
@@ -365,38 +353,6 @@
         "rank": "answer",
         "trigger": "player's words: client",
         "tokens": 23
-      },
-      {
-        "id": "brask.k5",
-        "owner": "brask",
-        "kind": "knows",
-        "rank": "answer",
-        "trigger": "named: Oria",
-        "tokens": 30
-      },
-      {
-        "id": "note.brask.oria-senn",
-        "owner": "brask",
-        "kind": "note",
-        "rank": "answer",
-        "trigger": "named: Oria",
-        "tokens": 21
-      },
-      {
-        "id": "note.vex.oria-senn",
-        "owner": "vex",
-        "kind": "note",
-        "rank": "answer",
-        "trigger": "named: Oria",
-        "tokens": 30
-      },
-      {
-        "id": "vex.k1",
-        "owner": "vex",
-        "kind": "knows",
-        "rank": "answer",
-        "trigger": "named: Oria",
-        "tokens": 29
       },
       {
         "id": "tie.oria-senn.dunmar",
@@ -448,7 +404,7 @@
     {
       "kind": "dialogue",
       "speaker": "vex",
-      "text": "'Darling.' She only says that when she's lying."
+      "text": "Triple. For a collector."
     },
     {
       "kind": "dialogue",
@@ -579,7 +535,7 @@
       }
     },
     "told": [],
-    "newFacts": [],
+    "terms": [],
     "tells": [
       "oria-senn.client-is-grid-corporation"
     ],
@@ -1173,7 +1129,7 @@
     "told": [
       "oria-senn.k1"
     ],
-    "newFacts": [],
+    "terms": [],
     "tells": [
       "oria-senn.client-is-grid-corporation"
     ],
@@ -1243,7 +1199,6 @@
     ],
     "toEveryone": true,
     "asked": [
-      "go",
       "pay",
       "time",
       "hour",
@@ -1782,7 +1737,7 @@
       "oria-senn.k1",
       "oria-senn.k3"
     ],
-    "newFacts": [],
+    "terms": [],
     "tells": [
       "oria-senn.client-is-grid-corporation"
     ],

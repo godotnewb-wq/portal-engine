@@ -21,6 +21,7 @@ import {
   createInitialState,
   discover,
   MemoryLevelSchema,
+  nameFrom,
   startScene,
   stateProblems,
   tagsToward,
@@ -571,5 +572,15 @@ export function scenarioState(content: Pack, scenario: Scenario): GameState {
     played_ = { ...played_, scene: { ...played_.scene, turns: [...played_.scene.turns, t] } }
     if (t.records) played_ = applyRecords(played_, t.records) as typeof played_
   }
-  return played_
+  // Whoever the opening or an earlier turn named, or who spoke on screen, the player knew by name by now, as the game
+  // learns names (runTurn, applyTurn, the opening). The replayed turn's own input is the caller's to add.
+  return nameFrom(
+    played,
+    played_,
+    [...(scenario.opening ?? []).map((b) => b.text), ...turns.flatMap((t) => [t.player, ...t.beats.map((b) => b.text)])],
+    turns.flatMap((t) => [
+      ...(t.records?.haunts ?? []).map((h) => h.who),
+      ...t.beats.flatMap((b) => (b.kind === 'dialogue' ? [b.speaker] : []))
+    ])
+  )
 }

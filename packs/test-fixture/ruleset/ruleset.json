@@ -149,7 +149,7 @@
     ]
   },
   "narration": { "departure": "{name} heads off across the yard." },
-  "bookkeeper": { "newDetails": 2 },
+  "bookkeeper": { "terms": 2 },
   "clock": {
     "morning": 360,
     "awake": 1200,

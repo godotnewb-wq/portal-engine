@@ -15,6 +15,7 @@ import { type Tags } from './beats'
 import { characterById, type Pack } from '@engine/pack'
 import { firstName } from '@engine/core'
 import { planBookkeeping } from './bookkeeper'
+import { termsOf } from './terms'
 import { type TurnPlan, type TurnWritten } from './planShape'
 import { RECENT_TURNS, presentCast, turnText } from './sceneText'
 
@@ -177,7 +178,7 @@ export function cutTurn(content: Pack, written: TurnWritten, after: number): Tur
  * Puts a turn's records into the state (milestone 4c): the bookkeeper's, or the plan's until it answers and when it
  * fails. Always the scene's last turn, since the next turn waits for its bookkeeper. Replaces whatever records the turn
  * had: the secrets and said facts it added to `told`, who they came out in front of (`exposed`), the secrets among its topics, and
- * the details it said (`newFacts`), so applying the same records twice changes nothing. A secret comes out only
+ * the terms on the table (`terms`, folded from every turn's records), so applying the same records twice changes nothing. A secret comes out only
  * through `records.out`; leaks, guesses and unresolved cases are kept on the turn and teach no one (decided
  * 2026-11-18, user, J–L).
  */
@@ -196,17 +197,6 @@ export function applyRecords(state: GameState, records: Bookkeeping): GameState 
   })
   const wereOut = (turn.records?.out ?? []).map((o) => o.secret)
   const topics = unique([...(turn.topics ?? []).filter((t) => !wereOut.includes(t)), ...out])
-  const kept = scene.newFacts.filter((f) => f.turn !== turn.id)
-  const newFacts = [...kept]
-  for (const n of records.new)
-    if (!newFacts.some((f) => f.text === n.text))
-      newFacts.push({
-        id: `said.${newFacts.length + 1}`,
-        text: n.text,
-        by: n.by,
-        turn: turn.id,
-        ...(n.conflicts && { conflicts: n.conflicts })
-      })
   const { exposed: _e, topics: _t, toldSecrets: _s, toldFacts: _f, ...rest } = turn
   const recorded = {
     ...rest,
@@ -224,14 +214,20 @@ export function applyRecords(state: GameState, records: Bookkeeping): GameState 
   )
   return {
     ...told,
-    scene: { ...scene, turns: [...scene.turns.slice(0, -1), recorded], told: [...before, ...toldSecrets, ...toldFacts], newFacts }
+    // The terms on the table, folded again from every turn's records, so applying the same records twice changes nothing.
+    scene: {
+      ...scene,
+      turns: [...scene.turns.slice(0, -1), recorded],
+      told: [...before, ...toldSecrets, ...toldFacts],
+      terms: termsOf([...scene.turns.slice(0, -1), recorded])
+    }
   }
 }
 
 /**
  * Applies a finished turn to the state. Felt moods come from the plan's `feels`; tags only touch characters who are
  * present; departures and the scene's end come from the plan alone (see `acceptTags` for which tags count). Secrets
- * that came out and new details come from the turn's records (`applyRecords`), the plan's until the bookkeeper answers.
+ * that came out and the terms on the table come from the turn's records (`applyRecords`), the plan's until the bookkeeper answers.
  * On a cut turn (`cutTurn`) a check counts only if its records say the kept beats show its result
  * (`SHOWN_WHEN_CUT`); any other is void, as is a read it gave: neither is kept on the turn. Going along and moving
  * come last (`travelAfter`).

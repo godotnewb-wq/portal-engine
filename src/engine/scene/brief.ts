@@ -7,6 +7,7 @@ import { meterWords, type Ruleset } from '@engine/rules'
 import { absenceWords, carrying, knownByName, seenAs, type GameState, type Relation } from '@engine/state'
 import { learnedSecrets, recall } from '@engine/memory'
 import { presentCast } from './sceneText'
+import { hasOwnTopic } from './addressed'
 
 /**
  * The director's briefs (director writer §7, milestone 4a). Every character present gets a compact, always-on brief:
@@ -104,6 +105,47 @@ export function contentWords(text: string, skip: Set<string> = new Set()): Set<s
   )
 }
 
+/**
+ * Words of gesture, posture and the body, which say what someone does, not what they are talking about (Milestone 6.5
+ * task 7, W14: "raised" in "a raised eyebrow" ranked a guild raising its dues as an answer to the player).
+ */
+const INCIDENTAL = new Set(
+  (
+    'look looks looked glance stare watch eye eyes eyebrow brow nod shrug smile grin frown sigh lean sit sits stand stands ' +
+    'turn turns turned raise raised lift lifted step steps wave point shake hand hands head face arm arms shoulder finger ' +
+    'fingers back voice slide slides come came didn'
+  )
+    .split(' ')
+    .map((w) => stem(w))
+)
+
+/**
+ * What the player's words are about (task 7): their speech when the input quotes any, since the rest describes what
+ * they do ("I slide into Ada's booth. \"What's the job?\"" is about the job, not the booth: "booth" and "bar" brought
+ * in eight details), less words of gesture and the body.
+ */
+export function topicWords(input: string, skip: Set<string> = new Set()): Set<string> {
+  const quoted = [...input.matchAll(/["“]([^"”]+)["”]/g)].map((m) => m[1]).join(' ')
+  return new Set([...contentWords(quoted.trim() ? quoted : input, skip)].filter((w) => !INCIDENTAL.has(w)))
+}
+
+/**
+ * Whether the player has moved on from the last turn (task 7, W1 and W6): their words have a topic of their own and
+ * share none with the last turn. Then the last turn's words bring nothing in: not a detail, not a secret.
+ */
+export function movedOn(content: Pack, state: GameState, input: string): boolean {
+  const last = state.scene!.turns.at(-1)
+  if (!last || !hasOwnTopic(content, state, input) || BACK.test(input)) return false
+  const recent = contentWords([last.player, ...last.beats.map((b) => b.text)].join('\n'))
+  return ![...topicWords(input)].some((w) => recent.has(w))
+}
+
+/**
+ * Words that point back at what was just said ("What do you make of this?", "Do you buy that?", "Who left it?"): the
+ * player is still on the last turn's subject, whatever else they say (task 7: 8 of 23 turns read as moved on did this).
+ */
+const BACK = /\b(this|that|these|those|it|he|she|they|him|her|them)\b/i
+
 /** Every name word in the pack's cast and the player's, lower case, for `contentWords` to skip. */
 const nameWords = (content: Pack, state: GameState) =>
   new Set([...content.characters.map((c) => c.name), state.player.name].flatMap((n) => n.toLowerCase().split(/\s+/)).map(stem))
@@ -129,6 +171,8 @@ interface Signals {
   addressed: Set<string>
   /** Who had a line last turn. */
   spokeLast: Set<string>
+  /** The player's words have moved on from the last turn's (`movedOn`). */
+  movedOn: boolean
 }
 
 const namesOf = (c: Character) => [c.name, firstName(c.name)]
@@ -138,7 +182,7 @@ function signals(content: Pack, state: GameState, input: string): Signals {
   const last = scene.turns.at(-1)
   const recent = last ? [last.player, ...last.beats.map((b) => b.text)].join('\n') : ''
   const skip = nameWords(content, state)
-  const inputWords = contentWords(input, skip)
+  const inputWords = topicWords(input, skip)
   const recentWords = contentWords(recent, skip)
   const addressed = new Set(presentCast(scene).filter((id) => namesOf(characterById(content, id)!).some((n) => mentions(input, n))))
   return {
@@ -148,7 +192,8 @@ function signals(content: Pack, state: GameState, input: string): Signals {
     recentWords,
     summaryWords: contentWords(scene.summary, skip),
     addressed,
-    spokeLast: new Set(last?.speakers ?? [])
+    spokeLast: new Set(last?.speakers ?? []),
+    movedOn: movedOn(content, state, input)
   }
 }
 
@@ -262,7 +307,13 @@ function rankOf(
   x: Candidate
 ): { rank: DetailRank; trigger: string; score: number } | undefined {
   const inInput = shared(x.words, s.inputWords)
-  const namedNow = x.names.filter((n) => mentions(s.input, n))
+  // A name brings in what the person spoken to knows or feels about them, not what everyone here does (task 7, W14:
+  // naming one person ranked every fact and note about her, from all four people, as an answer). Asking the room, with no one
+  // here addressed, a name still reaches everyone.
+  // A long-term goal comes in only on what the player asks about or puts to its holder, never on a name it shares (task 2,
+  // question 1; task 7): asking which exit someone used isn't asking about a plan to bring them down.
+  const namedNow =
+    x.kind !== 'goal' && (s.addressed.size === 0 || s.addressed.has(x.owner)) ? x.names.filter((n) => mentions(s.input, n)) : []
   const roleWord = x.kind === 'absent' || x.kind === 'note' ? tieWordsSaid(content, state, x, s.input) : []
   if (inInput.length > 0 || namedNow.length > 0 || roleWord.length > 0) {
     const why = [
@@ -276,6 +327,13 @@ function rankOf(
   if (x.kind === 'note' && x.other && s.spokeLast.has(x.owner) && s.spokeLast.has(x.other))
     return { rank: 'choice', trigger: 'the pair spoke last turn', score: 1 }
   if (x.kind === 'motive' && s.addressed.has(x.owner)) return { rank: 'choice', trigger: 'addressed', score: 1 }
+  // Once the player has moved on, the last turn's words bring nothing in (task 7, W1).
+  if (s.movedOn) {
+    if (x.kind === 'memory') return undefined
+    if (x.kind === 'absent' && x.other && hauntsHere(content, state, x.other))
+      return { rank: 'texture', trigger: 'a haunt of theirs', score: 0 }
+    return summaryRank(x, s)
+  }
   // A memory comes back on the player's words or last turn's, not on the summary or a haunt.
   if (x.kind === 'memory') {
     const inRecent = shared(x.words, s.recentWords, true)
@@ -292,10 +350,15 @@ function rankOf(
   }
   if (x.kind === 'absent' && x.other && hauntsHere(content, state, x.other))
     return { rank: 'texture', trigger: 'a haunt of theirs', score: 0 }
+  return summaryRank(x, s)
+}
+
+/** Texture from earlier in the scene: words the running summary shares with it. */
+function summaryRank(x: Candidate, s: Signals): { rank: DetailRank; trigger: string; score: number } | undefined {
   const inSummary = shared(x.words, s.summaryWords, true)
-  if (inSummary.length > 0 && x.kind !== 'note')
-    return { rank: 'texture', trigger: `earlier in the scene: ${inSummary.join(', ')}`, score: inSummary.length }
-  return undefined
+  return inSummary.length > 0 && x.kind !== 'note'
+    ? { rank: 'texture', trigger: `earlier in the scene: ${inSummary.join(', ')}`, score: inSummary.length }
+    : undefined
 }
 
 /**

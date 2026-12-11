@@ -5,7 +5,7 @@ import { recall } from '@engine/memory'
 import { modifier, rankOf } from '@engine/rules'
 import { characterById, locationById, type Pack } from '@engine/pack'
 import { type GameState } from '@engine/state'
-import { type Briefs } from './brief'
+import { movedOn, type Briefs } from './brief'
 import { canSay, sceneFacts, toldPlayer } from './facts'
 import { knowerIn, turnLore, type TurnLore } from './lore'
 import { statsOf } from './resolve'
@@ -141,6 +141,9 @@ function secretOptions(content: Pack, state: GameState, input: string): Record<s
   const wasLive = new Set((last?.live ?? []).filter((l) => l.kind === 'secret').map((l) => l.ref))
   const fromPlayer = scanOf([input], [])
   const followUp = wasLive.size > 0 && !hasOwnTopic(content, state, input)
+  // Once the player has moved on, the last turn's words keep no secret in play (task 7, W6: "client" in someone else's
+  // last line kept a fixer's secret live on a turn about a guarantee); only the player's own words touch one.
+  const away = movedOn(content, state, input)
   const present = new Set(presentCast(state.scene!))
   const out: Record<string, SecretOption[]> = {}
   for (const holder of content.characters.filter((c) => present.has(c.id) && c.secrets.length > 0).map((c) => c.id)) {
@@ -150,12 +153,12 @@ function secretOptions(content: Pack, state: GameState, input: string): Record<s
       const c = characterById(content, shown.holder)!
       const s = c.secrets.find((x) => `${c.id}.${x.id}` === shown.id)!
       const again = wasLive.has(shown.id)
-      const touch = touchOf(content, s, again ? fromPlayer : scan)
+      const touch = touchOf(content, s, again || away ? fromPlayer : scan)
       const person = touch
         ? undefined
         : content.characters
             .filter((o) => o.id !== c.id && !present.has(o.id) && mentions(s.text, firstName(o.name)))
-            .map((o) => named(again ? [input] : scan.texts, o))
+            .map((o) => named(again || away ? [input] : scan.texts, o))
             .find(Boolean)
       const option: SecretOption | undefined = touch
         ? { id: shown.id, text: s.text, how: touch.how === 'keyword' ? 'keyword' : 'subject', by: touch.words }
@@ -258,7 +261,9 @@ function poolOf(content: Pack, state: GameState, c: Character, briefs: Briefs, b
     if (!pool.some((x) => x.id === f.id)) pool.push(f)
   }
   const told = (id: string) => scene.told.includes(id)
-  for (const d of briefs.details.filter((x) => x.owner === c.id)) {
+  // What only the running summary brought in stays background in the director's brief, never something to say (task 9,
+  // S2: a price named at the scene's start kept four facts about a tram car in a conductor's pool at turn 25).
+  for (const d of briefs.details.filter((x) => x.owner === c.id && !x.trigger.startsWith('earlier in the scene'))) {
     if (d.kind === 'knows') {
       const f = facts.get(d.id)
       if (f && f.kind === 'knows' && canSay(scene, f, c.id) && (!told(f.id) || d.rank === 'answer'))

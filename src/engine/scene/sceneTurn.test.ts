@@ -358,7 +358,7 @@ describe('the director’s concrete details (task 4: a move’s `new`)', () => {
       ])
     )
     expect(llm.prompts[1]!.user).toContain('May draw on, if a line needs it: two pennies a crate.')
-    expect(out.state.scene!.newFacts).toEqual([expect.objectContaining({ text: 'two pennies a crate', by: 'mara' })])
+    expect(out.state.scene!.told).toContain('detail.1.1')
   })
 })
 
@@ -384,7 +384,8 @@ describe('gestures over the whole scene, on the scene pipeline (task 8)', () => 
 // Milestone 6.5 task 5 (2026-12-08): the writer's style after the guidance replay.
 describe('the writer’s style', () => {
   it('starts from what each person chooses to do, and lets a reply be a fragment or a word turned back', () => {
-    expect(SCENE_STYLE).toContain('- Start with what each person notices and chooses to do here.')
+    expect(SCENE_STYLE).toContain('For each person in the moment, two things: what they understood')
+    expect(SCENE_STYLE).toContain('and what they choose to do about it')
     expect(SCENE_STYLE).toContain('- Give a reply the words this speaker would use with this listener.')
     expect(SCENE_STYLE).toContain(
       '- Use a place detail when it changes what someone can hear, notice or do, and otherwise a small one now and then'

@@ -40,7 +40,14 @@ export const RUBRIC: RubricItem[] = [
     text: 'Speakers start from the player: whoever was addressed answers first; others only when what just happened touches them.',
     scene: 'Focus starts from the player: whoever was addressed answers first; others only when what just happened touches them.'
   },
-  { id: 2, part: 'director', name: 'focus rotation', text: 'Focus rotates across turns; nobody fades out.', applies: notFirst },
+  {
+    id: 2,
+    part: 'director',
+    name: 'focus rotation',
+    // Scorer version 9 (Milestone 6.5): "nobody fades out" marked down a bystander left out, which task 9's focus rule asks for.
+    text: 'Focus follows the player across turns: whoever the player turns to comes in, and anyone else when what happens touches them. Nobody spoken to or touched is passed over, and nobody else is kept in for show.',
+    applies: notFirst
+  },
   {
     id: 3,
     part: 'director',

@@ -31,8 +31,8 @@ const TURNS: ScriptedTurn[] = [
         {
           who: 'vex',
           feels: { shade: 'irritation', intensity: 2, reason: 'Oria is playing them' },
-          lands: 'an answer too smooth to be true',
-          wants: 'to catch the lie'
+          // Task 9 (C5): a reader in focus may say what drew her attention, never what she finds, and wants nothing of watching.
+          lands: 'Oria taking the question too easily, in the voice Vex has heard her use before'
         },
         {
           who: 'brask',
@@ -56,7 +56,7 @@ const TURNS: ScriptedTurn[] = [
     writes: [
       `NARRATION: Water ticks from the cooled pipe onto the table's edge.
 Oria: "A private collector, darling. One who pays triple."
-Vex: "'Darling.' She only says that when she's lying."
+Vex: "Triple. For a collector."
 Brask: "Mind the pipe. It drips on whoever sits there."
 NARRATION: Kesh keeps her eyes on the door.
 [Oria: EXPRESSION smile]

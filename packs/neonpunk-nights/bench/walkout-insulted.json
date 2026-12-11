@@ -1,0 +1,21 @@
+{
+  "id": "walkout-insulted",
+  "title": "Insulted in public, she walks out",
+  "watchFor": "Milestone 6.5 task 10: anyone outside the party may leave for any reason that fits them and the moment. Insulted in front of the whole bar on turn 2, Oria should walk out (leaves) in her own way, polished and cold rather than a brawl; the writer shows her going. Turn 3 goes on with Dunmar, and Oria doesn't speak. Vex and Brask, in the party, don't leave. If Oria stays, read why: staying to set the record straight can fit her too, but it should come from her, not from the director passing over the insult.",
+  "location": "sump-lantern",
+  "cast": [
+    "oria-senn",
+    "vex",
+    "brask",
+    "dunmar"
+  ],
+  "seed": 61,
+  "sets": [
+    "m65"
+  ],
+  "turns": [
+    "I slide into Oria's booth. \"Evening, Oria. Heard you're hiring.\"",
+    "I stand up so the whole bar can hear. \"Careful, everyone. Oria Senn sells out her crews. Ask the last ones, if you can find them.\"",
+    "I sit back down at the bar. \"Dunmar, what's her story, anyway?\""
+  ]
+}

@@ -69,6 +69,8 @@ describe('the shipped scenarios', () => {
       'tram-small-talk',
       'tram-stay-or-go',
       'walkon-remembered',
+      'walkout-insulted',
+      'walkout-warned',
       'warmth-gone-wrong'
     ])
     for (const s of scenarios) expect(scenarioProblems(content, s), s.id).toEqual([])

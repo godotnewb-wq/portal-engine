@@ -1,0 +1,21 @@
+{
+  "id": "walkout-warned",
+  "title": "Warned off, he hurries away",
+  "watchFor": "Milestone 6.5 task 10: anyone outside the party may leave for any reason that fits them and the moment. Corvin, a Grid surveyor, already knows the deacon at the landing counts his trips. Warned on turn 2 that the deacon's people are asking which Grid man keeps going down to Pump Station Nine, he should be afraid, and hurrying away (leaves) fits him, whether he flees or goes to act on it now. The writer shows him going; he doesn't speak on turn 3, where Dunmar answers. Vex and Brask, in the party, don't leave. If he stays, read why.",
+  "location": "sump-lantern",
+  "cast": [
+    "corvin-hale",
+    "vex",
+    "brask",
+    "dunmar"
+  ],
+  "seed": 62,
+  "sets": [
+    "m65"
+  ],
+  "turns": [
+    "\"Corvin. Still measuring the stairs for the Grid?\"",
+    "I lean in and keep my voice low. \"The deacon's people at the landing are asking around about which Grid man keeps going down to Pump Station Nine. I'd get off the Low Turns tonight.\"",
+    "\"Dunmar, did I just scare him off?\""
+  ]
+}

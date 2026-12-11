@@ -2,7 +2,7 @@ import { describe, expect, it } from 'vitest'
 import type { Pack } from '@engine/pack'
 import type { GameState, Turn } from '@engine/state'
 import { fixture, yardScene } from '@tests/fixture'
-import { contentWords, selectDetails } from './brief'
+import { contentWords, movedOn, selectDetails, topicWords } from './brief'
 import { scenePlan } from '@tests/scenePlan'
 import { buildSceneDirectorPrompt } from './sceneDirector'
 import { buildSceneWriterPrompt } from './sceneWriter'
@@ -80,13 +80,15 @@ describe('the always-on brief', () => {
 })
 
 describe('choosing optional detail', () => {
-  it('a question about one character brings in what another knows about them, even while that one is quiet', () => {
-    const chosen = selectDetails(fixture, yardScene(), 'Tobin, where were you last night?').details
-    expect(chosen.find((d) => d.id === 'mara.k1')).toMatchObject({
+  it('a name brings in what the person spoken to knows about them, not what everyone here does (task 7)', () => {
+    const asked = selectDetails(fixture, yardScene(), 'Mara, where was Tobin last night?').details
+    expect(asked.find((d) => d.id === 'mara.k1')).toMatchObject({
       owner: 'mara',
       rank: 'answer',
       trigger: expect.stringContaining('named: Tobin')
     })
+    const toTobin = selectDetails(fixture, yardScene(), 'Tobin, where were you last night?').details
+    expect(toTobin.find((d) => d.id === 'mara.k1')).toBeUndefined()
   })
 
   it('the player’s own words qualify a detail; a direct question outranks a passing mention', () => {
@@ -168,11 +170,44 @@ describe('choosing optional detail', () => {
   })
 })
 
+describe('fewer stray matches (task 7)', () => {
+  const lastTurn = (player: string, line: string) =>
+    turn({ player, beats: [{ kind: 'dialogue', speaker: 'mara', text: line }], speakers: ['mara'] })
+
+  it('a gesture or the body carries no topic, and when the player quotes speech only the speech counts', () => {
+    expect(topicWords('I raise an eyebrow and look at the gate.')).toEqual(new Set(['gate']))
+    expect(topicWords('I lean on the counter. "Who was in the yard?"')).toEqual(new Set(['yard']))
+  })
+
+  it('once the player moves on, the last turn’s words bring nothing in; following up keeps them', () => {
+    const state = withTurns(yardScene(), lastTurn('Anything odd tonight?', 'Someone was in the yard after closing.'))
+    expect(movedOn(fixture, state, 'Mara, what do the crates cost?')).toBe(true)
+    expect(
+      selectDetails(fixture, state, 'Mara, what do the crates cost?').details.filter((d) => d.trigger.startsWith('last turn'))
+    ).toEqual([])
+    expect(movedOn(fixture, state, 'Go on.')).toBe(false)
+    expect(movedOn(fixture, state, 'Who was in the yard?')).toBe(false)
+    expect(movedOn(fixture, state, 'Mara, do you buy that?')).toBe(false)
+  })
+
+  it('a long-term goal comes in on what the player asks, never on a name it shares (task 2, question 1)', () => {
+    const goals: Pack = {
+      ...fixture,
+      characters: fixture.characters.map((c) =>
+        c.id === 'mara' ? { ...c, agenda: { ...c.agenda, longTerm: ['Get Tobin thrown out of the guild'] } } : c
+      )
+    }
+    const goal = (input: string) => selectDetails(goals, yardScene(), input).details.find((d) => d.id === 'mara.goal1')
+    expect(goal('Mara, which gate did Tobin use?')).toBeUndefined()
+    expect(goal('Mara, will you help me get Tobin thrown out of the guild?')).toMatchObject({ rank: 'answer' })
+  })
+})
+
 describe('the director prompt', () => {
   it('carries the briefs it was given', () => {
     const state = yardScene()
-    const briefs = buildBriefs(fixture, state, 'Tobin, where were you?')
-    const prompt = buildSceneDirectorPrompt(fixture, state, 'Tobin, where were you?', undefined, briefs)
+    const briefs = buildBriefs(fixture, state, 'Mara, where was Tobin?')
+    const prompt = buildSceneDirectorPrompt(fixture, state, 'Mara, where was Tobin?', undefined, briefs)
     expect(prompt.system).toContain(briefs.sheets.mara!)
     expect(prompt.system).toContain('[mara.k1]')
   })

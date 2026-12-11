@@ -74,11 +74,12 @@ describe('writer replay (Milestone 5 task 8)', () => {
   })
 
   it('carries an earlier turn’s records, so a later turn knows what the player had heard', () => {
-    const records = { ...played.bookkeeping[0]!.records, new: [{ text: 'The back stair floods first', by: 'vex' }] }
+    const offer = { kind: 'offer' as const, term: 'term.1', what: 'forty a head, half up front', by: 'vex', at: 1, words: '' }
+    const records = { ...played.bookkeeping[0]!.records, terms: [offer] }
     const log = { ...played, bookkeeping: [{ ...played.bookkeeping[0]!, turnId: played.turns[0]!.turnId, records }] }
     const scenario = toScenario(log, 2)
-    expect(scenario.history[0]!.records?.new).toEqual([{ text: 'The back stair floods first', by: 'vex' }])
-    expect(scenarioState(content, scenario).scene!.newFacts.map((f) => f.text)).toContain('The back stair floods first')
+    expect(scenario.history[0]!.records?.terms).toEqual([offer])
+    expect(scenarioState(content, scenario).scene!.terms.map((t) => t.what)).toEqual(['forty a head, half up front'])
   })
 
   it('samples scene turns across sessions, one each first, the same for the same seed, and none from another pipeline', () => {

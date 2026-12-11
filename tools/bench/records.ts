@@ -119,7 +119,9 @@ export function recordLines(name: Name, t: TurnTrace, b: BookkeepingRun | undefi
     ...(r.said ?? []).map(
       (f) => `Heard: \`${f.fact}\` by ${who(f.by)}${f.unowned ? ' (not theirs to know)' : ''}${f.words ? `: “${f.words}”` : ''}`
     ),
-    ...r.new.map((n) => `New detail (${who(n.by)}): ${n.text}`),
+    ...(r.terms ?? []).map(
+      (c) => `Term ${c.kind} \`${c.term ?? '?'}\`${c.answers ? ` (answers \`${c.answers}\`)` : ''} by ${who(c.by)}: ${c.what}`
+    ),
     `Changed: ${r.changed || '(nothing)'} · director's ${asLogged(t.director.plan).scene ? 'stakes' : 'change'}: ${intended(t) || '(none)'}`,
     ...moodMismatches(t, r).map((m) => `Mood: ${name(m.id)} felt ${feeling(m.felt)}, read as ${feeling(m.read)}`),
     ...r.checks

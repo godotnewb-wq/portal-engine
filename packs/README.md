@@ -51,7 +51,7 @@ The engine supplies the mechanics; the ruleset their parameters and words. See `
 - `memory`: `recall`, how many memories a character brings to a scene by tier (`recurring`, `major`; defaults 4 and 8).
 - `codex`: `fullWords`, the most words a codex entry's text may have (default 120); `sceneTokens` and `triggeredTokens`, rough budgets for the scene-scoped and triggered lore layers (defaults 800 and 400).
 - `briefs`: the director's briefs (director writer §7): `detailTokens`, the rough token budget the scene's optional detail shares (knowledge, goals, contradictions, history notes, ties to people not here; default 500), `absentPerCharacter` and `absentPerScene`, how many people not here one character and the scene may bring in (defaults 3 and 6), and `closeTies`, how many names a Major Character's close-ties line holds (default 3).
-- `bookkeeper`: the bookkeeper's records after each turn (milestone 4c): `newDetails`, the most new details (a price, a time, a place, a name, a promise) it records from one turn (default 3).
+- `bookkeeper`: the bookkeeper's records after each turn (milestone 4c): `terms`, the most offers and counteroffers it records from one turn (default 3; Milestone 6.5 task 6, in place of `newDetails`).
 - `clock`: `morning`, the minute of the day the player wakes after sleep (480 is 08:00), and `durations`, the words the director says a turn took in, shortest first, each with its `minutes` (`{ "word": "a few minutes", "minutes": 5 }`). A missing or unknown word counts as the shortest.
 
 ## setting.json, primer.md, tone.md, phrases.json

@@ -71,7 +71,7 @@ describe('departures', () => {
   it('are told ahead, by the ruleset’s minutes, and back-to-back windows at one place run on', () => {
     expect(endingSoon(fixture, lateNight())).toEqual([{ id: 'wren', minutes: 10 }])
     expect(buildSceneDirectorPrompt(fixture, lateNight(), 'Nearly two.').user).toContain(
-      '# Time here ends soon\n- Wren: in about 10 minutes.'
+      '# Time here ends soon (they may start to wrap up, but stay until their time is over unless the scene sends them sooner)\n- Wren: in about 10 minutes.'
     )
     // The copyist's morning window ends at 12:00, but her afternoon one at the same desk begins then.
     expect(endingSoon(fixture, at('tally-house', 11 * 60 + 50, ['mara', 'pim']))).toEqual([])

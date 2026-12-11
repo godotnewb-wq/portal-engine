@@ -1,5 +1,5 @@
 import type { Pack } from '@engine/pack'
-import { buildBookkeeperPrompt, checkBookkeeping, knownHere, parseBookkeeping, turnPlanOf } from '@engine/scene'
+import { buildBookkeeperPrompt, checkBookkeeping, parseBookkeeping, turnPlanOf } from '@engine/scene'
 import { nameFrom, type Bookkeeping } from '@engine/state'
 import { replyText, type LlmReply, type Prompt } from '@engine/core'
 import type { SessionLog } from '@platform/logs'
@@ -64,7 +64,7 @@ export async function replayBookkeeper(
   const written = { input: turn.input, beats: turn.beats.map((b) => b.beat), plan }
   const prompt = buildBookkeeperPrompt(played, before, written)
   const logged = log.bookkeeping.filter((b) => b.turnId === turn.turnId).at(-1)?.records
-  const known = new Map(knownHere(played, before).map((f) => [f.id, f.text]))
+  const known = new Map((before.scene?.terms ?? []).map((t) => [t.id, t.what]))
   const one = async (): Promise<BookkeeperSample> => {
     const started = Date.now()
     try {
@@ -78,7 +78,7 @@ export async function replayBookkeeper(
   return { ...base, ...(logged && { logged }), known, samples: await Promise.all(Array.from({ length: samples }, one)) }
 }
 
-/** The replays as a report: each turn's lines, the records as played, then each sample's details, conflicts and change. */
+/** The replays as a report: each turn's lines, the records as played, then each sample's facts said, terms and change. */
 export function renderBookkeeperReplays(content: Pack, replays: BookkeeperReplay[], header: { label?: string; model: string }): string {
   const named = namer(content)
   const nameOf = (id: string) => (id === 'narration' ? 'narration' : id === 'player' ? 'the player' : named(id))
@@ -90,9 +90,9 @@ export function renderBookkeeperReplays(content: Pack, replays: BookkeeperReplay
   ]
   const records = (r: Bookkeeping, known: Map<string, string>): string[] => {
     const lines: string[] = []
-    for (const d of r.new)
+    for (const t of r.terms ?? [])
       lines.push(
-        `- New: "${d.text}", said by ${nameOf(d.by)}${d.conflicts ? `; **conflicts** with [${d.conflicts}] ${known.get(d.conflicts) ?? '(not listed now)'}` : ''}`
+        `- Term ${t.kind} [${t.term ?? '?'}] by ${nameOf(t.by)}: ${t.what}${t.answers ? ` (answers [${t.answers}] ${known.get(t.answers) ?? 'made this turn'})` : ''}`
       )
     for (const f of r.said) lines.push(`- Fact said: [${f.fact}] by ${nameOf(f.by)}${f.unowned ? ' (not theirs to know)' : ''}`)
     lines.push(`- Changed: ${r.changed?.trim() ? r.changed : '(nothing)'}`)

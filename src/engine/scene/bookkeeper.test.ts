@@ -1,7 +1,7 @@
 import { describe, expect, it } from 'vitest'
-import { BookkeepingSchema, MemorySchema, TurnSchema, type Beat, type GameState } from '@engine/state'
+import { BookkeepingSchema, GameStateSchema, MemorySchema, TurnSchema, type Beat, type GameState } from '@engine/state'
 import { applyRecords } from './turn'
-import { factWords, sceneFacts } from './facts'
+import { termLines } from './terms'
 import { fixture, yardScene } from '@tests/fixture'
 import {
   bookkeep,
@@ -9,6 +9,7 @@ import {
   checkBookkeeping,
   parseBookkeeping,
   planBookkeeping,
+  repeats,
   secretCandidates,
   type WrittenBookkeeping,
   type WrittenSecret
@@ -32,7 +33,7 @@ const turn = (beats: Beat[], over: { input?: string; plan?: TurnPlan } = {}) => 
 const reply = (secrets: Partial<WrittenSecret>[], more: Partial<WrittenBookkeeping> = {}): WrittenBookkeeping => ({
   secrets: secrets.map((s) => ({ id: TOBIN, at: 1, how: 'stated', words: '', ...s })),
   facts: [],
-  new: [],
+  terms: [],
   changed: '',
   moods: [],
   checks: [],
@@ -86,7 +87,7 @@ describe('what the bookkeeper is shown', () => {
     expect(p.user).toContain('1. Tobin: "Nothing happened."')
     expect(p.user).toContain('2. (narration) Mara looks away.')
     expect(p.user).toContain('(player): What happened last night?')
-    expect(p.system).toContain(`At most ${fixture.ruleset.bookkeeper.newDetails}`)
+    expect(p.system).toContain(`At most ${fixture.ruleset.bookkeeper.terms} offers and counteroffers`)
     expect(p.user).not.toContain('Earlier:')
   })
 })
@@ -128,18 +129,6 @@ describe('when a secret comes out (J, K)', () => {
     expect(asked.leaks).toEqual([])
     expect(asked.guesses).toEqual([])
     expect(asked.around.map((a) => a.by)).toEqual(['mara'])
-  })
-
-  it('a denial can’t come back as a settled detail', () => {
-    const r = check(
-      yardScene(),
-      [say('tobin', 'Nobody came by after closing.')],
-      [{ how: 'around', words: 'Nobody came by after closing' }],
-      {},
-      { new: [{ text: 'nobody came by after closing', at: 1, conflicts: '' }] }
-    )
-    expect(r.new).toEqual([])
-    expect(r.refused.join(' | ')).toMatch(/claim or a guess/)
   })
 
   it('nobody guesses what they know: a holder’s dodge or a knower’s guess is turned down, not counted', () => {
@@ -273,32 +262,6 @@ describe('when a secret comes out (J, K)', () => {
 describe('the other records', () => {
   const beats = [say('tobin', 'Three pennies, at the east gate, by the bell.'), say('mara', 'I bet he let someone in after closing.')]
 
-  it('keeps new details within the ruleset’s limit, never a guess about a secret, never one already said', () => {
-    const state = yardScene()
-    const said: GameState = { ...state, scene: { ...state.scene!, newFacts: [{ id: 'said.1', text: 'by the bell', by: 'tobin' }] } }
-    const r = check(
-      said,
-      beats,
-      [{ at: 2, how: 'guess', words: 'he let someone in after closing' }],
-      {},
-      {
-        new: [
-          { text: 'three pennies', at: 1, conflicts: '' },
-          { text: 'by the bell', at: 1, conflicts: '' },
-          { text: 'let someone in after closing', at: 2, conflicts: '' },
-          { text: 'at the east gate', at: 1, conflicts: '' },
-          { text: 'a third detail', at: 1, conflicts: '' },
-          { text: 'nowhere', at: 9, conflicts: '' }
-        ]
-      }
-    )
-    expect(r.new).toEqual([
-      { text: 'three pennies', by: 'tobin' },
-      { text: 'at the east gate', by: 'tobin' }
-    ])
-    expect(r.refused.join(' | ')).toMatch(/claim or a guess.*over the limit of 2.*no such line/)
-  })
-
   it('keeps moods in the ruleset’s shades for people present, and checks for this turn’s checks, for the logs only', () => {
     const rolled = {
       id: 'c1',
@@ -343,7 +306,7 @@ describe('when the call fails (decision L, change 1)', () => {
       yardScene(),
       turn([say('tobin', 'All right, I let someone in after closing.')], { plan: plan({ speakers: [{ id: 'tobin', intent: '' }] }) })
     )
-    expect(records).toMatchObject({ source: 'plan', unaudited: true, out: [], leaks: [], new: [] })
+    expect(records).toMatchObject({ source: 'plan', unaudited: true, out: [], leaks: [], terms: [] })
   })
 
   it('falls back on a failed or unreadable call, and records the call either way', async () => {
@@ -377,7 +340,7 @@ describe('facts the scene writer was offered (Milestone 5 task 4, Q12)', () => {
   it('lists them for the bookkeeper, and says so when there are none', () => {
     const p = buildBookkeeperPrompt(fixture, yardScene(), turn([say('mara', 'Every tally is rounded.')], offeredTo('mara')))
     expect(p.user).toContain('Facts the writer could use:\n- [lore.guild.tallies] Every tally at the gate is rounded up a crate or two')
-    expect(p.system).toContain('- facts: each fact from the list below that a line said as true')
+    expect(p.system).toContain('- facts: each fact under "Facts the writer could use" that a line said as true')
     const none = buildBookkeeperPrompt(fixture, yardScene(), turn([say('mara', 'Every tally is rounded.')]))
     expect(none.user).toContain('Facts the writer could use:\n(none)')
   })
@@ -453,19 +416,12 @@ describe('checks: what the prose shows, against the roll (task 4)', () => {
 })
 
 describe('part of a secret (Q11)', () => {
-  it('is kept and shown, teaches no one, and can’t come back as a settled detail', () => {
+  it('is kept and shown, and teaches no one', () => {
     const beats = [say('mara', 'Someone was let in after closing, that much I know.')]
-    const r = check(
-      yardScene(),
-      beats,
-      [{ at: 1, how: 'partial', words: 'Someone was let in after closing' }],
-      {},
-      { new: [{ text: 'Someone was let in after closing', at: 1, conflicts: '' }] }
-    )
+    const r = check(yardScene(), beats, [{ at: 1, how: 'partial', words: 'Someone was let in after closing' }])
     expect(r.partial).toEqual([{ secret: TOBIN, by: 'mara', at: 1, words: 'Someone was let in after closing' }])
     expect(r.out).toEqual([])
     expect(r.leaks).toEqual([])
-    expect(r.new).toEqual([])
     const p = buildBookkeeperPrompt(fixture, yardScene(), turn(beats))
     expect(p.system).toContain('- "partial": part of the hidden part said as true and known, but not all of it')
   })
@@ -557,68 +513,146 @@ describe('applying the records discovers the places and haunts', () => {
 // Milestone 6.5 task 6 (W2, W3, W16): a detail said on screen is its speaker's, one that can't be true alongside what
 // someone here knows is marked, and an offer is never an agreement.
 describe('keeping the record true (task 6)', () => {
-  it('shows the bookkeeper what people here know, and tells it an offer is not an agreement', () => {
+  const offer = (_unused: string, what: string, at: number | 'player' = 1) => ({
+    kind: 'offer',
+    term: '',
+    answers: '',
+    what,
+    at,
+    words: ''
+  })
+  const change = (kind: string, term: string, at: number | 'player' = 1, more: object = {}) => ({
+    kind,
+    term,
+    answers: '',
+    what: '',
+    at,
+    words: '',
+    ...more
+  })
+  /** The yard scene after the records of earlier turns, so their terms stand on the table. */
+  const afterTurns = (...records: WrittenBookkeeping['terms'][]): GameState => {
+    let state = yardScene()
+    records.forEach((terms, i) => {
+      const id = `t${i + 1}`
+      const base = {
+        ...state,
+        scene: { ...state.scene!, turns: [...state.scene!.turns, TurnSchema.parse({ id, player: 'Well?', beats: [] })] }
+      }
+      const beats = [say('tobin', 'Three pennies a crate, paid at the gate.'), say('mara', 'Done.')]
+      const kept = checkBookkeeping(fixture, base, turn(beats, { input: 'Deal.' }), reply([], { terms }))
+      state = applyRecords(base, kept)
+    })
+    return state
+  }
+
+  it('shows the bookkeeper the terms on the table and the speakers’ own facts, and tells it an offer is not an agreement', () => {
     const p = buildBookkeeperPrompt(fixture, yardScene(), turn([say('tobin', 'Nothing happened.')]))
-    expect(p.user).toContain(
-      'What people here know, and what has been said (for conflicts):\n- [mara.k1] Tobin was in the yard after closing'
-    )
-    expect(p.system).toContain('An offer, a demand or a proposal is made, not accepted')
+    expect(p.user).toContain('Terms on the table:\n(none)')
+    expect(p.user).not.toContain('[mara.k1]')
+    expect(p.system).toContain('An offer, a demand or a counteroffer is not an agreement')
+    expect(p.system).toContain('only as exact as the line: "it\'s not far" gives no distance')
+    const mara = buildBookkeeperPrompt(fixture, yardScene(), turn([say('mara', 'Tobin was in the yard.')]))
+    expect(mara.user).toContain('Other things the speakers know:\n- [mara.k1] Tobin was in the yard after closing')
+    expect(p.user).not.toContain('What people here know')
   })
 
-  it('keeps a conflict with a fact it was shown, and refuses one it wasn’t, keeping the detail', () => {
+  it('records an offer with who made it, from the line, and its exact terms', () => {
+    const state = afterTurns([offer('ignored', 'three pennies a crate, paid at the gate')])
+    expect(state.scene!.terms).toEqual([
+      { id: 'term.1', by: 'tobin', what: 'three pennies a crate, paid at the gate', turn: 't1', status: 'open' }
+    ])
+    expect(termLines(fixture, state)).toEqual(["- [term.1] Tobin's offer: three pennies a crate, paid at the gate. Open: not agreed."])
+  })
+
+  it('an acceptance only by the one the offer was made to, on screen; the player only in the player’s words', () => {
+    const open = [offer('', 'three pennies a crate, paid at the gate')]
+    const byPlayer = afterTurns(open, [change('accept', 'term.1', 'player')])
+    expect(byPlayer.scene!.terms[0]).toMatchObject({ status: 'accepted', closedBy: 'player', closedTurn: 't2' })
+    const ownOffer = afterTurns(open, [change('accept', 'term.1', 1)])
+    expect(ownOffer.scene!.terms[0]!.status).toBe('open')
+    expect(ownOffer.scene!.turns.at(-1)!.records!.refused.join(' | ')).toMatch(/tobin can't accept their own term\.1/)
+  })
+
+  it('a demand or a counteroffer is no agreement; a counteroffer closes the term it answers and opens its own', () => {
+    const state = afterTurns(
+      [offer('', 'three pennies a crate, paid at the gate')],
+      [{ kind: 'counter', term: '', answers: 'term.1', what: 'two pennies a crate, half now', at: 2, words: '' }]
+    )
+    expect(state.scene!.terms.map((t) => [t.id, t.by, t.status, t.answers])).toEqual([
+      ['term.1', 'tobin', 'countered', undefined],
+      ['term.2', 'mara', 'open', 'term.1']
+    ])
+    expect(termLines(fixture, state)[1]).toBe("- [term.2] Mara's counteroffer to Tobin: two pennies a crate, half now. Open: not agreed.")
+  })
+
+  it('saying an open term again changes nothing', () => {
+    const state = afterTurns(
+      [offer('', 'three pennies a crate, paid at the gate')],
+      [offer('', 'three pennies a crate, paid at the gate, as I said')]
+    )
+    expect(state.scene!.terms).toHaveLength(1)
+    expect(state.scene!.turns.at(-1)!.records!.refused.join(' | ')).toMatch(/says term\.1 again; no change/)
+  })
+
+  it('a term is made in speech, and an acceptance of "new" means an offer made earlier this turn', () => {
+    const state = yardScene()
+    const beats = [narrate('Tobin slides the tally across.'), say('tobin', 'Three pennies a crate.'), say('mara', 'Done.')]
     const r = check(
-      yardScene(),
-      [say('tobin', 'I locked up at six and went straight home.')],
+      state,
+      beats,
       [],
       {},
       {
-        new: [
-          { text: 'Tobin went straight home at six', at: 1, conflicts: 'mara.k1' },
-          { text: 'the gate was locked at six', at: 1, conflicts: 'lore.nowhere' }
-        ]
+        terms: [offer('', 'the tally, for nothing', 1), offer('', 'three pennies a crate', 2), change('accept', 'new', 3)]
       }
     )
-    expect(r.new).toEqual([
-      { text: 'Tobin went straight home at six', by: 'tobin', conflicts: 'mara.k1' },
-      { text: 'the gate was locked at six', by: 'tobin' }
+    expect(r.terms.map((t) => [t.kind, t.term, t.by])).toEqual([
+      ['offer', 'term.1', 'tobin'],
+      ['accept', 'term.1', 'mara']
     ])
-    expect(r.refused.join(' | ')).toMatch(/conflicts with "lore\.nowhere", which isn't a fact listed/)
+    expect(r.refused.join(' | ')).toMatch(/made in speech/)
   })
 
-  it('reads a said detail as its speaker’s, and marks one that conflicts', () => {
-    const state = yardScene()
-    const said: GameState = {
-      ...state,
-      scene: {
-        ...state.scene!,
-        newFacts: [
-          { id: 'said.1', text: 'three pennies a crate', by: 'tobin' },
-          { id: 'said.2', text: 'Tobin went straight home at six', by: 'tobin', conflicts: 'mara.k1' },
-          { id: 'said.3', text: 'the lamp is out', by: 'narration' }
-        ]
+  it('a mid-scene reload keeps each term whole: who, the turn, the exact terms and what became of it', () => {
+    const state = afterTurns(
+      [offer('', 'forty a head, half when the case is in your hands, half on delivery')],
+      [change('accept', 'term.1', 'player')]
+    )
+    const reloaded = GameStateSchema.parse(JSON.parse(JSON.stringify(state)))
+    expect(reloaded.scene!.terms).toEqual([
+      {
+        id: 'term.1',
+        by: 'tobin',
+        what: 'forty a head, half when the case is in your hands, half on delivery',
+        turn: 't1',
+        status: 'accepted',
+        closedBy: 'player',
+        closedTurn: 't2'
       }
-    }
-    const words = sceneFacts(fixture, said)
-      .filter((f) => f.kind === 'said')
-      .map((f) => factWords(fixture, said, f))
-    expect(words).toEqual([
-      'Tobin said: three pennies a crate',
-      "Tobin said: Tobin went straight home at six (this doesn't fit what Mara knows: Tobin was in the yard after closing; don't build on it)",
-      'the lamp is out'
     ])
   })
-})
 
-describe('applying the records keeps who said a detail, and what it conflicts with (task 6)', () => {
-  it('copies both into the scene’s said details', () => {
-    const scene = yardScene()
-    const state = { ...scene, scene: { ...scene.scene!, turns: [TurnSchema.parse({ id: 't1', player: 'Where were you?', beats: [] })] } }
-    const records = BookkeepingSchema.parse({
-      source: 'bookkeeper',
-      new: [{ text: 'Tobin went straight home at six', by: 'tobin', conflicts: 'mara.k1' }]
-    })
-    expect(applyRecords(state, records).scene!.newFacts).toEqual([
-      { id: 'said.1', text: 'Tobin went straight home at six', by: 'tobin', turn: 't1', conflicts: 'mara.k1' }
+  it('applying the same records again changes nothing', () => {
+    const state = afterTurns([offer('', 'three pennies a crate, paid at the gate')], [change('accept', 'term.1', 'player')])
+    expect(applyRecords(state, state.scene!.turns.at(-1)!.records!)).toEqual(state)
+  })
+
+  it('records a known fact its knower said, offered or not, and refuses it from anyone else', () => {
+    const said = { facts: [{ id: 'mara.k1', at: 1, words: 'Tobin was in the yard after closing' }] }
+    const mara = check(yardScene(), [say('mara', 'Tobin was in the yard after closing.')], [], {}, said)
+    expect(mara.said).toEqual([
+      { fact: 'mara.k1', text: 'Tobin was in the yard after closing', by: 'mara', words: 'Tobin was in the yard after closing' }
     ])
+    const tobin = check(yardScene(), [say('tobin', 'Tobin was in the yard after closing.'), say('mara', 'Was he.')], [], {}, said)
+    expect(tobin.said).toEqual([])
+    expect(tobin.refused.join(' | ')).toMatch(/fact mara\.k1: not said by the one who knows it/)
+  })
+
+  it('tells the bookkeeper that saying a fact’s opposite or only part of it doesn’t say it', () => {
+    const p = buildBookkeeperPrompt(fixture, yardScene(), turn([say('tobin', 'Nothing happened.')]))
+    expect(p.system).toContain('neither does a line that says its opposite or only part of it')
+    expect(repeats('the gate was locked at six', 'Tobin went home at six')).toBe(false)
+    expect(repeats('three pennies a crate, paid at the gate', 'three pennies a crate, paid at the gate, as I said')).toBe(true)
   })
 })

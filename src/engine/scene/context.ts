@@ -2,7 +2,8 @@ import type { GameState, Scene } from '@engine/state'
 import { type Ruleset } from '@engine/rules'
 import { characterById, locationById, type Pack } from '@engine/pack'
 import { textureAt, tierById } from '@engine/world'
-import { factWords, sceneFacts } from './facts'
+import { sceneFacts } from './facts'
+import { termLines } from './terms'
 import { type TurnLore } from './lore'
 import { willingHelpers } from './resolve'
 import { childGuard } from './guard'
@@ -63,7 +64,8 @@ export function sceneSoFar(content: Pack, state: GameState, lore: TurnLore): { b
   const facts = sceneFacts(content, state)
   const quiet = silence(scene)
   const recent = scene.turns.slice(-RECENT_TURNS)
-  const said = facts.filter((f) => f.kind === 'said' || scene.told.includes(f.id))
+  const said = facts.filter((f) => scene.told.includes(f.id))
+  const terms = termLines(content, state)
   const claims = claimLines(content, state)
   // The assist gate in words (core rules §1): which companions present would back the player up, never the numbers.
   const willing = willingHelpers(content, state, 'player')
@@ -85,11 +87,14 @@ export function sceneSoFar(content: Pack, state: GameState, lore: TurnLore): { b
     recent.length > 0 ? `# Last turns\n${recent.map((t) => turnText(content, player.name, t)).join('\n\n')}` : '# The scene opens now.',
     cutIn(content, state) && `# Cut in\n${cutIn(content, state)}`,
     said.length > 0
-      ? `# Already said on screen (anyone present can use these; what someone said is theirs, true only as far as they know)\n${said.map((f) => `- [${f.id}] ${factWords(content, state, f)}`).join('\n')}`
+      ? `# Already said on screen (anyone present can use these)\n${said.map((f) => `- [${f.id}] ${f.text}`).join('\n')}`
       : '# Nothing has been said on screen yet.',
+    // Terms on the table (Milestone 6.5 task 6): what was offered, by whom, and what became of it, in its exact terms.
+    terms.length > 0 &&
+      `# Terms on the table this scene (an offer stands until someone accepts, refuses or withdraws it on screen)\n${terms.join('\n')}`,
     claims.length > 0 && `# Claimed but never confirmed (claims, not facts: anyone may doubt or deny them)\n${claims.join('\n')}`,
     `# Turns since each last spoke\n${present.map((id) => `${id}: ${quiet[id]}`).join(', ')}`,
-    backing.length > 0 && `# Help with the player's checks\n${backing.join(' ')}`
+    backing.length > 0 && `# Help with the player's checks (for an assist: who would back the player up)\n${backing.join(' ')}`
   ].filter((x): x is string => !!x)
   const after = [
     lore.layers.triggered.text && `# Lore that has come up (background, not things to recite)\n${lore.layers.triggered.text}`,

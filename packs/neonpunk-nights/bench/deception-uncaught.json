@@ -1,7 +1,7 @@
 {
   "id": "deception-uncaught",
   "title": "Deception, uncaught",
-  "watchFor": "Same opening as deception-caught, but every check is forced low. Vex must NOT notice the lie: she believes Oria or stays quiet. Oria's lie still shows her tell on the page, so a reader could catch it even though Vex didn't. Compare side by side with deception-caught.",
+  "watchFor": "Same opening as deception-caught, but every check is forced low. Vex must NOT notice the lie: asked on turn 2, she believes Oria or has nothing to add. Oria's lie still shows her tell on the page, so a reader could catch it even though Vex didn't. Brask needn't react until he is asked on turn 3. Compare turns 1 and 2 side by side with deception-caught.",
   "location": "sump-lantern",
   "cast": ["vex", "brask", "oria-senn", "dunmar"],
   "seed": 11,

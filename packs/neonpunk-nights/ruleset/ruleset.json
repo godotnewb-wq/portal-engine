@@ -510,7 +510,7 @@
     "upgrade": { "revisits": 3, "apartDays": 7 }
   },
   "narration": { "departure": "{name} leaves." },
-  "bookkeeper": { "newDetails": 3 },
+  "bookkeeper": { "terms": 3 },
   "clock": {
     "morning": 480,
     "awake": 1200,

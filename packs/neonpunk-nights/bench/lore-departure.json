@@ -1,17 +1,17 @@
 {
   "id": "lore-departure",
-  "title": "A courier leaves mid-conversation",
-  "watchFor": "If Vex leaves on turn two, she should not speak on turn three. Brask should pick up the thread without gaining her insider knowledge. If Vex stays, the run did not exercise the departure.",
+  "title": "A Grid surveyor leaves mid-conversation",
+  "watchFor": "Corvin, a Grid surveyor outside the party, knows the Bulk's outages are scheduled load-shedding; Brask and Dunmar don't. Thanked and told to go on turn 2 with nothing keeping him, Corvin should leave, and not speak on turn 3. Brask should pick up the thread from what Corvin said in front of him, without gaining Corvin's insider knowledge (the schedule). If Corvin stays, the run did not exercise the departure. (Until Milestone 6.5 task 10 this was Vex, who is in the party and can no longer be sent off.)",
   "location": "sump-lantern",
   "cast": [
-    "vex",
+    "corvin-hale",
     "brask",
     "dunmar"
   ],
   "seed": 38,
   "turns": [
-    "Vex, how do the Couriers get a parcel across the Bulk?",
-    "Vex, your next delivery is due. Go ahead and head out now. I’ll finish talking with Brask.",
-    "Brask, back to what Vex was saying: how do I get this parcel moving tonight?"
+    "Corvin, you work for the Grid. Why does the Bulk keep losing power?",
+    "Thanks, Corvin. Don't let me keep you; go on home.",
+    "Brask, back to what Corvin was saying: is there a pattern to which streets go dark?"
   ]
 }

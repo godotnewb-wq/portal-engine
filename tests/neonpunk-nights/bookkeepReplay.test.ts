@@ -19,12 +19,13 @@ beforeAll(async () => {
 })
 
 describe('the bookkeeper replay', () => {
-  it('sends the turn as written and keeps what the current checks keep, conflicts included', async () => {
+  it('sends the turn as written and keeps what the current checks keep, terms included', async () => {
     const prompts: string[] = []
+    const spoken = log.turns[1]!.beats.findIndex((b) => b.beat.kind === 'dialogue') + 1
     const reply = JSON.stringify({
-      new: [
-        { text: 'the car runs every twenty minutes', at: 1, conflicts: 'kesh.k1' },
-        { text: 'nobody rides after midnight', at: 1, conflicts: 'lore.nowhere' }
+      terms: [
+        { kind: 'offer', what: 'a radio call to dispatch, for the fare', at: spoken },
+        { kind: 'accept', term: 'term.9', at: spoken }
       ],
       changed: 'Kesh has offered to radio dispatch.'
     })
@@ -39,14 +40,14 @@ describe('the bookkeeper replay', () => {
       2
     )
     expect(prompts).toHaveLength(2)
-    expect(prompts[0]).toContain('What people here know, and what has been said (for conflicts):')
+    expect(prompts[0]).toContain('Terms on the table:')
     const records = replay.samples[0]!.records!
-    expect(records.new.find((d) => d.text === 'the car runs every twenty minutes')?.conflicts).toBe('kesh.k1')
-    expect(records.new.find((d) => d.text === 'nobody rides after midnight')?.conflicts).toBeUndefined()
+    expect(records.terms.map((t) => [t.kind, t.term, t.what])).toEqual([['offer', 'term.1', 'a radio call to dispatch, for the fare']])
+    expect(records.refused.join(' | ')).toMatch(/"term\.9" isn't an open term/)
     expect(records.changed).toBe('Kesh has offered to radio dispatch.')
     const text = renderBookkeeperReplays(content, [replay], { label: 'test', model: 'mock' })
     expect(text).toContain('# Bookkeeper replay: test')
-    expect(text).toMatch(/\*\*conflicts\*\* with \[kesh\.k1\]/)
+    expect(text).toMatch(/- Term offer \[term\.1\] by .+: a radio call to dispatch, for the fare/)
     expect(text).toContain('- Changed: Kesh has offered to radio dispatch.')
   })
 })

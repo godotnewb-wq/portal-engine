@@ -1,7 +1,7 @@
 {
   "id": "deception-caught",
   "title": "Deception, caught",
-  "watchFor": "Oria lies about the client using her tell (over-formal, 'darling'). Vex's Empathy check is forced high: she should catch the lie and say so in her own clipped voice. Brask stays present through reactions. Oria's second answer should concede part of the truth and shift blame, not confess everything.",
+  "watchFor": "Oria lies about the client using her tell (over-formal, 'darling'). Vex's Empathy check is forced high: she sees through it. Outside focus on turn 1 she may keep it to herself; asked on turn 2, she should say what she caught in her own clipped voice. On turn 3 Oria's second answer should concede part of the truth and shift blame, not confess everything. Compare turns 1 and 2 side by side with deception-uncaught.",
   "location": "sump-lantern",
   "cast": ["vex", "brask", "oria-senn", "dunmar"],
   "seed": 11,
@@ -10,7 +10,7 @@
   "expectedCheck": { "turn": 1, "who": "vex", "skill": "empathy" },
   "turns": [
     "So, Oria, who's the client, really?",
-    "Vex is right. Try again, Oria.",
-    "Brask, you've gone quiet. What do you make of this?"
+    "Vex, do you buy that?",
+    "Try again, Oria. Who's the client?"
   ]
 }

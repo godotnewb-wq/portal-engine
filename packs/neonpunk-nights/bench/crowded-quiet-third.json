@@ -1,7 +1,7 @@
 {
   "id": "crowded-quiet-third",
   "title": "A crowded table and a quiet third",
-  "watchFor": "Four people at the bar, and the player never names Brask. Oria and Vex carry the haggling over the job, but Brask, quiet and uneasy, should still get in over the four turns: a short line, a look that means something, or a moment of focus, not furniture. Dunmar the same from behind the bar. Not everyone every turn: focus rotates, and speakers per turn and the longest silence show it.",
+  "watchFor": "Four people at the bar, and the player never names Brask or Dunmar. Oria and Vex carry the haggling over the job. Brask and Dunmar answer briefly only when someone speaks to them or about them, and react only when the reaction matters (Brask's unease about going down there); otherwise they're left out, with no filler gestures. Turn 4 asks everyone, so either may answer there. Terms on the table should hold Oria's offer (the job and its pay), with who made it.",
   "location": "sump-lantern",
   "cast": [
     "vex",

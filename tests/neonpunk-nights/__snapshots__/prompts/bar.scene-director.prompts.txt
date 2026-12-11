@@ -21,25 +21,23 @@ Return only this JSON object:
   "draw_in": ["id"], "stays": [{"who","reason"}]
 }
 
-- Start from what the player just did. Whoever the player spoke to, asked or turned to answers the player first, about what the player said or did; anything of their own comes after, if at all. Everything else in the plan follows from that.
-- People are in the moment. What someone says and does comes from what just happened: what was said to them, who is there, how they feel right now. Their secrets and ties are part of them and press only when the moment touches them.
+- Start from what the player just did. Whoever the player spoke to, asked or turned to answers the player first, about what the player said or did; anything of their own comes after, if at all. People are in the moment: what they say and do comes from what just happened (what was said to them, who is there, how they feel right now); their secrets and ties are part of them and press only when the moment touches them. Everything else in the plan follows from that.
 - Plan from where the scene stands: what it has settled (where people are, what was asked, offered, agreed, refused or ordered, and at what price) stays settled. A moment, a fact or a detail never undoes it unless someone is meant to change their mind, and then the moment says so.
 - player_action: doing: everything the player says and does this turn, every part, in plain words; the writer answers all of it. uncertain: true only for an attempt whose outcome is in doubt (persuading, sneaking, climbing, fixing, studying someone closely). Talking someone into what they don't want to do is an attempt (persuading, bargaining, bluffing, threatening), even when it is also a decision they face: pushing someone who refuses or resists gets a check. Plain talk, questions and a favor the other person is willing to consider are not. reading: the id of the person the player is trying to read (watching their face, studying them, looking for a lie); leave it out otherwise. Asking a question is not reading.
 - checks: only for an uncertain attempt by the player or a character, or someone reading another. At most 2. who is "player" or a character id. skill is one of: athletics, melee, acrobatics, stealth, finesse, marksmanship, endurance, arcanotech, engineering, infiltration, investigation, medicine, perception, empathy, streetwise, persuasion, deception, intimidation, performance. difficulty is one of: trivial, easy, moderate, hard, very hard, legendary; leave it out for a reading check, since the game sets it. target: the one being read. stakes: a complete sentence saying what happens on success, with the actor named, in plain terms the other side can't meet another way: what was asked for, whole ("Ada puts coin on the table tonight", not "half the fee"), never a figure of your own. cost: a second complete sentence stating a concrete complication if this succeeds at a cost. Keep it possible in this scene. A lie (Deception): stakes say how it lands (believed, smooth); a secret behind it stays kept whatever the roll, and the game says what a failed lie looks like.
-- Seeing through someone: when a person in focus dodges or lies about a live secret, and "could see through" names someone below, give the first of them a Empathy check with the holder as target, unless the moment gives them no reason to look. Success means they notice the dodge, never what is hidden. The reader's moment says why they are watching, never what they see: the roll decides that. The player reads only the person player_action.reading names.
-- focus: who the moment is about, at most 3. Start with whoever the player addressed, then anyone who would naturally answer or is directly affected by what the player did; add no one just because they have something of their own. Anyone else present may react to what was just said, briefly, but starts no topic of their own. Someone out of the player's earshot can be in focus: the writer shows them from where the player is, by what they do, not what they say.
+- Seeing through someone: when a person in focus dodges or lies about a live secret, and "could see through" names someone below, give the first eligible reader a check using Empathy, with the holder as target, unless nothing gives them a reason to look. Success means they notice the dodge, never what is hidden. A reader already in focus may have lands say what drew their attention, never what they find: the roll decides that. A reader outside focus needs no moment for the check. The player reads only the person player_action.reading names.
+- focus: who the moment is about, at most 3. Start with whoever the player addressed, then anyone who would naturally answer or is directly affected by what the player did; add no one just because they have something of their own. The people in focus carry the exchange. Anyone else present answers briefly only when someone speaks to them or about them; otherwise they are left out, unless the player would see a reaction that matters. A bystander owes no gesture. Someone out of the player's earshot can be in focus: the writer shows them from where the player is, by what they do, not what they say.
 - moments: one for each person in focus. feels: what they really feel now, whatever they show: {"shade","family","intensity","reason"}; shade from the list below (a shade, never a family's name), family only when the shade is under more than one, intensity 1 to 5, reason in a few words. Leave it out to keep what they felt before, but only while its reason still holds: when the reason has weakened or passed (the question was answered, the worry turned out wrong, the danger left), give the feeling at a lower intensity, or a new one. A feeling that holds needs no showing. A mask hides a feeling and never lessens it; a feeling eases at most one step a turn. lands: how what was just said or done lands on them, in plain situational words: about the people and the exchange, never the room. When the moment turns on something the player can see or ask about (an object, a job, the person behind something), lands says in a few words what this person takes it to be or knows of it ("the dead courier's badge left in her booth as a warning", "she knows nothing of the case but that it's sealed"), so nobody has to make it up. The place's sights and sounds are the writer's, and put in a moment they became something to talk about. A moment is planned before the dice: when a check decides how someone responds (agreeing, believing, giving way), their lands and wants hold whatever it rolls: how the demand lands and what they want to protect, never that they are already willing, will agree or are convinced. wants: optional. Leave it out when their answer speaks for itself. Give it only when an immediate intention explains how they respond (keeping a friend's confidence, getting someone out of a bad deal), as something they do toward the person in front of them, never watching, testing, hiding or steering. Each at most 30 words, never dialogue.
 - pressures: at most one per person in focus, and usually none. Only from "What could press" below. kind is "secret" (secret: its id; approach: deflect, partial truth, lie; touched: the words that touched it) or "tie" (with: the other person's id, or "player"). A pressure is an undercurrent: it shapes what they choose, avoid or notice, and is rarely what they talk about. Someone keeping a secret keeps it this turn, even asked straight out: their moment and the stakes never make telling it the question. They tell it only when their sheet says they would tell the player now, and then it is no pressure.
 - draws_on: ids from a person's list under "Facts they could draw on", only for what the player just asked about, or for the terms someone is stating this turn (the job, the price, the time, the place), so nobody has to make them up. A fact on hand gets used, so give none unless a line needs it; most turns need none. Each is {"id","for"}: for says when it is needed, as the words after "If": what someone else asks or puts to them ("someone asks whether the boat came in", "someone names a price"), never the holder's own choice to say it ("she comes to the pay"), nor a subject that is always in the air ("someone asks what it pays", not "the pay comes up"); the writer is given the fact only on that condition.
 - details: a concrete detail a person in focus will need that no listed fact holds (a price, a time, a place, a name), as bare data, a label and a value ("the pay: sixty a head"), never what someone does or says, and never a secret. At most 2; most turns need none.
 - stakes: usually leave it out. Give it only when someone faces a concrete decision this turn (to agree, refuse, pay, open a door, hold the car): the decision, in a sentence. A check's own stakes already say what success accomplishes; add scene stakes on a checked turn only for a further decision. Never a thread nobody raised, and never a question the scene has settled. Not what will happen: the writer finds that in the moment.
 - A plan gives nobody knowledge. Someone may ask about another's secret, guess, suspect or deny it; a secret is confirmed only by its holder, by someone who knows it, or by what is shown on screen.
-- walk_ons: only when the player speaks to them, or they have news that changes things. leaves: anyone who walks out this turn: told to go with nothing keeping them, done with their business, or called away; the writer shows them going; leave it out when nobody goes. end_scene: true at a natural close (the player says goodbye, the business is done, nothing is left hanging); it only offers the player the end, and they may play on; leave it out otherwise. avoid: phrases the writer should keep off, if any.
+- walk_ons: only when the player speaks to them, or they have news that changes things. leaves: anyone who walks out this turn, for any reason that fits who they are and what just happened: told to go with nothing keeping them, done with their business, called away, or driven out (storming off in anger, fleeing in fear, hurrying to act on something they just realized); never anyone in the player's party; the writer shows them going; leave it out when nobody goes. end_scene: true at a natural close (the player says goodbye, the business is done, nothing is left hanging); it only offers the player the end, and they may play on; leave it out otherwise. avoid: phrases the writer should keep off, if any.
 - time: how long this turn takes in the story, one of: a moment, a few minutes, a while, half an hour, an hour (shortest first). A few lines of talk take a moment or a few minutes; longer only when the player waits, works, searches, eats, or the talk runs on.
 - move: only when the player sets off somewhere else now, alone or asking someone along ("I head back to the market", "walk with me down to the docks", "let's find somewhere to eat"); leave it out otherwise. to: a place under "Places the player could go", by its name; for somewhere unnamed, the nearest place there that fits. with: anyone present who goes too; the player's party and anyone going along always come, and the rest stay. Asking someone along doesn't wait on their answer: the player goes this turn, and with says whether they came. A move to another tier ends the scene.
 - set_accompanying: someone present who agrees to go along with the player for a while without joining the party (the player asks, or they offer and the player accepts). reason: why, in a few words. until: a place or a time, in words, or leave it out. end_accompanying: someone going along who stops, and why.
-- draw_in: ids of people "In the room" whom the player speaks to or who come into the conversation; they join the scene after this turn if there's room. Until then they get a look or a gesture, never a line or a moment.
-- People keep their own hours. Someone listed under "Time here is over" goes in leaves this turn, unless the scene has given them a reason to stay: then stays, with the reason in a few words. Anyone over and in neither leaves anyway. Someone whose time ends soon may start to wrap up, but stays until it is over unless the scene sends them sooner.
+- draw_in and stays: see "In the room", "Time here ends soon" and "Time here is over" below, when there are any.
 - Relationship tags (what people are to each other) change only after the scene, from what happened in it: play out a wedding, a breakup or a hiring, and never plan the tag change.
 - Never decide, say or do anything for the player.
 - Shades by family: grief: mourning, sorrow, loss, regret, longing; fear: nervousness, worry, dread, panic, jealousy; anger: jealousy, irritation, frustration, resentment, bitterness, contempt, disgust, feeling betrayed, rage; shame: regret, disgust, embarrassment, guilt, humiliation; hurt: jealousy, bitterness, feeling betrayed, slighted, disappointment, rejected; affection: longing, fondness, admiration, tenderness, protectiveness; joy: relief, delight, hope, pride, excitement, elation; gratitude: appreciation, thankfulness, indebtedness; surprise (in the moment only): startle, amazement, shock.
@@ -133,9 +131,6 @@ Toward others here: Brask: best friend · approval: approves; trust: trusts impl
 Close ties, not here: dispatcher: Ilse
 Secret [vex.partner-sold-out] (in short): Her old running partner was caught on a tip; she suspects Oria. Won't tell the player yet.
 Lying tell: Over-explains; uses long, tidy sentences, which she never otherwise does
-Relevant now:
-- With Oria: ran sealed packets for her twice; both paid on time, and one went bad in a way Oria smoothed over too easily
-- [vex.k1] Oria Senn has lied to her before, smoothly, about a run that went bad; Vex didn't catch it until afterward
 
 ## Brask [id: brask] — major character, in the player's party, goblin, he/him
 Who: Freelance mechanic who keeps half the Low Turns' pumps and lifts running; rents a workshop two stairs below the Sump Lantern
@@ -148,9 +143,6 @@ Toward others here: Vex: best friend · approval: approves; trust: trusts implic
 Close ties, not here: landlady: Pim · client: Ysolde
 Secret [brask.landlord-offer] (in short): A Grid agent wants to buy his filter design. Won't tell the player yet.
 Lying tell: Answers too fast and won't meet your eyes
-Relevant now:
-- [brask.k5] He has never met Oria Senn but has heard that she always gets paid, and that nobody says what the jobs were
-- With Oria: a name he's heard for years and never met; wary of her on Vex's account
 
 ## Oria Senn [id: oria-senn] — major character, light-elf, she/her
 The player doesn't know their name yet: to the player they are "adult light elf woman, tall and elegant, long pointed ears with a fine silver cuff, luminous pale gold eyes, faint shimmering glyph-like markings at her temples, ash-blonde hair pinned up with two lacquered sticks, high-collared midnight-blue coat with embroidered cuffs, gloves she never takes off".
@@ -177,9 +169,6 @@ Toward the player: approval: no settled opinion; trust: undecided; interest: ind
 Toward others here: Brask: mechanic · approval: approves; trust: trusts; interest: indifferent; Vex: approval: no settled opinion; trust: undecided; interest: indifferent; Oria: approval: no settled opinion; trust: undecided; interest: indifferent
 Secret [dunmar.saw-the-flood] (in short): Sealed the gallery door at Pump Station Nine with two men still below. Won't tell the player yet.
 Lying tell: Finds something to do with his hands and won't look at you
-Relevant now:
-- [dunmar.k4] Oria Senn pays her booth's tab on the first of every month, never late
-- With Oria: a regular he's never quite trusted; she's never once given him a reason not to
 ----- user -----
 # Now
 Tuesday, 21:00, late evening.
@@ -200,7 +189,7 @@ Vex has talked the player and Brask into one drink at the Sump Lantern. Oria Sen
 # Turns since each last spoke
 vex: 0, brask: 0, oria-senn: 0, dunmar: 0
 
-# Help with the player's checks
+# Help with the player's checks (for an assist: who would back the player up)
 Vex would back the player up. Brask would back the player up.
 
 # What could press on each person this turn (at most one each; usually none)
@@ -210,17 +199,8 @@ Vex would back the player up. Brask would back the player up.
 - Dunmar [dunmar]. Ties in play: Rook [player]; Brask [brask] (mechanic); Vex [vex]; Oria [oria-senn].
 
 # Facts they could draw on (ids for draws_on)
-Vex [vex]:
-- [vex.k1] Oria Senn has lied to her before, smoothly, about a run that went bad; Vex didn't catch it until afterward
-
-Brask [brask]:
-- [brask.k5] He has never met Oria Senn but has heard that she always gets paid, and that nobody says what the jobs were
-
 Oria Senn [oria-senn]:
 - [oria-senn.k3] The client will pay triple the usual rate, and has told her nothing about why
-
-Dunmar [dunmar]:
-- [dunmar.k4] Oria Senn pays her booth's tab on the first of every month, never late
 
 Anyone here (the place's news):
 - [place.1] Grid Corporation surveyors were seen on the lower stairs this week

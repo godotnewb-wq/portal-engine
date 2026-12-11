@@ -17,9 +17,10 @@
 //                                                               --as-logged sends the logged prompt; --replan validates
 //                                                               the logged director reply again with the current code;
 //                                                               --facts-for: what each fact is for, for older logs
-//   npm run logs -- bookkeep <paths…> [--turn N | --sample N [--seed S]] [--samples 2] [--label x] [--out file.md]
+//   npm run logs -- bookkeep <paths…> [--turn N [--chain] | --sample N [--seed S]] [--samples 2] [--label x] [--out file.md]
 //                                                               a logged scene turn's bookkeeper again, on the current
 //                                                               prompt and checks (Milestone 6.5 task 6)
+//   npm run logs -- material <paths…> [--turn N] [--label x] [--out file.md]   what the current code brings into logged turns (task 7)
 //   npm run logs -- score <paths…> [--config bench.config.json] AI-score turns not yet scored by this scorer version
 //   npm run logs -- flag <session> --turn N [--beat n] --rating bad [--reason voice,generic] [--note "…"]
 //                                                               flag a beat or turn of a bench run (play is flagged in the app)
@@ -36,6 +37,7 @@ import { benchSettings, modelsOf } from '../bench/config'
 import { renderTokenRows, tokenRows } from '../bench/records'
 import { flagsFor, metricInput, namer, packFor, sessionsAt } from './load'
 import { metrics, renderMetrics } from './metrics'
+import { materialOf, renderMaterial } from './material'
 import { renderBookkeeperReplays, replayBookkeeper, type BookkeeperReplay } from './bookkeep'
 import { blindTest, renderFlags } from './review'
 import { toScenario } from './scenario'
@@ -244,10 +246,28 @@ async function main(): Promise<void> {
           : []
       if (picks.length === 0) throw new Error('No turns to replay. Name one with --turn N, or take some with --sample N.')
       const replays: BookkeeperReplay[] = []
-      for (const { log, turn: n } of picks) {
-        console.error(`▸ ${log.session.id} turn ${n}: ${samples} sample${samples === 1 ? '' : 's'}`)
-        replays.push(await replayBookkeeper(content, log, n, call, samples))
-      }
+      if (flag('--chain')) {
+        // --chain (task 6): turns 1 to N in order, each turn's scene rebuilt from the first sample's records of the turns
+        // before it rather than the logged ones, so terms made in an earlier turn are on the table in a later one.
+        if (!option('--turn') || logs.length !== 1) throw new Error('--chain needs one session folder and --turn N')
+        let log = logs[0]!
+        for (let n = 1; n <= turnNumber(); n++) {
+          console.error(`▸ ${log.session.id} turn ${n} (chained): ${samples} sample${samples === 1 ? '' : 's'}`)
+          const replay = await replayBookkeeper(content, log, n, call, samples)
+          replays.push(replay)
+          const first = replay.samples[0]?.records
+          const turnId = log.turns[n - 1]?.turnId
+          if (first && turnId)
+            log = {
+              ...log,
+              bookkeeping: [...log.bookkeeping.filter((b) => b.turnId !== turnId), { turnId, at: '', records: first, calls: [] }]
+            }
+        }
+      } else
+        for (const { log, turn: n } of picks) {
+          console.error(`▸ ${log.session.id} turn ${n}: ${samples} sample${samples === 1 ? '' : 's'}`)
+          replays.push(await replayBookkeeper(content, log, n, call, samples))
+        }
       const label = option('--label')
       const text = renderBookkeeperReplays(content, replays, {
         ...(label && { label }),
@@ -262,6 +282,27 @@ async function main(): Promise<void> {
         writeFileSync(file, text)
         console.log(`Written to ${file}`)
       }
+      return
+    }
+    case 'material': {
+      // The material trace (Milestone 6.5 task 7): what the current code brings into logged scene turns, no model call.
+      const logs = sessionsAt(paths)
+      const content = packFor(logs[0]!, option('--pack'))
+      const turns = logs.flatMap((log) =>
+        (option('--turn') ? [turnNumber()] : log.turns.map((_, i) => i + 1)).flatMap((n) => materialOf(content, log, n) ?? [])
+      )
+      const label = option('--label')
+      const text = renderMaterial(content, turns, label)
+      if (option('--out')) emit(text)
+      else {
+        const dir = join(ROOT, 'bench-output')
+        mkdirSync(dir, { recursive: true })
+        const stamp = new Date().toISOString().replace(/[:.]/g, '-').slice(0, 19)
+        const file = join(dir, `material-${stamp}${label ? `-${label.replace(/[^\w-]+/g, '-')}` : ''}.md`)
+        writeFileSync(file, text)
+        console.log(`Written to ${file}`)
+      }
+      console.log(text.split('\n')[2])
       return
     }
     case 'score': {

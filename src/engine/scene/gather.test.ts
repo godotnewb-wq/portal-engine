@@ -26,7 +26,7 @@ describe('secrets that could be live', () => {
     expect(g.options['tobin']!.secrets).toEqual([])
   })
 
-  it('come from a keyword in the player’s words or the last turn, not from earlier turns', () => {
+  it('come from a keyword in the player’s words or the last turn, not from earlier turns, nor the last turn once the player moves on', () => {
     expect(gatherScene(fixture, yardScene(), 'Is there a second ledger?').options['mara']!.secrets).toEqual([
       { id: 'mara.two-books', text: expect.any(String), how: 'keyword', by: 'second ledger' }
     ])
@@ -34,7 +34,8 @@ describe('secrets that could be live', () => {
       yardScene(),
       turn({ beats: [{ kind: 'dialogue', speaker: 'tobin', text: 'Someone said there’s a second ledger.' }] })
     )
-    expect(gatherScene(fixture, last, 'Cold tonight.').options['mara']!.secrets.map((s) => s.how)).toEqual(['keyword'])
+    expect(gatherScene(fixture, last, 'Go on.').options['mara']!.secrets.map((s) => s.how)).toEqual(['keyword'])
+    expect(gatherScene(fixture, last, 'Cold tonight.').options['mara']!.secrets).toEqual([])
     const older = withTurns(yardScene(), turn({ id: 't1', player: 'Is there a second ledger?' }), turn({ id: 't2' }))
     expect(gatherScene(fixture, older, 'Cold tonight.').options['mara']!.secrets).toEqual([])
   })

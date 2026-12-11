@@ -560,7 +560,9 @@ function SecretsTab({
         {records && (records.said ?? []).length > 0 && (
           <p>Facts the player heard: {records.said.map((f) => `${f.text} (${who(f.by)})`).join('; ')}</p>
         )}
-        {records && records.new.length > 0 && <p>New details said: {records.new.map((n) => `${n.text} (${who(n.by)})`).join('; ')}</p>}
+        {records && (records.terms ?? []).length > 0 && (
+          <p>Terms: {records.terms.map((t) => `${t.kind} ${t.term ?? ''} by ${who(t.by)}: ${t.what}`).join('; ')}</p>
+        )}
       </section>
       <section>
         <h3>Facts the plan drew on</h3>

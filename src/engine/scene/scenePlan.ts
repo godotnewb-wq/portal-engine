@@ -397,7 +397,11 @@ export function validateScenePlan(
   const draw_in = validateDrawIn(content, state, raw.draw_in, leaves, fix)
   // Going along before moving, so someone who agrees to come along this turn crosses a tier with the player.
   const accompany = validateAccompanying(content, state, raw.set_accompanying, fix)
-  const unaccompany = validateUnaccompanying(content, state, raw.end_accompanying, fix)
+  // Someone going along who walks out stops going along, or they would turn up at the player's next stop.
+  const unaccompany = [
+    ...validateUnaccompanying(content, state, raw.end_accompanying, fix),
+    ...leaves.filter((id) => state.accompanying.some((a) => a.id === id)).map((who) => ({ who, reason: '' }))
+  ].filter((a, i, all) => all.findIndex((b) => b.who === a.who) === i)
   const move = validateMove(
     content,
     state,

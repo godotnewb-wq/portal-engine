@@ -102,16 +102,30 @@ describe('runTurn', () => {
     expect(outcome.plan.focus).toEqual(['vex', 'brask', 'oria-senn'])
   })
 
-  it('lets someone leave and only lets the plan end the scene', async () => {
+  // Anyone outside the party may walk out (Milestone 6.5 task 10); a party member leaving waits for Milestone 7.
+  it('keeps a party member told to go, and only lets the plan end the scene', async () => {
     const plan = JSON.stringify({
       player_action: { doing: 'tells Brask to go', uncertain: false },
       focus: ['brask'],
       moments: [{ who: 'brask', lands: 'a way out', wants: 'to get back to the workshop' }],
       leaves: ['brask']
     })
-    const llm = scripted(plan, 'Brask: "I— sorry. Workshop."\nNARRATION: He slips out the back.\n[LEAVES: Brask]\n[END SCENE]')
+    const llm = scripted(plan, 'Brask: "I— sorry. Workshop."\nNARRATION: He looks at the door and stays put.\n[END SCENE]')
     const outcome = await runTurn(content, barScene(9), 'Go on, Brask.', llm)
-    expect(outcome.state.scene!.departed).toEqual(['brask'])
+    expect(outcome.state.scene!.departed).toEqual([])
     expect(outcome.state.scene!.ended).toBe(false)
+  })
+
+  it('lets someone outside the party walk out on their own, and the empty room ends the scene', async () => {
+    const plan = JSON.stringify({
+      player_action: { doing: 'calls Oria a liar', uncertain: false },
+      focus: ['oria-senn'],
+      moments: [{ who: 'oria-senn', lands: 'an insult in front of the room', wants: 'to be anywhere else' }],
+      leaves: ['oria-senn']
+    })
+    const llm = scripted(plan, 'Oria: "We\'re done."\nNARRATION: She shoves her chair back and storms out.\n[LEAVES: Oria]')
+    const outcome = await runTurn(content, barScene(9), "You're lying, Oria.", llm)
+    expect(outcome.state.scene!.departed).toEqual(['oria-senn'])
+    expect(outcome.state.scene).toMatchObject({ ended: true, endedBy: 'empty' })
   })
 })

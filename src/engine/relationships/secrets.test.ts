@@ -117,7 +117,7 @@ describe('a secret coming out on screen', () => {
     const records: Bookkeeping = {
       ...BookkeepingSchema.parse({ source: 'bookkeeper' }),
       out: [{ secret: 'tobin.after-closing', by: 'tobin', at: 1, words: 'I let her in', how: 'confirmed', to: ['mara'] }],
-      new: [{ text: 'three pennies', by: 'tobin' }]
+      terms: [{ kind: 'offer', term: 'term.1', what: 'three pennies', by: 'tobin', at: 1, words: '' }]
     }
     const once = applyRecords(quiet, records)
     expect(once.scene!.told).toEqual(['tobin.after-closing'])
@@ -126,7 +126,7 @@ describe('a secret coming out on screen', () => {
       toldSecrets: ['tobin.after-closing'],
       records: { source: 'bookkeeper' }
     })
-    expect(once.scene!.newFacts).toEqual([{ id: 'said.1', text: 'three pennies', by: 'tobin', turn: 't1' }])
+    expect(once.scene!.terms).toEqual([{ id: 'term.1', by: 'tobin', what: 'three pennies', turn: 't1', status: 'open' }])
     expect(applyRecords(once, records)).toEqual(once)
     // Records that take it back (a second reading of the turn, say) undo what the first had added.
     const back = applyRecords(once, BookkeepingSchema.parse({ source: 'bookkeeper' }))

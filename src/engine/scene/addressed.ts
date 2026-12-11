@@ -46,7 +46,9 @@ export const TOPICLESS = new Set(
   (
     'look glance stare watch eye eyebrow brow nod shrug smile grin frown sigh lean sit stand turn raise raised lift lifted ' +
     'ask say said tell think thought know knew want need mean see hear feel guess wonder right sure fine good okay thing something anything ' +
-    'nothing everything someone anyone really maybe still take accept agree deal alright yes yeah sure fine done least'
+    'nothing everything someone anyone really maybe still take accept agree deal alright yes yeah sure fine done least ' +
+    // Follow-ups that ask for more of the same (task 7): "Go on" stays on the last turn's subject.
+    'go on continue then more else again try'
   )
     .split(' ')
     .map(stemWord)

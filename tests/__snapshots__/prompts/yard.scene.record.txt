@@ -244,7 +244,7 @@
       }
     },
     "told": [],
-    "newFacts": [],
+    "terms": [],
     "tells": [],
     "pendingTies": [],
     "answered": [],
@@ -546,7 +546,7 @@
       }
     },
     "told": [],
-    "newFacts": [],
+    "terms": [],
     "tells": [
       "mara.two-books"
     ],
@@ -813,7 +813,7 @@
       }
     },
     "told": [],
-    "newFacts": [],
+    "terms": [],
     "tells": [
       "mara.two-books"
     ],

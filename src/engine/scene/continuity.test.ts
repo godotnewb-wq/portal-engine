@@ -19,7 +19,7 @@ const records = (changed: string): Bookkeeping => ({
   unresolved: [],
   partial: [],
   said: [],
-  new: [],
+  terms: [],
   moods: [],
   checks: [],
   places: [],

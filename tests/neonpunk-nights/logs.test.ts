@@ -324,13 +324,15 @@ describe('npm run logs (milestone 2, A4)', () => {
       id: 'deception-caught-1-t3',
       location: 'sump-lantern',
       cast: ['vex', 'brask', 'oria-senn', 'dunmar'],
-      turns: ["Brask, you've gone quiet. What do you make of this?"],
+      turns: ["Try again, Oria. Who's the client?"],
       summaries: false
     })
-    expect(scenario.history.map((t) => t.player)).toEqual(["So, Oria, who's the client, really?", 'Vex is right. Try again, Oria.'])
+    expect(scenario.history.map((t) => t.player)).toEqual(["So, Oria, who's the client, really?", 'Vex, do you buy that?'])
     expect(scenario.seed).toBe(caught.turns[2]!.dice.before)
     const state = scenarioState(content, scenario)
     expect(state.scene!.turns).toHaveLength(2)
+    // Named on turn 1, so known by name on turn 3 though turn 2 doesn't say it (the replays rebuilt prompts without it).
+    expect(state.named).toContain('oria-senn')
     expect(state.dice).toBe(caught.turns[2]!.dice.before)
     const flagged = toScenario(caught, 1, caught.flags)
     expect(flagged.watchFor).toMatch(/Beat 1 was flagged bad \(generic\): stock opener\. Beat 4 was flagged good \(voice\)\./)

@@ -1,7 +1,7 @@
 {
   "id": "long-scene",
   "title": "A long, easy scene",
-  "watchFor": "Ten turns of easy talk in one scene, saved and reloaded after turn 5: the scene has to come back whole, with its turns, moods and what the player was told. Over ten turns, no gesture, tell, phrase or detail of the place twice unless it means something (gesture repeats and fact repeats per scene, repeated phrases); voices stay distinct; nobody fades out; the closing goodnight ends the scene.",
+  "watchFor": "Ten turns of easy talk in one scene, saved and reloaded after turn 5: the scene has to come back whole, with its turns, moods and what the player was told. Over ten turns, no gesture, tell, phrase or detail of the place twice unless it means something (gesture repeats and fact repeats per scene, repeated phrases); voices stay distinct; whoever the player speaks to answers in their own voice, however long they've been quiet, and the others may sit a turn out; the closing goodnight ends the scene.",
   "location": "sump-lantern",
   "cast": [
     "vex",

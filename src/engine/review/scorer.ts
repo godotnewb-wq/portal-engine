@@ -11,9 +11,11 @@ import { itemsFor, itemText, type ScorableTurn } from './rubric'
  * (Milestone 5 task 6): three new items (16–18), the plan items worded for the scene plan, the scene plan shown as
  * itself and the situation plan with its exchange, and a scene turn's beats marked by paragraph. Version 3 (task 8):
  * item 6 judges the plan, not the prose (it was grading whether the beats paid off the stakes), and item 8 on a scene
- * turn no longer counts anyone present who isn't in focus as unlisted (the scene plan lets them say a little).
+ * turn no longer counts anyone present who isn't in focus as unlisted (the scene plan lets them say a little). Version 9
+ * (Milestone 6.5): item 2 follows the player and no longer asks that nobody fade out, since a bystander no one speaks to
+ * is left out by design.
  */
-export const SCORER_VERSION = 8
+export const SCORER_VERSION = 9
 
 /** One rubric score, with the reason in a line. */
 export interface ItemScore {

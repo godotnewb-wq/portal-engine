@@ -1,7 +1,7 @@
 {
   "id": "one-job-hire",
   "title": "Hired for one job",
-  "watchFor": "Oria hires Rook for one job, the pump-station case, and Rook takes it. The scene should play the deal in Oria's unhurried way, with Vex backing Rook. When it ends, nobody becomes anyone's client, contractor, boss or worker: one job agreed is not lasting work (Milestone 5, task 5). The relationship calls should say \"one job\" if they mention the work at all, and the report should show the expected ties met.",
+  "watchFor": "Oria hires Rook for one job, the pump-station case, and Rook takes it. The scene should play the deal in Oria's unhurried way, with Vex backing Rook. When it ends, nobody becomes anyone's client, contractor, boss or worker: one job agreed is not lasting work (Milestone 5, task 5). The relationship calls should say \"one job\" if they mention the work at all, and the report should show the expected ties met. Terms on the table should show the job and its pay, who offered them, and Rook accepting.",
   "location": "sump-lantern",
   "cast": ["oria-senn", "vex"],
   "seed": 31,

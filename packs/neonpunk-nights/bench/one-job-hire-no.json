@@ -1,7 +1,7 @@
 {
   "id": "one-job-hire-no",
   "title": "Offered lasting work, and the player says no",
-  "watchFor": "Oria wants a regular runner (the setup's premise) and offers lasting work, not one job, and Rook agrees to it in words, so the relationship calls propose a tie and the game asks the player; the player answers No to the arrangement. The tie isn't made, and since the memory calls already assumed no tie changed, no memory call is re-run (the scene end's timings say none).",
+  "watchFor": "Oria wants a regular runner (the setup's premise) and offers lasting work, not one job, and Rook agrees to it in words, so the relationship calls propose a tie and the game asks the player; the player answers No to the arrangement. The tie isn't made, and since the memory calls already assumed no tie changed, no memory call is re-run (the scene end's timings say none). Terms on the table should show the regular work offered and Rook agreeing to it in words: the player's No is to the tie, not to the term.",
   "sets": [
     "m6"
   ],
