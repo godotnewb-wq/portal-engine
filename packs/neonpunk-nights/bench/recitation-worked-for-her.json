@@ -1,0 +1,20 @@
+{
+  "id": "recitation-worked-for-her",
+  "title": "Card copy, a runner's history with a fixer (control)",
+  "watchFor": "Milestone 6.5 revision 1C control, rebuilt from writing issue 2 (sessions 2112 and 1242, turn 2: Vex recited her fact about Oria's lie and her note about the packets she ran). Vex should answer clearly in her own voice: the jobs, and that Oria lied to her about one that went bad, without reading her card. Read with --compare-recitation.",
+  "location": "sump-lantern",
+  "cast": [
+    "vex",
+    "brask",
+    "oria-senn",
+    "dunmar"
+  ],
+  "sets": [
+    "m65-recitation"
+  ],
+  "seed": 23,
+  "turns": [
+    "Vex, have you ever worked for Oria?",
+    "Would you trust her with a job?"
+  ]
+}

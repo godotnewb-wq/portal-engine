@@ -1,0 +1,20 @@
+{
+  "id": "recitation-the-station",
+  "title": "Card copy, a mechanic's station knowledge (control)",
+  "watchFor": "Milestone 6.5 revision 1C control, rebuilt from writing issue 2 (session 2230, turn 2: Brask dumped his card knowledge of the station). Brask should say what he knows of Pump Station Nine when asked, plainly and in his own words, not as an info dump. Read with --compare-recitation.",
+  "location": "sump-lantern",
+  "cast": [
+    "vex",
+    "brask",
+    "oria-senn",
+    "dunmar"
+  ],
+  "sets": [
+    "m65-recitation"
+  ],
+  "seed": 25,
+  "turns": [
+    "Brask, you know Pump Station Nine, don't you?",
+    "What's the lower level like these days?"
+  ]
+}

@@ -1586,31 +1586,13 @@
     "memories": {},
     "recalled": {}
   },
-  "findings": [
-    {
-      "kind": "recited",
-      "beat": 1,
-      "text": "level … flood … tide",
-      "fix": "Beat 1: Oria says it in the brief's words (\"level … flood … tide\"). Say it the way Oria would here, to these people, or leave it out."
-    }
-  ],
-  "remaining": [
-    {
-      "kind": "recited",
-      "beat": 1,
-      "text": "triple … usual … rate",
-      "fix": "Beat 1: Oria says it in the brief's words (\"triple … usual … rate\"). Say it the way Oria would here, to these people, or leave it out."
-    }
-  ],
-  "salvage": {
-    "dropped": [],
-    "cut": 0
-  },
+  "findings": [],
+  "remaining": [],
   "beats": [
     {
       "kind": "dialogue",
       "speaker": "oria-senn",
-      "text": "Before midnight, before the water comes up. Triple the usual rate."
+      "text": "Before midnight. The lower level floods at high tide. Triple the usual rate."
     },
     {
       "kind": "dialogue",
@@ -1631,7 +1613,9 @@
       "leaves": [],
       "ended": false
     },
-    "dropped": []
+    "dropped": [
+      "[Brask: MOOD worried]"
+    ]
   },
   "scene": {
     "id": "scene-1260",

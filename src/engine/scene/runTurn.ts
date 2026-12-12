@@ -18,7 +18,7 @@ import { PIPELINE } from './pipeline'
 import { gatherScene } from './gather'
 import { buildSceneDirectorPrompt } from './sceneDirector'
 import { liveRecords, parseScenePlan, sceneFallback, sceneView, validateScenePlan } from './scenePlan'
-import { buildSceneWriterPrompt, ownedProblems, recitedProblems } from './sceneWriter'
+import { buildSceneWriterPrompt, ownedProblems } from './sceneWriter'
 import { buildBriefs } from './sheets'
 import { presentCast } from './sceneText'
 
@@ -81,35 +81,21 @@ export interface TurnOptions extends ResolveOptions {
  * The code checks on the writer's reply, as a turn runs them before deciding on a rewrite. Shared with the log tools'
  * writer replay (Milestone 5 task 8), so a replayed draft is judged exactly as a played one.
  */
-export function writerChecks(
-  content: Pack,
-  state: GameState,
-  plan: TurnPlan,
-  input: string,
-  // Milestone 6.5 revision 1C: the replay's comparison runs the same drafts with the recitation check left out, every
-  // other check unchanged. Play always runs it.
-  options: { recitation?: boolean } = {}
-): (reply: ParsedReply) => Problem[] {
+export function writerChecks(content: Pack, state: GameState, plan: TurnPlan, input: string): (reply: ParsedReply) => Problem[] {
   const scene = state.scene
   if (!scene) throw new Error('No scene in progress')
   const speakers = sceneSpeakers(content, state)
   const recent = recentlyUsed(content, scene, RECENT_USE_TURNS, scene.turns.length)
   // Anyone present may speak, length is in words, repeats are sent back from the third (Q10), and someone saying what
-  // only another knows is a problem (redesign §6.4), and so is a fact or note said in the brief's own words.
-  return (reply) => {
-    const owned = ownedProblems(content, state, reply)
-    const recited =
-      options.recitation === false
-        ? []
-        : recitedProblems(content, state, plan, reply, new Set(owned.flatMap((p) => (p.beat ? [p.beat] : []))))
-    return [
-      ...checkReply(reply, plan, speakers, input, content.phrases, { alsoSpeaking: presentCast(scene) }),
-      ...repeatProblems(content, reply, recent, SCENE_REPEAT_REWRITE),
-      ...loreProblems(content, state, reply),
-      ...owned,
-      ...recited
-    ]
-  }
+  // only another knows is a problem (redesign §6.4). The recitation check (a fact said in the brief's own words, writing
+  // issue 2) was removed in the Milestone 6.5 revision (user, 2026-12-11): with the revised style guide its rewrites only
+  // reworded natural answers, and sometimes lost what they meant (revision record, 1C).
+  return (reply) => [
+    ...checkReply(reply, plan, speakers, input, content.phrases, { alsoSpeaking: presentCast(scene) }),
+    ...repeatProblems(content, reply, recent, SCENE_REPEAT_REWRITE),
+    ...loreProblems(content, state, reply),
+    ...ownedProblems(content, state, reply)
+  ]
 }
 
 /**

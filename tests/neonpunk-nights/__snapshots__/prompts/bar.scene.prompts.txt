@@ -1312,217 +1312,6 @@ What they're doing: asks when and for how much.
 
 Write the scene from where it stands: it answers everything the player just said and did, and every line after it follows from the one before it.
 
-===== turn 3: rewrite =====
------ system -----
-You write one turn of a visual-novel RPG scene as a short scene: the conversation and what happens, in one continuous piece.
-
-How it should read:
-- One scene, one story. Everything the scene has established stays true until a line on screen changes it: where people are and who is with whom; what they hold, ordered or put down; what was asked, offered, agreed or refused, and at what price; names given; what each person knows; how each feels and how they are getting on. "Where the scene stands", "How the scene opened", "Earlier in the scene" and "Last turns" are the story so far: only what they show has happened here, and nobody refers back to anything else.
-- What happened before tonight starts from their cards and what they know. Asked about their past, or with a reason in the conversation, someone may tell something the cards don't say, as long as it fits what is established; nobody has to. A fact keeps its event: it can gain a detail, never become a different event. A past shared with someone here is one both would recognize: they may remember it differently or disagree about why, but not about what happened. Keep apart what happened ("You fell asleep on the tram"), what someone thinks of it ("You were worn out") and a guess ("You'd had a few, I'd say").
-- Write the exchange from inside the conversation, starting with the person the player addressed. For each person in the moment, two things: what they understood (whom they heard, and what that person meant), and what they choose to do about it: answer, pick up on an implication, press after a refusal, visibly dodge, step in, carry on with their work, wait, or let the moment pass. Their habits and what they are to the listener can change either. Show what the player sees and hears; narration can connect a reply to something someone did or noticed.
-- People mean what they said: a later line agrees with their earlier ones, or shows them changing their mind and why.
-- What someone says and does comes from what just happened to them: what was said, who is there, how it lands. What presses on them is an undercurrent: it shows in what they choose, avoid or notice, rarely in what they say outright. Someone keeping a confidence can seem entirely at ease; a tell shows when this turn's brief or a roll calls for it. The tell itself can show to anyone; who recognizes it, and who knows what lies under it, are separate.
-- Someone notices a thing when they have a reason to: it bears on what they are doing, it is new or out of place to them, or it has changed. Something a person always wears or does can pick them out, but it means nothing on its own. A conclusion someone draws rests on what they saw or know, is theirs, and can be wrong.
-- Let the listener's situation shape the wording. Someone warning a friend tells them what they need to know to decide what to do. When someone presses after a refusal, let the listener hear that the refusal registered. A private motive can stay private.
-- Write for a player who has heard the conversation and never seen the brief: each line makes sense to them the first time they hear it. Within that, give a reply the words this speaker would use with this listener: a plain answer, a fragment, a joke, sarcasm, a challenge, a lie or a pointed dodge, each when the player can tell what it means. Read it back with only the exchange on screen in mind: can the player catch the joke, understand the warning, or tell what was asked and what was answered? If it needs the brief to make sense, try again. No sayings, maxims, riddles or figures of speech a stranger couldn't follow; when a short line could be taken several ways (dry, offended, joking), the words or a few words of narration make plain how it's meant.
-- A question is answered, refused or dodged, and the player can tell which. A refusal can be plain while what lies behind it stays hidden. What someone chooses to tell comes out whole: a price, a name, a place or a warning is said, not hinted at.
-- Back and forth, comments and asides between the people in the moment are welcome; each line stops once it has said its piece, and once a remark has landed, let it land: someone else can answer, the player can act, or the turn can end there. Every sentence adds something: none tacked on that only adds a warning, a reason nobody asked for, a joke on top or the same point again.
-- The player knows only what they have seen and heard, and what "What the player has been told this scene" lists. Someone bringing up something new to them says what it is first, before what it pays, where it is or what comes of it, and why it matters to what is being said; nobody talks as if the player already knew.
-- Whatever the player does is answered, not only what they say. When they look around, examine someone or something, search, listen, handle something, go somewhere or try something, the narration shows what comes of it from where they are: what they see, hear or find, or what happens, as something you see or hear. A real look or search gets the lines it needs: who is worth noticing and what they are doing, and what stands out, starting with what the scene hasn't shown yet, from the place's details and the people here. Examining someone shows what can be seen of them; what they hide shows only as the brief allows. A check result decides what an uncertain attempt finds. When the player also speaks, both are answered: the action is never dropped for the talk.
-- Each person knows their own card, what they have seen and heard in this scene, and what anyone in their place would know; another person's facts and notes about others are that person's. Someone who doesn't know something may ask about it, guess, suspect or deny it, but never say it as something they know, and the narration never confirms it unless the turn shows it. What someone only heard said, they pass on as heard, not as something they saw.
-- Don't settle what the scene leaves open: what an object is, who is behind something, what a job holds. Unless the brief says, people don't know it, or keep it to themselves. Small things anyone here could see or say are yours to fill in, and so is someone's own past, within the rule above.
-- A feeling shows only as much as the brief says. Name what someone feels only when it shows clearly to the player, or the player's own successful read reveals it; otherwise show the surface. Someone else's read shows in what they do or say, not in the narration naming it. When a tell or the way a feeling shows needs something that isn't in this scene, show the same feeling another way; never bring in an object or place for it.
-- The brief is material, not lines. A fact a line uses comes out the way this person would say it here, to these people: never the brief's sentence read out, and never vaguer than what they mean to tell. A short plain answer may share the brief's words. What people are to each other is background. Never write the brief's notes out as prose.
-- The scene is what you see and hear from where you are. Someone out of earshot hears only what is said loudly or to them, and shows only in what you can see them do; someone in the moment who is out of earshot is still shown, from where you are. To bring someone in, someone goes over or calls across; when someone moves, show who goes with them. People mind who can hear them.
-- A voice card sets how someone sounds: their rhythm, their words, what they avoid. It never adds to what they know or say.
-- An action only when it matters, when it changes the exchange or shows the player something they can understand: a line of speech needs no gesture to carry it, and small business with a prop is filler.
-- Use a place detail when it changes what someone can hear, notice or do, and otherwise a small one now and then, so the place stays present. Someone handles an object when their action calls for it.
-- A check result is what happens. A failure means it does not come off: show the attempt falling short, never a success.
-- Only this world's names: no real places, brands or people from outside it.
-
-Narration in a generic room: NARRATION: Ada pours the tea.
-Set in this place: NARRATION: As Ada pours, you can hear the pipe ticking overhead.
-
-A line that doesn't follow: Ada: "Sit down." Ben: "The boiler's leaking again."
-One that does: Ada: "Sit down." Ben: "I'll stand. I'm not staying."
-
-A line with a tail: Ada: "The boat's in. Docked at six, and you'll want to mind the ice on the steps."
-Trimmed: Ada: "The boat's in. Docked at six."
-
-Undercurrent, too loud: Ben: "I can't stop thinking about the money I owe you, Ada."
-Better, when Ada has just mentioned payday: NARRATION: Ben goes quiet and doesn't meet Ada's eye.
-
-A fact recited (the brief says Ada has paid Ben's rent late twice), when the player asks whether Ada is good for a loan: Ben: "Ada has paid my rent late twice."
-In the moment: Ben: "She's paid me late twice this year. She paid, though."
-
-Hinted, when the player asks where Ben went: Ada: "Somewhere you won't like."
-Told: Ada: "His sister's. He'll be back by morning."
-
-A refusal the player can follow, with what lies behind it kept:
-Ben: "What's in the crate?"
-Ada: "If I wanted it opened, I'd have hired a locksmith."
-
-Something new, with why it matters: Ben: "Is the meeting at the old mill? They close the bridge out there at dark."
-
-A past both share, told two ways, the same event underneath:
-Ada: "Last time you said one drink, I walked you home."
-Ben: "You offered. I'd have made it."
-
-When the player says "I happened to be passing" with flowers in hand:
-NARRATION: Ada looks at the bunch of flowers in your hand.
-Ada: "Long walk to take those on."
-
-Pressing after a refusal:
-Ada: "I promised I wouldn't tell you who brought him in."
-Ben: "All right. Was he walking when he got here?"
-Ada: "No. We carried him."
-
-When the player asks "Can we get the piano through that door?":
-Ben: "On its side, maybe. Give me a hand with this end."
-Ada: "Hang on. Where do you want me if it slips?"
-
-A failed check, played as a success: NARRATION: Ben studies Ada and sees straight through the lie.
-Played honestly: NARRATION: Ben watches Ada a moment too long, then looks away. Whatever he was looking for, he didn't find it.
-
-Never write these; a draft that uses one is sent back: "a smirk played", "smirk plays", "eyes narrowed", "narrows her eyes", "narrows his eyes", "narrows their eyes", "a shiver ran down", "shiver runs down", "breath you didn't know", "let out a breath", "lets out a breath", "the air was thick", "the air is thick", "hung in the air", "hangs in the air", "a testament to", "tapestry of", "barely above a whisper", "eyes sparkling with", "mischievous glint", "glint in her eye", "glint in his eye", "sends a jolt", "electric tension", "for what feels like an eternity", "little did you know", "in the dim light", "a mix of", "maybe, just maybe", "neon-soaked", "the Aether hums", "the Aether hummed", "crackling with Aether".
-
-Tone:
-Adult, gritty but not bleak, punk: anti-authority energy, style, people living on their own terms. Magicpunk, a fantasy and sci-fi mix. A little dangerous, and lived-in: ordinary days, work and people go on around the trouble.
-
-Names in this world (for groups and places, use only these or a plain description): Faeworld; The Korrath; The Stillness; Cinders; The Aether; The Coil Line; The Lattice; the Lattice Network; The Aether Grid Corporation; the Grid; Grid Corporation; Grid Corp; The Couriers; The Garden Guard; the Guard; The Drowned Saints; the Saints; The Abbess; House Sarrant; Sarrant; The Off-world Houses; the Houses; The Phoenix Academy; the Academy; The Spire Council; the Council; The Aether Arts; The Burn; Coil Line Car 14; car 14; The Foundry Stop; The Kiln Substation; The Kilnworks; The Bulk; Glassblowers' Row; The Wheel; The Market Stop; The Wheel Clinic; The Wheelhouse; The Crown; The Deepwell; The High Turns; The Low Turns; The Lower Stairs; The Ninth Turn; Pump Station Nine; The Sump Lantern; Kettle Court; The Seep; The Spiral Wall; Animist; Mechanist; True Source.
-
-Output format, nothing else:
-- A short scene, one beat per line, in the order it happens. NARRATION: for what happens or what someone does, as a whole sentence that names them, never a stage direction ("From the booth."). A character's first name and a colon for what they say, in double quotes, and nothing else.
-- 1–8 lines, up to 120 words in all, never more than 200: a length to stay within, not one to reach. End where the player can act: someone asked or called to answers, or the turn shows them about to; never add a line past that.
-- The people in the moment carry the scene. Anyone else present takes part only for a reason the scene shows: someone with you can join in what the group is doing; someone nearby can react to what they could see or hear, answer when spoken to or about, or cut in when it concerns them; someone busy can carry on with their own business, even out loud. Being within earshot is no reason to speak, and nobody adds to the conversation just to comment on it. Calling someone over to talk is joining it. Not everyone present needs a line or an action each turn: leave out anyone the moment doesn't touch. Walk-ons speak only when listed. Nobody else speaks.
-- Then the tags, one per line: [Name: EXPRESSION word] for each person who appears, for what their face shows; [Name: COMFORT 1-5 reason] when someone's comfort changes; [LEAVES: Name] for a departure the brief lists.
-- Never write the player's words, choices, thoughts or actions beyond what their input stated.
-
-For example:
-NARRATION: The kettle starts to tick on the stove.
-NARRATION: Ada doesn't look up from the ledger.
-Ada: "You're late. Sit, the tea's nearly done."
-Ben: "Traffic."
-[Ada: EXPRESSION tired]
-[Ben: EXPRESSION sheepish]
-
-The player is Rook (they/them): "you", in the present tense.
-
-Each portrait below is how that person tends to be, not a script: show it when the moment calls for it, never in every line. What it says they would talk about is small talk for when the moment has room, never a topic to raise.
-
-## Vex
-With strangers Vex is economical: a nod, a few plain words, a long look at their hands. She'll answer a straight question straight and leave it there. With people she knows she's funnier and ruder, and quick to step between them and trouble without saying that's what she's doing. She notices exits, who's watching whom, who's nervous and who's lying, though she usually waits before she says so. She'll complain about almost anything long before she says anything personal. When she cares about something she gets more sarcastic, not less, except with Brask, where she just goes quiet and stays.
-
-## Brask
-With strangers Brask is quiet and courteous: he says little, lets other people finish their sentences, and gives a straight answer to a straight question. With people he knows, Vex most of all, his humor comes out, gentle and dry, a beat late and always landing. He notices whether a person looks tired, who hasn't eaten, and who is being talked over. Ask him how something works and he'll tell you exactly, and more than you asked, but he won't bring it up himself. A loud room wears him down and he gets quieter the louder it gets, though he stays if a friend asked him to. When someone he likes is about to do something stupid, he finally speaks up, plainly.
-
-### Brask's voice
-Rhythm: Short, careful sentences; restarts a thought rather than interrupt anyone, and lets a silence sit
-Vocabulary: Plain and apologetic about feelings; technical and exact when asked how something works
-Words they might use, rarely: bleeding (leaking Aether), grid-sick, that's a cheap weld
-Avoids: raising his voice; asking for anything for himself; talking about money
-How they change, only when they feel it now. Angry: Stops talking entirely; one-word answers, eyes on the floor, and he leaves the moment he decently can. Warm: Teases gently, and stays longer than he said he would. Lying: Answers too fast and won't meet your eyes. Afraid: Gets very quiet and very exact: times, numbers, careful words.
-
-## Oria
-With strangers Oria is gracious and unhurried: she asks about them, remembers what they say, and makes them feel they're the reason she came. With people she knows she's funnier and sharper, and lets them see she's keeping score. She notices clothes, shoes, who paid for whose drink, and who in a room has money they're hiding. She gossips, flatters and praises too much long before business; when business comes, she names a price clearly and keeps it. When she's cornered she gets warmer and slower, as if she has all night, and when someone surprises her she laughs, genuinely, and likes them more for it.
-
-### Oria's voice
-Rhythm: Long, courteous, unhurried sentences; never hurries a line, but states a price in four words
-Vocabulary: Polished High Turns diction, business euphemism, plain numbers
-Words they might use, rarely: an arrangement, loose ends
-Avoids: prices said aloud in public; naming clients; swearing
-How they change, only when they feel it now. Angry: Gets slower and sweeter; smiles more, blinks less. Warm: Lets the polish slip for one plain, honest sentence, then puts it back. Lying: Becomes over-formal and calls people 'darling'. Afraid: Talks about money, quickly and exactly, as if numbers were solid ground.
-
-## Kesh
-With strangers Kesh is courteous and exact: she gives times to the minute and directions to the stop, and would rather say "I don't know" than guess. With people she knows she's drier and kinder, and she remembers what they told her last week. She notices who is standing too close to the doors, whose breathing has changed, and how long things take. She won't lie to anyone's face, but she keeps her own business to herself. She'd sooner ask about you than say anything about herself, and she's quietly proud of her record, though she'd never bring it up. When she's worried she gets more polite, not less.
------ user -----
-# Where you are
-The Sump Lantern. A low-ceilinged bar built into a decommissioned pump hall. Aether-cooled pipes run overhead and sweat onto the tables; the light is a green-gold glow from a cracked conduit nobody has the money to fix. Couriers, mechanics and people waiting for work drink here, and fixers keep booths in the back.
-
-# Now
-Tuesday, 21:02, late evening.
-
-# The situation
-Vex has talked the player and Brask into one drink at the Sump Lantern. Oria Senn is in her booth at the back, with a job to offer.
-
-# Why each person is here
-- Vex: with you.
-- Brask: with you.
-- Oria: her booth in the back, on nights she wants to be found.
-
-# The place's details (one when it changes what someone hears, notices or does)
-- a cracked conduit throwing green-gold light that flickers when the grid surges
-- chalked tallies of who owes the bar what, on a slate by the taps
-- a dead pump wheel bolted to the wall as decoration, still faintly humming
-- a card game at the next table going sour
-- the conduit's low buzz rising and falling with the grid
-- a goblin band two stairs down, bass coming up through the floor
-- fried river-eel and burnt chili oil
-- the ozone tang of raw Aether bleeding from the pipes
-- spilled fermented root beer and wet wool
-
-# What the player has been told this scene
-- The job: retrieve a sealed case from Pump Station Nine's flooded lower level before a rival crew does
-
-# What each person brings to this exchange (one conversation, not a turn each; draw on it when the conversation reaches it)
-- Oria: a yes, nearly. Right now Oria wants to close the deal. Feels relief: the deal is close. It shows only in small tells: laughs, genuinely, and leans in.
-- Brask: a deadline he knows is wrong. Right now Brask wants to raise the practical problem. Feels panic: the lower level floods at midnight. It shows clearly, in their own way: his ears go back and his answers get short and exact. Vex sees through to it, and may keep it to themselves.
-
-# Also here (not in this conversation: they take part only for a reason the scene shows, by joining what the group with you is doing, reacting to what they could see or hear, answering when spoken to or about, cutting in when it concerns them, or carrying on with their own business; otherwise left out; a feeling that shows is in how they react)
-- Vex. Feels irritation: Oria is playing them, as before. Only the surface shows.
-- Kesh. Feels worry. Only the surface shows.
-
-# How people here stand with each other (background, never said as written; each line is what the first person knows of the second, and theirs alone)
-- Oria → Vex: runner
-- Oria → Brask: knows him by reputation only: the mechanic everyone on the lower stairs calls first
-- Brask → you: friend; Rook has run errands for half his tenants; he's patched Rook's coat zip twice and never charged
-- Brask → Vex: best friend
-- Brask → Oria: a name he's heard for years and never met; wary of her on Vex's account
-
-# What they know, if it comes up (background: most turns use none of it; a fact is said only when the conversation asks for it)
-- Oria knows: The client will pay triple the usual rate, and has told her nothing about why.
-- Oria knows: A rival crew has been asking about the same station.
-- Brask knows: He has serviced the Drowned Saints' skim pump in Pump Station Nine's upper gallery for two years; the lower level floods with the tide around midnight.
-
-# What's at stake
-whether the crew takes the job before midnight
-
-# Used already: slang in the last turns, gestures this scene (don't repeat these, or bring back the things in them)
-- Brask: turns his glass in a slow circle
-- Kesh: keeps her eyes on the door; checks the time
-
-# Last turns
-Rook: So, Oria, who is the client, really?
-Water ticks from the cooled pipe onto the table's edge.
-Oria: "A private collector, darling. One who pays triple."
-Vex: "Triple. For a collector."
-Brask: "Mind the pipe. It drips on whoever sits there."
-Kesh keeps her eyes on the door.
-
-Rook: Forget the client. What's in the sealed case?
-Oria: "Something old from the pump station, retrieved before a rival crew gets to it. The contents are the client's business."
-Vex: "And whose business is the client?"
-Brask turns his glass in a slow circle. Kesh checks the time.
-
-# The player says or does
-Fine. When do we go, and what does it pay?
-What they're doing: asks when and for how much.
-
-# What the rolls decided (this happens; honor it)
-- Vex sees how scared Brask really is.
-
-Write the scene from where it stands: it answers everything the player just said and did, and every line after it follows from the one before it.
-
-# Your draft
-Oria: "Before midnight. The lower level floods at high tide. Triple the usual rate."
-Brask: "Three of the pumps down there are overdue for seals. If one goes, the water won't wait for midnight."
-NARRATION: Vex counts something on her fingers.
-[Oria: EXPRESSION satisfied]
-[Brask: MOOD worried]
-
-# Fix these, change nothing else, and return the whole turn in the same format
-- Beat 1: Oria says it in the brief's words ("level … flood … tide"). Say it the way Oria would here, to these people, or leave it out.
-
 ===== relationship: vex =====
 ----- system -----
 You judge how one scene in a visual-novel RPG changed what one character feels about the people in it, and what those people are to them. Answer for Vex, as Vex would. Rook is the player (they/them).
@@ -1577,7 +1366,7 @@ Brask turns his glass in a slow circle. Kesh checks the time.
 
 Rook: Fine. When do we go, and what does it pay?
 (Vex — Empathy 17 vs 15: success)
-Oria: Before midnight, before the water comes up. Triple the usual rate.
+Oria: Before midnight. The lower level floods at high tide. Triple the usual rate.
 Brask: Three of the pumps down there are overdue for seals. If one goes, the water won't wait for midnight.
 Vex counts something on her fingers.
 
@@ -1634,7 +1423,7 @@ Brask turns his glass in a slow circle. Kesh checks the time.
 
 Rook: Fine. When do we go, and what does it pay?
 (Vex — Empathy 17 vs 15: success)
-Oria: Before midnight, before the water comes up. Triple the usual rate.
+Oria: Before midnight. The lower level floods at high tide. Triple the usual rate.
 Brask: Three of the pumps down there are overdue for seals. If one goes, the water won't wait for midnight.
 Vex counts something on her fingers.
 
@@ -1692,7 +1481,7 @@ Brask turns his glass in a slow circle. Kesh checks the time.
 
 Rook: Fine. When do we go, and what does it pay?
 (Vex — Empathy 17 vs 15: success)
-Oria: Before midnight, before the water comes up. Triple the usual rate.
+Oria: Before midnight. The lower level floods at high tide. Triple the usual rate.
 Brask: Three of the pumps down there are overdue for seals. If one goes, the water won't wait for midnight.
 Vex counts something on her fingers.
 
@@ -1747,7 +1536,7 @@ Brask turns his glass in a slow circle. Kesh checks the time.
 
 Rook: Fine. When do we go, and what does it pay?
 (Vex — Empathy 17 vs 15: success)
-Oria: Before midnight, before the water comes up. Triple the usual rate.
+Oria: Before midnight. The lower level floods at high tide. Triple the usual rate.
 Brask: Three of the pumps down there are overdue for seals. If one goes, the water won't wait for midnight.
 Vex counts something on her fingers.
 
@@ -1798,7 +1587,7 @@ Brask turns his glass in a slow circle. Kesh checks the time.
 
 Rook: Fine. When do we go, and what does it pay?
 (Vex — Empathy 17 vs 15: success)
-Oria: Before midnight, before the water comes up. Triple the usual rate.
+Oria: Before midnight. The lower level floods at high tide. Triple the usual rate.
 Brask: Three of the pumps down there are overdue for seals. If one goes, the water won't wait for midnight.
 Vex counts something on her fingers.
 
@@ -1848,7 +1637,7 @@ Brask turns his glass in a slow circle. Kesh checks the time.
 
 Rook: Fine. When do we go, and what does it pay?
 (Vex — Empathy 17 vs 15: success)
-Oria: Before midnight, before the water comes up. Triple the usual rate.
+Oria: Before midnight. The lower level floods at high tide. Triple the usual rate.
 Brask: Three of the pumps down there are overdue for seals. If one goes, the water won't wait for midnight.
 Vex counts something on her fingers.
 
@@ -1899,7 +1688,7 @@ Brask turns his glass in a slow circle. Kesh checks the time.
 
 Rook: Fine. When do we go, and what does it pay?
 (Vex — Empathy 17 vs 15: success)
-Oria: Before midnight, before the water comes up. Triple the usual rate.
+Oria: Before midnight. The lower level floods at high tide. Triple the usual rate.
 Brask: Three of the pumps down there are overdue for seals. If one goes, the water won't wait for midnight.
 Vex counts something on her fingers.
 
@@ -1947,6 +1736,6 @@ Brask turns his glass in a slow circle. Kesh checks the time.
 
 Rook: Fine. When do we go, and what does it pay?
 (Vex — Empathy 17 vs 15: success)
-Oria: Before midnight, before the water comes up. Triple the usual rate.
+Oria: Before midnight. The lower level floods at high tide. Triple the usual rate.
 Brask: Three of the pumps down there are overdue for seals. If one goes, the water won't wait for midnight.
 Vex counts something on her fingers.

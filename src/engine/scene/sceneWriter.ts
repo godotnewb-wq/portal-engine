@@ -1,7 +1,7 @@
 import { entryById, knows, writerStage } from '@engine/codex'
 import { textureAt } from '@engine/world'
-import { firstName, keyWords, nameWords, sharedRun, type Prompt } from '@engine/core'
-import { characterById, knowerOf, locationById, worldNames, type Pack } from '@engine/pack'
+import { firstName, type Prompt } from '@engine/core'
+import { characterById, knowerOf, locationById, type Pack } from '@engine/pack'
 import { intensityOn, knownByName, seenAs, type GameState, type Scene } from '@engine/state'
 import { dayOf } from '@engine/time'
 import { type ParsedReply } from './beats'
@@ -468,72 +468,6 @@ export function buildSceneWriterPrompt(content: Pack, state: GameState, plan: Tu
     .join('\n\n')
 
   return { system, user }
-}
-
-/** Words in a row a spoken line may share with a fact or note in the brief before it reads as recited (*tune*). */
-export const RECITED_WORDS = 5
-/** Content words such a run needs, so "on the first of" alone isn't recitation. */
-export const RECITED_CONTENT_WORDS = 2
-/**
- * Key words in a row (`keyWords`: no pronouns, small words or names) a spoken line may share with one fact or note
- * (writing issue 2, 2026-11-25): "she has heard his work is good" said as "I've heard your work is good" kept its
- * key words and their order, and five words in a row missed it. *tune*: on the 2026-11-24 full bench, 3 flagged 7.6%
- * of dialogue lines against 5.2% for the runs alone, nearly all of them facts said as written.
- */
-export const RECITED_KEY_WORDS = 3
-
-/**
- * A fact or a note said in the brief's own words (2026-11-25 play: asked who a fixer was, a bartender gave his card's line
- * about her tab word for word and a runner her note about the work she'd done for her). The style guide asks for a fact
- * the way this person would say it here; this sends back a line that carries `RECITED_WORDS` of the brief's words in a
- * row, or `RECITED_KEY_WORDS` of a fact's key words in order, instead: the facts and details on hand (not secrets, nor what was already said on screen) and every note about
- * people present. A beat already sent back for saying someone else's is left to that.
- */
-export function recitedProblems(
-  content: Pack,
-  state: GameState,
-  plan: Pick<TurnPlan, 'pools'>,
-  parsed: ParsedReply,
-  skip: Set<number> = new Set()
-): Problem[] {
-  const scene = state.scene!
-  const present = presentCast(scene)
-  const material = [
-    ...sceneFacts(content, state)
-      .filter((f) => f.kind === 'knows' || f.kind === 'place')
-      .map((f) => f.text),
-    // A director's detail is bare data to be said, a label and a value ("the round: three filtered ambers, twelve
-    // cinders"), so saying it isn't reciting it (2026-11-25 play and replay: "Three filtered ambers. Twelve cinders." and
-    // "Eel plate's four" were sent back, and there is no other way to say a price). Card facts on hand still count.
-    ...Object.values(plan.pools).flatMap((p) => p.filter((f) => f.source !== 'plan').map((f) => f.text)),
-    ...state.relations.filter((r) => present.includes(r.from) && r.note).map((r) => r.note!),
-    ...Object.entries(state.playerTies).flatMap(([id, t]) => (present.includes(id) && t.note ? [t.note] : []))
-  ]
-  const phrases = [...new Set(material.flatMap((t) => runs(t, RECITED_WORDS, RECITED_CONTENT_WORDS)))]
-  const names = nameWords(worldNames(content))
-  const keyed = material.map((t) => keyWords(t, names))
-  const problems: Problem[] = []
-  parsed.beats.forEach((b, i) => {
-    if (b.kind !== 'dialogue' || skip.has(i + 1)) return
-    const said = ` ${plainWords(b.text).join(' ')} `
-    const line = keyWords(b.text, names)
-    const hit =
-      phrases.find((r) => said.includes(` ${r} `)) ??
-      keyed
-        .map((k) => sharedRun(line, k, RECITED_KEY_WORDS))
-        .find(Boolean)
-        ?.split(' ')
-        .join(' … ')
-    if (!hit) return
-    const speaker = firstName(characterById(content, b.speaker)?.name ?? b.speaker)
-    problems.push({
-      kind: 'recited',
-      beat: i + 1,
-      text: hit,
-      fix: `Beat ${i + 1}: ${speaker} says it in the brief's words ("${hit}"). Say it the way ${speaker} would here, to these people, or leave it out.`
-    })
-  })
-  return problems
 }
 
 /**

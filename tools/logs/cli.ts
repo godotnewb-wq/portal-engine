@@ -9,17 +9,14 @@
 //   npm run logs -- blind <session> [--count 10] [--seed 1] [--key key.md]
 //   npm run logs -- to-scenario <session> --turn N [--out file.json]
 //   npm run logs -- show <session> --turn N                     one turn in full, prompts and raw replies
-//   npm run logs -- rewrite <paths…> [--turn N | --sample N [--seed S]] [--samples 3] [--as-logged | --replan] [--facts-for f.json] [--compare-recitation [--blind]] [--label x] [--out file.md] [--config …]
+//   npm run logs -- rewrite <paths…> [--turn N | --sample N [--seed S]] [--samples 3] [--as-logged | --replan] [--facts-for f.json] [--label x] [--out file.md] [--config …]
 //                                                               a logged scene turn's writer again, on the current
 //                                                               prompts and the logged plan; without --turn, every
 //                                                               flagged scene turn under the paths; --sample N takes N
 //                                                               scene turns spread across the sessions, flagged or not;
 //                                                               --as-logged sends the logged prompt; --replan validates
 //                                                               the logged director reply again with the current code;
-//                                                               --facts-for: what each fact is for, for older logs;
-//                                                               --compare-recitation takes each draft through the rewrite
-//                                                               with and without the recitation check (--blind hides
-//                                                               which is which until the key at the end)
+//                                                               --facts-for: what each fact is for, for older logs
 //   npm run logs -- remember <paths…> [--samples 3] [--as-logged] [--label x] [--out file.md]
 //                                                               each ended scene's witness memory calls again, on the
 //                                                               current prompt (Milestone 6.5 revision 3C)
@@ -215,21 +212,11 @@ async function main(): Promise<void> {
         : logs.flatMap((log) => (option('--turn') ? [turnNumber()] : flaggedTurns(log, flagsFor(log))).map((turn) => ({ log, turn })))
       for (const { log, turn: n } of picks) {
         console.error(`▸ ${log.session.id} turn ${n}: ${samples} sample${samples === 1 ? '' : 's'}`)
-        replays.push(
-          await replayTurn(content, log, n, write, samples, flagsFor(log), flag('--as-logged'), flag('--replan'), wording, {
-            recitation: flag('--compare-recitation')
-          })
-        )
+        replays.push(await replayTurn(content, log, n, write, samples, flagsFor(log), flag('--as-logged'), flag('--replan'), wording))
       }
       if (replays.length === 0) throw new Error('No turns to replay. Name one with --turn N, or take some with --sample N.')
       const label = option('--label')
-      if (flag('--blind') && !flag('--compare-recitation'))
-        throw new Error('--blind hides which version is which; use it with --compare-recitation.')
-      const text = renderReplays(content, replays, {
-        ...(label && { label }),
-        model: modelsOf(settings).writer ?? settings.writer.model,
-        ...(flag('--blind') && { blind: true, seed: Number(option('--seed') ?? 1) })
-      })
+      const text = renderReplays(content, replays, { ...(label && { label }), model: modelsOf(settings).writer ?? settings.writer.model })
       if (option('--out')) emit(text)
       else {
         // Written beside the bench's runs by default, since a replay is read later and compared with the next.

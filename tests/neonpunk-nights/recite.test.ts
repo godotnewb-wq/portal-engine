@@ -1,49 +1,25 @@
 import { describe, expect, it } from 'vitest'
 import { createInitialState, startScene } from '@engine/state'
-import { parseReply, recitedProblems, runTurn, sceneSpeakers, type TurnLlm } from '@engine/scene'
+import { runTurn, type TurnLlm } from '@engine/scene'
 import { content } from './support'
 
 // The 2026-11-25 play session: asked who Oria was, Dunmar and Vex answered in the brief's words; and Oria, whose job
 // detail the plan dropped as her secret's, offered pay for no job.
 const bar = () => startScene(content, createInitialState(content, 5), 'sump-lantern', ['vex', 'brask', 'oria-senn', 'dunmar'])
-const recited = (line: string) => {
-  const state = bar()
-  return recitedProblems(content, state, { pools: {} }, parseReply(line, sceneSpeakers(content, state)))
-}
-
-describe('a fact or note in the brief’s own words (2026-11-25 play)', () => {
-  it('sends back a line carrying a card fact or a note word for word, and lets it be said another way', () => {
-    expect(
-      recited('Dunmar: "Oria Senn. Keeps the standing booth, pays her tab on the first of every month, never late."').map((p) => p.fix)
-    ).toEqual([
-      expect.stringMatching(
-        /^Beat 1: Dunmar says it in the brief's words \(".+"\)\. Say it the way Dunmar would here, to these people, or leave it out\.$/
-      )
-    ])
-    expect(recited('Vex: "I ran sealed packets for her twice. Both paid."')).toHaveLength(1)
-    // A note or fact reworded into "I" and "you", with its key words in the same order, is the same line (writing issue 2):
-    // both were flagged in play (2026-11-25 1242 and 2112).
-    expect(recited('Vex: "She\'s a client. Hired me twice, sealed packets, both paid on time."')).toHaveLength(1)
-    expect(recited('Oria: "You\'d be Brask. I\'ve heard your work is good."').map((p) => p.text)).toEqual(['heard … work … good'])
-    // A term from someone's world, or a place's name, isn't a fact said: "sealed packets" alone, "Pump Station Nine".
-    expect(recited('Vex: "She\'s a client. Sealed packets, mostly. She pays."')).toEqual([])
-    expect(recited('Vex: "Pump Station Nine. Of course it is."')).toEqual([])
-    // A director's detail is data to be said: a price said plainly isn't recited (2026-11-25 replay and play).
-    const plan = { pools: { dunmar: [{ id: 'detail.1.1', text: 'eel plate is four', source: 'plan' as const, unheard: true }] } }
-    const state = bar()
-    expect(
-      recitedProblems(content, state, plan, parseReply('Dunmar: "Eel plate\'s four, if you want it."', sceneSpeakers(content, state)))
-    ).toEqual([])
-    const round = {
-      pools: {
-        dunmar: [{ id: 'detail.3.1', text: 'the round: three filtered ambers, twelve cinders', source: 'plan' as const, unheard: true }]
-      }
+// The recitation check (writing issue 2, 2026-11-25) was removed in the Milestone 6.5 revision (user, 2026-12-11): with
+// the revised style guide, controls rebuilt from the issue's sessions showed its rewrites only rewording natural answers,
+// and sometimes losing what they meant. A card fact said in its own words now costs no rewrite.
+describe('a card fact said in the brief’s own words (Milestone 6.5 revision)', () => {
+  it('is shown as written, with no rewrite', async () => {
+    const line = 'Dunmar: "Oria Senn. Pays her booth\'s tab on the first of every month, never late."'
+    const llm: TurnLlm = {
+      direct: async () => JSON.stringify({ focus: ['dunmar'], moments: [{ who: 'dunmar', lands: 'a plain question about a regular' }] }),
+      write: async (_p, onDelta) => (onDelta(line), line)
     }
-    expect(
-      recitedProblems(content, state, round, parseReply('Dunmar: "Three filtered ambers. Twelve cinders."', sceneSpeakers(content, state)))
-    ).toEqual([])
-    expect(recited('Dunmar: "Oria. Never once late with her slate, which is more than I can say for some."')).toEqual([])
-    expect(recited('NARRATION: Oria pays her tab on the first of every month.')).toEqual([])
+    const out = await runTurn(content, bar(), "Dunmar, who's the woman in the back booth?", llm, () => {})
+    expect(out.calls).toBe(2)
+    expect(out.problems).toEqual([])
+    expect(out.beats.map((b) => b.text)).toEqual(["Oria Senn. Pays her booth's tab on the first of every month, never late."])
   })
 })
 
