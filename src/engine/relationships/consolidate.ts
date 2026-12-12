@@ -93,7 +93,10 @@ export function subjectWords(content: Pack, state: GameState, s: Subject): strin
   return holder ? `${firstName(holder.name)}'s secret` : s.id
 }
 
-/** The background call for one group. */
+/**
+ * The background call for one group. It keeps who told what and a guess a guess (memory §3, Milestone 6.5 revision 3C),
+ * so a merge doesn't turn a claim into an event.
+ */
 export function buildConsolidationPrompt(content: Pack, state: GameState, g: Group): Prompt {
   const c = characterById(content, g.owner)!
   const me = firstName(c.name)
@@ -101,7 +104,7 @@ export function buildConsolidationPrompt(content: Pack, state: GameState, g: Gro
   return {
     system: `You merge several of one character's older memories on the same subject into one memory, as they would remember it now. ${state.player.name} is the player (${state.player.pronouns}). Reply with only a JSON object: {"text": "..."}
 
-- text: one or two sentences, at most ${words} words, past tense, third person, from ${me}'s point of view: what these moments add up to for ${me}, keeping what still matters (names, promises, debts, how they were treated). No new events.`,
+- text: one or two sentences, at most ${words} words, past tense, third person, from ${me}'s point of view: what these moments add up to for ${me}, keeping what still matters (names, promises, debts, how they were treated). No new events. Keep who told ${me} what, and keep a guess or a suspicion one.`,
     user: [
       `${me}'s memories about ${subjectWords(content, state, g.subject)}, oldest first:`,
       ...g.memories.map((m) => `- (${daysSince(m.at, state.time)} days ago) ${m.text}`)

@@ -4,7 +4,7 @@ import { characterById, type Pack } from '@engine/pack'
 import type { GameState, Judgment, TieChange, TieEvent } from '@engine/state'
 import type { WrittenFeeling } from './aftermath'
 import type { Summarize } from './endScene'
-import { about, deltaOf, isObject, meterTask, scenePlaceLine, transcript, witnesses, type MeterDelta } from './summary'
+import { about, deltaOf, isObject, meterTask, perceptionRules, scenePlaceLine, transcript, witnesses, type MeterDelta } from './summary'
 import { settleTies, type StatedTie, type WrittenTie } from './ties'
 
 /**
@@ -74,6 +74,7 @@ Reply with only a JSON object:
 
 - ${m.names}: how each CHANGED toward ${player} because of this scene, each one of: ${m.words}. Meters move slowly; nothing is owed for turning up. Toward someone, ${m.meaning}.
 - Judge as ${me}: by ${me}'s values, agenda and how things stood before. Values ${me} likes, shown by ${player}, raise regard; values ${me} dislikes lower it.
+${perceptionRules(me)} Judge only from what ${me} took in.
 - reason: one short sentence on what moved ${me}, and which way.${others.length > 0 ? `\n- others: how ${me}'s feelings toward ${others.map((o) => `${firstName(o.name)} [${o.id}]`).join(', ')} changed in this scene, same words; leave someone out if nothing changed.` : '\n- others: [].'}
 - feels: how ${me} feels as the scene ends, when it isn't about one person: a shade from the list below, family only when the shade is listed under more than one, intensity 1 to 5, and why in a few words. Leave it out if nothing much.
 - toward: feelings this scene left ${me} with toward one person (who: ${people}): what happened between them, not how ${me} feels about them overall, which the meters hold. Only for something between them that will still be felt tomorrow, at intensity ${r.people.aftermath.towardMin} or more; a pleasant chat or a small slight is none. A shade, intensity and why ("forgot our anniversary"). They pass in days. Most scenes leave none: [].

@@ -3,7 +3,8 @@ import { GameStateSchema, type GameState } from '@engine/state'
 import { fixture, yardScene } from '@tests/fixture'
 import { endScene, previewClose, quietWitnesses, touchedByTies } from './endScene'
 import { buildRelationshipPrompt, judgeScene } from './relationship'
-import { addMeters, applySummaries, buildMemoryPrompt, parseSummary, plainSummary } from './summary'
+import { addMeters, applySummaries, buildMemoryPrompt, parseSummary, plainSummary, transcript } from './summary'
+import { buildConsolidationPrompt } from './consolidate'
 
 const R = fixture.ruleset
 
@@ -261,5 +262,45 @@ describe('the scene-end measures (Milestone 6 task 11)', () => {
     }
     expect(await toward('a bit warmer')).not.toContain('player')
     expect(await toward('warmer')).toContain('player')
+  })
+})
+
+// Milestone 6.5 revision 3C (memory §3, decided 2026-12-11; findings §3.8): a fixer in a booth at the back remembered
+// hearing a story told at the bar, and the player coming to her booth, which never happened (her portrait as an event).
+describe('what a witness took in', () => {
+  const opened = (): GameState => {
+    const state = played()
+    state.scene!.opening = [{ kind: 'narration', text: 'Mara is behind the tally desk; Tobin is out in the yard by the gate.' }]
+    return state
+  }
+
+  it('tells the witness calls where everyone was when the scene opened, if they were there for it', () => {
+    expect(transcript(fixture, opened(), 'mara')).toMatch(/^\(How the scene opened\.\)\nMara is behind the tally desk/)
+    const late = opened()
+    late.scene!.presence['mara'] = [{ joined: 1 }]
+    expect(transcript(fixture, late, 'mara')).not.toContain('How the scene opened')
+    const empty = opened()
+    empty.scene!.turns = []
+    expect(transcript(fixture, empty, 'mara')).toBe('')
+  })
+
+  it('asks both calls to judge from what the witness could see and hear, never from who they are', () => {
+    for (const { system } of [buildMemoryPrompt(fixture, opened(), 'mara'), buildRelationshipPrompt(fixture, opened(), 'mara')]) {
+      expect(system).toContain('- What Mara took in: the scene below is everything said and done, not what Mara saw and heard.')
+      expect(system).toContain('never a quiet conversation elsewhere')
+      expect(system).toContain('then it is remembered as told, and by whom')
+      expect(system).toContain('are not events. A visit, a greeting or a conversation counts only if the scene shows it.')
+    }
+    expect(buildMemoryPrompt(fixture, opened(), 'mara').system).toContain(
+      'Keep apart what happened, what Mara already knew, how Mara felt about it and what Mara made of it'
+    )
+  })
+
+  it('keeps who told what, and a guess a guess, when memories are merged', () => {
+    const state = played()
+    const g = { owner: 'mara', subject: { kind: 'player' as const, id: 'player' }, memories: [] }
+    expect(buildConsolidationPrompt(fixture, state, g as never).system).toContain(
+      'Keep who told Mara what, and keep a guess or a suspicion one.'
+    )
   })
 })

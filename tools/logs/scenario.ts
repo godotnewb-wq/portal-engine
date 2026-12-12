@@ -33,6 +33,8 @@ const asTurn = (t: TurnRecord, log?: SessionLog): Turn => {
         line: c.line
       })),
     speakers: asLogged(t.director.plan).speakers.map((s) => s.id),
+    // The codex entries its conversation brought up, as play kept them (`Turn.topics`): the scene-end calls list them.
+    ...(t.lore?.triggered?.length && { topics: t.lore.triggered.map((e) => e.id) }),
     // What was live, as play kept it: without it, a secret live last turn read as fresh in a replay (2026-12-07).
     ...(plan && { live: liveRecords(plan) }),
     ...records,
@@ -49,6 +51,35 @@ const openingOf = (log: SessionLog, sceneId: string): Pick<Scenario, 'opening'> 
 const withRecords = (t: TurnRecord, log?: SessionLog): Pick<Turn, 'records'> => {
   const record = log?.bookkeeping.filter((b) => b.turnId === t.turnId).at(-1)
   return record ? { records: BookkeepingSchema.parse(record.records) } : {}
+}
+
+/**
+ * Meters toward the player, moods and comfort of the cast as a turn logged them (before or after it), for a scenario.
+ */
+function castState(present: TurnRecord['cast']['before']): Pick<Scenario, 'meters' | 'moods' | 'comfort'> {
+  return {
+    meters: Object.fromEntries(present.flatMap((c) => (c.meters ? [[c.id, c.meters]] : []))),
+    // A turn logged before milestone 4b has only the mood's words, which a scenario can't take; the card's default stands in.
+    moods: Object.fromEntries(
+      present.flatMap((c) =>
+        c.feeling
+          ? [
+              [
+                c.id,
+                {
+                  shade: c.feeling.shade,
+                  family: c.feeling.family,
+                  intensity: c.feeling.intensity,
+                  ...(c.feeling.text && { text: c.feeling.text }),
+                  ...(c.feeling.reason && { reason: c.feeling.reason })
+                }
+              ]
+            ]
+          : []
+      )
+    ),
+    comfort: Object.fromEntries(present.map((c) => [c.id, c.comfort]))
+  }
 }
 
 /**
@@ -82,27 +113,7 @@ export function toScenario(log: SessionLog, n: number, flags = log.flags, pack?:
     inRoom: [],
     // The dice as they stood, so the turn's checks roll as they did in play (if the plan asks for the same ones).
     seed: turn.dice.before,
-    meters: Object.fromEntries(present.flatMap((c) => (c.meters ? [[c.id, c.meters]] : []))),
-    // A turn logged before milestone 4b has only the mood's words, which a scenario can't take; the card's default stands in.
-    moods: Object.fromEntries(
-      present.flatMap((c) =>
-        c.feeling
-          ? [
-              [
-                c.id,
-                {
-                  shade: c.feeling.shade,
-                  family: c.feeling.family,
-                  intensity: c.feeling.intensity,
-                  ...(c.feeling.text && { text: c.feeling.text }),
-                  ...(c.feeling.reason && { reason: c.feeling.reason })
-                }
-              ]
-            ]
-          : []
-      )
-    ),
-    comfort: Object.fromEntries(present.map((c) => [c.id, c.comfort])),
+    ...castState(present),
     history: before.map((t) => asTurn(t, log)),
     ...openingOf(log, turn.sceneId),
     turns: [turn.input],
@@ -114,5 +125,27 @@ export function toScenario(log: SessionLog, n: number, flags = log.flags, pack?:
     sets: [],
     expectedTies: [],
     answerTies: 'yes'
+  }
+}
+
+/**
+ * A logged scene as it stood when it ended (Milestone 6.5 revision 3C), for replaying its witness calls: every turn in
+ * the history, the cast's meters, moods and comfort after the last turn, and the opening. The schedules and the dice
+ * are as at the last turn; nothing is left to play.
+ */
+export function toSceneEnd(log: SessionLog, sceneId: string, pack?: string): Scenario {
+  const last = log.turns.filter((t) => t.sceneId === sceneId).at(-1)
+  if (!last) throw new Error(`${log.session.id} has no turns in scene ${sceneId}.`)
+  const before = toScenario(log, last.turn, [], pack)
+  const present = last.cast.after.filter((c) => !c.departed)
+  return {
+    ...before,
+    id: `${before.id.replace(/-t\d+$/, '')}-end`,
+    title: `From play: ${log.session.id}, the end of scene ${sceneId}`,
+    watchFor: `The end of scene ${sceneId} of ${log.session.id}.`,
+    cast: present.map((c) => c.id),
+    ...castState(present),
+    history: [...before.history, asTurn(last, log)],
+    turns: []
   }
 }

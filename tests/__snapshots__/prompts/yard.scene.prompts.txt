@@ -1089,6 +1089,8 @@ Reply with only a JSON object:
 
 - warmth, bond: how each CHANGED toward Kit because of this scene, each one of: "colder", "same", "warmer". Meters move slowly; nothing is owed for turning up. Toward someone, warmth is how much they like the other; bond is how much they would do for the other.
 - Judge as Mara: by Mara's values, agenda and how things stood before. Values Mara likes, shown by Kit, raise regard; values Mara dislikes lower it.
+- What Mara took in: the scene below is everything said and done, not what Mara saw and heard. Judge it from where people were (how the scene opened, and who moved where): from across a room Mara sees who went where and what people did, and hears what is said loudly or to Mara, never a quiet conversation elsewhere. What Mara didn't see or hear isn't Mara's to remember, unless someone told Mara about it in the scene: then it is remembered as told, and by whom.
+- Who Mara is shapes how Mara took the scene, never what happened: the lines about Mara (how Mara tends to be, what Mara wants and values, what Mara remembers) are not events. A visit, a greeting or a conversation counts only if the scene shows it. Judge only from what Mara took in.
 - reason: one short sentence on what moved Mara, and which way.
 - others: how Mara's feelings toward Tobin [tobin] changed in this scene, same words; leave someone out if nothing changed.
 - feels: how Mara feels as the scene ends, when it isn't about one person: a shade from the list below, family only when the shade is listed under more than one, intensity 1 to 5, and why in a few words. Leave it out if nothing much.
@@ -1139,6 +1141,8 @@ Reply with only a JSON object:
 
 - warmth, bond: how each CHANGED toward Kit because of this scene, each one of: "colder", "same", "warmer". Meters move slowly; nothing is owed for turning up. Toward someone, warmth is how much they like the other; bond is how much they would do for the other.
 - Judge as Tobin: by Tobin's values, agenda and how things stood before. Values Tobin likes, shown by Kit, raise regard; values Tobin dislikes lower it.
+- What Tobin took in: the scene below is everything said and done, not what Tobin saw and heard. Judge it from where people were (how the scene opened, and who moved where): from across a room Tobin sees who went where and what people did, and hears what is said loudly or to Tobin, never a quiet conversation elsewhere. What Tobin didn't see or hear isn't Tobin's to remember, unless someone told Tobin about it in the scene: then it is remembered as told, and by whom.
+- Who Tobin is shapes how Tobin took the scene, never what happened: the lines about Tobin (how Tobin tends to be, what Tobin wants and values, what Tobin remembers) are not events. A visit, a greeting or a conversation counts only if the scene shows it. Judge only from what Tobin took in.
 - reason: one short sentence on what moved Tobin, and which way.
 - others: how Tobin's feelings toward Mara [mara] changed in this scene, same words; leave someone out if nothing changed.
 - feels: how Tobin feels as the scene ends, when it isn't about one person: a shade from the list below, family only when the shade is listed under more than one, intensity 1 to 5, and why in a few words. Leave it out if nothing much.
@@ -1193,6 +1197,9 @@ Reply with only a JSON object:
 - revisited: the ids of memories under "Remembers" that this scene came back to (a debt raised again, a promise kept); [] if none.
 - What is listed about Mara as having changed between people, come out or been felt in this scene is settled: the memories fit it, and never say that something listed didn't happen or that something else did.
 - A guess, a suspicion or a claim nobody confirmed stays one in the memory ("Ben claimed…", "Mara wondered whether…"), never a fact Mara learned.
+- What Mara took in: the scene below is everything said and done, not what Mara saw and heard. Judge it from where people were (how the scene opened, and who moved where): from across a room Mara sees who went where and what people did, and hears what is said loudly or to Mara, never a quiet conversation elsewhere. What Mara didn't see or hear isn't Mara's to remember, unless someone told Mara about it in the scene: then it is remembered as told, and by whom.
+- Who Mara is shapes how Mara took the scene, never what happened: the lines about Mara (how Mara tends to be, what Mara wants and values, what Mara remembers) are not events. A visit, a greeting or a conversation counts only if the scene shows it.
+- Keep apart what happened, what Mara already knew, how Mara felt about it and what Mara made of it: a conclusion is Mara's own and can be wrong, and says so ("Mara took it to mean…").
 ----- user -----
 About Mara (person, she/her):
 - With strangers Mara is brisk; with friends she teases. She notices numbers that are off.
@@ -1236,6 +1243,9 @@ Reply with only a JSON object:
 - revisited: the ids of memories under "Remembers" that this scene came back to (a debt raised again, a promise kept); [] if none.
 - What is listed about Tobin as having changed between people, come out or been felt in this scene is settled: the memories fit it, and never say that something listed didn't happen or that something else did.
 - A guess, a suspicion or a claim nobody confirmed stays one in the memory ("Ben claimed…", "Tobin wondered whether…"), never a fact Tobin learned.
+- What Tobin took in: the scene below is everything said and done, not what Tobin saw and heard. Judge it from where people were (how the scene opened, and who moved where): from across a room Tobin sees who went where and what people did, and hears what is said loudly or to Tobin, never a quiet conversation elsewhere. What Tobin didn't see or hear isn't Tobin's to remember, unless someone told Tobin about it in the scene: then it is remembered as told, and by whom.
+- Who Tobin is shapes how Tobin took the scene, never what happened: the lines about Tobin (how Tobin tends to be, what Tobin wants and values, what Tobin remembers) are not events. A visit, a greeting or a conversation counts only if the scene shows it.
+- Keep apart what happened, what Tobin already knew, how Tobin felt about it and what Tobin made of it: a conclusion is Tobin's own and can be wrong, and says so ("Tobin took it to mean…").
 ----- user -----
 About Tobin (automaton, he/him):
 - With strangers Tobin is shy; with friends he talks about the yard horses.

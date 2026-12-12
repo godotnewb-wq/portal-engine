@@ -363,6 +363,27 @@ describe('facts the scene writer was offered (Milestone 5 task 4, Q12)', () => {
     expect(tobin.refused).toEqual([])
   })
 
+  // Milestone 6.5 revision 3B (2026-12-11 play and replays, 3 of 3): an opaque name for a job ("the Harbor run. Her
+  // story didn't hold up.") was marked as telling the whole fact. Only the whole, as a newcomer would learn it, is heard.
+  it('marks a fact heard only when said whole; a part or a mention marks nothing and says why', () => {
+    const beats = [say('mara', 'The gate. You know.')]
+    const records = check(yardScene(), beats, [], offeredTo('mara'), {
+      facts: [
+        { id: TALLY.id, at: 1, words: 'The gate', how: 'mention' },
+        { id: TALLY.id, at: 1, words: 'The gate', how: 'part' }
+      ]
+    })
+    expect(records.said).toEqual([])
+    expect(records.refused).toEqual([
+      `fact ${TALLY.id}: only mentioned; not marked heard`,
+      `fact ${TALLY.id}: said only in part; not marked heard`
+    ])
+    const whole = check(yardScene(), [say('mara', 'Every tally at the gate gets rounded up.')], [], offeredTo('mara'), {
+      facts: [{ id: TALLY.id, at: 1, words: 'Every tally at the gate', how: 'said' }]
+    })
+    expect(whole.said.map((s) => s.fact)).toEqual([TALLY.id])
+  })
+
   it('when the call fails, takes a fact a line by someone it was offered to repeats in its own words', () => {
     const said = planBookkeeping(
       fixture,
@@ -584,6 +605,19 @@ describe('keeping the record true (task 6)', () => {
       ['term.2', 'mara', 'open', 'term.1']
     ])
     expect(termLines(fixture, state)[1]).toBe("- [term.2] Mara's counteroffer to Tobin: two pennies a crate, half now. Open: not agreed.")
+    // A counteroffer changes the points it names; the rest of the term still stands (facts design §8, 2026-12-11).
+    expect(termLines(fixture, state)[0]).toBe(
+      "- [term.1] Tobin's offer: three pennies a crate, paid at the gate. Countered by Mara on the points the counteroffer changes; the rest stands."
+    )
+  })
+
+  // Milestone 6.5 revision 3A and 3B (2026-12-11 play, replayed 3 of 3): a fixer's payment condition stated before any
+  // price went unrecorded, and a runner's opaque name for a job was marked as telling the whole fact.
+  it('asks for a condition as soon as it is stated, and counts a fact said only when a newcomer would learn it', () => {
+    const p = buildBookkeeperPrompt(fixture, yardScene(), turn([say('tobin', 'Nothing happened.')]))
+    expect(p.system).toContain('A condition counts as an offer as soon as someone states it, before any price')
+    expect(p.system).toContain('Agreeing to one point is not accepting the rest.')
+    expect(p.system).toContain('how is "said" (someone who had never heard it would learn the whole of it from the line)')
   })
 
   it('saying an open term again changes nothing', () => {
@@ -612,6 +646,42 @@ describe('keeping the record true (task 6)', () => {
       ['accept', 'term.1', 'mara']
     ])
     expect(r.refused.join(' | ')).toMatch(/made in speech/)
+  })
+
+  // Milestone 6.5 revision 3A (facts design §8, decided 2026-12-11): a negotiation kept as it emerges. A condition comes
+  // before any price; the price follows as its own offer; talk about something else leaves them open; agreeing to one
+  // point leaves the others open; a counteroffer on one point leaves the rest standing.
+  describe('an unfinished negotiation', () => {
+    const condition = offer('', 'paid if the crates come back dry; opened, they talk again')
+
+    it('keeps a condition stated before any price, and the price said later beside it, both open', () => {
+      const state = afterTurns([condition], [offer('', 'three pennies a crate')])
+      expect(state.scene!.terms.map((t) => [t.id, t.by, t.what, t.status])).toEqual([
+        ['term.1', 'tobin', 'paid if the crates come back dry; opened, they talk again', 'open'],
+        ['term.2', 'tobin', 'three pennies a crate', 'open']
+      ])
+    })
+
+    it('keeps them open through a turn about something else, and closes only what is accepted', () => {
+      const state = afterTurns([condition, offer('', 'back before the night bell')], [], [change('accept', 'term.2', 'player')])
+      expect(state.scene!.terms.map((t) => [t.id, t.status])).toEqual([
+        ['term.1', 'open'],
+        ['term.2', 'accepted']
+      ])
+    })
+
+    it('a counteroffer on one point leaves the rest of the term standing, and its acceptance closes it', () => {
+      const state = afterTurns(
+        [condition],
+        [{ kind: 'counter', term: '', answers: 'term.1', what: 'paid if dry, and paid half if opened', at: 2, words: '' }],
+        [change('accept', 'term.2', 1)]
+      )
+      expect(state.scene!.terms.map((t) => [t.id, t.status])).toEqual([
+        ['term.1', 'countered'],
+        ['term.2', 'accepted']
+      ])
+      expect(termLines(fixture, state)[0]).toContain('on the points the counteroffer changes; the rest stands.')
+    })
   })
 
   it('a mid-scene reload keeps each term whole: who, the turn, the exact terms and what became of it', () => {
@@ -651,7 +721,8 @@ describe('keeping the record true (task 6)', () => {
 
   it('tells the bookkeeper that saying a fact’s opposite or only part of it doesn’t say it', () => {
     const p = buildBookkeeperPrompt(fixture, yardScene(), turn([say('tobin', 'Nothing happened.')]))
-    expect(p.system).toContain('neither does a line that says its opposite or only part of it')
+    expect(p.system).toContain('"part" (some of it, the rest left out) or "mention"')
+    expect(p.system).toContain('denying it, hinting at it or saying its opposite is none of these')
     expect(repeats('the gate was locked at six', 'Tobin went home at six')).toBe(false)
     expect(repeats('three pennies a crate, paid at the gate', 'three pennies a crate, paid at the gate, as I said')).toBe(true)
   })

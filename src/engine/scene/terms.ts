@@ -44,7 +44,8 @@ export function termLines(content: Pack, state: GameState): string[] {
             ? `Refused by ${who(t.closedBy ?? '')}.`
             : t.status === 'withdrawn'
               ? 'Withdrawn.'
-              : `Countered by ${who(t.closedBy ?? '')}.`
+              : // A counteroffer changes the points it names (facts design §8, decided 2026-12-11); the rest still stands.
+                `Countered by ${who(t.closedBy ?? '')} on the points the counteroffer changes; the rest stands.`
     return `- [${t.id}] ${kind}: ${t.what}. ${now}`
   })
 }

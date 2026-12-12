@@ -61,8 +61,20 @@ export function witnesses(state: GameState): string[] {
 }
 
 /**
- * The scene as the summaries read it: what the player said, the beats, and the rolls. With a witness, only the turns
- * they were there for (Milestone 6 task 0b.9): someone who arrived late or left early is told what they saw.
+ * What a witness took in, for the witness calls (memory §3, decided 2026-12-11; Milestone 6.5 revision 3C). The 2026-12-11
+ * play: a fixer in a booth at the back remembered hearing a story told at the bar, and remembered the player coming to her
+ * booth, which never happened: her portrait ("gracious with strangers") written as an event. The game doesn't track who
+ * can hear whom; the transcript carries where people were, and the call judges from it.
+ */
+export function perceptionRules(me: string): string {
+  return `- What ${me} took in: the scene below is everything said and done, not what ${me} saw and heard. Judge it from where people were (how the scene opened, and who moved where): from across a room ${me} sees who went where and what people did, and hears what is said loudly or to ${me}, never a quiet conversation elsewhere. What ${me} didn't see or hear isn't ${me}'s to remember, unless someone told ${me} about it in the scene: then it is remembered as told, and by whom.
+- Who ${me} is shapes how ${me} took the scene, never what happened: the lines about ${me} (how ${me} tends to be, what ${me} wants and values, what ${me} remembers) are not events. A visit, a greeting or a conversation counts only if the scene shows it.`
+}
+
+/**
+ * The scene as the summaries read it: how it opened (where everyone was; since Milestone 6.5 revision 3C), what the player
+ * said, the beats, and the rolls. With a witness, only the turns they were there for (Milestone 6 task 0b.9): someone who
+ * arrived late or left early is told what they saw, and gets the opening only if they were there for it.
  */
 export function transcript(content: Pack, state: GameState, witness?: string): string {
   const scene = state.scene!
@@ -78,7 +90,11 @@ export function transcript(content: Pack, state: GameState, witness?: string): s
   // Where the scene went, after the turn that set off.
   const moved = (i: number) =>
     scene.moves.filter((m) => m.after === i + 1).map((m) => `(Then to ${locationById(content, m.to)?.name ?? m.to}.)`)
-  return scene.turns
+  const opened =
+    scene.opening && scene.opening.length > 0 && (witness === undefined || sawTurn(scene, witness, 0))
+      ? [`(How the scene opened.)\n${scene.opening.map((b) => b.text).join('\n')}`]
+      : []
+  const turns = scene.turns
     .flatMap((t, i) => (witness === undefined || sawTurn(scene, witness, i) ? [{ t, i }] : []))
     .map(({ t, i }) =>
       [
@@ -88,7 +104,8 @@ export function transcript(content: Pack, state: GameState, witness?: string): s
         ...moved(i)
       ].join('\n')
     )
-    .join('\n\n')
+  // An opening with no turns after it is no scene to remember.
+  return turns.length > 0 ? [...opened, ...turns].join('\n\n') : ''
 }
 
 /**
@@ -138,7 +155,9 @@ Reply with only a JSON object:
 - about: for each memory, who it is really about: ${[...others.map((o) => `"${o.id}"`), `"player" for ${player}`].join(', ')}. Not everyone who was there: a memory of small talk or a card game is about no one; one of a night out with ${player}, or of telling ${player} something, is about "player". [] if it's about no one in particular.
 ${topics ? `- topics: for each memory, the ids of the topics that came up this scene that it is about; [] if none.\n` : ''}- revisited: the ids of memories under "Remembers" that this scene came back to (a debt raised again, a promise kept); [] if none.${heard ? `\n- heard: every one of the other people's secrets listed as coming out in front of ${me} (${me} took each in), each with memory: one sentence, past tense, from ${me}'s point of view, of learning it.` : ''}
 - What is listed about ${me} as having changed between people, come out or been felt in this scene is settled: the memories fit it, and never say that something listed didn't happen or that something else did.
-- A guess, a suspicion or a claim nobody confirmed stays one in the memory ("Ben claimed…", "${me} wondered whether…"), never a fact ${me} learned.`
+- A guess, a suspicion or a claim nobody confirmed stays one in the memory ("Ben claimed…", "${me} wondered whether…"), never a fact ${me} learned.
+${perceptionRules(me)}
+- Keep apart what happened, what ${me} already knew, how ${me} felt about it and what ${me} made of it: a conclusion is ${me}'s own and can be wrong, and says so ("${me} took it to mean…").`
 }
 
 /**

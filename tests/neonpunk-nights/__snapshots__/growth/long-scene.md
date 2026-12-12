@@ -6,7 +6,7 @@ Director system: 7182, 7273, 7483, 7424, 7429, 7483. Writer system: 4539, 4434, 
 
 | director user | turn 1 | turn 5 | turn 10 | turn 15 | turn 20 | turn 25 |
 |---|---:|---:|---:|---:|---:|---:|
-| **total** | 558 | 1132 | 1384 | 1405 | 1452 | 1909 |
+| **total** | 558 | 1132 | 1412 | 1433 | 1480 | 1937 |
 | (top) | 0 | 0 | 0 | 0 | 0 | 0 |
 | # Now | 8 | 8 | 8 | 8 | 8 | 8 |
 | # The situation | 34 | 34 | 34 | 34 | 34 | 34 |
@@ -23,12 +23,12 @@ Director system: 7182, 7273, 7483, 7424, 7429, 7483. Writer system: 4539, 4434, 
 | # Earlier in the scene |  | 20 | 158 | 295 | 407 | 501 |
 | # Last turns |  | 97 | 75 | 63 | 60 | 56 |
 | # Already said on screen |  | 71 | 71 | 152 | 205 | 205 |
-| # Terms on the table this scene |  | 26 | 73 | 73 | 73 | 73 |
+| # Terms on the table this scene |  | 26 | 101 | 101 | 101 | 101 |
 | # Lore that has come up |  | 187 | 346 | 76 |  | 190 |
 
 | writer user | turn 1 | turn 5 | turn 10 | turn 15 | turn 20 | turn 25 |
 |---|---:|---:|---:|---:|---:|---:|
-| **total** | 658 | 928 | 1095 | 1289 | 1450 | 1499 |
+| **total** | 658 | 928 | 1123 | 1317 | 1478 | 1527 |
 | (top) | 0 | 0 | 0 | 0 | 0 | 0 |
 | # Where you are | 80 | 80 | 80 | 80 | 80 | 80 |
 | # Now | 8 | 8 | 8 | 8 | 8 | 8 |
@@ -40,15 +40,15 @@ Director system: 7182, 7273, 7483, 7424, 7429, 7483. Writer system: 4539, 4434, 
 | # Also here | 36 | 41 | 44 | 44 | 44 | 43 |
 | # How people here stand with each other | 42 | 42 | 37 | 37 | 42 | 6 |
 | # The player says or does | 49 | 54 | 60 | 57 | 57 | 52 |
-| # Terms on the table this scene |  | 26 | 73 | 73 | 73 | 73 |
+| # Terms on the table this scene |  | 26 | 101 | 101 | 101 | 101 |
 | # Earlier in the scene |  | 20 | 158 | 295 | 407 | 501 |
 | # Last turns |  | 97 | 75 | 63 | 60 | 56 |
 
 ## What the writer still has at turn 25
 
 # Terms on the table this scene (keep to them: nothing is agreed until someone accepts on screen)
-- [term.1] Oria's offer: forty cinders a head, half on the case, half on delivery. Countered by Rook.
-- [term.2] Rook's counteroffer to Oria: sixty cinders a head, half up front. Countered by Oria.
+- [term.1] Oria's offer: forty cinders a head, half on the case, half on delivery. Countered by Rook on the points the counteroffer changes; the rest stands.
+- [term.2] Rook's counteroffer to Oria: sixty cinders a head, half up front. Countered by Oria on the points the counteroffer changes; the rest stands.
 - [term.3] Oria's counteroffer to Rook: fifty cinders a head, half now. Accepted by Rook.
 
 

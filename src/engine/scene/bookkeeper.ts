@@ -65,8 +65,11 @@ export interface WrittenSecret {
 /** The bookkeeper's reply as written, before the game checks it. */
 export interface WrittenBookkeeping {
   secrets: WrittenSecret[]
-  /** Facts from the writer's pool that a line stated (the `scene` pipeline only). */
-  facts: { id: string; at: unknown; words: string }[]
+  /**
+   * Facts from the writer's pool that a line stated (the `scene` pipeline only). `how` (Milestone 6.5 revision 3B):
+   * `said`, `part` or `mention`; empty reads as `said`.
+   */
+  facts: { id: string; at: unknown; words: string; how?: string }[]
   /** Changes to the terms on the table (Milestone 6.5 task 6). */
   terms: { kind: string; term: string; answers: string; what: string; at: unknown; words: string }[]
   changed: string
@@ -167,7 +170,7 @@ function task(content: Pack, limit: number): string {
   return `You keep the records for one turn of a visual-novel RPG scene. You read what was written and report what it did on screen. You don't judge whether anything was allowed; the game does that.
 
 Reply with only a JSON object:
-{"secrets": [{"id": "...", "at": 1, "how": "stated", "words": "...", "answers": "player"}], "facts": [{"id": "...", "at": 1, "words": "..."}], "terms": [{"kind": "offer", "term": "...", "answers": "...", "what": "...", "at": 1, "words": "..."}], "changed": "...", "moods": [{"id": "...", "shade": "...", "family": "...", "intensity": 1}], "checks": [{"id": "...", "shown": "doesn't happen", "at": 1, "words": "..."}], "places": [{"name": "...", "at": 1, "words": "..."}], "haunts": [{"who": "...", "place": "...", "at": 1, "words": "..."}]}
+{"secrets": [{"id": "...", "at": 1, "how": "stated", "words": "...", "answers": "player"}], "facts": [{"id": "...", "at": 1, "how": "said", "words": "..."}], "terms": [{"kind": "offer", "term": "...", "answers": "...", "what": "...", "at": 1, "words": "..."}], "changed": "...", "moods": [{"id": "...", "shade": "...", "family": "...", "intensity": 1}], "checks": [{"id": "...", "shown": "doesn't happen", "at": 1, "words": "..."}], "places": [{"name": "...", "at": 1, "words": "..."}], "haunts": [{"who": "...", "place": "...", "at": 1, "words": "..."}]}
 
 - secrets: each secret from the list whose hidden part this turn's lines or narration touched, in the order it happened. Each is listed by what is hidden, then in full. Only the hidden part counts: the background around it (a job, a place, a price, who is involved, what people there already know) is not the secret, and talk about it is none of these. id: from the list. at: "player" for the player's words, or the number of the line. words: the words that did it, copied exactly from that line. how is one of:
   - "stated": the whole hidden part said as true and known, outright or by confirming it ("Yes, that's what's in it", answering a question about it). Then answers: what it confirms, "player", an earlier line's number, or "earlier" for the turn before. A denial, or a line that says or implies the opposite, is never "stated", and neither is saying one doesn't know or won't say.
@@ -177,8 +180,8 @@ Reply with only a JSON object:
   - "evidence": the prose shows the hidden part itself, so anyone looking would know (a box opened and its contents seen, a letter read out).
   - "unclear": you can't tell which.
   Most turns touch none: [].
-- facts: each fact under "Facts the writer could use" that a line said as true, or that the narration showed, and each fact under "Other things the speakers know" that the one who knows it said: id from the list, at the line's number, words copied exactly from that line. Asking about it, denying it or hinting at it doesn't count, and neither does a line that says its opposite or only part of it. Most turns use one or two, or none: [].
-- terms: each change this turn to the terms on the table, in the order it happened. kind is "offer" (an offer or a demand: what someone will give or wants, on what terms), "counter" (a counteroffer to an earlier term: answers is its id), "accept", "decline" or "withdraw" (term: the id from "Terms on the table", or "new" for one made earlier this turn). what: the exact terms as the line gives them (amount, price, schedule, conditions), only as exact as the line: "it's not far" gives no distance; for "accept", "decline" or "withdraw", what is accepted, refused or withdrawn. at and words: the line, words copied exactly. An offer, a demand or a counteroffer is not an agreement: "accept" only when the one it was made to says yes on screen, and for the player only in the player's own words. Saying an open offer again is no change. At most ${limit} offers and counteroffers. Most turns have none: [].
+- facts: each fact under "Facts the writer could use" that a line said as true, or that the narration showed, and each fact under "Other things the speakers know" that the one who knows it said: id from the list, at the line's number, words copied exactly from that line. how is "said" (someone who had never heard it would learn the whole of it from the line), "part" (some of it, the rest left out) or "mention" (a name for it, or a reference only someone who already knew could follow: "the Harbor job", "her story didn't hold"). Asking about it, denying it, hinting at it or saying its opposite is none of these: leave it out. Most turns use one or two, or none: [].
+- terms: each change this turn to the terms on the table, in the order it happened. kind is "offer" (an offer or a demand: what someone will give or wants, on what terms), "counter" (a counteroffer to an earlier term: answers is its id), "accept", "decline" or "withdraw" (term: the id from "Terms on the table", or "new" for one made earlier this turn). what: the exact terms as the line gives them (amount, price, schedule, conditions), only as exact as the line: "it's not far" gives no distance; for "accept", "decline" or "withdraw", what is accepted, refused or withdrawn. at and words: the line, words copied exactly. An offer, a demand or a counteroffer is not an agreement: "accept" only when the one it was made to says yes on screen, and for the player only in the player's own words. Saying an open offer again is no change. A condition counts as an offer as soon as someone states it, before any price and before the whole offer is made ("Bring it back sealed and you're paid" is an offer: what: paid if it comes back sealed); leave out what the line doesn't state. A price or a condition added later to an open term is a new offer by the one who adds it. Agreeing to one point is not accepting the rest. At most ${limit} offers and counteroffers. Most turns have none: [].
 - changed: one sentence on what is actually different after this turn; "" if nothing is. An offer, a demand or a proposal is made, not accepted: it is agreed only when the one agreeing says so on screen, and the player only in the player's own words.
 - moods: each character present whose feeling the prose shows: where it seemed to land, as a shade from the list below (family only when the shade is listed under more than one) and intensity 1 to 5. Leave out anyone it doesn't show.
 - checks: for each check below, whether what "If it works" describes happens in the lines: shown is "happens", "at a cost" (it happens, at a price the lines show), "doesn't happen" (the person misses it, fails, or is turned down) or "unclear" (the lines don't show either way). Judge that person's attempt only: someone else's dodge landing is the attempt failing. at and words: the line that shows it, copied exactly; for "unclear", none.
@@ -244,7 +247,7 @@ export function parseBookkeeping(reply: string): WrittenBookkeeping | undefined 
       words: str(o['words']),
       ...(o['answers'] !== undefined && o['answers'] !== null && o['answers'] !== '' && { answers: o['answers'] })
     })),
-    facts: objects(raw['facts']).map((o) => ({ id: str(o['id']), at: o['at'], words: str(o['words']) })),
+    facts: objects(raw['facts']).map((o) => ({ id: str(o['id']), at: o['at'], words: str(o['words']), how: str(o['how']).toLowerCase() })),
     terms: objects(raw['terms']).map((o) => ({
       kind: str(o['kind']).toLowerCase(),
       term: str(o['term']).replace(/^\[|\]$/g, ''),
@@ -477,7 +480,12 @@ export function checkBookkeeping(content: Pack, before: GameState, written: Turn
           : canSay(scene, sheet, byOf(at))
         : false
     const fact = pool.get(f.id) ?? (unoffered ? { text: sheet!.text, to: [] as string[] } : undefined)
-    if (!fact) refused.push(`${what}: ${others.has(f.id) ? 'not said by the one who knows it' : 'not on the list'}`)
+    // Only the whole of a fact, as a newcomer would learn it, is heard (facts design §8, decided 2026-12-11; 2026-12-11
+    // replays: an opaque name for a job marked the whole fact said in 3 of 3, with "part of it doesn't count" in the
+    // prompt). A part or a mention stays in the transcript for follow-up and marks nothing.
+    if (f.how === 'part' || f.how === 'mention')
+      refused.push(`${what}: ${f.how === 'part' ? 'said only in part' : 'only mentioned'}; not marked heard`)
+    else if (!fact) refused.push(`${what}: ${others.has(f.id) ? 'not said by the one who knows it' : 'not on the list'}`)
     else if (at === undefined) refused.push(`${what}: no such line (${str(f.at) || 'none given'})`)
     else if (at === 'player') refused.push(`${what}: the player's words`)
     else if (!quoted(f.words, lineOf(at))) refused.push(`${what}: "${f.words}" isn't in line ${at}`)

@@ -20,6 +20,9 @@
 //                                                               --compare-recitation takes each draft through the rewrite
 //                                                               with and without the recitation check (--blind hides
 //                                                               which is which until the key at the end)
+//   npm run logs -- remember <paths…> [--samples 3] [--as-logged] [--label x] [--out file.md]
+//                                                               each ended scene's witness memory calls again, on the
+//                                                               current prompt (Milestone 6.5 revision 3C)
 //   npm run logs -- bookkeep <paths…> [--turn N [--chain] | --sample N [--seed S]] [--samples 2] [--label x] [--out file.md]
 //                                                               a logged scene turn's bookkeeper again, on the current
 //                                                               prompt and checks (Milestone 6.5 task 6)
@@ -35,13 +38,14 @@ import { join, resolve } from 'node:path'
 import { isConfigured } from '@llm'
 import { FlagSchema, RATINGS, type Rating } from '@engine/review'
 import { LogSession } from '@platform/logs'
-import { bookkeeperLlm, scorerLlm, turnLlm } from '@platform/roles'
+import { bookkeeperLlm, scorerLlm, summaryLlm, turnLlm } from '@platform/roles'
 import { benchSettings, modelsOf } from '../bench/config'
 import { renderTokenRows, tokenRows } from '../bench/records'
 import { flagsFor, metricInput, namer, packFor, sessionsAt } from './load'
 import { metrics, renderMetrics } from './metrics'
 import { materialOf, renderMaterial } from './material'
 import { renderBookkeeperReplays, replayBookkeeper, type BookkeeperReplay } from './bookkeep'
+import { endedScenes, renderMemoryReplays, replayMemories, type MemoryReplay } from './remember'
 import { blindTest, renderFlags } from './review'
 import { toScenario } from './scenario'
 import { scoreSession } from './score'
@@ -292,6 +296,39 @@ async function main(): Promise<void> {
         mkdirSync(dir, { recursive: true })
         const stamp = new Date().toISOString().replace(/[:.]/g, '-').slice(0, 19)
         const file = join(dir, `bookkeep-${stamp}${label ? `-${label.replace(/[^\w-]+/g, '-')}` : ''}.md`)
+        writeFileSync(file, text)
+        console.log(`Written to ${file}`)
+      }
+      return
+    }
+    case 'remember': {
+      // The memory replay (Milestone 6.5 revision 3C): each ended scene's memory calls again, on the scene as it ended.
+      const logs = sessionsAt(paths)
+      const samples = Number(option('--samples') ?? 3)
+      if (!Number.isInteger(samples) || samples < 1 || samples > 10) throw new Error('--samples is a number from 1 to 10')
+      const settings = benchSettings(option('--config') ?? join(ROOT, 'bench.config.json'), process.env)
+      if (!isConfigured(settings.summary) && !isConfigured(settings.writer))
+        throw new Error('No model for the memory calls. Set "summary" (or "writer") in bench.config.json.')
+      const call = summaryLlm(settings)
+      const content = packFor(logs[0]!, option('--pack'))
+      const replays: MemoryReplay[] = []
+      for (const log of logs)
+        for (const sceneId of endedScenes(log)) {
+          console.error(`▸ ${log.session.id} ${sceneId}: ${samples} sample${samples === 1 ? '' : 's'} a witness`)
+          replays.push(...(await replayMemories(content, log, sceneId, call, samples, flag('--as-logged'))))
+        }
+      if (replays.length === 0) throw new Error('No ended scenes with memory calls under those paths.')
+      const label = option('--label')
+      const text = renderMemoryReplays(content, replays, {
+        ...(label && { label }),
+        model: modelsOf(settings).summary ?? settings.summary.model
+      })
+      if (option('--out')) emit(text)
+      else {
+        const dir = join(ROOT, 'bench-output')
+        mkdirSync(dir, { recursive: true })
+        const stamp = new Date().toISOString().replace(/[:.]/g, '-').slice(0, 19)
+        const file = join(dir, `remember-${stamp}${label ? `-${label.replace(/[^\w-]+/g, '-')}` : ''}.md`)
         writeFileSync(file, text)
         console.log(`Written to ${file}`)
       }
