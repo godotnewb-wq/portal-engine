@@ -1,7 +1,7 @@
 import { describe, expect, it } from 'vitest'
-import type { GameState } from '@engine/state'
+import type { GameState, Turn } from '@engine/state'
 import { fixture, yardScene } from '@tests/fixture'
-import { gatherScene, readersOf } from './gather'
+import { gatherScene, readersOf, tellApplies } from './gather'
 import { liveRecords, parseScenePlan, RawScenePlanSchema, validateScenePlan, type RawScenePlan } from './scenePlan'
 
 // The `scene` pipeline's plan (Milestone 5 plan, task 1): the director sets the situation and what's at stake and
@@ -259,5 +259,75 @@ describe('reading a live secret', () => {
     expect(ledger({ pressures: [{ who: 'mara', kind: 'secret', secret: 'mara.two-books', approach: 'stonewall' }] }).corrections[0]).toBe(
       'mara\'s secret: no approach "stonewall"; deflect'
     )
+  })
+})
+
+// Milestone 6.5 revision, phase 2 (findings §3.7; director writer §4): asked "What is in it?" just after a fixer named
+// the sealed case, the director read her secret about the case, and the game dropped it for want of a keyword. The
+// director's reading stands when the conversation supports it; a pronoun alone supports nothing.
+describe('a reference back to what a secret is about', () => {
+  const turn = (text: string, speaker = 'mara'): Turn => ({
+    id: 't1',
+    player: 'Who keeps the accounts here?',
+    beats: [{ kind: 'dialogue', speaker, text }],
+    checks: [],
+    speakers: [speaker]
+  })
+  const after = (text: string, speaker = 'mara'): GameState => ({
+    ...yardScene(),
+    scene: { ...yardScene().scene!, turns: [turn(text, speaker)] }
+  })
+  const books = (touched = 'the books') => ({ pressures: [{ who: 'mara', kind: 'secret', secret: 'mara.two-books', touched }] })
+  const DROPPED = 'dropped mara\'s secret "mara.two-books": nothing just said touches it'
+
+  it('keeps the director’s reading when the holder just named the thing and the player asks after it', () => {
+    const state = after('I keep the books for the whole yard.')
+    // Nothing just said carries a keyword or the subject: the game alone offers nothing.
+    expect(gatherScene(fixture, state, 'What’s really in them?').options['mara']!.secrets).toEqual([])
+    const r = check('What’s really in them?', books(), state)
+    expect(r.corrections).toEqual([])
+    expect(r.plan.pressures).toEqual([
+      {
+        who: 'mara',
+        kind: 'secret',
+        ref: 'mara.two-books',
+        text: expect.any(String),
+        how: 'reference',
+        touched: 'the books',
+        approach: 'deflect'
+      }
+    ])
+    // The tell's condition holds: the player asked after it, by referring back.
+    expect(tellApplies(fixture, state, r.plan.pressures[0]!, 'What’s really in them?')).toBe(true)
+  })
+
+  it('needs the thing said on screen: a pronoun alone refers to nothing', () => {
+    expect(check('What’s really in them?', books()).corrections).toEqual([DROPPED])
+  })
+
+  it('needs the director’s words to name what the secret is about', () => {
+    expect(check('What’s really in it?', books('the yard'), after('I keep the books for the whole yard.')).corrections).toEqual([DROPPED])
+  })
+
+  it('needs the player still on it: a change of subject drops it', () => {
+    expect(check('Pour me a cup of tea.', books(), after('I keep the books for the whole yard.')).corrections).toEqual([DROPPED])
+  })
+
+  it('takes the thing named by someone else too, or by the player now', () => {
+    expect(check('What’s in them?', books(), after('Mara keeps the books.', 'tobin')).plan.pressures[0]?.how).toBe('reference')
+    expect(check('What do the books really say?', books()).plan.pressures[0]?.how).toBe('reference')
+  })
+
+  it('gives no reading to someone who doesn’t hold the secret', () => {
+    const r = check(
+      'What’s in them?',
+      {
+        focus: ['tobin'],
+        moments: [{ who: 'tobin', lands: 'x' }],
+        pressures: [{ who: 'tobin', kind: 'secret', secret: 'mara.two-books', touched: 'the books' }]
+      },
+      after('I keep the books.')
+    )
+    expect(r.plan.pressures).toEqual([])
   })
 })

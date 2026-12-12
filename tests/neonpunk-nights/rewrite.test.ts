@@ -125,3 +125,64 @@ describe('writer replay (Milestone 5 task 8)', () => {
     ])
   })
 })
+
+// Milestone 6.5 revision 1C: the same draft through play's rewrite path, with and without the recitation check.
+describe('writer replay, recitation compared', () => {
+  const RECITED = 'Vex: "We met hauling his tool cart up the lower stairs six years ago."'
+  /** Recites Vex's note about Brask in the draft; asked to rewrite, says it another way. */
+  const reciting =
+    (seen: Prompt[], draft = RECITED): Write =>
+    async (prompt) => {
+      seen.push(prompt)
+      const rewrite = prompt.user.includes("says it in the brief's words")
+      return { text: rewrite ? 'Vex: "Six years. I carried his cart up the stairs."' : draft, meta: { profile: 'writer', model: 'mock' } }
+    }
+
+  it('shows the rewrite with the check and the draft without it, from one draft and one rewrite call', async () => {
+    const seen: Prompt[] = []
+    const r = await replayTurn(content, played, 2, reciting(seen), 1, played.flags, false, false, {}, { recitation: true })
+    const c = r.samples[0]!.recitation!
+    expect(seen).toHaveLength(2)
+    expect(c.with.rewritten).toBe(true)
+    expect(c.with.problems[0]).toMatch(/says it in the brief's words/)
+    expect(c.with.beats.map((b) => b.text)).toEqual(['Six years. I carried his cart up the stairs.'])
+    expect(c.without).toEqual({ problems: [], beats: r.samples[0]!.beats, remaining: [], rewritten: false })
+    const text = renderReplays(content, [r], { model: 'mock' })
+    expect(text).toContain('| 1 | 1 | 1 | 0 | 1 |')
+    expect(text).toContain('#### Shown with the recitation check (rewritten)')
+    expect(text).toContain('#### Shown without the recitation check (the draft)')
+  })
+
+  it('makes no second call when the check finds nothing, and says the text is the same either way', async () => {
+    const seen: Prompt[] = []
+    const r = await replayTurn(
+      content,
+      played,
+      2,
+      reciting(seen, 'Vex: "Evening."'),
+      1,
+      played.flags,
+      false,
+      false,
+      {},
+      {
+        recitation: true
+      }
+    )
+    expect(seen).toHaveLength(1)
+    expect(renderReplays(content, [r], { model: 'mock' })).toContain('Shown either way: the draft.')
+  })
+
+  it('hides which version is which when blind, and keys them at the end', async () => {
+    const r = await replayTurn(content, played, 2, reciting([]), 1, played.flags, false, false, {}, { recitation: true })
+    const text = renderReplays(content, [r], { model: 'mock', blind: true, seed: 3 })
+    const body = text.split('## Key')[0]!
+    expect(body).toContain('#### Version X')
+    expect(body).toContain('#### Version Y')
+    expect(body).not.toMatch(/recitation check \(|Sent back|Would be sent back|\(rewritten\)|\(the draft\)/)
+    // The draft, word for word one of the versions, isn't printed above them.
+    expect(body.match(/We met hauling his tool cart/g)).toHaveLength(1)
+    expect(body).toContain('The draft is left out while reading blind')
+    expect(text.split('## Key')[1]).toMatch(/Version X: with(out)? the recitation check/)
+  })
+})

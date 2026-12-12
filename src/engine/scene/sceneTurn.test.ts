@@ -3,7 +3,7 @@ import type { Prompt } from '@engine/core'
 import type { GameState } from '@engine/state'
 import { fixture, yardScene } from '@tests/fixture'
 import { runTurn, type TurnLlm } from './runTurn'
-import { buildSceneWriterPrompt, checkEvent, ownedProblems, placeDetails, SCENE_STYLE } from './sceneWriter'
+import { buildSceneWriterPrompt, checkEvent, keptAbout, ownedProblems, placeDetails, SCENE_FORMAT, SCENE_STYLE } from './sceneWriter'
 import { settlePlan } from './plan'
 import { scenePlan } from '@tests/scenePlan'
 import { parseReply } from './beats'
@@ -382,17 +382,71 @@ describe('gestures over the whole scene, on the scene pipeline (task 8)', () => 
 })
 
 // Milestone 6.5 task 5 (2026-12-08): the writer's style after the guidance replay.
+// Milestone 6.5 revision, phase 2 (decided with the user 2026-12-11): told to deflect with the whole entry in hand, a
+// fixer named the case's contents in 1 of 3 drafts. Deflecting, the writer gets what a linked secret is about.
+describe('what a kept secret gives the writer', () => {
+  const secret = (who: string, ref: string, approach?: 'deflect' | 'lie' | 'partial truth') => ({
+    who,
+    kind: 'secret' as const,
+    ref,
+    text: 'the whole text',
+    ...(approach && { approach })
+  })
+
+  it('is the entry’s title when a linked secret is deflected, the default approach', () => {
+    expect(keptAbout(fixture, secret('mara', 'mara.two-books', 'deflect'))).toBe('the second ledger')
+    expect(keptAbout(fixture, secret('mara', 'mara.two-books'))).toBe('the second ledger')
+  })
+
+  it('is the whole secret for a lie or a partial truth, and for a personal secret', () => {
+    expect(keptAbout(fixture, secret('mara', 'mara.two-books', 'lie'))).toBeUndefined()
+    expect(keptAbout(fixture, secret('mara', 'mara.two-books', 'partial truth'))).toBeUndefined()
+    expect(keptAbout(fixture, secret('tobin', 'tobin.after-closing'))).toBeUndefined()
+  })
+})
+
 describe('the writer’s style', () => {
-  it('starts from what each person chooses to do, and lets a reply be a fragment or a word turned back', () => {
+  it('starts from what each person chooses to do', () => {
     expect(SCENE_STYLE).toContain('For each person in the moment, two things: what they understood')
     expect(SCENE_STYLE).toContain('and what they choose to do about it')
-    expect(SCENE_STYLE).toContain('- Give a reply the words this speaker would use with this listener.')
     expect(SCENE_STYLE).toContain(
       '- Use a place detail when it changes what someone can hear, notice or do, and otherwise a small one now and then'
     )
-    expect(SCENE_STYLE).toContain('Ben: "You paid. You didn\'t say."')
-    expect(SCENE_STYLE).not.toContain('People talk like people')
     expect(SCENE_STYLE).not.toContain('give them an opening')
+  })
+
+  // Milestone 6.5 revision 1A (2026-12-11 play; findings §7 items 1, 4, 5): lines the player couldn't follow, answers
+  // hinted at or dropped, a fact grown into another event, a standing detail read as a sign.
+  it('puts a player who never saw the brief before the voice, and keeps what someone tells whole', () => {
+    const clarity = SCENE_STYLE.indexOf('- Write for a player who has heard the conversation and never seen the brief')
+    expect(clarity).toBeGreaterThan(-1)
+    expect(SCENE_STYLE.indexOf('give a reply the words this speaker would use')).toBeGreaterThan(clarity)
+    expect(SCENE_STYLE).toContain('- A question is answered, refused or dodged, and the player can tell which.')
+    expect(SCENE_STYLE).toContain('What someone chooses to tell comes out whole')
+    expect(SCENE_STYLE).toContain('never vaguer than what they mean to tell')
+    expect(SCENE_STYLE).toContain('and why it matters to what is being said')
+    // The examples that taught a hint in place of an answer are gone.
+    expect(SCENE_STYLE).not.toContain("turn the other person's words back on them")
+    expect(SCENE_STYLE).not.toContain("You paid. You didn't say.")
+    expect(SCENE_STYLE).not.toContain("Ask her what day the rent's due")
+    expect(SCENE_STYLE).not.toContain('Busy night, then')
+    // An example with figures or terms is taken as tonight's (2026-12-11 replay: "double the usual rate, half tonight"
+    // in 2 of 3 drafts of a fixer's job): the examples carry none.
+    expect(SCENE_STYLE).not.toMatch(/usual rate|Half tonight/)
+  })
+
+  it('lets people tell their own past within what is established, and notice things only for a reason', () => {
+    expect(SCENE_STYLE).not.toContain('What happened before tonight comes from their cards.')
+    expect(SCENE_STYLE).toContain('A fact keeps its event: it can gain a detail, never become a different event.')
+    expect(SCENE_STYLE).toContain('but not about what happened')
+    expect(SCENE_STYLE).toContain('Someone notices a thing when they have a reason to')
+    expect(SCENE_STYLE).toContain('means nothing on its own')
+  })
+
+  it('lets others present take part for a reason the scene shows, never for being within earshot', () => {
+    expect(SCENE_FORMAT).toContain('Anyone else present takes part only for a reason the scene shows')
+    expect(SCENE_FORMAT).toContain('Being within earshot is no reason to speak')
+    expect(SCENE_FORMAT).not.toContain("they don't join it or add to it")
   })
 })
 

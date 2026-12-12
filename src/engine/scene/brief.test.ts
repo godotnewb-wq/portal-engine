@@ -261,11 +261,14 @@ describe('the writer prompt', () => {
     for (const m of fixture.ruleset.meters.list) expect(text).not.toContain(`${m.id}:`)
   })
 
-  it('gets a secret’s text only when someone in focus keeps it', () => {
+  it('gets a secret only when someone in focus keeps it, and deflecting, only what it is about', () => {
     const text = (p: TurnPlan, input: string) => buildSceneWriterPrompt(fixture, yardScene(), p, input).user
     const secret = 'she keeps the second ledger'
-    expect(text(plan(['mara']), 'Well?')).not.toContain(secret)
-    expect(text(plan(['mara'], true), 'Is there a second ledger?')).toContain(secret)
+    expect(text(plan(['mara']), 'Well?')).not.toContain('keeping something')
+    // Milestone 6.5 revision, phase 2 (user, 2026-12-11): a deflected linked secret reaches the writer as its title.
+    const kept = text(plan(['mara'], true), 'Is there a second ledger?')
+    expect(kept).toContain('Underneath, Mara is keeping something about the second ledger, and knows what it is.')
+    expect(kept).not.toContain(secret)
   })
 })
 

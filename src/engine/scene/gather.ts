@@ -1,11 +1,11 @@
-import { knows, mentions, triggeredEntries, type CodexEntry } from '@engine/codex'
+import { entryById, knows, mentions, triggeredEntries, type CodexEntry } from '@engine/codex'
 import { firstName } from '@engine/core'
 import { tagWord, type Character } from '@engine/characters'
 import { recall } from '@engine/memory'
 import { modifier, rankOf } from '@engine/rules'
 import { characterById, locationById, type Pack } from '@engine/pack'
 import { type GameState } from '@engine/state'
-import { movedOn, type Briefs } from './brief'
+import { contentWords, movedOn, pointsBack, topicWords, type Briefs } from './brief'
 import { canSay, sceneFacts, toldPlayer } from './facts'
 import { knowerIn, turnLore, type TurnLore } from './lore'
 import { statsOf } from './resolve'
@@ -104,6 +104,8 @@ function peopleNames(content: Pack, state: GameState): string[] {
 export function tellApplies(content: Pack, state: GameState, pressure: LivePressure, input: string): boolean {
   if (pressure.kind !== 'secret') return false
   if (pressure.approach === 'lie') return true
+  // A reading the game checked (`referencedSecret`): the player's words asked about the secret's subject by referring back.
+  if (pressure.how === 'reference') return true
   const secret = characterById(content, pressure.who)?.secrets.find((s) => `${pressure.who}.${s.id}` === pressure.ref)
   if (!input.trim() || !secret) return false
   if (pressure.touched && mentions(input, pressure.touched)) return true
@@ -171,6 +173,48 @@ function secretOptions(content: Pack, state: GameState, input: string): Record<s
     }
   }
   return out
+}
+
+/**
+ * A secret the director reads as referred to, though nothing just said carries its keywords or subject (Milestone 6.5
+ * revision, phase 2; director writer §4; findings §3.7: asked "What is in it?" just after a fixer named the sealed
+ * case, the director read her secret about the case, and the game dropped it for want of a keyword). The director
+ * interprets; this checks that the reading has support in the conversation: the holder keeps the secret from someone
+ * here; the director's words for what was touched name the secret's own subject (a linked secret's entry title and
+ * summary and the holder's part, or a personal secret's text); someone said that subject on screen in the last turns,
+ * the holder included, or the player says it now; and the player's words name it, point back at what was said, or carry
+ * no topic of their own. A pronoun supplies no subject: the subject has to have been said. What the question asks of it
+ * is the director's reading. Undefined when the reading has no support.
+ */
+export function referencedSecret(
+  content: Pack,
+  state: GameState,
+  input: string,
+  holder: string,
+  id: string,
+  touched: string
+): SecretOption | undefined {
+  const c = characterById(content, holder)
+  const s = c?.secrets.find((x) => `${holder}.${x.id}` === id)
+  if (!c || !s || !touched.trim()) return undefined
+  const { texts, written } = justSaid(state, input)
+  const ignore = peopleNames(content, state)
+  const scan: SecretScan = {
+    texts: [...texts, ...written],
+    mentioned: new Set(triggeredEntries(content.codex, texts, ignore, written).map((e) => e.id))
+  }
+  const shown = secretDisplay(content, state, scan).find((x) => x.id === id && x.holder === holder)
+  if (!shown || shown.form === 'off') return undefined
+  const names = contentWords(ignore.join(' '))
+  const entry = s.codex ? entryById(content.codex, s.codex) : undefined
+  const subject = contentWords((entry ? [entry.title, entry.summary, s.role ?? ''] : [s.text, s.summary ?? '']).join(' '), names)
+  const recent = state.scene!.turns.slice(-content.ruleset.scene.recentTurns)
+  const onScreen = contentWords([input, ...recent.flatMap((t) => [t.player, ...t.beats.map((b) => b.text)])].join('\n'), names)
+  const supported = [...contentWords(touched, names)].filter((w) => w.length >= 4 && subject.has(w) && onScreen.has(w))
+  if (supported.length === 0) return undefined
+  const theirs = topicWords(input, names)
+  const refers = supported.some((w) => theirs.has(w)) || pointsBack(input) || !hasOwnTopic(content, state, input)
+  return refers ? { id, text: s.text, how: 'reference', by: touched.trim() } : undefined
 }
 
 /** Each relationship of `c` in play: toward the player, toward someone here, or toward someone just named. */

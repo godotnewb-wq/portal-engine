@@ -5,7 +5,7 @@ import { firstName } from '@engine/core'
 import { characterById, type Pack } from '@engine/pack'
 import type { GameState } from '@engine/state'
 import type { Ruleset } from '@engine/rules'
-import { justSaid, type Gathered, type LiveRecord, type TieOption } from './gather'
+import { justSaid, referencedSecret, type Gathered, type LiveRecord, type TieOption } from './gather'
 import { feltNow, NEW_FACT_WORDS, playerChecks, RawFeelsSchema, validateChecks, validateLeaves, validateWalkOns } from './plan'
 import { sceneFacts } from './facts'
 import { validateAccompanying, validateMove, validateUnaccompanying } from './travel'
@@ -225,13 +225,16 @@ export function validateScenePlan(
       continue
     }
     if (kind === 'secret') {
-      const option = options.secrets.find((s) => s.id === p.secret.trim())
+      // Not among what the game found: the director's reading of a reference back to the secret's subject, if the
+      // conversation supports it (revision phase 2).
+      const option =
+        options.secrets.find((s) => s.id === p.secret.trim()) ?? referencedSecret(content, state, input, id, p.secret.trim(), p.touched)
       if (!option) {
         fix(`dropped ${id}'s secret "${p.secret.trim()}": nothing just said touches it`)
         continue
       }
       // The game found what touched it; a quote the director invented doesn't replace that.
-      if (option.how !== 'follow-up' && p.touched.trim() && !said.includes(p.touched.trim().toLowerCase()))
+      if (option.how !== 'follow-up' && option.how !== 'reference' && p.touched.trim() && !said.includes(p.touched.trim().toLowerCase()))
         fix(`${id}'s secret: "${p.touched.trim()}" isn't in what was just said; "${option.by}" touched it`)
       const approach = APPROACHES.find((a) => a === p.approach.trim().toLowerCase()) ?? 'deflect'
       if (p.approach.trim() && approach !== p.approach.trim().toLowerCase())

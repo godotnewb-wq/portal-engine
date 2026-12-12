@@ -146,6 +146,9 @@ export function movedOn(content: Pack, state: GameState, input: string): boolean
  */
 const BACK = /\b(this|that|these|those|it|he|she|they|him|her|them)\b/i
 
+/** Whether the player's words point back at what was just said (`BACK`). */
+export const pointsBack = (input: string): boolean => BACK.test(input)
+
 /** Every name word in the pack's cast and the player's, lower case, for `contentWords` to skip. */
 const nameWords = (content: Pack, state: GameState) =>
   new Set([...content.characters.map((c) => c.name), state.player.name].flatMap((n) => n.toLowerCase().split(/\s+/)).map(stem))

@@ -2,6 +2,7 @@ import type { Pack } from '@engine/pack'
 import { currentFlags, type FlagRecord } from '@engine/review'
 import {
   buildBriefs,
+  buildRewritePrompt,
   buildSceneWriterPrompt,
   gatherScene,
   parseReply,
@@ -9,6 +10,7 @@ import {
   sceneSpeakers,
   sceneView,
   settlePlan,
+  settleRewrite,
   turnLore,
   type TurnLlm,
   type TurnPlan,
@@ -45,6 +47,18 @@ export interface Echo {
   shared: string[]
 }
 
+/** What the player would have seen of one draft under one set of checks: the draft, or its rewrite as salvaged. */
+export interface Branch {
+  /** What the checks sent back; empty when the draft was shown as written. */
+  problems: string[]
+  /** The beats shown: the draft's, or the rewrite's that the remaining problems left standing. */
+  beats: Beat[]
+  /** Problems still in the rewrite, salvaged around. */
+  remaining: string[]
+  rewritten: boolean
+  error?: string
+}
+
 export interface Sample {
   beats: Beat[]
   /** What the turn's code checks found: in play, these would have spent the turn's rewrite. */
@@ -53,6 +67,17 @@ export interface Sample {
   gestures: number
   ms: number
   error?: string
+  /**
+   * Milestone 6.5 revision 1C: the same draft taken through play's rewrite path twice, with every check and with the
+   * recitation check left out, so what changes is only what that check sends back.
+   */
+  recitation?: { with: Branch; without: Branch }
+}
+
+/** What a replay compares on each draft, beyond reading it (Milestone 6.5 revision 1C). */
+export interface Compare {
+  /** Run each draft through the rewrite path with and without the recitation check. */
+  recitation?: boolean
 }
 
 export interface Replay {
@@ -192,7 +217,8 @@ export async function replayTurn(
   flags: FlagRecord[] = log.flags,
   asLogged = false,
   replan = false,
-  wording: FactsWording = {}
+  wording: FactsWording = {},
+  compare: Compare = {}
 ): Promise<Replay> {
   const turn = log.turns[n - 1]
   if (!turn) throw new Error(`${log.session.id} has ${log.turns.length} turns; there is no turn ${n}.`)
@@ -228,6 +254,7 @@ export async function replayTurn(
   const drift = call ? promptDrift(rebuilt, promptOf(log, call)) : { changed: ['(the logged writer call is missing)'], gone: [] }
   const speakers = sceneSpeakers(played, state)
   const check = writerChecks(played, state, plan, turn.input)
+  const unrecited = writerChecks(played, state, plan, turn.input, { recitation: false })
   const earlier = (state.scene?.turns ?? []).flatMap((t) => t.beats.map((b) => b.text))
 
   const one = async (): Promise<Sample> => {
@@ -238,13 +265,51 @@ export async function replayTurn(
         () => {},
         () => {}
       )
-      const parsed = parseReply(replyText(reply), speakers)
+      const draft = replyText(reply)
+      const parsed = parseReply(draft, speakers)
+      const problems = check(parsed)
+      // As a turn does (`runTurn`): one rewrite told what to fix, checked again, and salvaged around what's still wrong.
+      const branch = async (checks: typeof check, found: ReturnType<typeof check>): Promise<Branch> => {
+        if (found.length === 0) return { problems: [], beats: parsed.beats, remaining: [], rewritten: false }
+        const fixes = found.map((p) => p.fix)
+        try {
+          const rewrite = parseReply(
+            replyText(
+              await write(
+                buildRewritePrompt(prompt, draft, fixes),
+                () => {},
+                () => {}
+              )
+            ),
+            speakers
+          )
+          const remaining = checks(rewrite)
+          const settled = settleRewrite(rewrite, remaining)
+          return {
+            problems: fixes,
+            beats: settled.kept.map((i) => settled.parsed.beats[i]!),
+            remaining: remaining.map((p) => p.fix),
+            rewritten: true
+          }
+        } catch (error) {
+          return { problems: fixes, beats: [], remaining: [], rewritten: true, error: (error as Error).message }
+        }
+      }
+      let recitation: Sample['recitation']
+      if (compare.recitation) {
+        const without = unrecited(parsed)
+        const withBranch = await branch(check, problems)
+        // The same problems send back the same rewrite: one call stands for both, as play would make only one.
+        const same = JSON.stringify(without.map((p) => p.fix)) === JSON.stringify(problems.map((p) => p.fix))
+        recitation = { with: withBranch, without: same ? withBranch : await branch(unrecited, without) }
+      }
       return {
         beats: parsed.beats,
-        problems: check(parsed).map((p) => p.fix),
+        problems: problems.map((p) => p.fix),
         echoes: echoesOf(parsed.beats, prompt, earlier),
         gestures: usageOf(played, parsed.beats).gestures.length,
-        ms: Date.now() - started
+        ms: Date.now() - started,
+        ...(recitation && { recitation })
       }
     } catch (error) {
       return { beats: [], problems: [], echoes: [], gestures: 0, ms: Date.now() - started, error: (error as Error).message }
@@ -303,9 +368,18 @@ export function flaggedTurns(log: SessionLog, flags: FlagRecord[] = log.flags): 
   return log.turns.filter((t) => flagged.has(t.turnId)).map((t) => t.turn)
 }
 
-export function renderReplays(content: Pack, replays: Replay[], header: { label?: string; model: string }): string {
+export function renderReplays(
+  content: Pack,
+  replays: Replay[],
+  header: { label?: string; model: string; blind?: boolean; seed?: number }
+): string {
   const nameOf = namer(content)
   const line = (b: Beat) => (b.kind === 'dialogue' ? `${nameOf(b.speaker)}: "${b.text}"` : `*${b.text}*`)
+  // Blind reading (revision plan, "Decision on removal"): the two versions of a draft in a seeded order, the key last.
+  // The seed is scrambled first: small seeds start this generator on a run of the same side.
+  let coin = Math.imul((header.seed ?? 1) >>> 0 || 1, 2654435761) >>> 0 || 1
+  const flip = () => (coin = (coin * 1664525 + 1013904223) >>> 0) / 2 ** 32 < 0.5
+  const key: string[] = []
   const out = [
     `# Writer replay${header.label ? `: ${header.label}` : ''}`,
     '',
@@ -327,6 +401,21 @@ export function renderReplays(content: Pack, replays: Replay[], header: { label?
       )
     }
     out.push('')
+  }
+  const compared = done.flatMap((r) => r.samples.flatMap((s) => (s.recitation ? [s.recitation] : [])))
+  if (compared.length > 0) {
+    const fired = compared.filter((c) => c.with.problems.length !== c.without.problems.length).length
+    const shownText = (b: Branch) => b.beats.map(line).join('\n')
+    out.push(
+      '## Recitation check, with and without',
+      '',
+      "Each draft went through play's rewrite path twice: with every check, and with only the recitation check left out.",
+      '',
+      '| Drafts | Recitation sent one back | Rewrites with | Rewrites without | Shown text differs |',
+      '|---|---|---|---|---|',
+      `| ${compared.length} | ${fired} | ${compared.filter((c) => c.with.rewritten).length} | ${compared.filter((c) => c.without.rewritten).length} | ${compared.filter((c) => shownText(c.with) !== shownText(c.without)).length} |`,
+      ''
+    )
   }
   for (const r of replays) {
     out.push(`## ${r.session}, turn ${r.turn}`, '', `> ${r.input}`, '')
@@ -363,12 +452,43 @@ export function renderReplays(content: Pack, replays: Replay[], header: { label?
         out.push(`The call failed: ${s.error}`, '')
         return
       }
-      s.beats.forEach((b, i) => out.push(`${i + 1}. ${line(b)}`))
+      // Blind, a draft that differs between the versions is left out: unrewritten, it is one of them word for word.
+      const differs = (c?: Sample['recitation']) => !!c && c.with.beats.map(line).join('\n') !== c.without.beats.map(line).join('\n')
+      if (header.blind && differs(s.recitation)) out.push('The draft is left out while reading blind; it is one of the versions below.')
+      else s.beats.forEach((b, i) => out.push(`${i + 1}. ${line(b)}`))
       out.push('')
-      for (const e of s.echoes) out.push(`- Beat ${e.beat} shares ${e.shared.map((w) => `"${w}"`).join(', ')} with ${e.section}`)
-      for (const p of s.problems) out.push(`- Would be sent back: ${p}`)
-      if (s.echoes.length + s.problems.length > 0) out.push('')
+      if (!(header.blind && differs(s.recitation)))
+        for (const e of s.echoes) out.push(`- Beat ${e.beat} shares ${e.shared.map((w) => `"${w}"`).join(', ')} with ${e.section}`)
+      const sentBack = header.blind && s.recitation ? [] : s.problems
+      for (const p of sentBack) out.push(`- Would be sent back: ${p}`)
+      if (s.echoes.length + sentBack.length > 0) out.push('')
+      const c = s.recitation
+      if (!c) return
+      const shown = (b: Branch) => (b.error ? `The rewrite failed: ${b.error}` : b.beats.map((x, i) => `${i + 1}. ${line(x)}`).join('\n'))
+      if (shown(c.with) === shown(c.without)) {
+        out.push(`Shown either way: ${c.with.rewritten ? 'the same rewrite' : 'the draft'}.`, '')
+        return
+      }
+      const versions: Array<[string, Branch]> = [
+        ['with the recitation check', c.with],
+        ['without the recitation check', c.without]
+      ]
+      if (header.blind && flip()) versions.reverse()
+      versions.forEach(([which, b], v) => {
+        const name = header.blind ? `Version ${v === 0 ? 'X' : 'Y'}` : `Shown ${which}`
+        // Blind, nothing beside the text gives the version away: whether it was rewritten, or what was sent back.
+        if (header.blind) {
+          key.push(`- ${r.session} t${r.turn}, sample ${k + 1}, ${name}: ${which}${b.rewritten ? ', rewritten' : ', the draft'}`)
+          out.push(`#### ${name}`, '', shown(b), '')
+          return
+        }
+        out.push(`#### ${name}${b.rewritten ? ' (rewritten)' : ' (the draft)'}`, '', shown(b), '')
+        for (const p of b.problems) out.push(`- Sent back: ${p}`)
+        for (const p of b.remaining) out.push(`- Still there, salvaged: ${p}`)
+        if (b.problems.length + b.remaining.length > 0) out.push('')
+      })
     })
   }
+  if (key.length > 0) out.push('## Key', '', ...key, '')
   return out.join('\n')
 }

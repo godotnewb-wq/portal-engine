@@ -81,7 +81,15 @@ export interface TurnOptions extends ResolveOptions {
  * The code checks on the writer's reply, as a turn runs them before deciding on a rewrite. Shared with the log tools'
  * writer replay (Milestone 5 task 8), so a replayed draft is judged exactly as a played one.
  */
-export function writerChecks(content: Pack, state: GameState, plan: TurnPlan, input: string): (reply: ParsedReply) => Problem[] {
+export function writerChecks(
+  content: Pack,
+  state: GameState,
+  plan: TurnPlan,
+  input: string,
+  // Milestone 6.5 revision 1C: the replay's comparison runs the same drafts with the recitation check left out, every
+  // other check unchanged. Play always runs it.
+  options: { recitation?: boolean } = {}
+): (reply: ParsedReply) => Problem[] {
   const scene = state.scene
   if (!scene) throw new Error('No scene in progress')
   const speakers = sceneSpeakers(content, state)
@@ -90,7 +98,10 @@ export function writerChecks(content: Pack, state: GameState, plan: TurnPlan, in
   // only another knows is a problem (redesign §6.4), and so is a fact or note said in the brief's own words.
   return (reply) => {
     const owned = ownedProblems(content, state, reply)
-    const recited = recitedProblems(content, state, plan, reply, new Set(owned.flatMap((p) => (p.beat ? [p.beat] : []))))
+    const recited =
+      options.recitation === false
+        ? []
+        : recitedProblems(content, state, plan, reply, new Set(owned.flatMap((p) => (p.beat ? [p.beat] : []))))
     return [
       ...checkReply(reply, plan, speakers, input, content.phrases, { alsoSpeaking: presentCast(scene) }),
       ...repeatProblems(content, reply, recent, SCENE_REPEAT_REWRITE),
@@ -99,6 +110,21 @@ export function writerChecks(content: Pack, state: GameState, plan: TurnPlan, in
       ...recited
     ]
   }
+}
+
+/**
+ * What the player sees of a rewrite (director writer §8): the beats the problems still in it leave standing, with speech
+ * taken out of narration. Shared with the writer replay, so its comparison shows what play would have shown.
+ */
+export function settleRewrite(rewrite: ParsedReply, remaining: Problem[]): { parsed: ParsedReply; kept: number[] } {
+  let parsed = rewrite
+  let kept = remaining.length > 0 ? salvaged(parsed.beats.length, remaining) : parsed.beats.map((_, i) => i)
+  const spoken = new Set(remaining.filter((p) => p.kind === 'speech-in-narration').map((p) => p.beat! - 1))
+  if (spoken.size > 0) {
+    parsed = { ...parsed, beats: parsed.beats.map((b, i) => (spoken.has(i) ? { ...b, text: withoutSpeech(b.text) } : b)) }
+    kept = kept.filter((i) => /\p{L}/u.test(parsed.beats[i]!.text))
+  }
+  return { parsed, kept }
 }
 
 /**
@@ -186,14 +212,9 @@ export async function runTurn(
           problems.map((p) => p.fix)
         )
       )
-      parsed = parseReply(rewrite, speakers)
-      remaining = check(parsed)
-      kept = remaining.length > 0 ? salvaged(parsed.beats.length, remaining) : parsed.beats.map((_, i) => i)
-      const spoken = new Set(remaining.filter((p) => p.kind === 'speech-in-narration').map((p) => p.beat! - 1))
-      if (spoken.size > 0) {
-        parsed = { ...parsed, beats: parsed.beats.map((b, i) => (spoken.has(i) ? { ...b, text: withoutSpeech(b.text) } : b)) }
-        kept = kept.filter((i) => /\p{L}/u.test(parsed.beats[i]!.text))
-      }
+      const rewritten = parseReply(rewrite, speakers)
+      remaining = check(rewritten)
+      ;({ parsed, kept } = settleRewrite(rewritten, remaining))
     }
     const accepted = acceptTags(
       content,

@@ -111,9 +111,10 @@ export interface Read {
 
 /**
  * What touched a secret, as the gathering found it: one of its keywords, its subject, someone it names who isn't here, or
- * the player following up on it the turn after it was live, in words with no topic of their own.
+ * the player following up on it the turn after it was live, in words with no topic of their own; or, by the director's
+ * reading that the game checked (`referencedSecret`), what was just said referring back to the secret's subject.
  */
-export type SecretTouch = 'keyword' | 'subject' | 'person' | 'follow-up'
+export type SecretTouch = 'keyword' | 'subject' | 'person' | 'follow-up' | 'reference'
 /** How a tie is in play: the other person is here, or was just named. */
 export type TieReach = 'present' | 'named'
 

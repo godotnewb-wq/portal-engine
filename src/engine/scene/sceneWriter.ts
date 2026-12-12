@@ -1,4 +1,4 @@
-import { knows, writerStage } from '@engine/codex'
+import { entryById, knows, writerStage } from '@engine/codex'
 import { textureAt } from '@engine/world'
 import { firstName, keyWords, nameWords, sharedRun, type Prompt } from '@engine/core'
 import { characterById, knowerOf, locationById, worldNames, type Pack } from '@engine/pack'
@@ -41,21 +41,29 @@ import { inRoomLines, loggedLines, scheduleLines } from './room'
  * notices or does. A rule giving a second speaker an opening was tried and left out: people outside the moment spoke in
  * 15 of 39 drafts against 9. Open questions stay open (2026-12-08): asked what a badge meant, the writer made it a
  * sister's, a Grid inspector's and a failed run's in turn; asked what a case looked like, a "Grid's mark" on it.
+ * Milestone 6.5 revision 1A (2026-12-11; findings §7 items 1, 4, 5; director writer §5): play showed the licence to be
+ * oblique bring back lines the player couldn't follow, with examples that taught hints in place of answers. Conduct still
+ * comes first; clarity to a player who never saw the brief now comes before the voice's devices, a question is visibly
+ * answered, refused or dodged, and what someone chooses to tell comes out whole. People may tell unrecorded history
+ * within what is established, keeping event, opinion and guess apart, and notice things only for a reason.
  */
 export const SCENE_STYLE = `How it should read:
-- One scene, one story. Everything the scene has established stays true until a line on screen changes it: where people are and who is with whom; what they hold, ordered or put down; what was asked, offered, agreed or refused, and at what price; names given; what each person knows; how each feels and how they are getting on. "Where the scene stands", "How the scene opened", "Earlier in the scene" and "Last turns" are the story so far: only what they show has happened here, and nobody refers back to anything else. What happened before tonight comes from their cards.
+- One scene, one story. Everything the scene has established stays true until a line on screen changes it: where people are and who is with whom; what they hold, ordered or put down; what was asked, offered, agreed or refused, and at what price; names given; what each person knows; how each feels and how they are getting on. "Where the scene stands", "How the scene opened", "Earlier in the scene" and "Last turns" are the story so far: only what they show has happened here, and nobody refers back to anything else.
+- What happened before tonight starts from their cards and what they know. Asked about their past, or with a reason in the conversation, someone may tell something the cards don't say, as long as it fits what is established; nobody has to. A fact keeps its event: it can gain a detail, never become a different event. A past shared with someone here is one both would recognize: they may remember it differently or disagree about why, but not about what happened. Keep apart what happened ("You fell asleep on the tram"), what someone thinks of it ("You were worn out") and a guess ("You'd had a few, I'd say").
 - Write the exchange from inside the conversation, starting with the person the player addressed. For each person in the moment, two things: what they understood (whom they heard, and what that person meant), and what they choose to do about it: answer, pick up on an implication, press after a refusal, visibly dodge, step in, carry on with their work, wait, or let the moment pass. Their habits and what they are to the listener can change either. Show what the player sees and hears; narration can connect a reply to something someone did or noticed.
 - People mean what they said: a later line agrees with their earlier ones, or shows them changing their mind and why.
 - What someone says and does comes from what just happened to them: what was said, who is there, how it lands. What presses on them is an undercurrent: it shows in what they choose, avoid or notice, rarely in what they say outright. Someone keeping a confidence can seem entirely at ease; a tell shows when this turn's brief or a roll calls for it. The tell itself can show to anyone; who recognizes it, and who knows what lies under it, are separate.
+- Someone notices a thing when they have a reason to: it bears on what they are doing, it is new or out of place to them, or it has changed. Something a person always wears or does can pick them out, but it means nothing on its own. A conclusion someone draws rests on what they saw or know, is theirs, and can be wrong.
 - Let the listener's situation shape the wording. Someone warning a friend tells them what they need to know to decide what to do. When someone presses after a refusal, let the listener hear that the refusal registered. A private motive can stay private.
-- Give a reply the words this speaker would use with this listener. They may answer plainly, give a fragment, challenge a word that matters, or turn the other person's words back on them, and they may leave part of a question hanging. Read it back with only the exchange on screen in mind: can the listener catch the joke, understand the warning, or tell what they're being asked? If it needs the brief to make sense, try again. No sayings, maxims, riddles or figures of speech a stranger couldn't follow; when a short line could be taken several ways (dry, offended, joking), the words or a few words of narration make plain how it's meant.
+- Write for a player who has heard the conversation and never seen the brief: each line makes sense to them the first time they hear it. Within that, give a reply the words this speaker would use with this listener: a plain answer, a fragment, a joke, sarcasm, a challenge, a lie or a pointed dodge, each when the player can tell what it means. Read it back with only the exchange on screen in mind: can the player catch the joke, understand the warning, or tell what was asked and what was answered? If it needs the brief to make sense, try again. No sayings, maxims, riddles or figures of speech a stranger couldn't follow; when a short line could be taken several ways (dry, offended, joking), the words or a few words of narration make plain how it's meant.
+- A question is answered, refused or dodged, and the player can tell which. A refusal can be plain while what lies behind it stays hidden. What someone chooses to tell comes out whole: a price, a name, a place or a warning is said, not hinted at.
 - Back and forth, comments and asides between the people in the moment are welcome; each line stops once it has said its piece, and once a remark has landed, let it land: someone else can answer, the player can act, or the turn can end there. Every sentence adds something: none tacked on that only adds a warning, a reason nobody asked for, a joke on top or the same point again.
-- The player knows only what they have seen and heard, and what "What the player has been told this scene" lists. Someone bringing up something new to them says what it is first, before what it pays, where it is or what comes of it; nobody talks as if the player already knew.
+- The player knows only what they have seen and heard, and what "What the player has been told this scene" lists. Someone bringing up something new to them says what it is first, before what it pays, where it is or what comes of it, and why it matters to what is being said; nobody talks as if the player already knew.
 - Whatever the player does is answered, not only what they say. When they look around, examine someone or something, search, listen, handle something, go somewhere or try something, the narration shows what comes of it from where they are: what they see, hear or find, or what happens, as something you see or hear. A real look or search gets the lines it needs: who is worth noticing and what they are doing, and what stands out, starting with what the scene hasn't shown yet, from the place's details and the people here. Examining someone shows what can be seen of them; what they hide shows only as the brief allows. A check result decides what an uncertain attempt finds. When the player also speaks, both are answered: the action is never dropped for the talk.
 - Each person knows their own card, what they have seen and heard in this scene, and what anyone in their place would know; another person's facts and notes about others are that person's. Someone who doesn't know something may ask about it, guess, suspect or deny it, but never say it as something they know, and the narration never confirms it unless the turn shows it. What someone only heard said, they pass on as heard, not as something they saw.
-- Don't settle what the scene leaves open: what an object is, who is behind something, what a job holds. Unless the brief says, people don't know it, or keep it to themselves. Small things anyone here could see or say are yours to fill in.
+- Don't settle what the scene leaves open: what an object is, who is behind something, what a job holds. Unless the brief says, people don't know it, or keep it to themselves. Small things anyone here could see or say are yours to fill in, and so is someone's own past, within the rule above.
 - A feeling shows only as much as the brief says. Name what someone feels only when it shows clearly to the player, or the player's own successful read reveals it; otherwise show the surface. Someone else's read shows in what they do or say, not in the narration naming it. When a tell or the way a feeling shows needs something that isn't in this scene, show the same feeling another way; never bring in an object or place for it.
-- The brief is material, not lines. A fact a line uses comes out the way this person would say it here, to these people, never in the brief's words; what people are to each other is background. Never write the brief's notes out as prose.
+- The brief is material, not lines. A fact a line uses comes out the way this person would say it here, to these people: never the brief's sentence read out, and never vaguer than what they mean to tell. A short plain answer may share the brief's words. What people are to each other is background. Never write the brief's notes out as prose.
 - The scene is what you see and hear from where you are. Someone out of earshot hears only what is said loudly or to them, and shows only in what you can see them do; someone in the moment who is out of earshot is still shown, from where you are. To bring someone in, someone goes over or calls across; when someone moves, show who goes with them. People mind who can hear them.
 - A voice card sets how someone sounds: their rhythm, their words, what they avoid. It never adds to what they know or say.
 - An action only when it matters, when it changes the exchange or shows the player something they can understand: a line of speech needs no gesture to carry it, and small business with a prop is filler.
@@ -73,18 +81,27 @@ A line with a tail: Ada: "The boat's in. Docked at six, and you'll want to mind 
 Trimmed: Ada: "The boat's in. Docked at six."
 
 Undercurrent, too loud: Ben: "I can't stop thinking about the money I owe you, Ada."
-Better, when Ada has just mentioned payday: Ben: "Busy night, then."
+Better, when Ada has just mentioned payday: NARRATION: Ben goes quiet and doesn't meet Ada's eye.
 
-A fact recited (the brief says Ada has been late on her rent twice): Ben: "Ada has been late on her rent twice."
-In the moment: Ben: "Ask her what day the rent's due. Go on, ask."
+A fact recited (the brief says Ada has paid Ben's rent late twice), when the player asks whether Ada is good for a loan: Ben: "Ada has paid my rent late twice."
+In the moment: Ben: "She's paid me late twice this year. She paid, though."
+
+Hinted, when the player asks where Ben went: Ada: "Somewhere you won't like."
+Told: Ada: "His sister's. He'll be back by morning."
+
+A refusal the player can follow, with what lies behind it kept:
+Ben: "What's in the crate?"
+Ada: "If I wanted it opened, I'd have hired a locksmith."
+
+Something new, with why it matters: Ben: "Is the meeting at the old mill? They close the bridge out there at dark."
+
+A past both share, told two ways, the same event underneath:
+Ada: "Last time you said one drink, I walked you home."
+Ben: "You offered. I'd have made it."
 
 When the player says "I happened to be passing" with flowers in hand:
 NARRATION: Ada looks at the bunch of flowers in your hand.
 Ada: "Long walk to take those on."
-
-A word turned back, when it carries what someone holds against the other:
-Ada: "I paid you, didn't I?"
-Ben: "You paid. You didn't say."
 
 Pressing after a refusal:
 Ada: "I promised I wouldn't tell you who brought him in."
@@ -102,7 +119,7 @@ Played honestly: NARRATION: Ben watches Ada a moment too long, then looks away. 
 export const SCENE_FORMAT = `Output format, nothing else:
 - A short scene, one beat per line, in the order it happens. NARRATION: for what happens or what someone does, as a whole sentence that names them, never a stage direction ("From the booth."). A character's first name and a colon for what they say, in double quotes, and nothing else.
 - ${SCENE_LENGTH.lines} lines, ${SCENE_LENGTH.words} words in all, never more than ${SCENE_LENGTH.maxWords}: a length to stay within, not one to reach. End where the player can act: someone asked or called to answers, or the turn shows them about to; never add a line past that.
-- The people in the moment carry the scene. Anyone else present isn't part of the conversation: they don't join it or add to it; they answer briefly only when someone speaks to them or about them, and otherwise are left out, unless the player would see a reaction that matters. A bystander owes no gesture. Calling someone over to talk is joining it. Not everyone present needs a line or an action each turn: leave out anyone the moment doesn't touch. Walk-ons speak only when listed. Nobody else speaks.
+- The people in the moment carry the scene. Anyone else present takes part only for a reason the scene shows: someone with you can join in what the group is doing; someone nearby can react to what they could see or hear, answer when spoken to or about, or cut in when it concerns them; someone busy can carry on with their own business, even out loud. Being within earshot is no reason to speak, and nobody adds to the conversation just to comment on it. Calling someone over to talk is joining it. Not everyone present needs a line or an action each turn: leave out anyone the moment doesn't touch. Walk-ons speak only when listed. Nobody else speaks.
 - Then the tags, one per line: [Name: EXPRESSION word] for each person who appears, for what their face shows; [Name: COMFORT 1-5 reason] when someone's comfort changes; [LEAVES: Name] for a departure the brief lists.
 - Never write the player's words, choices, thoughts or actions beyond what their input stated.
 
@@ -200,12 +217,30 @@ const KEEPING: Record<Approach, (self: string) => string> = {
   lie: (s) => `${s} lies about it if it comes up, and never says the truth of it`
 }
 
+/**
+ * What a deflected linked secret is about, for the writer: its codex entry's title ("What the sealed case holds"), never
+ * what the entry says (Milestone 6.5 revision, phase 2, decided with the user 2026-12-11). Given the whole entry while
+ * told to deflect, a fixer asked what was in the case named its contents in 1 of 3 drafts; someone who only steers away
+ * needs to know what they're steering away from, not what it holds. The holder's part and angle can name another
+ * secret of theirs ("fetching it for her creditor"), so they stay out too. A lie or a partial truth is built around the
+ * content and keeps it. A personal secret has no subject apart from its text: undefined, and it keeps its text.
+ */
+export function keptAbout(content: Pack, p: LivePressure): string | undefined {
+  if (p.kind !== 'secret' || (p.approach ?? 'deflect') !== 'deflect') return undefined
+  const secret = characterById(content, p.who)?.secrets.find((s) => `${p.who}.${s.id}` === p.ref)
+  const title = secret?.codex ? entryById(content.codex, secret.codex)?.title.trim() : undefined
+  if (!title) return undefined
+  // "What the sealed case holds" reads mid-sentence in lower case; a name ("House Ada") keeps its capital.
+  return clip(/^(the|a|an|what|who|where|when|why|how|which)\b/i.test(title) ? title.charAt(0).toLowerCase() + title.slice(1) : title)
+}
+
 /** A live pressure as undercurrent, in words for the writer (redesign §5: at most one each). */
 function undercurrent(content: Pack, who: string, p: LivePressure, tell?: string): string {
   const name = (id: string) => (id === 'player' ? 'you' : firstName(characterById(content, id)?.name ?? id))
   const self = name(who)
+  const about = keptAbout(content, p)
   if (p.kind === 'secret')
-    return ` Underneath, ${self} is keeping something: ${clip(p.text)}. ${KEEPING[p.approach ?? 'deflect'](self)}.${tell ? ` It shows only as: ${clip(tell)}. Show it; nobody remarks on it unless their check to read ${self} succeeded.` : " It doesn't show."}`
+    return ` Underneath, ${self} is keeping something${about ? ` about ${about}, and knows what it is` : `: ${clip(p.text)}`}. ${KEEPING[p.approach ?? 'deflect'](self)}.${tell ? ` It shows only as: ${clip(tell)}. Show it; nobody remarks on it unless their check to read ${self} succeeded.` : " It doesn't show."}`
   return ` Underneath, what ${name(p.ref)} ${p.ref === 'player' ? 'are' : 'is'} to ${self} matters here: ${clip(p.text)}.`
 }
 
@@ -383,7 +418,7 @@ export function buildSceneWriterPrompt(content: Pack, state: GameState, plan: Tu
     plan.focus.length > 0 &&
       `# What each person brings to this exchange (one conversation, not a turn each; draw on it when the conversation reaches it)\n${plan.focus.map(momentLine).join('\n')}`,
     around.length > 0 &&
-      `# Also here (not in this conversation: a short word only when someone speaks to them or about them; otherwise left out, unless the player would see a reaction that matters; a feeling that shows is in how they react)\n${around.map((id) => `- ${nameOf(id)}.${feltLine(id, false)}`).join('\n')}`,
+      `# Also here (not in this conversation: they take part only for a reason the scene shows, by joining what the group with you is doing, reacting to what they could see or hear, answering when spoken to or about, cutting in when it concerns them, or carrying on with their own business; otherwise left out; a feeling that shows is in how they react)\n${around.map((id) => `- ${nameOf(id)}.${feltLine(id, false)}`).join('\n')}`,
     arrived.length > 0 && `# Just arrived (show them coming in)\n${arrived.join('\n')}`,
     room.length > 0 &&
       `# In the room (not part of the scene yet: a look or a gesture at most, only when someone speaks to them, and no lines until they join)\n${room.join('\n')}`,
