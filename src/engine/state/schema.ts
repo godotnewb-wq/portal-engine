@@ -112,6 +112,26 @@ export type Relation = z.infer<typeof RelationSchema>
 export const AccompanyingSchema = z.object({ id: IdSchema, reason: z.string(), until: z.string().optional(), since: z.number().int() })
 export type Accompanying = z.infer<typeof AccompanyingSchema>
 
+/**
+ * The scene before this one, kept when it ends for the next scene's opening (Milestone 6.5 task 12): where it was, when
+ * and how it ended, who was with the player and who else was still there, and its last exchange as text.
+ */
+export const LastSceneSchema = z.object({
+  location: z.string(),
+  ended: z.number().int(),
+  endedBy: z.enum(['travel', 'empty', 'player']),
+  /** Where the player set off for, when the scene ended on the way out (the place's id). */
+  to: z.string().optional(),
+  with: z.array(IdSchema),
+  others: z.array(IdSchema),
+  last: z.string()
+})
+export type LastScene = z.infer<typeof LastSceneSchema>
+
+/** When the player last got to where they are, from where, and how long the way took (task 12). */
+export const ArrivedSchema = z.object({ from: z.string(), at: z.number().int(), minutes: z.number().int().min(0) })
+export type Arrived = z.infer<typeof ArrivedSchema>
+
 export const GameStateSchema = z.object({
   player: PlayerSchema,
   /** Minutes since midnight on the game's first day (time and travel §2). */
@@ -177,6 +197,10 @@ export const GameStateSchema = z.object({
   locationLog: z
     .array(z.object({ place: z.string(), walkOn: IdSchema, line: z.string(), at: z.number().int(), scene: z.string() }))
     .default([]),
+  /** The scene before this one, for the next opening; none before the first scene ends (task 12). */
+  lastScene: LastSceneSchema.optional(),
+  /** When and from where the player last arrived where they are; none before they first go anywhere (task 12). */
+  arrived: ArrivedSchema.optional(),
   scene: SceneSchema.nullable().default(null)
 })
 export type GameState = z.infer<typeof GameStateSchema>

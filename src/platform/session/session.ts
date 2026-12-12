@@ -27,6 +27,7 @@ import {
   applyTurn,
   cutTurn,
   establishScene,
+  sceneBehind,
   runTurn,
   type BookkeeperTrace,
   type OpeningTrace,
@@ -533,8 +534,9 @@ export class GameSession {
       // The player waited for the relationship calls and this; not for the time they took to answer.
       const waitedMs = (wave.judgedMs ?? 0) + (this.clock() - endStarted)
       this.forget()
-      // A scene that set off for another tier ends before the way is travelled (time and travel §3, task 5).
-      const closed = { ...state, scene: null }
+      // A scene that set off for another tier ends before the way is travelled (time and travel §3, task 5). What it leaves
+      // behind is for the next scene's opening (Milestone 6.5 task 12).
+      const closed = { ...state, scene: null, lastScene: sceneBehind(this.pack, state) ?? state.lastScene }
       this.current = scene.departure ? travelTo(this.pack, closed, scene.departure.to).state : closed
       const game = this.generation
       const close = this.jobs.add({

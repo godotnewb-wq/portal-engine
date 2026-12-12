@@ -14,6 +14,7 @@ import { type TurnLlm } from './runTurn'
 import { buildRewritePrompt, sceneSpeakers } from './writerParts'
 import { presentCast } from './sceneText'
 import { nowText, premiseOf, whyHere } from './when'
+import { arriving, beforeLines } from './behind'
 
 /**
  * The scene's opening (Milestone 5 task 8, decided 2026-11-24, user): an establishing shot written when a scene opens,
@@ -29,8 +30,9 @@ export const OPENING_STYLE = `You write the opening of a scene in a visual-novel
 
 How it should read:
 - 2 to 4 lines of narration, and nothing else: nobody speaks.
-- Say where each person present is and what they're doing, so a reader knows who is near whom and who could hear whom. People who came together are together; someone on their own business may be apart, where their card puts them.
-- The player has just arrived, with anyone in their party. Say where they are, and nothing more for them: no words, choices, thoughts or actions.
+- Say where each person present is and what they're doing, so a reader knows who is near whom and who could hear whom. Someone on their own business may be apart, where their card puts them.
+- The player: "You now" says whether they are arriving or have been here a while. Arriving, they come in now, and everyone under "With you" comes in with them, in the same line: never already seated or settled anywhere before it. Already here, say where they are, with everyone under "With you" beside them. Nothing more for the player: no words, choices, thoughts or actions.
+- When "Just before this" says what the player was doing, let the opening follow from it in a few words (where they have come from, the mood they bring). Never retell it or carry on its conversation.
 - One or two details of the place, from its own details.
 - What people show is only what anyone could see: no one's secrets or hidden feelings.
 - Each line is a whole sentence that names who it's about. The player is "you", in the present tense.
@@ -61,15 +63,19 @@ export function buildOpeningPrompt(content: Pack, state: GameState): Prompt {
   const location = locationById(content, scene.locationId)!
   const t = textureAt(location.texture, state.time)
   const details = [...t.sights, ...t.sounds, ...t.smells]
-  // The party and anyone going along with the player came with them (Milestone 6 task 5).
+  // The party and anyone going along with the player are with them (Milestone 6 task 5): they arrive together, or have
+  // been here together (Milestone 6.5 task 12: the first opening of the 2026-12-11 play sat them at the bar, then had
+  // them walk in with the player).
   const party = travellingWith(state).filter((id) => presentCast(scene).includes(id))
+  const others = presentCast(scene).filter((id) => !party.includes(id))
   // Why each is here, from the haunt that puts them here now (Milestone 6 task 2): the opening's premise.
   const why = whyHere(content, state)
   const person = (id: string) => {
     const c = characterById(content, id)!
     const here = !party.includes(id) && why.get(id)
-    return `- ${firstName(c.name)}${party.includes(id) ? ' (came with you)' : ''}: ${c.role}. ${c.appearance}${here ? ` Here: ${here}.` : ''}`
+    return `- ${firstName(c.name)}: ${c.role}. ${c.appearance}${here ? ` Here: ${here}.` : ''}`
   }
+  const { you, before } = beforeLines(content, state)
   const walkOns = location.walkOns.filter((w) => scene.walkOns.includes(w.id))
   const room = inRoomLines(content, state, false)
   const system = [
@@ -84,10 +90,13 @@ export function buildOpeningPrompt(content: Pack, state: GameState): Prompt {
   const user = [
     `# Where you are\n${location.name}. ${location.description}`,
     `# Now\n${nowText(content, state)}`,
+    `# You now\n${you}`,
+    before.length > 0 && `# Just before this (for how you come into this scene; never retell it)\n${before.join('\n')}`,
     premiseOf(state) && `# The situation\n${premiseOf(state)}`,
     outsideNow(content, state) && `# Outside\n${outsideNow(content, state)}`,
     details.length > 0 && `# The place's details (use one or two)\n${details.map((d) => `- ${d}`).join('\n')}`,
-    `# Who is here\n${presentCast(scene).map(person).join('\n')}`,
+    party.length > 0 && `# With you\n${party.map(person).join('\n')}`,
+    others.length > 0 && `# ${party.length > 0 ? 'Also here' : 'Who is here'}\n${others.map(person).join('\n')}`,
     // The walk-on as anyone would see them, not only their label (2026-11-24 play: a card player given the wrong sex).
     walkOns.length > 0 && `# Also around (not by name)\n${walkOns.map((w) => `- ${w.label}: ${w.look}`).join('\n')}`,
     // Over the cast cap (Milestone 6 task 6): part of the room, by how the player would know them.
@@ -112,6 +121,17 @@ function openingProblems(content: Pack, state: GameState, parsed: ParsedReply): 
         problems.push(`Line ${i + 1} uses "${phrase}". Say it another, specific way.`)
     }
   })
+  // Arriving, the party comes in with the player, not before them (task 12): named before the player's line, they
+  // read as already here.
+  if (arriving(content, state)) {
+    const yours = narration.findIndex((b) => /\byou\b/i.test(b.text))
+    for (const id of travellingWith(state).filter((x) => presentCast(state.scene!).includes(x))) {
+      const name = firstName(characterById(content, id)?.name ?? id)
+      const named = narration.findIndex((b) => new RegExp(`(?<![\\p{L}])${name}(?![\\p{L}])`, 'u').test(b.text))
+      if (named >= 0 && (yours < 0 || named < yours))
+        problems.push(`${name} arrives with you: name them in the line where you come in, not in the room before you.`)
+    }
+  }
   return [...problems, ...loreProblems(content, state, { ...parsed, beats: narration }).map((p) => p.fix)]
 }
 

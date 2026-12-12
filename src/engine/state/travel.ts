@@ -95,7 +95,11 @@ export function travelTo(content: Pack, state: GameState, placeId: string): { st
   if (!from) throw new Error(`The player is at an unknown place, "${state.at}".`)
   if (to.id === from.id) return { state, minutes: 0 }
   // Boarding a vehicle at its stop, or getting off at the stop it is at (task 5b): no time passes.
-  const ride = (onto: string) => ({ state: arrivedFor(content, discover({ ...state, at: onto }, [onto]), onto), minutes: 0 })
+  const arrived = { from: from.id, at: state.time, minutes: 0 }
+  const ride = (onto: string) => ({
+    state: arrivedFor(content, discover({ ...state, at: onto, arrived }, [onto]), onto),
+    minutes: 0
+  })
   if (moves(content, to.id)) {
     if (!vehiclesAt(content, state, from.id).some((v) => v.id === to.id)) throw new Error(`${to.location.name} isn't at this stop now.`)
     return ride(to.id)
@@ -106,7 +110,9 @@ export function travelTo(content: Pack, state: GameState, placeId: string): { st
   }
   const minutes = travelMinutes(content, from, to)
   if (minutes === undefined) throw new Error(`There's no way from ${from.location?.name ?? from.id} to ${to.location.name}.`)
-  const moved = arrivedFor(content, discover({ ...state, at: to.id, time: state.time + minutes }, [to.id]), to.id)
+  // When and from where, for the next scene's opening (Milestone 6.5 task 12).
+  const came = { from: from.id, at: state.time + minutes, minutes }
+  const moved = arrivedFor(content, discover({ ...state, at: to.id, time: state.time + minutes, arrived: came }, [to.id]), to.id)
   return { state: moved, minutes }
 }
 
@@ -153,6 +159,7 @@ export function moveScene(content: Pack, state: GameState, move: SceneMove): Gam
     ...state,
     time: state.time + move.minutes,
     at: place.id,
+    arrived: { from: state.at, at: state.time + move.minutes, minutes: move.minutes },
     scene: {
       ...scene,
       locationId: move.location,

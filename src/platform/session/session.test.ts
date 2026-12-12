@@ -24,7 +24,7 @@ const PLAN = {
 const STEPS = 'location.lower.riverside.ferry-steps'
 const STREET = 'location.upper.lamp-hill.lamp-street'
 const SCENE = ['Mara: "One book, Kit."', 'Tobin: "That\'s not what the shelf says."', 'NARRATION: Tobin looks at the floor.'].join('\n')
-const OPENING = 'NARRATION: Mara counts crates by the gate.\nNARRATION: Tobin leans on the wall.'
+const OPENING = 'NARRATION: Tobin leans on the wall by the gate.\nNARRATION: You come into the yard with Mara at your side.'
 
 /** A scripted game: every call recorded, the bookkeeper held until `release()` when `hold` is set. */
 function harness(options: { hold?: boolean; failTurn?: boolean; pack?: Pack } = {}) {
@@ -319,6 +319,24 @@ describe('a game session', () => {
     const next = await session.enterScene()
     expect(next.scene!.locationId).toBe('ferry-steps')
     expect(next.scene!.cast).toEqual(['mara', 'wren'])
+  })
+
+  // Milestone 6.5 task 12 (2026-12-11 play): the next scene's opening knows what the player was just doing.
+  it('keeps what a scene left behind, and the next opening reads it with where the player came from', async () => {
+    const { session, calls } = harness()
+    const start = { ...yardScene(13), time: 22 * 60 }
+    session.resume({ ...start, discovered: [...start.discovered, 'location.lower.riverside', STEPS] })
+    await session.turn('Is there a second ledger, Mara?')
+    await session.endScene()
+    await session.settled()
+    expect(session.state!.lastScene).toMatchObject({ location: 'the-yard', endedBy: 'player', with: ['mara'], others: ['tobin'] })
+    await session.travel(STEPS)
+    await session.enterScene()
+    const opening = calls.filter((c) => c.role === 'opening').at(-1)!.prompt!.user
+    expect(opening).toContain("# You now\nYou're arriving now, from The Guild Yard (the way took 15 minutes).")
+    expect(opening).toMatch(
+      /# Just before this[^\n]*\n- Your last scene was at The Guild Yard, 15 minutes ago, with Mara and Tobin\.\n- How it ended:\n  [^\n]+: Is there a second ledger, Mara\?/
+    )
   })
 
   it('refuses to travel during a scene: a scene moves by words', async () => {
