@@ -727,3 +727,18 @@ describe('keeping the record true (task 6)', () => {
     expect(repeats('three pennies a crate, paid at the gate', 'three pennies a crate, paid at the gate, as I said')).toBe(true)
   })
 })
+
+// Milestone 6.5 revision, phase 4 (scored run 2026-12-12): of 6 failed reads the bookkeeper marked as happening, 4 quoted
+// the one being read (her dodge on screen) as the reader noticing.
+describe('a check to read someone', () => {
+  it('happens only when the reader shows they noticed', () => {
+    const p = buildBookkeeperPrompt(fixture, yardScene(), turn([say('tobin', 'Nothing happened.')]))
+    expect(p.system).toContain('A check to notice or read someone happens only when that person shows they noticed')
+    expect(p.system).toContain("the other one's dodge or tell on screen is not anyone noticing it")
+    // A reader may keep what they saw to themselves (task 9, C3): the 2026-12-12 run marked two such successes "doesn't
+    // happen" until this said they are unclear.
+    expect(p.system).toContain(
+      'Someone other than the player who succeeds may keep it to themselves: when nothing shows either way, that is "unclear".'
+    )
+  })
+})

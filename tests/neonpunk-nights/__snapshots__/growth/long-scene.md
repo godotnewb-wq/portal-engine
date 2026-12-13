@@ -2,7 +2,7 @@
 
 Scripted turns at the Sump Lantern, no model call. Tokens are characters ÷ 4. System prompts are measured as totals; user messages by section.
 
-Director system: 7182, 7273, 7483, 7424, 7429, 7483. Writer system: 4539, 4434, 4332, 4332, 4322, 4307.
+Director system: 7197, 7288, 7499, 7439, 7444, 7498. Writer system: 4539, 4434, 4332, 4332, 4322, 4307.
 
 | director user | turn 1 | turn 5 | turn 10 | turn 15 | turn 20 | turn 25 |
 |---|---:|---:|---:|---:|---:|---:|

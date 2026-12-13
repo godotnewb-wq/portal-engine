@@ -310,3 +310,12 @@ describe('two characters at the same stages', () => {
     for (const stage of Object.values(mara.layers?.axes ?? {})) expect(system).not.toMatch(new RegExp(`\\b${stage}\\b`))
   })
 })
+
+// Milestone 6.5 revision, phase 4 (scored run 2026-12-12): reading a reference back to a secret, the director kept a
+// fixer's secret about her client live for "is three hundred worth it to you?" and "anything else we should know?".
+describe('the director’s reading of a reference back to a secret', () => {
+  it('leaves out a question about the pay, the job or what to do next', () => {
+    const p = buildSceneDirectorPrompt(fixture, yardScene(), 'Evening.')
+    expect(p.system).toContain('not "How heavy is it?", and not a question about the pay, the job or what to do next)')
+  })
+})
