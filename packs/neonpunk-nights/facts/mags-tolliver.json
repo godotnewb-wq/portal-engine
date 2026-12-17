@@ -1,0 +1,27 @@
+[
+  {
+    "id": "buys-the-schedule",
+    "version": 1,
+    "kind": "fact",
+    "short": "Buys the blackout schedule early and runs a book on it.",
+    "text": "She buys the Grid's blackout schedule a day early from someone at the Kiln substation and runs a betting book on it. If the Grid finds out, she loses the stall and her source loses everything.",
+    "ties": {
+      "people": [
+        "mags-tolliver"
+      ]
+    },
+    "keywords": [
+      "the schedule",
+      "the book",
+      "the odds",
+      "where you get"
+    ],
+    "audience": {
+      "people": [
+        "mags-tolliver"
+      ]
+    },
+    "origin": "authored",
+    "topic": "outside interests"
+  }
+]

@@ -26,7 +26,7 @@ describe('selected briefs on a crowded scene', () => {
 
   it('keep the fact needed to answer the player, and give quiet Vex her reason to speak', () => {
     const chosen = selectDetails(content, crowded(), question).details
-    expect(chosen.find((d) => d.id === 'oria-senn.k3')).toMatchObject({ rank: 'answer' })
+    expect(chosen.find((d) => d.id === 'knowledge.job-pay.1')).toMatchObject({ rank: 'answer' })
     // Vex isn't addressed: naming Oria brings in what Oria knows, not what Vex knows about her (task 7, W14).
     expect(chosen.find((d) => d.id === 'vex.k1')).toBeUndefined()
     const toVex = selectDetails(content, crowded(), 'Vex, can we trust Oria?').details

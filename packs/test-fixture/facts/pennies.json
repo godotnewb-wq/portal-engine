@@ -1,0 +1,23 @@
+[
+  {
+    "id": "fee",
+    "version": 1,
+    "kind": "fact",
+    "short": "A cart fee costs three pennies.",
+    "text": "A cart fee costs three stamped copper pennies.",
+    "ties": {
+      "things": [
+        "concept.pennies"
+      ]
+    },
+    "keywords": [
+      "penny",
+      "pennies",
+      "costs"
+    ],
+    "audience": {
+      "common": true
+    },
+    "origin": "authored"
+  }
+]

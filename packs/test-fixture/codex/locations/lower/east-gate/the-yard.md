@@ -3,6 +3,6 @@ title: The Guild Yard
 label: The Guild Yard
 kind: location
 keywords: [guild yard]
-summary: A muddy yard of crates behind the Guild hall.
+summary: Crates stand three high in the muddy Guild Yard.
 ---
-Crates stand three high in the Guild Yard; a cart with a broken wheel has been there since last winter.
+Crates stand three high in the muddy Guild Yard.

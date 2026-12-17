@@ -1,0 +1,63 @@
+[
+  {
+    "id": "study",
+    "version": 1,
+    "kind": "fact",
+    "short": "Teo studies from borrowed books.",
+    "text": "Teo Varrin is preparing for the Phoenix Academy exam from borrowed books.",
+    "ties": {
+      "people": [
+        "teo-varrin",
+        "rafe-halloway"
+      ]
+    },
+    "keywords": [
+      "study",
+      "studies",
+      "borrowed",
+      "books"
+    ],
+    "audience": {
+      "people": [
+        "rafe-halloway",
+        "teo-varrin"
+      ]
+    },
+    "origin": "authored"
+  },
+  {
+    "id": "final-warning",
+    "version": 1,
+    "kind": "fact",
+    "short": "Teo is on a final warning.",
+    "text": "Teo Varrin is on a final warning after an unauthorized repair last month. One more violation costs him his job while he still owes his apprenticeship debt.",
+    "ties": {
+      "people": [
+        "teo-varrin",
+        "harl-brennick"
+      ]
+    },
+    "keywords": [
+      "warning",
+      "cold start",
+      "fired",
+      "sacked"
+    ],
+    "audience": {
+      "people": [
+        "teo-varrin"
+      ]
+    },
+    "origin": "authored",
+    "learned": [
+      {
+        "person": "harl-brennick",
+        "basis": "firsthand",
+        "source": "harl-brennick",
+        "degree": "part",
+        "meaning": "Teo made an unauthorized repair last month and is on a final warning."
+      }
+    ],
+    "topic": "future prospects"
+  }
+]

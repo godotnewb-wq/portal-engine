@@ -4,19 +4,24 @@ import { parseSelector } from '@engine/codex'
 const key = z.string().trim().min(1)
 const ids = z.array(key)
 const selector = key.refine((s) => typeof parseSelector(s) !== 'string', 'Unknown knowledge selector')
-export const AudienceSchema = z.object({
-  common: z.boolean().default(false),
-  people: ids.default([]),
-  groups: z.array(selector).default([]),
-  present: ids.default([]),
-  regulars: ids.default([])
-})
-const ties = z.object({
-  people: ids.default([]),
-  places: ids.default([]),
-  groups: ids.default([]),
-  business: ids.default([])
-})
+export const AudienceSchema = z
+  .object({
+    common: z.boolean().default(false),
+    people: ids.default([]),
+    groups: z.array(selector).default([]),
+    present: ids.default([]),
+    regulars: ids.default([])
+  })
+  .strict()
+const ties = z
+  .object({
+    people: ids.default([]),
+    places: ids.default([]),
+    groups: ids.default([]),
+    things: ids.optional(),
+    business: ids.default([])
+  })
+  .strict()
 const hour = z.string().regex(/^([01]\d|2[0-3]):[0-5]\d$/)
 const version = z.number().int().positive()
 export const EntrySchema = z
@@ -31,6 +36,23 @@ export const EntrySchema = z
     audience: AudienceSchema,
     origin: key,
     topic: key.optional(),
+    conditions: key.optional(),
+    related: ids.optional(),
+    eligible: z.array(selector).optional(),
+    cap: z.number().int().positive().optional(),
+    learned: z
+      .array(
+        z
+          .object({
+            person: key,
+            source: key,
+            basis: z.enum(['report', 'firsthand', 'training']),
+            degree: z.enum(['said', 'part', 'mention']),
+            meaning: key
+          })
+          .strict()
+      )
+      .optional(),
     hint: key.optional(),
     settlement: z.object({ result: z.enum(['confirmed', 'disproved']), scope: key, reason: key }).optional(),
     expires: z

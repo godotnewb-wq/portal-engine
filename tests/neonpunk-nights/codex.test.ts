@@ -1,7 +1,7 @@
 import { describe, expect, it } from 'vitest'
 import { canonNames, checkNames, codexWarnings, triggeredEntries, entryById, locationChain } from '@engine/codex'
 import { packNames } from '@engine/scene'
-import { characterById, knowerOf } from '@engine/pack'
+import { characterById } from '@engine/pack'
 import { content } from './support'
 
 /** How the pack is written, checked here rather than in the engine (lore injection.md §2.1). */
@@ -11,23 +11,11 @@ describe('the Neonpunk Nights codex', () => {
     expect(codexWarnings(content.codex, content.vocabulary)).toEqual([])
   })
 
-  it('files the old world and event entries as history, background and current (milestone 3.5, task 3)', () => {
-    const of = (kind: string) =>
-      content.codex
-        .filter((e) => e.kind === kind)
-        .map((e) => e.id)
-        .sort()
-    expect(of('history')).toEqual(['history.the-aether-arts', 'history.the-burn', 'history.the-old-world'])
-    expect(of('background')).toEqual([
-      'background.galactic-society',
-      'background.the-current-day',
-      'background.the-korrath',
-      'background.the-stillness'
-    ])
-    expect(of('current')).toHaveLength(5)
-    expect(entryById(content.codex, 'background.the-stillness')?.label).toBe('The Stillness')
-    // 85, and Rook's home since Milestone 6 task 3.
-    expect(content.codex).toHaveLength(86)
+  it('keeps names on concepts and historical statements in the pool', () => {
+    expect(content.codex.filter((e) => ['history', 'background', 'current'].includes(e.kind) || e.knowledge !== 'common')).toEqual([])
+    expect(entryById(content.codex, 'concept.stillness')?.label).toBe('The Stillness')
+    expect(content.knowledge!.map((e) => e.id)).toEqual(expect.arrayContaining(['old-world', 'burn', 'stillness', 'galaxy']))
+    expect(content.codex).toHaveLength(64)
   })
 
   it('names Faeworld, and leaves topics and the two plural categories unnamed (milestone 3.5, task 4)', () => {
@@ -105,15 +93,17 @@ describe('the Neonpunk Nights codex', () => {
     ])
   })
 
-  it('keeps the reclamation and Sarrant’s money secret, and the load-shedding to Grid staff and Couriers', () => {
-    for (const id of ['faction.aether-grid-corporation.reclamation', 'faction.off-world-houses.house-sarrant.ninth-turn']) {
-      expect(entryById(content.codex, id)).toMatchObject({ knowledge: 'secret', audience: ['director'] })
+  it('reserves reclamation and funding for the director and keeps the two routes to insider knowledge', () => {
+    for (const id of ['reclamation', 'sarrant-money']) {
+      expect(content.knowledge!.find((e) => e.id === id)).toMatchObject({
+        topic: expect.any(String),
+        audience: { common: false, people: [], groups: [], present: [], regulars: [] }
+      })
     }
-    expect(entryById(content.codex, 'faction.aether-grid-corporation.load-shedding')).toMatchObject({
-      knowledge: 'circles',
-      circle: { by: 'faction', faction: 'aether-grid-corporation', level: 'member' },
-      also: [{ by: 'occupation', occupation: 'courier' }]
-    })
+    expect(content.knowledge!.find((e) => e.id === 'priority')!.audience.groups).toEqual([
+      'aether-grid-corporation member+',
+      'occupation courier'
+    ])
   })
 
   it('gives the cast their faction standing and work (decided 2026-11-08)', () => {
@@ -145,7 +135,7 @@ describe('the Neonpunk Nights lore layers (the worked example, lore injection.md
     )
     // Insider entries wait for the knowledge filter; the reclamation never comes this way.
     expect(triggered.filter((id) => /load-shedding|reclamation|view-of-others/.test(id))).toEqual([])
-    expect(lore.stage.text).toContain('The Aether Grid Corporation pipes refined Aether up the spire')
+    expect(lore.stage.text).toContain('The Aether Grid Corporation is Spire City’s utility company')
     expect(lore.writerStage.text).toContain('the Grid')
   })
 })
@@ -157,21 +147,14 @@ describe('the Neonpunk Nights knowledge filter', () => {
     return turnLore(content, startScene(content, createInitialState(content, 1), location, cast), input)
   }
 
-  it('gives Vex the load-shedding as Courier knowledge at the Sump Lantern; Brask and Oria don’t know it', async () => {
-    const l = await lore('sump-lantern', ['vex', 'brask', 'oria-senn'], 'Evening.')
-    expect(l.layers.scene.text).toContain(
-      'How the grid really runs [faction.aether-grid-corporation.load-shedding] (insider knowledge: only Vex here knows this)'
-    )
-  })
-
-  it('gives Teo the Grid’s insider entries as a member when the Grid comes up on the tram, never the reclamation', async () => {
-    const l = await lore('coil-line-car-14', ['kesh', 'jun-halloway', 'teo-varrin'], 'Is the Grid cutting the power on purpose?')
-    const all = [...l.layers.scene.entries, ...l.layers.triggered.entries].map((e) => e.id)
-    expect(all).toEqual(
-      expect.arrayContaining(['faction.aether-grid-corporation.load-shedding', 'faction.aether-grid-corporation.view-of-others'])
-    )
-    expect(all.filter((id) => /reclamation|ninth-turn$/.test(id))).toEqual([])
-    expect([l.layers.scene.text, l.layers.triggered.text].join('\n')).toContain('only Teo here knows this')
+  it('gives load shedding to Couriers and Grid staff, and internal attitudes only to staff', async () => {
+    const { createInitialState, personalKnowledge } = await import('@engine/state')
+    const ids = (person: string) => personalKnowledge(content, createInitialState(content, 1), person).map((x) => x.entry.id)
+    expect(ids('vex')).toContain('priority')
+    expect(ids('vex')).not.toContain('grid-attitudes')
+    for (const who of ['brask', 'oria-senn', 'player']) expect(ids(who)).not.toContain('priority')
+    expect(ids('teo-varrin')).toEqual(expect.arrayContaining(['priority', 'grid-attitudes']))
+    for (const c of content.characters) expect(ids(c.id).filter((id) => ['reclamation', 'sarrant-money'].includes(id))).toEqual([])
   })
 
   it('gives the director the official stances among the factions in play, both ways where both exist', async () => {
@@ -235,16 +218,16 @@ describe('the name check on Neonpunk prose', () => {
 })
 
 describe('Oria’s linked secret', () => {
-  it('points to the control core, resolved from the codex with her part in it', () => {
+  it('keeps the case separate from the identity of the client', () => {
     const oria = characterById(content, 'oria-senn')!
     const linked = oria.secrets.find((s) => s.id === 'the-case')!
-    expect(linked.codex).toBe('faction.aether-grid-corporation.control-core')
-    expect(linked.text).toMatch(/^Oria's part: she is fetching the sealed case for the Grid\. The sealed case /)
-    expect(linked.text).toMatch(/How Oria feels about it: doesn[’']t want to know .*anyway\.$/)
-    expect(knowerOf(oria).holds).toEqual(['faction.aether-grid-corporation.control-core'])
+    expect(linked.entry).toBe('the-case')
+    expect(linked.text).toContain(content.knowledge!.find((e) => e.id === 'the-case')!.text)
+    expect(linked.text).not.toMatch(/Grid|debt/)
+    expect(oria.keeping?.map((k) => k.entry)).toEqual(['client-is-grid-corporation', 'the-case'])
   })
 
   it('leaves the reclamation itself held by nobody', () => {
-    expect(content.characters.flatMap((c) => knowerOf(c).holds)).not.toContain('faction.aether-grid-corporation.reclamation')
+    expect(content.characters.flatMap((c) => c.keeping?.map((k) => k.entry) ?? [])).not.toContain('reclamation')
   })
 })

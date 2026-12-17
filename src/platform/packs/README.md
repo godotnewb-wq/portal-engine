@@ -1,5 +1,7 @@
 # platform/packs
 
+**Milestone 6.6 Task 2.** The loader reads the optional `facts/` directory in filename order. Each JSON file supplies an array of entries. The [pack builder](../../engine/pack/README.md) checks their forms and cross-file references.
+
 Finds and reads packs on disk.
 
 - `discoverPacks(sources)`: scans the bundled packs, the user packs folder in app data and any extra folders from Settings. Every pack is listed, including broken ones with their problems and packs sharing an id (marked), and covers are read as data URLs.

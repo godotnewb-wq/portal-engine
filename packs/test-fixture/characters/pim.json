@@ -83,5 +83,6 @@
   "meters": {
     "warmth": 0,
     "bond": 0
-  }
+  },
+  "knowledge": []
 }

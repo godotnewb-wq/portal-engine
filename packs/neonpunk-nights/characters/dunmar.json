@@ -8,17 +8,30 @@
   "appearance": "adult human man in his fifties, broad and heavy-shouldered, grey stubble, close-cropped grey hair, old Aether burn scars up both forearms, sleeves rolled, a stained bar towel over one shoulder",
   "role": "Runs the Sump Lantern and the slate of who owes what; the Ninth Turn's longest-standing bartender",
   "occupation": "bartender",
-  "work": { "domain": ["pours", "drinks", "glasses", "slates", "prices", "taps", "tabs", "rounds", "bottles"], "talks": "when someone orders, pays or runs up a slate" },
+  "work": {
+    "domain": [
+      "pours",
+      "drinks",
+      "glasses",
+      "slates",
+      "prices",
+      "taps",
+      "tabs",
+      "rounds",
+      "bottles"
+    ],
+    "talks": "when someone orders, pays or runs up a slate"
+  },
   "portrait": "With strangers Dunmar is brief: he names the price before you've finished asking and pours before you've decided. With regulars he's drier and kinder, and remembers what you drink and who you came in with. He notices who's paying with whose cinders, who's had enough, and who keeps looking at the back door. He listens far more than he talks, and when he does talk it's short, dry and usually about how things were on the Turn before the water; ask about the pump stations and he goes quiet. When something worries him he gets kinder, and watches more closely.",
   "agenda": {
     "longTerm": [
-      "Keep the Sump Lantern open and out of the Grid's hands; the lease debt is already bigger than he likes",
+      "Keep the Sump Lantern independent",
       "Pay the Saints' tithe without ever owing them a favor"
     ]
   },
   "contradictions": [
     "Says he never takes sides in his bar, and has slipped Vex out the back door twice",
-    "Swore never to go back down to the stations, and still keeps his old Council valve key on a nail behind the taps"
+    "Swore never to go back to the stations and still keeps mementos of his old job"
   ],
   "voice": {
     "rhythm": "Short, plain statements; a full sentence only when he's warning someone",
@@ -103,34 +116,14 @@
       ]
     }
   ],
-  "mood": { "text": "watchful, pretending not to listen", "shade": "worry", "intensity": 1 },
+  "mood": {
+    "text": "watchful, pretending not to listen",
+    "shade": "worry",
+    "intensity": 1
+  },
   "knowledge": [
     "He worked Pump Station Nine for the Spire Council as a young man, before the lower levels flooded; that's where the burns came from",
-    "The Drowned Saints raised the tithe on the lower stairs this month",
-    "A Grid agent has been asking him who drinks with whom; he hasn't answered",
-    "Oria Senn pays her booth's tab on the first of every month, never late",
-    "Vex's slate has been at about forty cinders for three years",
-    "Brask fixed the ice chiller last winter and drinks free on Tuesdays",
-    "The cracked conduit over the bar needs a part the Grid won't sell to the Low Turns"
-  ],
-  "secrets": [
-    {
-      "id": "saw-the-flood",
-      "text": "He was on shift at Pump Station Nine the night the lower level first flooded, and he's the one who sealed the gallery door with two crewmen still below. He's never told anyone.",
-      "summary": "Sealed the gallery door at Pump Station Nine with two men still below.",
-      "keywords": [
-        "the flood",
-        "pump station nine",
-        "the gallery door",
-        "your burns"
-      ],
-      "tell": "Finds something to do with his hands, and won't look at you, when the conduit comes up",
-      "revealWhen": "someone he trusts is about to go down to Pump Station Nine at high tide",
-      "disclose": {
-        "trust": "high",
-        "approval": "moderate"
-      }
-    }
+    "Dunmar has not answered the agent."
   ],
   "meters": {
     "approval": 5,
@@ -177,5 +170,16 @@
   "playerTie": {
     "tags": [],
     "note": "drinks here when there's money, and when there isn't; a small slate"
-  }
+  },
+  "keeping": [
+    {
+      "entry": "saw-the-flood",
+      "tell": "Finds something to do with his hands, and won't look at you, when the conduit comes up",
+      "revealWhen": "someone he trusts is about to go down to Pump Station Nine at high tide",
+      "disclose": {
+        "trust": "high",
+        "approval": "moderate"
+      }
+    }
+  ]
 }

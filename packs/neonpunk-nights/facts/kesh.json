@@ -1,0 +1,50 @@
+[
+  {
+    "id": "kesh-grip",
+    "version": 1,
+    "kind": "fact",
+    "short": "Cold weakens Kesh’s grip.",
+    "text": "Kesh’s replacement right hand loses grip in cold conditions.",
+    "ties": {
+      "people": [
+        "kesh"
+      ]
+    },
+    "keywords": [
+      "kesh",
+      "grip",
+      "weakens"
+    ],
+    "audience": {
+      "people": [
+        "kesh"
+      ]
+    },
+    "origin": "authored"
+  },
+  {
+    "id": "bent-the-book",
+    "version": 1,
+    "kind": "fact",
+    "short": "Once broke procedure on a stalled car, and a passenger was hurt.",
+    "text": "She broke procedure once to get a passenger off a stalled car, and the passenger was hurt on the rail. That's why she won't open the doors.",
+    "ties": {
+      "people": [
+        "kesh"
+      ]
+    },
+    "keywords": [
+      "procedure",
+      "open the doors",
+      "climb out",
+      "the rule book"
+    ],
+    "audience": {
+      "people": [
+        "kesh"
+      ]
+    },
+    "origin": "authored",
+    "topic": "a difficult memory"
+  }
+]

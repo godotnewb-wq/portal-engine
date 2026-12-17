@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest'
-import { fixture, fixtureCodex } from '@tests/fixture'
+import { fixture, fixtureCodex } from '@tests/legacyCodex'
 import { buildCodex } from './load'
 import { canonNames, codexFactionId, directorStage, loreLayers, stanceLines, triggeredEntries, writerStage, type LoreScene } from './layers'
 
@@ -182,7 +182,9 @@ describe('the scene-scoped layer', () => {
   })
 
   it('drops the least specific entries to summaries first under budget pressure, keeping the place in full', () => {
-    const { scene } = loreLayers(fixture.codex, fixture.setting, yard, { ...budget, sceneTokens: 100 })
+    // The shipped identity now fits in full. Give it a longer body to exercise the same budget pressure.
+    const longer = fixture.codex.map((e) => (e.id === 'faction.guild' ? { ...e, full: e.full.repeat(6) } : e))
+    const { scene } = loreLayers(longer, fixture.setting, yard, { ...budget, sceneTokens: 100 })
     expect(scene.entries.find((e) => e.id === 'location.lower.east-gate.the-yard')?.form).toBe('full')
     expect(scene.entries.find((e) => e.id === 'faction.guild')?.form).toBe('summary')
     expect(scene.tokens).toBeLessThanOrEqual(100)

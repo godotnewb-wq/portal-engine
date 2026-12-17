@@ -4,7 +4,7 @@
   "fallback": false,
   "corrections": [
     "vex can't draw on \"vex.k1\": not in their pool",
-    "brask can't draw on \"brask.k5\": not in their pool"
+    "brask can't draw on \"brask.k2\": not in their pool"
   ],
   "plan": {
     "pipeline": "scene",
@@ -180,10 +180,6 @@
   ],
   "lore": {
     "stage": [
-      "background.galactic-society",
-      "background.the-current-day",
-      "background.the-stillness",
-      "history.the-burn",
       "location.crown",
       "location.high-turns",
       "location.bulk",
@@ -238,11 +234,6 @@
         "form": "summary"
       },
       {
-        "id": "faction.aether-grid-corporation.load-shedding",
-        "title": "How the grid really runs",
-        "form": "full"
-      },
-      {
         "id": "faction.low-turns-syndicates.drowned-saints",
         "title": "The Drowned Saints",
         "form": "summary"
@@ -278,9 +269,9 @@
       "- The Spire Council toward The Drowned Saints: enemy"
     ],
     "tokens": {
-      "stage": 678,
-      "writerStage": 276,
-      "scene": 1197,
+      "stage": 552,
+      "writerStage": 284,
+      "scene": 650,
       "triggered": 0
     },
     "budgets": {
@@ -304,7 +295,7 @@
         "id": "vex.partner-sold-out",
         "kind": "personal",
         "form": "cue",
-        "cueTokens": 27,
+        "cueTokens": 21,
         "expansionTokens": 0
       },
       {
@@ -329,7 +320,7 @@
         "id": "oria-senn.the-case",
         "kind": "linked",
         "form": "cue",
-        "cueTokens": 39,
+        "cueTokens": 40,
         "expansionTokens": 0
       },
       {
@@ -344,15 +335,71 @@
   },
   "brief": {
     "budget": 500,
-    "used": 96,
+    "used": 236,
     "selected": [
+      {
+        "id": "knowledge.job-pay.1",
+        "owner": "oria-senn",
+        "kind": "knows",
+        "rank": "answer",
+        "trigger": "named: Oria; player's words: client",
+        "tokens": 22
+      },
+      {
+        "id": "knowledge.brask-friend.1",
+        "owner": "oria-senn",
+        "kind": "knows",
+        "rank": "answer",
+        "trigger": "named: Oria",
+        "tokens": 27
+      },
+      {
+        "id": "knowledge.network-trade.1",
+        "owner": "oria-senn",
+        "kind": "knows",
+        "rank": "answer",
+        "trigger": "named: Oria",
+        "tokens": 18
+      },
+      {
+        "id": "knowledge.sealed-job.1",
+        "owner": "oria-senn",
+        "kind": "knows",
+        "rank": "answer",
+        "trigger": "named: Oria",
+        "tokens": 34
+      },
+      {
+        "id": "oria-senn.k1",
+        "owner": "oria-senn",
+        "kind": "knows",
+        "rank": "answer",
+        "trigger": "named: Oria",
+        "tokens": 12
+      },
+      {
+        "id": "oria-senn.k2",
+        "owner": "oria-senn",
+        "kind": "knows",
+        "rank": "answer",
+        "trigger": "named: Oria",
+        "tokens": 16
+      },
       {
         "id": "oria-senn.k3",
         "owner": "oria-senn",
         "kind": "knows",
         "rank": "answer",
+        "trigger": "named: Oria",
+        "tokens": 18
+      },
+      {
+        "id": "note.vex.oria-senn",
+        "owner": "vex",
+        "kind": "note",
+        "rank": "answer",
         "trigger": "player's words: client",
-        "tokens": 23
+        "tokens": 24
       },
       {
         "id": "tie.oria-senn.dunmar",
@@ -376,14 +423,14 @@
         "kind": "absent",
         "rank": "texture",
         "trigger": "a haunt of theirs",
-        "tokens": 22
+        "tokens": 14
       }
     ],
     "cut": [],
     "recurring": {
-      "vex": 328,
-      "brask": 345,
-      "oria-senn": 394,
+      "vex": 322,
+      "brask": 346,
+      "oria-senn": 395,
       "kesh": 312
     },
     "memories": {},
@@ -648,9 +695,9 @@
     "pools": {
       "oria-senn": [
         {
-          "id": "oria-senn.k1",
-          "text": "The job: retrieve a sealed case from Pump Station Nine's flooded lower level before a rival crew does",
-          "source": "card",
+          "id": "knowledge.sealed-job.1",
+          "text": "Oria’s assignment is to retrieve a sealed case from Pump Station Nine’s lower level before a rival crew does.",
+          "source": "knowledge",
           "unheard": true
         }
       ]
@@ -711,10 +758,6 @@
   ],
   "lore": {
     "stage": [
-      "background.galactic-society",
-      "background.the-current-day",
-      "background.the-stillness",
-      "history.the-burn",
       "location.crown",
       "location.high-turns",
       "location.bulk",
@@ -769,11 +812,6 @@
         "form": "summary"
       },
       {
-        "id": "faction.aether-grid-corporation.load-shedding",
-        "title": "How the grid really runs",
-        "form": "full"
-      },
-      {
         "id": "faction.low-turns-syndicates.drowned-saints",
         "title": "The Drowned Saints",
         "form": "summary"
@@ -809,9 +847,9 @@
       "- The Spire Council toward The Drowned Saints: enemy"
     ],
     "tokens": {
-      "stage": 678,
-      "writerStage": 276,
-      "scene": 1197,
+      "stage": 552,
+      "writerStage": 284,
+      "scene": 650,
       "triggered": 0
     },
     "budgets": {
@@ -835,7 +873,7 @@
         "id": "vex.partner-sold-out",
         "kind": "personal",
         "form": "cue",
-        "cueTokens": 27,
+        "cueTokens": 21,
         "expansionTokens": 0
       },
       {
@@ -860,7 +898,7 @@
         "id": "oria-senn.the-case",
         "kind": "linked",
         "form": "cue",
-        "cueTokens": 39,
+        "cueTokens": 40,
         "expansionTokens": 0
       },
       {
@@ -875,55 +913,47 @@
   },
   "brief": {
     "budget": 500,
-    "used": 383,
+    "used": 363,
     "selected": [
       {
-        "id": "oria-senn.k1",
+        "id": "knowledge.sealed-job.1",
         "owner": "oria-senn",
         "kind": "knows",
         "rank": "answer",
         "trigger": "player's words: seal, case",
-        "tokens": 29
+        "tokens": 34
       },
       {
-        "id": "brask.k2",
+        "id": "knowledge.drain.1",
         "owner": "brask",
         "kind": "knows",
         "rank": "answer",
         "trigger": "player's words: seal",
-        "tokens": 41
+        "tokens": 55
       },
       {
-        "id": "brask.k3",
+        "id": "knowledge.job-pay.1",
+        "owner": "oria-senn",
+        "kind": "knows",
+        "rank": "answer",
+        "trigger": "player's words: client",
+        "tokens": 22
+      },
+      {
+        "id": "knowledge.stairs-seals.1",
         "owner": "brask",
         "kind": "knows",
         "rank": "answer",
         "trigger": "player's words: seal",
-        "tokens": 23
+        "tokens": 27
       },
       {
         "id": "note.vex.oria-senn",
         "owner": "vex",
         "kind": "note",
         "rank": "answer",
-        "trigger": "player's words: seal",
-        "tokens": 30
-      },
-      {
-        "id": "oria-senn.k3",
-        "owner": "oria-senn",
-        "kind": "knows",
-        "rank": "answer",
         "trigger": "player's words: client",
-        "tokens": 23
-      },
-      {
-        "id": "oria-senn.k5",
-        "owner": "oria-senn",
-        "kind": "knows",
-        "rank": "answer",
-        "trigger": "player's words: seal",
-        "tokens": 19
+        "tokens": 24
       },
       {
         "id": "note.brask.oria-senn",
@@ -955,7 +985,7 @@
         "kind": "note",
         "rank": "choice",
         "trigger": "the pair spoke last turn",
-        "tokens": 32
+        "tokens": 23
       },
       {
         "id": "note.vex.brask",
@@ -987,14 +1017,14 @@
         "kind": "absent",
         "rank": "texture",
         "trigger": "a haunt of theirs",
-        "tokens": 22
+        "tokens": 14
       }
     ],
     "cut": [],
     "recurring": {
-      "vex": 319,
+      "vex": 313,
       "brask": 340,
-      "oria-senn": 384,
+      "oria-senn": 385,
       "kesh": 214
     },
     "memories": {},
@@ -1135,7 +1165,7 @@
       }
     },
     "told": [
-      "oria-senn.k1"
+      "knowledge.sealed-job.1"
     ],
     "terms": [],
     "tells": [
@@ -1255,23 +1285,23 @@
     "pools": {
       "oria-senn": [
         {
-          "id": "oria-senn.k3",
-          "text": "The client will pay triple the usual rate, and has told her nothing about why",
-          "source": "card",
+          "id": "knowledge.job-pay.1",
+          "text": "The client offers triple the usual rate and has not told Oria why.",
+          "source": "knowledge",
           "unheard": true
         },
         {
-          "id": "oria-senn.k4",
-          "text": "A rival crew has been asking about the same station",
-          "source": "card",
+          "id": "knowledge.crew.1",
+          "text": "A rival crew has been asking about Pump Station Nine.",
+          "source": "knowledge",
           "unheard": true
         }
       ],
       "brask": [
         {
-          "id": "brask.k1",
-          "text": "He has serviced the Drowned Saints' skim pump in Pump Station Nine's upper gallery for two years; the lower level floods with the tide around midnight",
-          "source": "card",
+          "id": "knowledge.tide.1",
+          "text": "The lower level at Pump Station Nine fills with the tide around midnight. Its upper route is separate.",
+          "source": "knowledge",
           "unheard": true
         }
       ]
@@ -1345,10 +1375,6 @@
   ],
   "lore": {
     "stage": [
-      "background.galactic-society",
-      "background.the-current-day",
-      "background.the-stillness",
-      "history.the-burn",
       "location.crown",
       "location.high-turns",
       "location.bulk",
@@ -1403,11 +1429,6 @@
         "form": "summary"
       },
       {
-        "id": "faction.aether-grid-corporation.load-shedding",
-        "title": "How the grid really runs",
-        "form": "full"
-      },
-      {
         "id": "faction.low-turns-syndicates.drowned-saints",
         "title": "The Drowned Saints",
         "form": "summary"
@@ -1443,9 +1464,9 @@
       "- The Spire Council toward The Drowned Saints: enemy"
     ],
     "tokens": {
-      "stage": 678,
-      "writerStage": 276,
-      "scene": 1197,
+      "stage": 552,
+      "writerStage": 284,
+      "scene": 650,
       "triggered": 0
     },
     "budgets": {
@@ -1469,7 +1490,7 @@
         "id": "vex.partner-sold-out",
         "kind": "personal",
         "form": "cue",
-        "cueTokens": 27,
+        "cueTokens": 21,
         "expansionTokens": 0
       },
       {
@@ -1494,7 +1515,7 @@
         "id": "oria-senn.the-case",
         "kind": "linked",
         "form": "cue",
-        "cueTokens": 39,
+        "cueTokens": 40,
         "expansionTokens": 0
       },
       {
@@ -1509,39 +1530,31 @@
   },
   "brief": {
     "budget": 500,
-    "used": 245,
+    "used": 219,
     "selected": [
       {
-        "id": "oria-senn.k3",
-        "owner": "oria-senn",
-        "kind": "knows",
-        "rank": "answer",
-        "trigger": "player's words: pay",
-        "tokens": 23
-      },
-      {
-        "id": "oria-senn.k1",
+        "id": "knowledge.sealed-job.1",
         "owner": "oria-senn",
         "kind": "knows",
         "rank": "choice",
         "trigger": "last turn: seal, case, pump, station, rival, crew",
-        "tokens": 29
+        "tokens": 34
       },
       {
-        "id": "oria-senn.k4",
+        "id": "knowledge.crew.1",
         "owner": "oria-senn",
         "kind": "knows",
         "rank": "choice",
-        "trigger": "last turn: rival, crew, station",
-        "tokens": 17
+        "trigger": "last turn: rival, crew, pump, station",
+        "tokens": 18
       },
       {
-        "id": "brask.k1",
+        "id": "knowledge.drain.1",
         "owner": "brask",
         "kind": "knows",
         "rank": "choice",
-        "trigger": "last turn: pump, station",
-        "tokens": 41
+        "trigger": "last turn: pump, station, turn, seal",
+        "tokens": 55
       },
       {
         "id": "note.oria-senn.vex",
@@ -1549,7 +1562,7 @@
         "kind": "note",
         "rank": "choice",
         "trigger": "the pair spoke last turn",
-        "tokens": 32
+        "tokens": 23
       },
       {
         "id": "note.vex.oria-senn",
@@ -1557,7 +1570,7 @@
         "kind": "note",
         "rank": "choice",
         "trigger": "the pair spoke last turn",
-        "tokens": 30
+        "tokens": 24
       },
       {
         "id": "tie.brask.dunmar",
@@ -1581,14 +1594,14 @@
         "kind": "absent",
         "rank": "texture",
         "trigger": "a haunt of theirs",
-        "tokens": 22
+        "tokens": 14
       }
     ],
     "cut": [],
     "recurring": {
-      "vex": 319,
+      "vex": 313,
       "brask": 340,
-      "oria-senn": 386,
+      "oria-senn": 387,
       "kesh": 214
     },
     "memories": {},
@@ -1730,8 +1743,8 @@
       }
     },
     "told": [
-      "oria-senn.k1",
-      "oria-senn.k3"
+      "knowledge.sealed-job.1",
+      "knowledge.job-pay.1"
     ],
     "terms": [],
     "tells": [

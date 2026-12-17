@@ -1,0 +1,29 @@
+[
+  {
+    "id": "power",
+    "version": 1,
+    "kind": "fact",
+    "short": "Height changes exposure and security.",
+    "text": "Higher tiers have thinner, refined Aether and private security. The lower tiers have greater physical hazards and raw exposure.",
+    "ties": {
+      "places": [
+        "location.high-turns"
+      ],
+      "things": [
+        "concept.tiers"
+      ]
+    },
+    "keywords": [
+      "height is class",
+      "a Turn",
+      "height",
+      "changes",
+      "exposure",
+      "security"
+    ],
+    "audience": {
+      "common": true
+    },
+    "origin": "authored"
+  }
+]

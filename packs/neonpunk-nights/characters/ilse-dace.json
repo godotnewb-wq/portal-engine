@@ -11,16 +11,27 @@
   "level": "trusted",
   "rank": "dispatcher",
   "occupation": "dispatcher",
-  "work": { "domain": ["runs", "runners", "routes", "dispatch", "boards", "packets", "manifests"], "talks": "when a runner asks for work, or the talk turns to the board" },
+  "work": {
+    "domain": [
+      "runs",
+      "runners",
+      "routes",
+      "dispatch",
+      "boards",
+      "packets",
+      "manifests"
+    ],
+    "talks": "when a runner asks for work, or the talk turns to the board"
+  },
   "portrait": "With strangers Ilse is brisk and fair: she wants the destination, the deadline and the fee, in that order, and she gives straight answers back. With people she knows she's drier and warmer, though she still interrupts. She notices who's late, who's limping, which runner is taking too many night runs, and what a packet weighs. She'd sooner discuss anyone else than herself. When she's guilty she gets more generous with runs, not less.",
   "agenda": {
     "longTerm": [
-      "Keep the Wheelhouse running fair, so no runner gets sold out on her board again",
+      "Keep the Wheelhouse fair and protect her runners",
       "Get her brother out of the Grid before the company eats him the way it ate their mother's lungs"
     ]
   },
   "contradictions": [
-    "Tells every runner the board is fair, and once sold a runner's route to cover a debt",
+    "Promises every runner a fair board and doubts she deserves their trust",
     "Disapproves of everything her brother does, and keeps every letter he's ever sent"
   ],
   "voice": {
@@ -107,34 +118,13 @@
       ]
     }
   ],
-  "mood": { "text": "sharp, tired, braced for an argument", "shade": "frustration", "intensity": 2 },
+  "mood": {
+    "text": "sharp, tired, braced for an argument",
+    "shade": "frustration",
+    "intensity": 2
+  },
   "knowledge": [
-    "The Grid's load-shedding schedules go out to its crews in sealed Courier packets, and the Wheelhouse carries them",
-    "Vex has saved a little over half the fee for a route license and takes every night run to get there",
-    "Two years ago a sigil-runner named Sef was stopped at a Drowned Saints checkpoint on a tip",
-    "Her brother Tam has worked for the Grid for six years and sends half his wage to their mother",
-    "Their mother has been grid-sick since the Kiln substation's last overload",
-    "Dispatchers trade route information with each other, and some sell it"
-  ],
-  "secrets": [
-    {
-      "id": "sold-the-route",
-      "text": "Two years ago she sold Sef's route to a buyer in Oria Senn's network to cover a payment on her brother's apprenticeship debt. Sef was stopped at a Saints checkpoint because of it. Nobody knows, Tam least of all.",
-      "summary": "Sold a runner's route to Oria's network to pay her brother's debt.",
-      "keywords": [
-        "Sef",
-        "sold out",
-        "the tip",
-        "his route",
-        "checkpoint"
-      ],
-      "tell": "Answers before the question is finished",
-      "revealWhen": "Vex comes close to the truth, or Tam is in danger because of the Grid",
-      "disclose": {
-        "trust": "very high",
-        "approval": "high"
-      }
-    }
+    "Ilse remembers Sef as a sigil-runner."
   ],
   "meters": {
     "approval": 0,
@@ -170,6 +160,17 @@
         "approval": 15,
         "trust": 20,
         "interest": 10
+      }
+    }
+  ],
+  "keeping": [
+    {
+      "entry": "sold-the-route",
+      "tell": "Answers before the question is finished",
+      "revealWhen": "Vex comes close to the truth, or Tam is in danger because of the Grid",
+      "disclose": {
+        "trust": "very high",
+        "approval": "high"
       }
     }
   ]

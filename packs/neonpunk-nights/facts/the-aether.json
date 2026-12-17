@@ -1,0 +1,46 @@
+[
+  {
+    "id": "magic",
+    "version": 1,
+    "kind": "fact",
+    "short": "Magic weakens away from its world.",
+    "text": "Native magic weakens far from home. Off-world magic is very rare here. Refugees lost access to their worlds’ magic.",
+    "ties": {
+      "things": [
+        "concept.the-aether"
+      ]
+    },
+    "keywords": [
+      "magitech",
+      "off-world magic",
+      "magic",
+      "weakens",
+      "world"
+    ],
+    "audience": {
+      "common": true
+    },
+    "origin": "authored"
+  },
+  {
+    "id": "old-world",
+    "version": 1,
+    "kind": "fact",
+    "short": "The old Aether Arts predate the Burn.",
+    "text": "Before the Lattice and off-world contact, kingdoms rose and fell, sorcerers studied the Aether Arts and knights hunted dragons.",
+    "ties": {
+      "things": [
+        "concept.the-aether"
+      ]
+    },
+    "keywords": [
+      "old kingdoms",
+      "aether",
+      "predate"
+    ],
+    "audience": {
+      "common": true
+    },
+    "origin": "authored"
+  }
+]

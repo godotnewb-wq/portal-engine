@@ -1,0 +1,53 @@
+[
+  {
+    "id": "rafe-apprenticeship",
+    "version": 1,
+    "kind": "fact",
+    "short": "Rafe is Odile’s apprentice.",
+    "text": "Jun’s brother Rafe is fifteen and apprenticed to Odile Marsh.",
+    "ties": {
+      "people": [
+        "rafe-halloway",
+        "jun-halloway",
+        "odile-marsh"
+      ]
+    },
+    "keywords": [
+      "rafe",
+      "apprenticeship",
+      "odile",
+      "apprentice"
+    ],
+    "audience": {
+      "people": [
+        "jun-halloway"
+      ]
+    },
+    "origin": "authored"
+  },
+  {
+    "id": "runs-packets",
+    "version": 1,
+    "kind": "fact",
+    "short": "Runs packets for the Couriers after his shifts; Jun doesn't know.",
+    "text": "After his shifts he runs short packets across the Wheel for the Wheelhouse, for cinders he puts in the clinic's donation tin. Jun thinks he's asleep.",
+    "ties": {
+      "people": [
+        "rafe-halloway"
+      ]
+    },
+    "keywords": [
+      "the Wheelhouse",
+      "packets",
+      "running",
+      "the donation tin"
+    ],
+    "audience": {
+      "people": [
+        "rafe-halloway"
+      ]
+    },
+    "origin": "authored",
+    "topic": "spare time"
+  }
+]

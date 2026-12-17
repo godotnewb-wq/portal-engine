@@ -1,0 +1,56 @@
+[
+  {
+    "id": "checkpoint",
+    "version": 1,
+    "kind": "fact",
+    "short": "Bulk checkpoints changed hands twice.",
+    "text": "Bulk checkpoints changed hands twice this year. Present control is uncertain.",
+    "ties": {
+      "groups": [
+        "low-turns-syndicates"
+      ]
+    },
+    "keywords": [
+      "changed hands",
+      "the syndicates",
+      "syndicate",
+      "checkpoint",
+      "checkpoints",
+      "smugglers",
+      "changed",
+      "hands",
+      "twice"
+    ],
+    "audience": {
+      "common": true
+    },
+    "origin": "authored"
+  },
+  {
+    "id": "gang-trade",
+    "version": 1,
+    "kind": "fact",
+    "short": "Gangs control tolls and trade.",
+    "text": "Low Turns gangs hold stairways, lifts and checkpoints, charge tolls and trade skimmed Aether and off-world artifacts.",
+    "ties": {
+      "groups": [
+        "low-turns-syndicates"
+      ]
+    },
+    "keywords": [
+      "the syndicates",
+      "syndicate",
+      "checkpoint",
+      "checkpoints",
+      "smugglers",
+      "gangs",
+      "control",
+      "tolls",
+      "trade"
+    ],
+    "audience": {
+      "common": true
+    },
+    "origin": "authored"
+  }
+]

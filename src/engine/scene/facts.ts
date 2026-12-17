@@ -1,4 +1,4 @@
-import type { GameState, Scene } from '@engine/state'
+import { personalKnowledge, type GameState, type Scene } from '@engine/state'
 import type { Pack } from '@engine/pack'
 import { characterById, locationById } from '@engine/pack'
 import { learnedSecrets } from '@engine/memory'
@@ -20,6 +20,28 @@ export interface Fact {
   knownBy?: string[]
 }
 
+/** Single-owner accounts still participate in the brief, ownership check and bookkeeper.
+ * Keep the entry version in the id. Never turn a keeper or a partial account into a public detail. */
+export function ownedDetails(content: Pack, state: GameState, who: string): Fact[] {
+  return personalKnowledge(content, state, who).flatMap(({ entry: e, account, say }): Fact[] => {
+    const a = e.audience
+    if (
+      !say ||
+      e.topic ||
+      a.common ||
+      a.people.length !== 1 ||
+      a.people[0] !== who ||
+      a.groups.length ||
+      a.present.length ||
+      a.regulars.length ||
+      e.learned?.length ||
+      account.degree !== 'said'
+    )
+      return []
+    return [{ id: 'knowledge.' + account.entry + '.' + account.version, text: say, owner: who, kind: 'knows' }]
+  })
+}
+
 /** Every fact in the scene now, by id: `<character>.k<n>`, `<character>.<secret id>` and `place.<n>`. */
 export function sceneFacts(content: Pack, state: GameState): Fact[] {
   const scene = state.scene!
@@ -28,6 +50,7 @@ export function sceneFacts(content: Pack, state: GameState): Fact[] {
     const c = characterById(content, id)
     if (!c) return []
     return [
+      ...ownedDetails(content, state, c.id),
       ...c.knowledge.map((text, i): Fact => ({ id: `${c.id}.k${i + 1}`, text, owner: c.id, kind: 'knows' })),
       ...c.secrets.map((s): Fact => ({ id: `${c.id}.${s.id}`, text: s.text, owner: c.id, kind: 'secret' }))
     ]

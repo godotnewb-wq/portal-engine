@@ -85,11 +85,6 @@
         "form": "full"
       },
       {
-        "id": "faction.guild.tallies",
-        "title": "How the tallies work",
-        "form": "full"
-      },
-      {
         "id": "species.automaton",
         "title": "Automaton culture",
         "form": "full"
@@ -98,9 +93,9 @@
     "triggered": [],
     "stances": [],
     "tokens": {
-      "stage": 91,
+      "stage": 92,
       "writerStage": 60,
-      "scene": 223,
+      "scene": 122,
       "triggered": 0
     },
     "budgets": {
@@ -132,7 +127,7 @@
         "id": "tobin.after-closing",
         "kind": "personal",
         "form": "cue",
-        "cueTokens": 22,
+        "cueTokens": 17,
         "expansionTokens": 0
       }
     ]
@@ -144,7 +139,7 @@
     "cut": [],
     "recurring": {
       "mara": 160,
-      "tobin": 124
+      "tobin": 118
     },
     "memories": {},
     "recalled": {}
@@ -372,11 +367,6 @@
         "form": "full"
       },
       {
-        "id": "faction.guild.tallies",
-        "title": "How the tallies work",
-        "form": "full"
-      },
-      {
         "id": "species.automaton",
         "title": "Automaton culture",
         "form": "full"
@@ -385,9 +375,9 @@
     "triggered": [],
     "stances": [],
     "tokens": {
-      "stage": 91,
+      "stage": 92,
       "writerStage": 60,
-      "scene": 223,
+      "scene": 122,
       "triggered": 0
     },
     "budgets": {
@@ -420,7 +410,7 @@
         "id": "tobin.after-closing",
         "kind": "personal",
         "form": "cue",
-        "cueTokens": 22,
+        "cueTokens": 17,
         "expansionTokens": 0
       }
     ]
@@ -449,7 +439,7 @@
     "cut": [],
     "recurring": {
       "mara": 198,
-      "tobin": 124
+      "tobin": 118
     },
     "memories": {},
     "recalled": {}
@@ -659,11 +649,6 @@
         "form": "full"
       },
       {
-        "id": "faction.guild.tallies",
-        "title": "How the tallies work",
-        "form": "full"
-      },
-      {
         "id": "species.automaton",
         "title": "Automaton culture",
         "form": "full"
@@ -672,9 +657,9 @@
     "triggered": [],
     "stances": [],
     "tokens": {
-      "stage": 91,
+      "stage": 92,
       "writerStage": 60,
-      "scene": 223,
+      "scene": 122,
       "triggered": 0
     },
     "budgets": {
@@ -707,7 +692,7 @@
         "id": "tobin.after-closing",
         "kind": "personal",
         "form": "cue",
-        "cueTokens": 22,
+        "cueTokens": 17,
         "expansionTokens": 0
       }
     ]
@@ -719,7 +704,7 @@
     "cut": [],
     "recurring": {
       "mara": 199,
-      "tobin": 124
+      "tobin": 118
     },
     "memories": {},
     "recalled": {}

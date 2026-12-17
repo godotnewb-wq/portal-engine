@@ -1,0 +1,448 @@
+[
+  {
+    "id": "stalls",
+    "version": 1,
+    "kind": "fact",
+    "short": "Three stalls this month.",
+    "text": "The Coil Line stalled three times this month.",
+    "ties": {
+      "places": [
+        "coil-line-car-14"
+      ]
+    },
+    "keywords": [
+      "stalled",
+      "stalls",
+      "month"
+    ],
+    "audience": {
+      "common": true
+    },
+    "origin": "authored"
+  },
+  {
+    "id": "car",
+    "version": 1,
+    "kind": "fact",
+    "short": "Kesh conducts forty-year-old car 14.",
+    "text": "Kesh is the conductor of car 14, a forty-year-old Coil Line tram.",
+    "ties": {
+      "places": [
+        "coil-line-car-14"
+      ],
+      "people": [
+        "kesh"
+      ]
+    },
+    "keywords": [
+      "car 14",
+      "the mid-span",
+      "conducts",
+      "forty"
+    ],
+    "audience": {
+      "common": true
+    },
+    "origin": "authored"
+  },
+  {
+    "id": "stall-trend",
+    "version": 1,
+    "kind": "fact",
+    "short": "Mid-span stalls are more frequent.",
+    "text": "Cars including 14 increasingly stall between the foundry and market stops, short of the market platform.",
+    "ties": {
+      "places": [
+        "coil-line-car-14",
+        "market-stop"
+      ]
+    },
+    "keywords": [
+      "car 14",
+      "the mid-span",
+      "stalls",
+      "frequent"
+    ],
+    "audience": {
+      "common": true
+    },
+    "origin": "authored"
+  },
+  {
+    "id": "conductor",
+    "version": 1,
+    "kind": "fact",
+    "short": "Kesh has eleven years on the car.",
+    "text": "Kesh has conducted car 14 for eleven years.",
+    "ties": {
+      "places": [
+        "coil-line-car-14"
+      ],
+      "people": [
+        "kesh"
+      ]
+    },
+    "keywords": [
+      "conductor",
+      "eleven",
+      "years"
+    ],
+    "audience": {
+      "people": [
+        "kesh"
+      ],
+      "present": [
+        "coil-line-car-14"
+      ]
+    },
+    "origin": "authored"
+  },
+  {
+    "id": "car-parts",
+    "version": 1,
+    "kind": "fact",
+    "short": "The heating fails first.",
+    "text": "Car 14 has been rewired three times. Its heating fails before its lights.",
+    "ties": {
+      "places": [
+        "coil-line-car-14"
+      ],
+      "people": [
+        "kesh"
+      ]
+    },
+    "keywords": [
+      "parts",
+      "heating",
+      "fails",
+      "first"
+    ],
+    "audience": {
+      "people": [
+        "kesh"
+      ]
+    },
+    "origin": "authored"
+  },
+  {
+    "id": "crew-eta",
+    "version": 1,
+    "kind": "fact",
+    "short": "Dispatch gave no arrival time.",
+    "text": "Dispatch’s last message reported a crew on the way with no arrival time.",
+    "ties": {
+      "places": [
+        "coil-line-car-14"
+      ],
+      "people": [
+        "kesh"
+      ]
+    },
+    "keywords": [
+      "crew",
+      "dispatch",
+      "arrival"
+    ],
+    "audience": {
+      "people": [
+        "kesh"
+      ]
+    },
+    "origin": "authored"
+  },
+  {
+    "id": "hatch",
+    "version": 1,
+    "kind": "fact",
+    "short": "The hatch is unlocked.",
+    "text": "The roof hatch of car 14 is unlocked.",
+    "ties": {
+      "places": [
+        "coil-line-car-14"
+      ],
+      "people": [
+        "kesh"
+      ]
+    },
+    "keywords": [
+      "hatch",
+      "unlocked"
+    ],
+    "audience": {
+      "people": [
+        "kesh"
+      ]
+    },
+    "origin": "authored"
+  },
+  {
+    "id": "hatch-law",
+    "version": 1,
+    "kind": "fact",
+    "short": "Procedure bars dead-span roof access.",
+    "text": "Procedure forbids using the roof hatch on an unpowered span.",
+    "ties": {
+      "places": [
+        "coil-line-car-14"
+      ],
+      "people": [
+        "kesh"
+      ]
+    },
+    "keywords": [
+      "hatch",
+      "procedure",
+      "access"
+    ],
+    "audience": {
+      "people": [
+        "kesh"
+      ]
+    },
+    "origin": "authored"
+  },
+  {
+    "id": "restart",
+    "version": 1,
+    "kind": "fact",
+    "short": "A manual restart needs the sequence.",
+    "text": "The drive coil can be restarted by hand from the cabin with the correct sequence.",
+    "ties": {
+      "places": [
+        "coil-line-car-14"
+      ],
+      "people": [
+        "kesh",
+        "teo-varrin"
+      ]
+    },
+    "keywords": [
+      "restart",
+      "manual",
+      "needs",
+      "sequence"
+    ],
+    "audience": {
+      "people": [
+        "kesh",
+        "teo-varrin"
+      ]
+    },
+    "origin": "authored"
+  },
+  {
+    "id": "duration",
+    "version": 1,
+    "kind": "fact",
+    "short": "Teo estimates five minutes.",
+    "text": "Teo estimates a cabin cold start takes about five minutes and some nerve.",
+    "ties": {
+      "places": [
+        "coil-line-car-14"
+      ],
+      "people": [
+        "teo-varrin"
+      ]
+    },
+    "keywords": [
+      "duration",
+      "estimates",
+      "minutes"
+    ],
+    "audience": {
+      "people": [
+        "teo-varrin"
+      ]
+    },
+    "origin": "authored"
+  },
+  {
+    "id": "stall-length",
+    "version": 1,
+    "kind": "fact",
+    "short": "The last stall lasted forty minutes.",
+    "text": "This month’s last recorded stall lasted forty minutes.",
+    "ties": {
+      "places": [
+        "coil-line-car-14"
+      ],
+      "people": [
+        "kesh"
+      ]
+    },
+    "keywords": [
+      "stall",
+      "length",
+      "lasted",
+      "forty",
+      "minutes"
+    ],
+    "audience": {
+      "people": [
+        "kesh"
+      ]
+    },
+    "origin": "authored"
+  },
+  {
+    "id": "lamps",
+    "version": 1,
+    "kind": "fact",
+    "short": "Emergency lighting lasts about two hours.",
+    "text": "The emergency lamps have a cell rated for about two hours.",
+    "ties": {
+      "places": [
+        "coil-line-car-14"
+      ],
+      "people": [
+        "kesh"
+      ]
+    },
+    "keywords": [
+      "lamps",
+      "emergency",
+      "lighting",
+      "lasts",
+      "hours"
+    ],
+    "audience": {
+      "people": [
+        "kesh"
+      ]
+    },
+    "origin": "authored"
+  },
+  {
+    "id": "riders",
+    "version": 1,
+    "kind": "fact",
+    "short": "Shift workers predominate.",
+    "text": "At Kesh’s usual shift hour most passengers are clinic staff, foundry hands and Grid crews.",
+    "ties": {
+      "places": [
+        "coil-line-car-14"
+      ],
+      "people": [
+        "kesh"
+      ]
+    },
+    "keywords": [
+      "riders",
+      "shift",
+      "workers",
+      "predominate"
+    ],
+    "audience": {
+      "people": [
+        "kesh"
+      ]
+    },
+    "origin": "authored"
+  },
+  {
+    "id": "jun-route",
+    "version": 1,
+    "kind": "fact",
+    "short": "Jun regularly rides to market.",
+    "text": "Jun rides car 14 most nights and leaves at the market stop.",
+    "ties": {
+      "places": [
+        "coil-line-car-14"
+      ],
+      "people": [
+        "kesh"
+      ]
+    },
+    "keywords": [
+      "route",
+      "regularly",
+      "rides",
+      "market"
+    ],
+    "audience": {
+      "people": [
+        "kesh"
+      ]
+    },
+    "origin": "authored"
+  },
+  {
+    "id": "failure",
+    "version": 1,
+    "kind": "fact",
+    "short": "Grid drops usually cause mid-span stalls.",
+    "text": "Teo’s experience points to a grid drop rather than a car fault in most mid-span stalls.",
+    "ties": {
+      "places": [
+        "coil-line-car-14"
+      ],
+      "people": [
+        "teo-varrin"
+      ]
+    },
+    "keywords": [
+      "failure",
+      "drops",
+      "usually",
+      "cause",
+      "stalls"
+    ],
+    "audience": {
+      "people": [
+        "teo-varrin"
+      ]
+    },
+    "origin": "authored"
+  },
+  {
+    "id": "panel-log",
+    "version": 1,
+    "kind": "fact",
+    "short": "Panel access is logged.",
+    "text": "The Grid logs who touches a transit panel.",
+    "ties": {
+      "places": [
+        "coil-line-car-14"
+      ],
+      "people": [
+        "teo-varrin"
+      ]
+    },
+    "keywords": [
+      "panel",
+      "access",
+      "logged"
+    ],
+    "audience": {
+      "people": [
+        "teo-varrin"
+      ]
+    },
+    "origin": "authored"
+  },
+  {
+    "id": "panel",
+    "version": 1,
+    "kind": "fact",
+    "short": "Car 14 has an older panel.",
+    "text": "Car 14 uses an older panel familiar to Teo.",
+    "ties": {
+      "places": [
+        "coil-line-car-14"
+      ],
+      "people": [
+        "teo-varrin"
+      ]
+    },
+    "keywords": [
+      "panel",
+      "older"
+    ],
+    "audience": {
+      "people": [
+        "teo-varrin"
+      ]
+    },
+    "origin": "authored"
+  }
+]

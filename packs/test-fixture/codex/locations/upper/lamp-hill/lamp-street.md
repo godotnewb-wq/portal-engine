@@ -1,6 +1,6 @@
 ---
 title: Lamp Street
 kind: location
-summary: A street of shops that open on rest days.
+summary: Lamp Street is a street of small shops.
 ---
-Lamp Street's shops open their shutters only on rest days.
+Lamp Street is a street of small shops.

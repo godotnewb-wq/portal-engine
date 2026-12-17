@@ -1,0 +1,25 @@
+[
+  {
+    "id": "lattice-history",
+    "version": 1,
+    "kind": "fact",
+    "short": "The Lattice brought off-worlders.",
+    "text": "Scholars discovered the Lattice about five centuries ago. Off-world ships arrived soon after. Faeworld joined galactic society after brief tension.",
+    "ties": {
+      "things": [
+        "concept.the-lattice"
+      ]
+    },
+    "keywords": [
+      "ley lines",
+      "old kingdoms",
+      "lattice",
+      "brought",
+      "worlders"
+    ],
+    "audience": {
+      "common": true
+    },
+    "origin": "authored"
+  }
+]

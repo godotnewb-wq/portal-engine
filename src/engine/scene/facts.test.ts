@@ -10,11 +10,11 @@ describe('facts and who may say them', () => {
   it('gives every piece of knowledge and every secret an id, owned by its character', () => {
     const state = yardScene()
     const facts = sceneFacts(fixture, state)
-    expect(facts.map((f) => f.id).sort()).toEqual(['mara.k1', 'mara.two-books', 'tobin.after-closing'])
-    const known = facts.find((f) => f.id === 'mara.k1')!
+    expect(facts.map((f) => f.id).sort()).toEqual(['knowledge.after-hours.1', 'mara.two-books', 'tobin.after-closing'])
+    const known = facts.find((f) => f.id === 'knowledge.after-hours.1')!
     expect(canSay(state.scene!, known, 'mara')).toBe(true)
     expect(canSay(state.scene!, known, 'tobin')).toBe(false)
-    expect(canSay({ ...state.scene!, told: ['mara.k1'] }, known, 'tobin')).toBe(true)
+    expect(canSay({ ...state.scene!, told: ['knowledge.after-hours.1'] }, known, 'tobin')).toBe(true)
   })
 })
 

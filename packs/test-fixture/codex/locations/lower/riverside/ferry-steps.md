@@ -1,6 +1,6 @@
 ---
 title: The Ferry Steps
 kind: location
-summary: Stone steps down to the night ferry.
+summary: Worn stone steps lead to the river.
 ---
-Worn stone steps lead to a ferry that runs until the small hours.
+Worn stone steps lead to the river.

@@ -1,0 +1,51 @@
+[
+  {
+    "id": "brask-key",
+    "version": 1,
+    "kind": "fact",
+    "short": "Dunmar keeps a valve key.",
+    "text": "Dunmar keeps his old Council valve key on a nail behind the taps.",
+    "ties": {
+      "people": [
+        "dunmar"
+      ]
+    },
+    "keywords": [
+      "brask",
+      "dunmar",
+      "keeps",
+      "valve"
+    ],
+    "audience": {
+      "people": [
+        "dunmar"
+      ]
+    },
+    "origin": "authored"
+  },
+  {
+    "id": "saw-the-flood",
+    "version": 1,
+    "kind": "fact",
+    "short": "Sealed the gallery door at Pump Station Nine with two men still below.",
+    "text": "He was on shift at Pump Station Nine the night the lower level first flooded, and he's the one who sealed the gallery door with two crewmen still below. He's never told anyone.",
+    "ties": {
+      "people": [
+        "dunmar"
+      ]
+    },
+    "keywords": [
+      "the flood",
+      "pump station nine",
+      "the gallery door",
+      "your burns"
+    ],
+    "audience": {
+      "people": [
+        "dunmar"
+      ]
+    },
+    "origin": "authored",
+    "topic": "an old regret"
+  }
+]

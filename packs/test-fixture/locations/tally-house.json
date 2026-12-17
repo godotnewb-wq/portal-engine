@@ -5,7 +5,17 @@
   "parent": "location.lower.east-gate",
   "district": "east gate",
   "description": "A long room of desks and ledgers beside the yard.",
-  "texture": { "sights": ["ink-stained desks"], "sounds": ["pens scratching"], "smells": ["lamp oil"] },
+  "texture": {
+    "sights": [
+      "ink-stained desks"
+    ],
+    "sounds": [
+      "pens scratching"
+    ],
+    "smells": [
+      "lamp oil"
+    ]
+  },
   "walkOns": [],
   "extras": []
 }

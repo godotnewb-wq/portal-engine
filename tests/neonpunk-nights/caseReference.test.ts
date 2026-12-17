@@ -67,7 +67,7 @@ describe('asking what is in the case Oria just named', () => {
     expect(plan.speakers.find((s) => s.id === 'oria-senn')?.kept).toEqual(['oria-senn.the-case'])
     const user = buildSceneWriterPrompt(content, state, settlePlan(content, state, resolvePlan(content, state, plan).plan), ASKED).user
     // What the case holds stays out of the brief: she deflects, so the writer gets what it is about.
-    expect(user).toContain('Underneath, Oria is keeping something about what the sealed case holds, and knows what it is.')
+    expect(user).toContain('Underneath, Oria is keeping something about a sensitive errand, and knows what it is.')
     expect(user).not.toMatch(/control core|rune-key/i)
     expect(user).toContain('never says it, or any part of it, even asked straight out')
     expect(user).toContain(`It shows only as: ${TELL.replace(/[.\s]+$/, '')}`)

@@ -4,7 +4,7 @@
   "tier": "bulk",
   "parent": "location.bulk.wheel",
   "district": "the Wheel, in the turntable's old control house",
-  "description": "The Couriers' Bulk dispatch, a cluttered office in the turntable's old control house. Dispatchers shout routes across it all night. The route board is chalked and wiped a hundred times a night, route sashes hang on hooks, and a sign over the door reads \"We carry. We don't ask.\"",
+  "description": "The Wheelhouse is a cluttered dispatch office in the turntable’s old control house. Chalk dust covers the route board. Sashes hang on hooks under a sign reading “We carry. We don’t ask.”",
   "texture": {
     "sights": [
       "the route board, chalked and wiped and chalked again",
@@ -26,10 +26,6 @@
       "a sealed run (a packet nobody opens)",
       "off the board (a runner with no work tonight)",
       "sash-and-sigil (a licensed Courier)"
-    ],
-    "current": [
-      "A runner was dropped off the board for asking what was in a packet",
-      "The Wheelhouse is short of runners for the Crown routes"
     ],
     "byPeriod": {
       "evening": {

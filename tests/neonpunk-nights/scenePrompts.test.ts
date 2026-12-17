@@ -41,7 +41,7 @@ describe('prompt snapshots: the scene director, Neonpunk Nights', () => {
           pressures: [
             { who: 'oria-senn', kind: 'secret', secret: 'oria-senn.client-is-grid-corporation', touched: 'client', approach: 'deflect' }
           ],
-          draws_on: [{ who: 'oria-senn', facts: ['oria-senn.k3'] }],
+          draws_on: [{ who: 'oria-senn', facts: ['knowledge.job-pay.1'] }],
           stakes: 'whether the player takes Oria at her word, and whether Vex sees the dodge'
         }
       }

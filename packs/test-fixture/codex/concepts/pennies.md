@@ -3,7 +3,7 @@ title: Pennies
 label: Pennies
 kind: concept
 keywords: [penny, pennies]
-summary: Testhold's coin.
-stage: People pay in pennies.
+summary: Pennies are stamped copper coins.
+stage: Pennies are stamped copper coins.
 ---
-Pennies are stamped copper; a cart fee is three of them.
+Pennies are stamped copper coins.

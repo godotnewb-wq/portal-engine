@@ -2,11 +2,11 @@
 
 Scripted turns at the Sump Lantern, no model call. Tokens are characters ÷ 4. System prompts are measured as totals; user messages by section.
 
-Director system: 7197, 7288, 7499, 7439, 7444, 7498. Writer system: 4539, 4434, 4332, 4332, 4322, 4307.
+Director system: 6442, 6552, 6666, 6666, 6690, 6695. Writer system: 4547, 4442, 4339, 4339, 4330, 4314.
 
 | director user | turn 1 | turn 5 | turn 10 | turn 15 | turn 20 | turn 25 |
 |---|---:|---:|---:|---:|---:|---:|
-| **total** | 558 | 1132 | 1412 | 1433 | 1480 | 1937 |
+| **total** | 1385 | 1771 | 2019 | 2025 | 2145 | 2404 |
 | (top) | 0 | 0 | 0 | 0 | 0 | 0 |
 | # Now | 8 | 8 | 8 | 8 | 8 | 8 |
 | # The situation | 34 | 34 | 34 | 34 | 34 | 34 |
@@ -15,34 +15,36 @@ Director system: 7197, 7288, 7499, 7439, 7444, 7498. Writer system: 4539, 4434, 
 | # Nothing has been said on screen yet. | 1 |  |  |  |  |  |
 | # Turns since each last spoke | 11 | 11 | 11 | 11 | 11 | 11 |
 | # Help with the player's checks | 16 | 16 | 16 | 16 | 16 | 16 |
+| # Current constraints for resolving actions only. Never grant speakers knowledge from these. | 221 | 221 | 221 | 221 | 221 | 221 |
 | # Official stances between the factions here | 14 | 14 | 14 | 14 | 14 | 14 |
 | # What could press on each person this turn | 70 | 70 | 70 | 70 | 70 | 70 |
-| # Facts they could draw on | 44 | 169 | 95 | 182 | 158 | 323 |
-| # Places the player could go | 191 | 191 | 191 | 191 | 191 | 191 |
+| # Facts they could draw on | 644 | 715 | 628 | 623 | 634 | 665 |
+| # Places the player could go | 174 | 174 | 174 | 174 | 174 | 174 |
 | # The player says or does | 9 | 12 | 15 | 13 | 13 | 11 |
-| # Earlier in the scene |  | 20 | 158 | 295 | 407 | 501 |
-| # Last turns |  | 97 | 75 | 63 | 60 | 56 |
-| # Already said on screen |  | 71 | 71 | 152 | 205 | 205 |
+| # Earlier in the scene |  | 20 | 160 | 303 | 415 | 501 |
+| # Last turns |  | 99 | 75 | 63 | 60 | 56 |
+| # Already said on screen |  | 35 | 35 | 100 | 159 | 159 |
 | # Terms on the table this scene |  | 26 | 101 | 101 | 101 | 101 |
-| # Lore that has come up |  | 187 | 346 | 76 |  | 190 |
+| # Lore that has come up |  | 85 | 228 | 44 |  | 134 |
 
 | writer user | turn 1 | turn 5 | turn 10 | turn 15 | turn 20 | turn 25 |
 |---|---:|---:|---:|---:|---:|---:|
-| **total** | 658 | 928 | 1123 | 1317 | 1478 | 1527 |
+| **total** | 623 | 885 | 1130 | 1312 | 1414 | 1456 |
 | (top) | 0 | 0 | 0 | 0 | 0 | 0 |
-| # Where you are | 80 | 80 | 80 | 80 | 80 | 80 |
+| # Where you are | 45 | 45 | 45 | 45 | 45 | 45 |
 | # Now | 8 | 8 | 8 | 8 | 8 | 8 |
 | # The situation | 34 | 34 | 34 | 34 | 34 | 34 |
 | # Why each person is here | 26 | 26 | 26 | 26 | 26 | 26 |
 | # The place's details | 147 | 147 | 147 | 147 | 147 | 147 |
-| # What the player has been told this scene | 10 | 65 | 65 | 136 | 185 | 185 |
+| # What the player has been told this scene | 10 | 55 | 55 | 102 | 148 | 148 |
 | # What each person brings to this exchange | 21 | 35 | 36 | 36 | 35 | 36 |
 | # Also here | 36 | 41 | 44 | 44 | 44 | 43 |
 | # How people here stand with each other | 42 | 42 | 37 | 37 | 42 | 6 |
 | # The player says or does | 49 | 54 | 60 | 57 | 57 | 52 |
 | # Terms on the table this scene |  | 26 | 101 | 101 | 101 | 101 |
-| # Earlier in the scene |  | 20 | 158 | 295 | 407 | 501 |
-| # Last turns |  | 97 | 75 | 63 | 60 | 56 |
+| # Earlier in the scene |  | 20 | 160 | 303 | 415 | 501 |
+| # Last turns |  | 99 | 75 | 63 | 60 | 56 |
+| # What they know, if it comes up |  |  | 18 | 24 |  |  |
 
 ## What the writer still has at turn 25
 
@@ -53,13 +55,13 @@ Director system: 7197, 7288, 7499, 7439, 7444, 7498. Writer system: 4539, 4434, 
 
 
 # What the player has been told this scene
-- The Sump Lantern's back door opens onto a maintenance stair nobody patrols
-- The Drowned Saints take their tithe at the landing halfway down the lower stairs; Couriers on a run pass free
-- He has serviced the Drowned Saints' skim pump in Pump Station Nine's upper gallery for two years; the lower level floods with the tide around midnight
-- The big wheel-valves can drain the lower level for about twenty minutes, if someone turns them in the right order and the seals hold; he knows the order
-- The seals on the lower stairs' pumps are overdue, and three are bleeding Aether
-- The job: retrieve a sealed case from Pump Station Nine's flooded lower level before a rival crew does
-- A rival crew has been asking about the same station
+- A Courier on a run owes no tithe on the lower stairs. Off-duty status alone grants no exemption.
+- The Sump Lantern’s back door opens onto an unpatrolled maintenance stair.
+- The lower-stairs pump seals are overdue for service. Three are bleeding Aether.
+- Brask knows how to operate the station valves in order.
+- Oria’s assignment is to retrieve a sealed case from Pump Station Nine’s lower level before a rival crew does.
+- A rival crew has been asking about Pump Station Nine.
+- The lower level at Pump Station Nine fills with the tide around midnight. Its upper route is separate.
 
 
 # Earlier in the scene
@@ -72,18 +74,18 @@ Oria: "A sealed case in Pump Station Nine's flooded lower level, before a rival 
 Rook: What does it pay?
 Oria: "Forty cinders a head, half when the case is in your hands, half when it is in mine."
 
-Rook: Brask, have you been down there?
+Rook: Brask, when does the lower level flood?
 Brask: "I service the skim pump up in the gallery. The lower level floods with the tide around midnight."
 
 Rook: Vex, what do you think?
 Vex: "I think it's a wet night for forty."
 
 Rook: Oria, say the price again.
-Oria: "Forty a head. Half on
+Oria: "Forty a head.
 
 […]
 
-Make it sixty, half up front.
+front.
 Oria: "Sixty is a number I would have to send a boy for."
 
 Rook: Kesh, you ride the Coil Line. Seen any crews?
@@ -93,7 +95,7 @@ Rook: Oria, meet me somewhere.
 Oria: "Fifty, half now. That I can do."
 
 Rook: Brask, can the valves buy us time?
-Brask: "If someone turns the big wheel-valves in the right order, twenty minutes. I know the order."
+Brask: "If someone turns the big wheel-valves in the right order and the seals hold, about twenty minutes. I know the order."
 
 Rook: Vex, the back door. Where does it go?
 Vex: "A maintenance stair nobody patrols. I have used it."
@@ -133,22 +135,34 @@ Oria: "Only that the client is patient and I am not."
 
 # Facts they could draw on (ids for draws_on)
 Vex [vex]:
-- [lore.faction.low-turns-syndicates.drowned-saints] The Ninth Turn’s syndicate, who hold the lower stairs and take a tithe.
-- [lore.faction.low-turns-syndicates.drowned-saints.the-abbess] The title of the Drowned Saints’ boss, above the deacons and the saints.
+- [knowledge.sef-tip.1] The Saints stopped Sef on a tip. This does not identify who supplied it.
+- [knowledge.checkpoint.1] Bulk checkpoints changed hands twice this year. Present control is uncertain.
+- [knowledge.stairs-control.1] The Drowned Saints control the lower stairs and the flooded pump stations beneath them. The Ward Office has nominal authority.
+- [knowledge.tithe.1] The Drowned Saints collect the tithe from people using the lower stairs at the landing halfway down.
+- [knowledge.skim.1] The Drowned Saints skim raw Aether from the water at Pump Station Nine.
+- [knowledge.vex-slate.1] Vex carries a small standing debt at the Sump Lantern.
 
 Brask [brask]:
-- [lore.faction.low-turns-syndicates.drowned-saints] The Ninth Turn’s syndicate, who hold the lower stairs and take a tithe.
-- [lore.faction.low-turns-syndicates.drowned-saints.the-abbess] The title of the Drowned Saints’ boss, above the deacons and the saints.
+- [knowledge.service.1] Brask services the Saints’ skim pump in the upper gallery at Station Nine. Ysolde knows he understands the valves.
+- [knowledge.checkpoint.1] Bulk checkpoints changed hands twice this year. Present control is uncertain.
+- [knowledge.stairs-control.1] The Drowned Saints control the lower stairs and the flooded pump stations beneath them. The Ward Office has nominal authority.
+- [knowledge.tithe.1] The Drowned Saints collect the tithe from people using the lower stairs at the landing halfway down.
+- [knowledge.skim.1] The Drowned Saints skim raw Aether from the water at Pump Station Nine.
+- [knowledge.chiller.1] Brask fixed the Sump Lantern’s ice chiller last winter and drinks free there on Tuesdays.
 
 Oria Senn [oria-senn]:
-- [lore.faction.low-turns-syndicates.drowned-saints] The Ninth Turn’s syndicate, who hold the lower stairs and take a tithe.
-- [lore.faction.low-turns-syndicates.drowned-saints.the-abbess] The title of the Drowned Saints’ boss, above the deacons and the saints.
+- [knowledge.brask-friend.1] Oria knows Vex is Brask’s friend and that Brask services many Ninth Turn pumps.
+- [knowledge.job-pay.1] The client offers triple the usual rate and has not told Oria why.
+- [knowledge.network-trade.1] Oria’s network passes information to buyers.
+- [knowledge.sealed-job.1] Oria’s assignment is to retrieve a sealed case from Pump Station Nine’s lower level before a rival crew does. (the player has heard this)
+- [oria-senn.k1] Oria believes Vex dislikes her.
+- [oria-senn.k2] Oria has heard good things about Brask’s work.
 
 Kesh [kesh]:
-- [lore.faction.low-turns-syndicates.drowned-saints] The Ninth Turn’s syndicate, who hold the lower stairs and take a tithe.
-- [lore.faction.low-turns-syndicates.drowned-saints.the-abbess] The title of the Drowned Saints’ boss, above the deacons and the saints.
-
-Anyone here (the place's news):
-- [place.1] Grid Corporation surveyors were seen on the lower stairs this week
-- [place.2] Someone chalked an Animist spiral on the back door
+- [knowledge.checkpoint.1] Bulk checkpoints changed hands twice this year. Present control is uncertain.
+- [knowledge.stairs-control.1] The Drowned Saints control the lower stairs and the flooded pump stations beneath them. The Ward Office has nominal authority.
+- [knowledge.tithe.1] The Drowned Saints collect the tithe from people using the lower stairs at the landing halfway down.
+- [knowledge.skim.1] The Drowned Saints skim raw Aether from the water at Pump Station Nine.
+- [knowledge.conductor.1] Kesh has conducted car 14 for eleven years.
+- [knowledge.car-parts.1] Car 14 has been rewired three times. Its heating fails before its lights.
 

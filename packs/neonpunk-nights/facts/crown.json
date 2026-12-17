@@ -1,0 +1,27 @@
+[
+  {
+    "id": "spaceport",
+    "version": 1,
+    "kind": "fact",
+    "short": "The Crown is the only way off-world.",
+    "text": "Only the Crown spaceport offers passage off-world. Space travel is for the rich.",
+    "ties": {
+      "places": [
+        "location.crown"
+      ]
+    },
+    "keywords": [
+      "off-worlder",
+      "off-worlders",
+      "aliens",
+      "off-world artifact",
+      "the spaceport",
+      "crown",
+      "world"
+    ],
+    "audience": {
+      "common": true
+    },
+    "origin": "authored"
+  }
+]

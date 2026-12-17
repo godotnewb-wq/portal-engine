@@ -73,6 +73,8 @@ function remember(accounts: Account[], next: Account) {
 /** A speaker never receives the private outcome or the full text behind a partial account. */
 export function accountFor(setting: Setting, who: Reader, e: Entry, save: Knowledge, notes?: Notes): Account | undefined {
   const accounts = save.accounts.filter((a) => a.person === who.id && a.entry === e.id)
+  const personal = e.learned?.find((r) => r.person === who.id)
+  if (personal && !accounts.some((a) => a.version >= e.version)) remember(accounts, { ...personal, entry: e.id, version: e.version })
   if (authorized(setting, who, e) && !accounts.some((a) => a.version === e.version && a.degree === 'said' && a.basis !== 'report'))
     remember(accounts, initial(e, who.id))
   for (const p of notes?.passages ?? []) {
@@ -133,7 +135,15 @@ export function audit(authored: readonly Entry[], before: Knowledge, scene: stri
       old?.kind === 'rumor' &&
       notes.settlements.find((s) => s.evidence === p.id && s.entry === p.entry && s.version === old.version && s.scope === op.scope)
     // A resolution is kept with its scope even when nobody present heard the old report.
-    if (e.settlement || (settlement && (settlement.result === 'confirmed') !== (old?.text === e.text))) {
+    if (
+      e.eligible ||
+      e.learned ||
+      e.conditions ||
+      e.related ||
+      e.cap ||
+      e.settlement ||
+      (settlement && (settlement.result === 'confirmed') !== (old?.text === e.text))
+    ) {
       reject()
       continue
     }
@@ -174,6 +184,9 @@ export function audit(authored: readonly Entry[], before: Knowledge, scene: stri
         if (!save.accounts.some((a) => a.person === id && a.entry === old.id && a.version === old.version))
           remember(save.accounts, initial(old, id))
       }
+    for (const r of old?.learned ?? [])
+      if (!save.accounts.some((a) => a.entry === e.id && a.person === r.person))
+        remember(save.accounts, { ...r, entry: e.id, version: old!.version })
     save.changes.push(e)
     for (const id of e.audience.people) remember(save.accounts, initial(e, id))
   }

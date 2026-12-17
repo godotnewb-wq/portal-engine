@@ -1,0 +1,193 @@
+[
+  {
+    "id": "debt-buying",
+    "version": 1,
+    "kind": "fact",
+    "short": "Grid agents are buying debts.",
+    "text": "The Grid is quietly buying Low Turns debts through agents.",
+    "ties": {
+      "groups": [
+        "aether-grid-corporation"
+      ],
+      "people": [
+        "vex"
+      ]
+    },
+    "keywords": [
+      "debt",
+      "buying",
+      "agents",
+      "debts"
+    ],
+    "audience": {
+      "common": true
+    },
+    "origin": "authored"
+  },
+  {
+    "id": "outage-talk",
+    "version": 1,
+    "kind": "fact",
+    "short": "The Grid and foundries disagree.",
+    "text": "The Grid calls the outages maintenance. The foundries call them rationing.",
+    "ties": {
+      "groups": [
+        "aether-grid-corporation"
+      ],
+      "places": [
+        "coil-line-car-14"
+      ]
+    },
+    "keywords": [
+      "stalled",
+      "stalls",
+      "meter-men",
+      "meter-man",
+      "line crews",
+      "Grid bills",
+      "outages",
+      "foundries",
+      "disagree"
+    ],
+    "audience": {
+      "common": true
+    },
+    "origin": "authored"
+  },
+  {
+    "id": "priority",
+    "version": 1,
+    "kind": "fact",
+    "short": "The Grid protects the upper tiers.",
+    "text": "When supply runs short the Grid deliberately cuts power to protect the High Turns and Crown. These scheduled cuts are not maintenance.",
+    "ties": {
+      "groups": [
+        "aether-grid-corporation"
+      ]
+    },
+    "keywords": [
+      "load-shedding",
+      "shedding load",
+      "the schedule",
+      "protects",
+      "upper",
+      "tiers"
+    ],
+    "audience": {
+      "groups": [
+        "aether-grid-corporation member+",
+        "occupation courier"
+      ]
+    },
+    "origin": "authored"
+  },
+  {
+    "id": "grid-bills",
+    "version": 1,
+    "kind": "fact",
+    "short": "The Grid controls distribution and billing.",
+    "text": "The Grid owns the pumps, pipes and meters that lift refined Aether. It bills monthly, frequently raises prices and cuts off nonpayers.",
+    "ties": {
+      "groups": [
+        "aether-grid-corporation"
+      ]
+    },
+    "keywords": [
+      "meter-men",
+      "meter-man",
+      "line crews",
+      "Grid bills",
+      "outages",
+      "controls",
+      "distribution",
+      "billing"
+    ],
+    "audience": {
+      "common": true
+    },
+    "origin": "authored"
+  },
+  {
+    "id": "apprenticeships",
+    "version": 1,
+    "kind": "fact",
+    "short": "Grid apprentices pay for training.",
+    "text": "The Grid trains its technicians at their own expense. Most start work in debt to the company.",
+    "ties": {
+      "groups": [
+        "aether-grid-corporation"
+      ]
+    },
+    "keywords": [
+      "line tech",
+      "apprenticeship debt",
+      "surveyor",
+      "apprentices",
+      "training"
+    ],
+    "audience": {
+      "common": true
+    },
+    "origin": "authored"
+  },
+  {
+    "id": "grid-attitudes",
+    "version": 1,
+    "kind": "fact",
+    "short": "Grid staff treat the Guard as a nuisance.",
+    "text": "Grid people call the Garden Guard a nuisance to be managed, never a threat to be fought in public. The Council is a customer; the syndicates are thieves of company property; the Couriers are a useful pipe.",
+    "ties": {
+      "groups": [
+        "aether-grid-corporation"
+      ]
+    },
+    "keywords": [
+      "grid",
+      "attitudes",
+      "staff",
+      "treat",
+      "guard",
+      "nuisance"
+    ],
+    "audience": {
+      "groups": [
+        "aether-grid-corporation member+"
+      ]
+    },
+    "origin": "authored"
+  },
+  {
+    "id": "reclamation",
+    "version": 1,
+    "kind": "fact",
+    "short": "The Grid plans to reopen the Ninth Turn stations.",
+    "text": "The Grid plans to reopen the flooded stations, starting with Nine, to tap raw Aether directly. It needs the district cleared. Its agents are buying the Turn’s debts and leases and surveying the route for that purpose.",
+    "ties": {
+      "groups": [
+        "aether-grid-corporation"
+      ],
+      "places": [
+        "pump-station-nine",
+        "lower-stairs"
+      ]
+    },
+    "keywords": [
+      "the reclamation",
+      "plans",
+      "reopen",
+      "ninth",
+      "stations"
+    ],
+    "audience": {},
+    "origin": "authored",
+    "related": [
+      "the-case",
+      "sarrant-money"
+    ],
+    "eligible": [
+      "aether-grid-corporation trusted+",
+      "house-sarrant trusted+"
+    ],
+    "topic": "long-term strategy"
+  }
+]

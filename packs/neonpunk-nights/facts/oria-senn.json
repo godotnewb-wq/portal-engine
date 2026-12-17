@@ -1,0 +1,77 @@
+[
+  {
+    "id": "job-pay",
+    "version": 1,
+    "kind": "fact",
+    "short": "Oria’s client offers triple pay.",
+    "text": "The client offers triple the usual rate and has not told Oria why.",
+    "ties": {
+      "people": [
+        "oria-senn"
+      ]
+    },
+    "keywords": [
+      "oria senn",
+      "client",
+      "offers",
+      "triple",
+      "pay",
+      "rate"
+    ],
+    "audience": {
+      "people": [
+        "oria-senn"
+      ]
+    },
+    "origin": "authored"
+  },
+  {
+    "id": "network-trade",
+    "version": 1,
+    "kind": "fact",
+    "short": "Oria’s network trades information.",
+    "text": "Oria’s network passes information to buyers.",
+    "ties": {
+      "people": [
+        "oria-senn"
+      ]
+    },
+    "keywords": [
+      "network",
+      "trade",
+      "trades",
+      "information"
+    ],
+    "audience": {
+      "people": [
+        "oria-senn"
+      ]
+    },
+    "origin": "authored"
+  },
+  {
+    "id": "client-is-grid-corporation",
+    "version": 1,
+    "kind": "fact",
+    "short": "Her private client is the Grid, and she owes them.",
+    "text": "The 'private client' is the Aether Grid Corporation, and she owes them; this job pays down her debt.",
+    "ties": {
+      "people": [
+        "oria-senn"
+      ]
+    },
+    "keywords": [
+      "client",
+      "who's paying",
+      "debt",
+      "owe"
+    ],
+    "audience": {
+      "people": [
+        "oria-senn"
+      ]
+    },
+    "origin": "authored",
+    "topic": "financial obligations"
+  }
+]

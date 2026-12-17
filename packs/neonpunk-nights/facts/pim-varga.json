@@ -1,0 +1,28 @@
+[
+  {
+    "id": "took-the-offer",
+    "version": 1,
+    "kind": "fact",
+    "short": "Has signed the Grid's offer for Brask's building.",
+    "text": "She's signed the Grid's offer for the building, to take effect at the end of the season unless someone matches it. She hasn't told Brask, and she can't look at him.",
+    "ties": {
+      "people": [
+        "pim-varga",
+        "brask"
+      ]
+    },
+    "keywords": [
+      "the lease",
+      "the building",
+      "the offer",
+      "end of the season"
+    ],
+    "audience": {
+      "people": [
+        "pim-varga"
+      ]
+    },
+    "origin": "authored",
+    "topic": "retirement plans"
+  }
+]

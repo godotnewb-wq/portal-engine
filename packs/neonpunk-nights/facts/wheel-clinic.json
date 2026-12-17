@@ -1,0 +1,399 @@
+[
+  {
+    "id": "clinic-funding",
+    "version": 1,
+    "kind": "fact",
+    "short": "The Wheel clinic runs on donations.",
+    "text": "The Wheel clinic treats people for free and runs on donations.",
+    "ties": {
+      "places": [
+        "wheel-clinic"
+      ],
+      "people": [
+        "abenez-kur"
+      ]
+    },
+    "keywords": [
+      "the free clinic",
+      "wheel",
+      "clinic",
+      "donations"
+    ],
+    "audience": {
+      "common": true
+    },
+    "origin": "authored"
+  },
+  {
+    "id": "gel",
+    "version": 1,
+    "kind": "fact",
+    "short": "The clinic is out of burn gel.",
+    "text": "The Wheel clinic has no burn gel left.",
+    "ties": {
+      "places": [
+        "wheel-clinic"
+      ],
+      "people": [
+        "abenez-kur",
+        "jun-halloway",
+        "rafe-halloway"
+      ]
+    },
+    "keywords": [
+      "wheel clinic",
+      "clinic"
+    ],
+    "audience": {
+      "people": [
+        "abenez-kur",
+        "jun-halloway",
+        "rafe-halloway"
+      ]
+    },
+    "origin": "authored"
+  },
+  {
+    "id": "gel-return",
+    "version": 1,
+    "kind": "fact",
+    "short": "Abenez expects gel on Thursday.",
+    "text": "Abenez expects no replacement burn gel before Thursday.",
+    "ties": {
+      "places": [
+        "wheel-clinic"
+      ],
+      "people": [
+        "abenez-kur"
+      ]
+    },
+    "keywords": [
+      "return",
+      "abenez",
+      "expects",
+      "thursday"
+    ],
+    "audience": {
+      "people": [
+        "abenez-kur"
+      ]
+    },
+    "origin": "authored"
+  },
+  {
+    "id": "gel-donation",
+    "version": 1,
+    "kind": "fact",
+    "short": "Jun is waiting for a donation.",
+    "text": "The clinic ran out last week and is waiting for donated burn gel.",
+    "ties": {
+      "places": [
+        "wheel-clinic"
+      ],
+      "people": [
+        "jun-halloway"
+      ]
+    },
+    "keywords": [
+      "donation",
+      "waiting"
+    ],
+    "audience": {
+      "people": [
+        "jun-halloway"
+      ]
+    },
+    "origin": "authored"
+  },
+  {
+    "id": "warning",
+    "version": 1,
+    "kind": "fact",
+    "short": "The clinic gets advance blackout warnings.",
+    "text": "Someone warns the Wheel clinic before planned blackouts.",
+    "ties": {
+      "places": [
+        "wheel-clinic"
+      ],
+      "people": [
+        "abenez-kur",
+        "harl-brennick",
+        "jun-halloway",
+        "tam-dace"
+      ]
+    },
+    "keywords": [
+      "warning",
+      "clinic",
+      "advance",
+      "blackout",
+      "warnings"
+    ],
+    "audience": {
+      "people": [
+        "abenez-kur",
+        "harl-brennick",
+        "jun-halloway",
+        "tam-dace"
+      ]
+    },
+    "origin": "authored"
+  },
+  {
+    "id": "warning-note",
+    "version": 1,
+    "kind": "fact",
+    "short": "The clinic gets a note from the Grid.",
+    "text": "Someone at the Grid leaves a note at the clinic before each planned blackout.",
+    "ties": {
+      "places": [
+        "wheel-clinic"
+      ],
+      "people": [
+        "abenez-kur",
+        "jun-halloway",
+        "tam-dace"
+      ]
+    },
+    "keywords": [
+      "warning",
+      "note",
+      "clinic"
+    ],
+    "audience": {
+      "people": [
+        "abenez-kur",
+        "jun-halloway",
+        "tam-dace"
+      ]
+    },
+    "origin": "authored"
+  },
+  {
+    "id": "warning-day",
+    "version": 1,
+    "kind": "fact",
+    "short": "The warning comes a day ahead.",
+    "text": "The clinic receives the warning one day ahead.",
+    "ties": {
+      "places": [
+        "wheel-clinic"
+      ],
+      "people": [
+        "jun-halloway",
+        "tam-dace"
+      ]
+    },
+    "keywords": [
+      "warning",
+      "comes",
+      "ahead"
+    ],
+    "audience": {
+      "people": [
+        "jun-halloway",
+        "tam-dace"
+      ]
+    },
+    "origin": "authored"
+  },
+  {
+    "id": "jun-nights",
+    "version": 1,
+    "kind": "fact",
+    "short": "Jun works nights at the clinic.",
+    "text": "Jun Halloway works nights at the Wheel clinic.",
+    "ties": {
+      "places": [
+        "wheel-clinic"
+      ],
+      "people": [
+        "abenez-kur",
+        "jun-halloway",
+        "odile-marsh",
+        "rafe-halloway"
+      ]
+    },
+    "keywords": [
+      "the free clinic",
+      "works",
+      "nights",
+      "clinic"
+    ],
+    "audience": {
+      "common": true
+    },
+    "origin": "authored"
+  },
+  {
+    "id": "clinic-shift",
+    "version": 1,
+    "kind": "fact",
+    "short": "The second nurse leaves at shift change.",
+    "text": "At night Jun has one other nurse at the clinic until the shift changes.",
+    "ties": {
+      "places": [
+        "wheel-clinic"
+      ],
+      "people": [
+        "jun-halloway"
+      ]
+    },
+    "keywords": [
+      "clinic",
+      "shift",
+      "second",
+      "nurse",
+      "leaves",
+      "change"
+    ],
+    "audience": {
+      "people": [
+        "jun-halloway"
+      ]
+    },
+    "origin": "authored"
+  },
+  {
+    "id": "clinic-team",
+    "version": 1,
+    "kind": "fact",
+    "short": "The clinic has one doctor.",
+    "text": "One doctor runs the clinic. The two curtained beds go to the worst cases.",
+    "ties": {
+      "places": [
+        "wheel-clinic"
+      ]
+    },
+    "keywords": [
+      "the free clinic",
+      "clinic",
+      "doctor"
+    ],
+    "audience": {
+      "common": true
+    },
+    "origin": "authored"
+  },
+  {
+    "id": "clinic-access",
+    "version": 1,
+    "kind": "fact",
+    "short": "Jun has six years of night duty.",
+    "text": "Jun has worked nights at the Wheel clinic for six years.",
+    "ties": {
+      "places": [
+        "wheel-clinic"
+      ],
+      "people": [
+        "abenez-kur",
+        "jun-halloway"
+      ]
+    },
+    "keywords": [
+      "clinic",
+      "access",
+      "years",
+      "night"
+    ],
+    "audience": {
+      "people": [
+        "abenez-kur",
+        "jun-halloway"
+      ]
+    },
+    "origin": "authored"
+  },
+  {
+    "id": "queue",
+    "version": 1,
+    "kind": "fact",
+    "short": "The clinic queue reaches the street.",
+    "text": "The Wheel clinic’s queue stretches through the door.",
+    "ties": {
+      "places": [
+        "wheel-clinic"
+      ]
+    },
+    "keywords": [
+      "the free clinic",
+      "clinic",
+      "queue",
+      "reaches",
+      "street"
+    ],
+    "audience": {
+      "common": true
+    },
+    "origin": "authored"
+  },
+  {
+    "id": "clinic-regulars",
+    "version": 1,
+    "kind": "fact",
+    "short": "The clinic stands near the market stop.",
+    "text": "The free clinic is a few doors along from the market stop.",
+    "ties": {
+      "places": [
+        "wheel-clinic"
+      ]
+    },
+    "keywords": [
+      "the free clinic",
+      "clinic",
+      "stands",
+      "market"
+    ],
+    "audience": {
+      "common": true
+    },
+    "origin": "authored"
+  },
+  {
+    "id": "news-11-1",
+    "version": 1,
+    "kind": "fact",
+    "short": "Two gel shortages",
+    "text": "The clinic ran out of burn gel twice this month",
+    "ties": {
+      "places": [
+        "wheel-clinic"
+      ]
+    },
+    "keywords": [
+      "clinic",
+      "twice",
+      "shortages"
+    ],
+    "audience": {
+      "present": [
+        "wheel-clinic"
+      ]
+    },
+    "origin": "authored"
+  },
+  {
+    "id": "news-11-2",
+    "version": 1,
+    "kind": "fact",
+    "short": "More foundry burns",
+    "text": "More foundry burns than usual since the blackouts started",
+    "ties": {
+      "places": [
+        "wheel-clinic"
+      ]
+    },
+    "keywords": [
+      "foundry",
+      "burns",
+      "blackouts",
+      "started"
+    ],
+    "audience": {
+      "present": [
+        "wheel-clinic"
+      ]
+    },
+    "origin": "authored"
+  }
+]

@@ -11,7 +11,24 @@
   "level": "trusted",
   "rank": "organiser",
   "occupation": "organiser",
-  "work": { "domain": ["kitchens", "cook", "cooking", "soup", "food", "bowl", "meals", "housing", "beds", "rotas", "shelters", "rations", "networks"], "talks": "when someone needs a bed or a meal, or the talk turns to the network" },
+  "work": {
+    "domain": [
+      "kitchens",
+      "cook",
+      "cooking",
+      "soup",
+      "food",
+      "bowl",
+      "meals",
+      "housing",
+      "beds",
+      "rotas",
+      "shelters",
+      "rations",
+      "networks"
+    ],
+    "talks": "when someone needs a bed or a meal, or the talk turns to the network"
+  },
   "portrait": "With strangers Sabe is warm and practical: she asks if you've eaten before she asks your name, and puts you to work if you stay. With people she knows she's bossy and funny, and she remembers every child's name in the court. She notices who's hungry, who's hiding, who's new to the Seep, and which Wardens are on shift. She has opinions about everyone and won't hear a word against the people she looks after. When she's worried she cooks more.",
   "agenda": {
     "longTerm": [
@@ -20,7 +37,7 @@
     ]
   },
   "contradictions": [
-    "Says the kitchen has no politics, and runs a circle that moves people the Wardens want",
+    "Says the kitchen has no politics and chooses sides whenever a family needs help",
     "Tells everyone to rest, and hasn't slept a full night in a year"
   ],
   "voice": {
@@ -102,33 +119,12 @@
       "note": "the evening meal"
     }
   ],
-  "mood": { "text": "busy, warm, one eye on the gate", "shade": "worry", "intensity": 2 },
-  "knowledge": [
-    "Anyone can eat once a day at Kettle Court; the Korrath families there are most of the queue",
-    "Wardens have come round twice this week asking about a family",
-    "Some network circles forge papers and move people the Wardens are looking for; hers is one",
-    "Keeper Ansel Rowe at the Spiral Wall blesses the court's golems for free",
-    "The job board is mostly foundry shifts, and the foundries pay late"
-  ],
-  "secrets": [
-    {
-      "id": "back-rooms",
-      "text": "Her circle is hiding a family the Wardens want in the back rooms at Kettle Court, with forged papers ready to move them on. If they're found, the kitchen is closed and she goes to the magistrate.",
-      "summary": "Hiding a family the Wardens want in Kettle Court's back rooms.",
-      "keywords": [
-        "the back rooms",
-        "the family",
-        "papers",
-        "the Wardens"
-      ],
-      "tell": "Asks after your health, and whether you've eaten",
-      "revealWhen": "someone she trusts completely needs to help move them",
-      "disclose": {
-        "trust": "very high",
-        "approval": "high"
-      }
-    }
-  ],
+  "mood": {
+    "text": "busy, warm, one eye on the gate",
+    "shade": "worry",
+    "intensity": 2
+  },
+  "knowledge": [],
   "meters": {
     "approval": 0,
     "trust": 0,
@@ -158,6 +154,17 @@
         "approval": -15,
         "trust": -25,
         "interest": 5
+      }
+    }
+  ],
+  "keeping": [
+    {
+      "entry": "back-rooms",
+      "tell": "Asks after your health, and whether you've eaten",
+      "revealWhen": "someone she trusts completely needs to help move them",
+      "disclose": {
+        "trust": "very high",
+        "approval": "high"
       }
     }
   ]

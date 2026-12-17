@@ -1,5 +1,7 @@
 # engine/codex
 
+**Milestone 6.6 Task 2.** The migrated packs use the codex for stable public identities. Restricted or revisable claims live in [the knowledge pool](../knowledge/README.md). The legacy circles and secret-pointer checks below remain available for old pack data.
+
 The codex: a pack's lore as one Markdown file per entry under `codex/`, read into entries the prompt layers will draw on (milestone 3). Each file has a small header in a YAML subset (`header.ts`, parsed by hand so the engine imports only zod) and a body that is the entry's full text. Every entry has a `title`, its heading; an entry for a thing with an in-world name also has a `label`, and only a labelled entry may have `aliases` (milestone 3.5). The id comes from the path: the top folder names the kind (`locations`, `factions`, `species`, `philosophies`, `concepts`, `current`, `history`, `background`), each folder below adds a part, and `main.md` takes its folder's id.
 
 - **Locations are the map tree:** `locations/<tier>/<region>/<place>.md`, so a place's id carries its region and tier (`locationChain`). Layer 1 must be a setting tier; nothing goes deeper than layer 3; every layer above an entry must have its own entry.

@@ -11,7 +11,18 @@
   "level": "trusted",
   "rank": "surveyor",
   "occupation": "surveyor",
-  "work": { "domain": ["surveys", "maps", "measurements", "readings", "charts", "gauges", "depths"], "talks": "when someone asks what he's mapping, or the talk turns to the stations" },
+  "work": {
+    "domain": [
+      "surveys",
+      "maps",
+      "measurements",
+      "readings",
+      "charts",
+      "gauges",
+      "depths"
+    ],
+    "talks": "when someone asks what he's mapping, or the talk turns to the stations"
+  },
   "portrait": "With strangers Corvin is polite and precise: he explains what he's measuring, and why, at length. With people he knows he's warmer, and he asks real questions and listens to the answers. He notices stone, water levels, old Council stencils, cracked seals, and whether a stair will hold another winter. He'll talk about almost anything before he'll say who he works for. When he's uncomfortable he offers people money, kindly, and is hurt when they take it badly.",
   "agenda": {
     "longTerm": [
@@ -105,33 +116,12 @@
       "days": "weekdays"
     }
   ],
-  "mood": { "text": "polite, tired, a little out of place", "shade": "nervousness", "intensity": 1 },
-  "knowledge": [
-    "He made Brask an offer for his filter design on the Grid's behalf; Brask hasn't said no",
-    "The deacon at the landing counts every trip he makes down to Pump Station Nine",
-    "Pump Station Nine's lower level floods with the tide around midnight",
-    "Pim Varga, who owns Brask's workshop lease, has listened to a Grid offer for it"
-  ],
-  "secrets": [
-    {
-      "id": "rewrite-the-report",
-      "text": "His survey found Pump Station Nine's lower walls too weak to pump dry safely for years yet. His district manager told him to rewrite the finding, and he hasn't decided whether he will.",
-      "summary": "Told to rewrite a survey finding that the station's walls are unsafe.",
-      "keywords": [
-        "the report",
-        "the walls",
-        "unsafe",
-        "your survey",
-        "rewrite"
-      ],
-      "tell": "Explains measurements in great detail",
-      "revealWhen": "someone he likes is about to go into the station on his numbers",
-      "disclose": {
-        "trust": "high",
-        "approval": "moderate"
-      }
-    }
-  ],
+  "mood": {
+    "text": "polite, tired, a little out of place",
+    "shade": "nervousness",
+    "intensity": 1
+  },
+  "knowledge": [],
   "meters": {
     "approval": 0,
     "trust": 0,
@@ -151,11 +141,22 @@
     {
       "to": "ysolde-crane",
       "tags": [],
-      "note": "the deacon who counts his visits; he tips his hat and pays the tithe like anyone",
+      "note": "the deacon he greets politely on his rounds",
       "meters": {
         "approval": -5,
         "trust": -10,
         "interest": 10
+      }
+    }
+  ],
+  "keeping": [
+    {
+      "entry": "rewrite-the-report",
+      "tell": "Explains measurements in great detail",
+      "revealWhen": "someone he likes is about to go into the station on his numbers",
+      "disclose": {
+        "trust": "high",
+        "approval": "moderate"
       }
     }
   ]

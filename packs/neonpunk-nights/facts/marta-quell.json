@@ -1,0 +1,27 @@
+[
+  {
+    "id": "warrant-doubts",
+    "version": 1,
+    "kind": "fact",
+    "short": "Thinks the warrant is a Crown debt, not a crime, and searches slowly.",
+    "text": "She has read the warrant's evidence and thinks the family was named to settle a Crown family's off-world debt, not for any crime. She's been searching slowly on purpose.",
+    "ties": {
+      "people": [
+        "marta-quell"
+      ]
+    },
+    "keywords": [
+      "the warrant",
+      "the family",
+      "the evidence",
+      "the magistrate"
+    ],
+    "audience": {
+      "people": [
+        "marta-quell"
+      ]
+    },
+    "origin": "authored",
+    "topic": "professional judgment"
+  }
+]

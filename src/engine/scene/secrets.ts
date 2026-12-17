@@ -55,6 +55,7 @@ export const fullSecretLine = (c: Character, s: Secret, id = `${c.id}.${s.id}`) 
 
 /** A secret's cue: its id and a short form. A linked one gives the holder's part and the codex entry's summary. */
 export function cueSecretLine(content: Pack, c: Character, s: Secret, id = `${c.id}.${s.id}`): string {
+  if (s.entry && s.role) return `Secret [${id}] (in short): ${firstName(c.name)}'s part: ${sentence(s.role)} ${sentence(s.summary ?? '')}`
   if (s.codex) {
     const entry = entryById(content.codex, s.codex)
     return `Secret [${id}] (in short): ${firstName(c.name)}'s part: ${sentence(s.role!)} ${sentence(entry?.summary ?? '')}`.trim()
@@ -78,9 +79,12 @@ export function touchOf(content: Pack, s: Secret, scan: SecretScan): { how: 'key
   const keyword = keywords.find((k) => scan.texts.some((t) => mentions(t, k)))
   if (keyword) return { how: 'keyword', words: keyword }
   // A linked secret's subject: its faction and what its entry links to. A personal one's: the canon things its text names.
-  const subjects = entry
-    ? [...(entry.faction ? [codexFactionId(content.setting, entry.faction)] : []), ...entry.related]
-    : namedIn(content.codex, s.text).map((e) => e.id)
+  const linked = s.entry && s.role ? content.knowledge?.find((e) => e.id === s.entry) : undefined
+  const subjects = linked
+    ? [...linked.ties.groups.map((id) => codexFactionId(content.setting, id)), ...(linked.ties.things ?? [])]
+    : entry
+      ? [...(entry.faction ? [codexFactionId(content.setting, entry.faction)] : []), ...entry.related]
+      : namedIn(content.codex, s.text).map((e) => e.id)
   const hit = subjects.find((x) => scan.mentioned.has(x))
   return hit ? { how: 'context', words: entryById(content.codex, hit)?.title ?? hit } : undefined
 }
@@ -152,7 +156,7 @@ export function secretDisplay(content: Pack, state: GameState, scan: SecretScan)
         secret: s,
         holder: c.id,
         id,
-        kind: s.codex ? 'linked' : 'personal',
+        kind: s.codex || (s.entry && s.role) ? 'linked' : 'personal',
         form: 'cue',
         ...(priority && { priority }),
         cueTokens: tokensOf(cueSecretLine(content, c, s)),

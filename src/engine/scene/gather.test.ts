@@ -109,7 +109,12 @@ describe('recently live', () => {
 describe('the fact pool', () => {
   it('offers knowledge the conversation reaches, marked as the card’s and unheard', () => {
     const pool = gatherScene(fixture, yardScene(), 'Who was in the yard after closing?').pools['mara']!
-    expect(pool).toContainEqual({ id: 'mara.k1', text: 'Tobin was in the yard after closing', source: 'card', unheard: true })
+    expect(pool).toContainEqual({
+      id: 'knowledge.after-hours.1',
+      text: 'Tobin was in the yard after closing',
+      source: 'knowledge',
+      unheard: true
+    })
   })
 
   it('offers lore just brought up that they know, never a secret entry', () => {
@@ -129,9 +134,11 @@ describe('the fact pool', () => {
 
   it('leaves out a fact the player was told, unless they ask about it again', () => {
     const told = yardScene()
-    told.scene!.told = ['mara.k1']
-    expect(gatherScene(fixture, told, 'Cold tonight.').pools['mara']!.some((f) => f.id === 'mara.k1')).toBe(false)
-    expect(gatherScene(fixture, told, 'Who was in the yard after closing?').pools['mara']!.find((f) => f.id === 'mara.k1')).toMatchObject({
+    told.scene!.told = ['knowledge.after-hours.1']
+    expect(gatherScene(fixture, told, 'Cold tonight.').pools['mara']!.some((f) => f.id === 'knowledge.after-hours.1')).toBe(false)
+    expect(
+      gatherScene(fixture, told, 'Who was in the yard after closing?').pools['mara']!.find((f) => f.id === 'knowledge.after-hours.1')
+    ).toMatchObject({
       unheard: false
     })
   })

@@ -2,8 +2,8 @@
 title: The Low Turns syndicates
 kind: faction
 keywords: [the syndicates, syndicate, checkpoint, checkpoints, smugglers]
-summary: The gangs that run the Low Turns’ stairs and smuggle raw Aether.
-stage: The Low Turns syndicates hold stairs and checkpoints and smuggle raw Aether and artifacts.
+summary: The Low Turns syndicates are many gangs.
+stage: The Low Turns syndicates are many gangs.
 source: Factions > The factions in depth > The Low Turns syndicates
 ---
-The Low Turns syndicates are many gangs, not one: they hold stairs, lifts and checkpoints and take a toll to pass, sell raw Aether skimmed from leaks and flooded workings, and sell off-world artifacts to whoever pays. Bulk checkpoints have changed hands twice this year. The Council calls them a sickness; plenty of Low Turns families call them the only people who answer. Usual titles: runner, fence, crew, lieutenant, boss.
+The Low Turns syndicates are many gangs. The Council calls them a sickness. Plenty of families call them the only people who answer. Titles include runner, fence, crew, lieutenant and boss.

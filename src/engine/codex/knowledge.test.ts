@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest'
-import { fixture } from '@tests/fixture'
+import { fixture } from '@tests/legacyCodex'
 import { entryById } from './load'
 import { fits, knows, mayHold, standings, type Knower } from './knowledge'
 import { parseSelector, type Selector } from './schema'

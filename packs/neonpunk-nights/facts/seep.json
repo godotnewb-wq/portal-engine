@@ -1,0 +1,24 @@
+[
+  {
+    "id": "seep",
+    "version": 1,
+    "kind": "fact",
+    "short": "Networks and keepers hold influence.",
+    "text": "Refugee networks hold sway in the Seep and the Garden Guard at the shrine.",
+    "ties": {
+      "places": [
+        "location.low-turns.seep"
+      ]
+    },
+    "keywords": [
+      "seep",
+      "networks",
+      "keepers",
+      "influence"
+    ],
+    "audience": {
+      "common": true
+    },
+    "origin": "authored"
+  }
+]

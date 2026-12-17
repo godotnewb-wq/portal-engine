@@ -4,8 +4,18 @@
   "tier": "lower",
   "parent": "location.lower.riverside",
   "district": "riverside",
-  "description": "Stone steps down to the river, where the night ferry ties up.",
-  "texture": { "sights": ["a lantern on a pole"], "sounds": ["water slapping stone"], "smells": ["river mud"] },
+  "description": "Worn stone steps lead to the river.",
+  "texture": {
+    "sights": [
+      "a lantern on a pole"
+    ],
+    "sounds": [
+      "water slapping stone"
+    ],
+    "smells": [
+      "river mud"
+    ]
+  },
   "walkOns": [],
   "extras": []
 }

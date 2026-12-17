@@ -1,0 +1,27 @@
+[
+  {
+    "id": "stolen-feed",
+    "version": 1,
+    "kind": "fact",
+    "short": "Her furnace runs on a tapped Grid line.",
+    "text": "Her furnace runs on a line tapped off the Grid's main below the Row. If the Grid finds it, she loses the furnace and pays a fine she can't afford.",
+    "ties": {
+      "people": [
+        "odile-marsh"
+      ]
+    },
+    "keywords": [
+      "the feed",
+      "the meter",
+      "the line",
+      "your furnace"
+    ],
+    "audience": {
+      "people": [
+        "odile-marsh"
+      ]
+    },
+    "origin": "authored",
+    "topic": "workshop concerns"
+  }
+]

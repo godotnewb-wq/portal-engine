@@ -1,0 +1,50 @@
+[
+  {
+    "id": "kit",
+    "version": 1,
+    "kind": "fact",
+    "short": "Jun carries first aid.",
+    "text": "Jun carries a first-aid kit in her bag.",
+    "ties": {
+      "people": [
+        "jun-halloway"
+      ]
+    },
+    "keywords": [
+      "jun halloway",
+      "carries",
+      "first"
+    ],
+    "audience": {
+      "people": [
+        "jun-halloway"
+      ]
+    },
+    "origin": "authored"
+  },
+  {
+    "id": "afraid-of-heights",
+    "version": 1,
+    "kind": "fact",
+    "short": "Terrified of the drop under the rail.",
+    "text": "She's terrified of the drop under the rail and has been trying not to look out the windows.",
+    "ties": {
+      "people": [
+        "jun-halloway"
+      ]
+    },
+    "keywords": [
+      "heights",
+      "the drop",
+      "look down",
+      "roof hatch"
+    ],
+    "audience": {
+      "people": [
+        "jun-halloway"
+      ]
+    },
+    "origin": "authored",
+    "topic": "personal unease"
+  }
+]

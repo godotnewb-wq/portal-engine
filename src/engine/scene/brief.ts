@@ -1,3 +1,4 @@
+import { ownedDetails } from './facts'
 import { mentions, tokensOf } from '@engine/codex'
 import { firstName } from '@engine/core'
 import { caresAbout, feelingWords, nature, tagWord, type Character, type TieTag } from '@engine/characters'
@@ -244,6 +245,7 @@ function candidates(content: Pack, state: GameState): Candidate[] {
       return { o, tags }
     }
     return [
+      ...ownedDetails(content, state, c.id).map(({ id, text }) => of(c.id, id, 'knows', '[' + id + '] ' + text, text)),
       ...c.knowledge.map((k, i) => of(c.id, `${c.id}.k${i + 1}`, 'knows', `[${c.id}.k${i + 1}] ${k}`, k)),
       ...c.agenda.longTerm.map((g, i) => of(c.id, `${c.id}.goal${i + 1}`, 'goal', `Wants: ${g}`)),
       ...c.contradictions.map((x, i) => of(c.id, `${c.id}.torn${i + 1}`, 'contradiction', `Torn: ${x}`)),

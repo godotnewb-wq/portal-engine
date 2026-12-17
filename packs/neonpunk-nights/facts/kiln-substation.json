@@ -1,0 +1,404 @@
+[
+  {
+    "id": "overload",
+    "version": 1,
+    "kind": "fact",
+    "short": "The Kiln overloaded seven years ago.",
+    "text": "The Kiln substation overloaded seven years ago.",
+    "ties": {
+      "places": [
+        "kiln-substation"
+      ],
+      "people": [
+        "harl-brennick",
+        "abenez-kur"
+      ]
+    },
+    "keywords": [
+      "overload",
+      "overloaded",
+      "seven",
+      "years"
+    ],
+    "audience": {
+      "people": [
+        "abenez-kur",
+        "harl-brennick"
+      ]
+    },
+    "origin": "authored"
+  },
+  {
+    "id": "dace-mother",
+    "version": 1,
+    "kind": "fact",
+    "short": "The Daces’ mother became grid-sick.",
+    "text": "Ilse and Tam’s mother has been grid-sick since the Kiln overload.",
+    "ties": {
+      "places": [
+        "kiln-substation"
+      ],
+      "people": [
+        "ilse-dace",
+        "tam-dace",
+        "harl-brennick"
+      ]
+    },
+    "keywords": [
+      "dace",
+      "mother",
+      "daces",
+      "became"
+    ],
+    "audience": {
+      "people": [
+        "ilse-dace",
+        "tam-dace",
+        "harl-brennick"
+      ]
+    },
+    "origin": "authored"
+  },
+  {
+    "id": "crew-packets",
+    "version": 1,
+    "kind": "fact",
+    "short": "Crews get sealed schedule packets.",
+    "text": "The Grid’s load-shedding schedule reaches its crews in sealed Courier packets.",
+    "ties": {
+      "places": [
+        "kiln-substation"
+      ],
+      "people": [
+        "ilse-dace",
+        "tam-dace"
+      ]
+    },
+    "keywords": [
+      "load-shedding",
+      "shedding load",
+      "the schedule",
+      "crews",
+      "sealed",
+      "schedule",
+      "packets"
+    ],
+    "audience": {
+      "groups": [
+        "aether-grid-corporation member+",
+        "occupation courier"
+      ],
+      "people": [
+        "ilse-dace",
+        "tam-dace"
+      ]
+    },
+    "origin": "authored"
+  },
+  {
+    "id": "blackout",
+    "version": 1,
+    "kind": "fact",
+    "short": "The Wheel is due to lose power Thursday night.",
+    "text": "The Wheel’s next scheduled outage is Thursday night for six hours.",
+    "ties": {
+      "places": [
+        "kiln-substation"
+      ],
+      "people": [
+        "mags-tolliver",
+        "tam-dace"
+      ]
+    },
+    "keywords": [
+      "blackout",
+      "wheel",
+      "power",
+      "thursday",
+      "night"
+    ],
+    "audience": {
+      "people": [
+        "mags-tolliver",
+        "tam-dace"
+      ]
+    },
+    "origin": "authored"
+  },
+  {
+    "id": "load-shedding",
+    "version": 1,
+    "kind": "fact",
+    "short": "The Grid schedules district cuts.",
+    "text": "The Grid uses a schedule to cut Bulk districts in turn.",
+    "ties": {
+      "places": [
+        "kiln-substation"
+      ],
+      "people": [
+        "tam-dace"
+      ]
+    },
+    "keywords": [
+      "load-shedding",
+      "shedding load",
+      "the schedule",
+      "schedules",
+      "district"
+    ],
+    "audience": {
+      "groups": [
+        "aether-grid-corporation member+",
+        "occupation courier"
+      ],
+      "people": [
+        "tam-dace"
+      ]
+    },
+    "origin": "authored"
+  },
+  {
+    "id": "grid-feed",
+    "version": 1,
+    "kind": "fact",
+    "short": "The Kiln feeds two districts.",
+    "text": "The Kiln substation feeds the Kilnworks and Wheel. Bulk cuts originate here.",
+    "ties": {
+      "places": [
+        "kiln-substation"
+      ]
+    },
+    "keywords": [
+      "the substation",
+      "feeds",
+      "districts"
+    ],
+    "audience": {
+      "common": true
+    },
+    "origin": "authored"
+  },
+  {
+    "id": "guard-hut",
+    "version": 1,
+    "kind": "fact",
+    "short": "A schedule hangs inside the hut.",
+    "text": "A schedule hangs face to the wall inside the guard hut.",
+    "ties": {
+      "places": [
+        "kiln-substation"
+      ]
+    },
+    "keywords": [
+      "the substation",
+      "schedule",
+      "hangs",
+      "inside"
+    ],
+    "audience": {
+      "common": true
+    },
+    "origin": "authored"
+  },
+  {
+    "id": "gate-spiral",
+    "version": 1,
+    "kind": "fact",
+    "short": "A spiral keeps returning to the gate.",
+    "text": "A Garden Guard spiral keeps reappearing after people scrub it from the substation gate.",
+    "ties": {
+      "places": [
+        "kiln-substation"
+      ]
+    },
+    "keywords": [
+      "the substation",
+      "spiral",
+      "keeps",
+      "returning"
+    ],
+    "audience": {
+      "common": true
+    },
+    "origin": "authored"
+  },
+  {
+    "id": "time-match",
+    "version": 1,
+    "kind": "fact",
+    "short": "Harl sees matching dates.",
+    "text": "Harl has matched the clinic’s warnings to the Kiln schedule.",
+    "ties": {
+      "places": [
+        "kiln-substation"
+      ],
+      "people": [
+        "harl-brennick"
+      ]
+    },
+    "keywords": [
+      "match",
+      "matching",
+      "dates"
+    ],
+    "audience": {
+      "people": [
+        "harl-brennick"
+      ]
+    },
+    "origin": "authored"
+  },
+  {
+    "id": "sick",
+    "version": 1,
+    "kind": "fact",
+    "short": "The Kiln overload sickened the street.",
+    "text": "The Kiln overload made people in nearby streets sick.",
+    "ties": {
+      "places": [
+        "kiln-substation"
+      ],
+      "people": [
+        "harl-brennick"
+      ]
+    },
+    "keywords": [
+      "sick",
+      "overload",
+      "sickened",
+      "street"
+    ],
+    "audience": {
+      "people": [
+        "harl-brennick"
+      ]
+    },
+    "origin": "authored"
+  },
+  {
+    "id": "districts",
+    "version": 1,
+    "kind": "fact",
+    "short": "Three districts keep losing power.",
+    "text": "This month’s drops have hit the same three districts.",
+    "ties": {
+      "places": [
+        "kiln-substation"
+      ],
+      "people": [
+        "teo-varrin"
+      ]
+    },
+    "keywords": [
+      "districts",
+      "losing",
+      "power"
+    ],
+    "audience": {
+      "people": [
+        "teo-varrin"
+      ]
+    },
+    "origin": "authored"
+  },
+  {
+    "id": "harl-check",
+    "version": 1,
+    "kind": "fact",
+    "short": "Harl signs the schedule.",
+    "text": "Harl signs the Kiln schedule each week.",
+    "ties": {
+      "places": [
+        "kiln-substation"
+      ],
+      "people": [
+        "harl-brennick"
+      ]
+    },
+    "keywords": [
+      "harl",
+      "check",
+      "signs",
+      "schedule"
+    ],
+    "audience": {
+      "people": [
+        "harl-brennick"
+      ]
+    },
+    "origin": "authored"
+  },
+  {
+    "id": "clinic-leak",
+    "version": 1,
+    "kind": "fact",
+    "short": "Harl is looking for the leak.",
+    "text": "Harl is hunting the schedule leak. Tam knows this.",
+    "ties": {
+      "places": [
+        "kiln-substation"
+      ],
+      "people": [
+        "tam-dace"
+      ]
+    },
+    "keywords": [
+      "clinic",
+      "leak",
+      "looking"
+    ],
+    "audience": {
+      "people": [
+        "tam-dace",
+        "harl-brennick"
+      ]
+    },
+    "origin": "authored"
+  },
+  {
+    "id": "news-4-1",
+    "version": 1,
+    "kind": "rumor",
+    "short": "Blackout times are leaking",
+    "text": "Someone has been leaking the blackout times",
+    "ties": {
+      "places": [
+        "kiln-substation"
+      ]
+    },
+    "keywords": [
+      "leaking",
+      "blackout",
+      "times"
+    ],
+    "audience": {
+      "present": [
+        "kiln-substation"
+      ]
+    },
+    "origin": "authored"
+  },
+  {
+    "id": "news-4-2",
+    "version": 1,
+    "kind": "fact",
+    "short": "Spiral back at the gate",
+    "text": "The Garden Guard spiral was back on the gate this morning",
+    "ties": {
+      "places": [
+        "kiln-substation"
+      ]
+    },
+    "keywords": [
+      "garden",
+      "guard",
+      "spiral"
+    ],
+    "audience": {
+      "present": [
+        "kiln-substation"
+      ]
+    },
+    "origin": "authored"
+  }
+]

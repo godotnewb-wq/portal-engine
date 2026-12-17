@@ -1,0 +1,23 @@
+[
+  {
+    "id": "books",
+    "version": 1,
+    "kind": "fact",
+    "short": "Clerks copy tallies.",
+    "text": "Clerks at long desks copy the yard's tallies into the Guild's books.",
+    "ties": {
+      "places": [
+        "tally-house"
+      ]
+    },
+    "keywords": [
+      "books",
+      "clerks",
+      "tallies"
+    ],
+    "audience": {
+      "common": true
+    },
+    "origin": "authored"
+  }
+]

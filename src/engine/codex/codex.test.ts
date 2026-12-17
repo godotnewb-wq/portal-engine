@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest'
-import { fixture, fixtureCodex } from '@tests/fixture'
+import { fixture, fixtureCodex } from '@tests/legacyCodex'
 import { codexProblems, codexWarnings, SUMMARY_WORDS, type CodexContext } from './checks'
 import { buildCodex, entryById, idFromPath, locationChain, type CodexFile } from './load'
 import { parseSelector } from './schema'

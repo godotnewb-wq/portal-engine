@@ -51,11 +51,11 @@ Example. Next, the player asks Ada to hold the boat for a friend who is running 
 # World: Testhold
 Testhold is a small walled town of two wards. The Guild runs the yard where goods change hands.
 What any local knows:
-- The Upper Ward has clean streets and long memories.
-- The Lower Ward is mud, markets and carts.
-- The Guild runs the yard and counts every crate that passes.
-- The Ward Watch keeps order in the wards, when it's awake.
-- People pay in pennies.
+- People in the Upper Ward talk about anyone who neglects the street.
+- The Lower Ward is a district of Testhold.
+- The Guild is the Lower Ward’s trading organization.
+- The Ward Watch resents the Guild’s charges.
+- Pennies are stamped copper coins.
 
 # Tone
 Plain and brisk.
@@ -66,15 +66,13 @@ Details: stacked crates; a cart with a broken wheel; a gate creaking; wet straw
 
 # Lore of this place and the people here (background, not things to recite)
 ## The Guild Yard [location.lower.east-gate.the-yard]
-Crates stand three high in the Guild Yard; a cart with a broken wheel has been there since last winter.
+Crates stand three high in the muddy Guild Yard.
 ## East Gate [location.lower.east-gate]
-Carts queue at East Gate from dawn, and the Guild counts every one of them.
+East Gate is the cart entrance to the Lower Ward.
 ## The Lower Ward [location.lower]
-The Lower Ward floods every spring. Most of Testhold works here and complains about the mud.
+The Lower Ward is a district of Testhold.
 ## The Guild [faction.guild]
-The Guild owns the yard, sets the cart fees and keeps the tallies. Everyone in the Lower Ward pays it something.
-## How the tallies work [faction.guild.tallies] (insider knowledge: only Mara, Tobin here know this)
-Every tally is rounded up a crate or two. Porters see it at the gate; members are told to call it spoilage.
+The Guild is the Lower Ward’s trading organization.
 ## Automaton culture [species.automaton]
 Automatons often take night work, and many keep to themselves. These are tendencies, not rules.
 
@@ -103,7 +101,7 @@ Nature: soft
 Cares about: kin (some)
 Mood now: uneasy; felt as sore (sad), 2 of 5; it shows as: hidden. Comfort 3/5.
 Toward the player: warmth: civil; bond: loose · employer: took him on for the night shift last month
-Secret [tobin.after-closing] (in short): Tobin let someone into the yard after closing.
+Secret [tobin.after-closing] (in short): Tobin admitted a visitor.
 Lying tell: Hums
 ----- user -----
 # Now
@@ -122,11 +120,23 @@ mara: 0, tobin: 0
 # Help with the player's checks (for an assist: who would back the player up)
 Mara would back the player up.
 
+# Current constraints for resolving actions only. Never grant speakers knowledge from these.
+A cart with a broken wheel has stood in the yard since last winter.
+Tobin was in the yard after closing
+
 # What could press on each person this turn (at most one each; usually none)
 - Mara Quill [mara]. Ties in play: Tobin [tobin] (rival).
 - Tobin [tobin]. Ties in play: Kit [player] (employer).
 
-# Facts they could draw on: none this turn.
+# Facts they could draw on (ids for draws_on)
+Mara Quill [mara]:
+- [knowledge.night.1] The Night Shift unloads what comes in after the gate closes. They answer to the Guild, mostly.
+- [knowledge.after-hours.1] Tobin was in the yard after closing
+- [knowledge.cart.1] A cart with a broken wheel has stood in the yard since last winter.
+
+Tobin [tobin]:
+- [knowledge.night.1] The Night Shift unloads what comes in after the gate closes. They answer to the Guild, mostly.
+- [knowledge.cart.1] A cart with a broken wheel has stood in the yard since last winter.
 
 # Places the player could go (for move: how long it takes; another tier ends the scene)
 - The Tally House (East Gate, The Lower Ward): 5 min. A long room of desks and ledgers beside the yard.
@@ -339,11 +349,11 @@ Example. Next, the player asks Ada to hold the boat for a friend who is running 
 # World: Testhold
 Testhold is a small walled town of two wards. The Guild runs the yard where goods change hands.
 What any local knows:
-- The Upper Ward has clean streets and long memories.
-- The Lower Ward is mud, markets and carts.
-- The Guild runs the yard and counts every crate that passes.
-- The Ward Watch keeps order in the wards, when it's awake.
-- People pay in pennies.
+- People in the Upper Ward talk about anyone who neglects the street.
+- The Lower Ward is a district of Testhold.
+- The Guild is the Lower Ward’s trading organization.
+- The Ward Watch resents the Guild’s charges.
+- Pennies are stamped copper coins.
 
 # Tone
 Plain and brisk.
@@ -354,15 +364,13 @@ Details: stacked crates; a cart with a broken wheel; a gate creaking; wet straw
 
 # Lore of this place and the people here (background, not things to recite)
 ## The Guild Yard [location.lower.east-gate.the-yard]
-Crates stand three high in the Guild Yard; a cart with a broken wheel has been there since last winter.
+Crates stand three high in the muddy Guild Yard.
 ## East Gate [location.lower.east-gate]
-Carts queue at East Gate from dawn, and the Guild counts every one of them.
+East Gate is the cart entrance to the Lower Ward.
 ## The Lower Ward [location.lower]
-The Lower Ward floods every spring. Most of Testhold works here and complains about the mud.
+The Lower Ward is a district of Testhold.
 ## The Guild [faction.guild]
-The Guild owns the yard, sets the cart fees and keeps the tallies. Everyone in the Lower Ward pays it something.
-## How the tallies work [faction.guild.tallies] (insider knowledge: only Mara, Tobin here know this)
-Every tally is rounded up a crate or two. Porters see it at the gate; members are told to call it spoilage.
+The Guild is the Lower Ward’s trading organization.
 ## Automaton culture [species.automaton]
 Automatons often take night work, and many keep to themselves. These are tendencies, not rules.
 
@@ -394,7 +402,7 @@ Nature: soft
 Cares about: kin (some)
 Mood now: uneasy; felt as sore (sad), 2 of 5; it shows as: hidden. Comfort 3/5.
 Toward the player: warmth: civil; bond: loose · employer: took him on for the night shift last month
-Secret [tobin.after-closing] (in short): Tobin let someone into the yard after closing.
+Secret [tobin.after-closing] (in short): Tobin admitted a visitor.
 Lying tell: Hums
 ----- user -----
 # Now
@@ -418,11 +426,25 @@ mara: 0, tobin: 0
 # Help with the player's checks (for an assist: who would back the player up)
 Mara would back the player up.
 
+# Current constraints for resolving actions only. Never grant speakers knowledge from these.
+A cart with a broken wheel has stood in the yard since last winter.
+Tobin was in the yard after closing
+
 # What could press on each person this turn (at most one each; usually none)
 - Mara Quill [mara]. Secret [mara.two-books], touched by "second ledger". Ties in play: Tobin [tobin] (rival).
 - Tobin [tobin]. Ties in play: Kit [player] (employer).
 
-# Facts they could draw on: none this turn.
+# Facts they could draw on (ids for draws_on)
+Mara Quill [mara]:
+- [knowledge.after-hours.1] Tobin was in the yard after closing
+- [knowledge.gate.1] Carts queue at East Gate from dawn, and the Guild counts every one of them.
+- [knowledge.night.1] The Night Shift unloads what comes in after the gate closes. They answer to the Guild, mostly.
+- [knowledge.cart.1] A cart with a broken wheel has stood in the yard since last winter.
+
+Tobin [tobin]:
+- [knowledge.gate.1] Carts queue at East Gate from dawn, and the Guild counts every one of them.
+- [knowledge.night.1] The Night Shift unloads what comes in after the gate closes. They answer to the Guild, mostly.
+- [knowledge.cart.1] A cart with a broken wheel has stood in the yard since last winter.
 
 # Places the player could go (for move: how long it takes; another tier ends the scene)
 - The Tally House (East Gate, The Lower Ward): 5 min. A long room of desks and ledgers beside the yard.
@@ -813,11 +835,11 @@ Example. Next, the player asks Ada to hold the boat for a friend who is running 
 # World: Testhold
 Testhold is a small walled town of two wards. The Guild runs the yard where goods change hands.
 What any local knows:
-- The Upper Ward has clean streets and long memories.
-- The Lower Ward is mud, markets and carts.
-- The Guild runs the yard and counts every crate that passes.
-- The Ward Watch keeps order in the wards, when it's awake.
-- People pay in pennies.
+- People in the Upper Ward talk about anyone who neglects the street.
+- The Lower Ward is a district of Testhold.
+- The Guild is the Lower Ward’s trading organization.
+- The Ward Watch resents the Guild’s charges.
+- Pennies are stamped copper coins.
 
 # Tone
 Plain and brisk.
@@ -828,15 +850,13 @@ Details: stacked crates; a cart with a broken wheel; a gate creaking; wet straw
 
 # Lore of this place and the people here (background, not things to recite)
 ## The Guild Yard [location.lower.east-gate.the-yard]
-Crates stand three high in the Guild Yard; a cart with a broken wheel has been there since last winter.
+Crates stand three high in the muddy Guild Yard.
 ## East Gate [location.lower.east-gate]
-Carts queue at East Gate from dawn, and the Guild counts every one of them.
+East Gate is the cart entrance to the Lower Ward.
 ## The Lower Ward [location.lower]
-The Lower Ward floods every spring. Most of Testhold works here and complains about the mud.
+The Lower Ward is a district of Testhold.
 ## The Guild [faction.guild]
-The Guild owns the yard, sets the cart fees and keeps the tallies. Everyone in the Lower Ward pays it something.
-## How the tallies work [faction.guild.tallies] (insider knowledge: only Mara, Tobin here know this)
-Every tally is rounded up a crate or two. Porters see it at the gate; members are told to call it spoilage.
+The Guild is the Lower Ward’s trading organization.
 ## Automaton culture [species.automaton]
 Automatons often take night work, and many keep to themselves. These are tendencies, not rules.
 
@@ -865,7 +885,7 @@ Nature: soft
 Cares about: kin (some)
 Mood now: uneasy; felt as sore (sad), 2 of 5; it shows as: hidden. Comfort 3/5.
 Toward the player: warmth: civil; bond: loose · employer: took him on for the night shift last month
-Secret [tobin.after-closing] (in short): Tobin let someone into the yard after closing.
+Secret [tobin.after-closing] (in short): Tobin admitted a visitor.
 Lying tell: Hums
 ----- user -----
 # Now
@@ -894,11 +914,21 @@ mara: 0, tobin: 1
 # Help with the player's checks (for an assist: who would back the player up)
 Mara would back the player up.
 
+# Current constraints for resolving actions only. Never grant speakers knowledge from these.
+A cart with a broken wheel has stood in the yard since last winter.
+Tobin was in the yard after closing
+
 # What could press on each person this turn (at most one each; usually none)
 - Mara Quill [mara]. Ties in play: Tobin [tobin] (rival). Live lately: secret [mara.two-books].
 - Tobin [tobin]. Ties in play: Kit [player] (employer).
 
-# Facts they could draw on: none this turn.
+# Facts they could draw on (ids for draws_on)
+Mara Quill [mara]:
+- [knowledge.after-hours.1] Tobin was in the yard after closing
+- [knowledge.cart.1] A cart with a broken wheel has stood in the yard since last winter.
+
+Tobin [tobin]:
+- [knowledge.cart.1] A cart with a broken wheel has stood in the yard since last winter.
 
 # Places the player could go (for move: how long it takes; another tier ends the scene)
 - The Tally House (East Gate, The Lower Ward): 5 min. A long room of desks and ledgers beside the yard.

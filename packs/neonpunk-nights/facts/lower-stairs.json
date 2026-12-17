@@ -1,0 +1,523 @@
+[
+  {
+    "id": "stairs-control",
+    "version": 1,
+    "kind": "fact",
+    "short": "The Saints hold the stairs and stations.",
+    "text": "The Drowned Saints control the lower stairs and the flooded pump stations beneath them. The Ward Office has nominal authority.",
+    "ties": {
+      "places": [
+        "lower-stairs",
+        "location.low-turns.ninth-turn"
+      ],
+      "groups": [
+        "drowned-saints"
+      ]
+    },
+    "keywords": [
+      "the tithe",
+      "the Abbess",
+      "deacon",
+      "the old pumphouse",
+      "saints",
+      "stairs",
+      "stations"
+    ],
+    "audience": {
+      "common": true
+    },
+    "origin": "authored"
+  },
+  {
+    "id": "tithe",
+    "version": 1,
+    "kind": "fact",
+    "short": "The Saints collect a toll at the halfway landing.",
+    "text": "The Drowned Saints collect the tithe from people using the lower stairs at the landing halfway down.",
+    "ties": {
+      "places": [
+        "lower-stairs"
+      ],
+      "people": [
+        "vex"
+      ],
+      "groups": [
+        "drowned-saints"
+      ],
+      "things": [
+        "concept.slang"
+      ]
+    },
+    "keywords": [
+      "the landing",
+      "the tithe",
+      "the Abbess",
+      "deacon",
+      "dead span",
+      "coil-sick",
+      "riding the hatch",
+      "saints",
+      "collect",
+      "halfway",
+      "landing"
+    ],
+    "audience": {
+      "common": true
+    },
+    "origin": "authored",
+    "related": [
+      "courier-pass",
+      "brask-pass"
+    ],
+    "conditions": "Check run status and individual waivers before charging."
+  },
+  {
+    "id": "courier-pass",
+    "version": 1,
+    "kind": "fact",
+    "short": "Couriers on a run pass free.",
+    "text": "A Courier on a run owes no tithe on the lower stairs. Off-duty status alone grants no exemption.",
+    "ties": {
+      "places": [
+        "lower-stairs"
+      ],
+      "people": [
+        "vex"
+      ],
+      "groups": [
+        "drowned-saints",
+        "couriers"
+      ]
+    },
+    "keywords": [
+      "courier",
+      "pass",
+      "couriers",
+      "saints"
+    ],
+    "audience": {
+      "people": [
+        "vex"
+      ]
+    },
+    "origin": "authored"
+  },
+  {
+    "id": "brask-pass",
+    "version": 1,
+    "kind": "fact",
+    "short": "Ysolde waives Brask’s tithe.",
+    "text": "Ysolde does not charge Brask the tithe. Her arrangement with him does not bind every collector.",
+    "ties": {
+      "places": [
+        "lower-stairs"
+      ],
+      "people": [
+        "brask",
+        "ysolde-crane"
+      ],
+      "groups": [
+        "drowned-saints"
+      ]
+    },
+    "keywords": [
+      "brask",
+      "pass",
+      "ysolde",
+      "waives",
+      "tithe"
+    ],
+    "audience": {
+      "people": [
+        "brask",
+        "ysolde-crane"
+      ]
+    },
+    "origin": "authored"
+  },
+  {
+    "id": "increase",
+    "version": 1,
+    "kind": "fact",
+    "short": "The Saints raised the tithe this month.",
+    "text": "The Drowned Saints raised the lower-stairs tithe this month. No amount is specified.",
+    "ties": {
+      "places": [
+        "lower-stairs"
+      ],
+      "people": [
+        "dunmar",
+        "pim-varga",
+        "ysolde-crane"
+      ]
+    },
+    "keywords": [
+      "increase",
+      "saints",
+      "raised",
+      "tithe",
+      "month"
+    ],
+    "audience": {
+      "people": [
+        "dunmar",
+        "pim-varga",
+        "ysolde-crane"
+      ]
+    },
+    "origin": "authored"
+  },
+  {
+    "id": "abbess-order",
+    "version": 1,
+    "kind": "fact",
+    "short": "The Abbess ordered the increase.",
+    "text": "Ysolde knows the tithe went up on the Abbess’s word.",
+    "ties": {
+      "places": [
+        "lower-stairs"
+      ],
+      "people": [
+        "ysolde-crane"
+      ]
+    },
+    "keywords": [
+      "abbess",
+      "order",
+      "ordered",
+      "increase"
+    ],
+    "audience": {
+      "people": [
+        "ysolde-crane"
+      ]
+    },
+    "origin": "authored"
+  },
+  {
+    "id": "wardens",
+    "version": 1,
+    "kind": "fact",
+    "short": "The Wardens take a monthly envelope.",
+    "text": "The Ninth Turn’s Wardens take a monthly envelope from the Drowned Saints.",
+    "ties": {
+      "places": [
+        "lower-stairs"
+      ],
+      "people": [
+        "marta-quell",
+        "ysolde-crane"
+      ]
+    },
+    "keywords": [
+      "the envelope",
+      "wardens",
+      "monthly",
+      "envelope"
+    ],
+    "audience": {
+      "people": [
+        "marta-quell",
+        "ysolde-crane"
+      ],
+      "groups": [
+        "occupation warden",
+        "drowned-saints trusted+"
+      ]
+    },
+    "origin": "authored"
+  },
+  {
+    "id": "patrol",
+    "version": 1,
+    "kind": "fact",
+    "short": "Wardens stay off the lower stairs.",
+    "text": "The Ninth Turn’s Wardens keep their patrols off the lower stairs under their arrangement with the Saints.",
+    "ties": {
+      "places": [
+        "lower-stairs"
+      ],
+      "people": [
+        "ysolde-crane"
+      ]
+    },
+    "keywords": [
+      "the envelope",
+      "wardens",
+      "lower",
+      "stairs"
+    ],
+    "audience": {
+      "people": [
+        "ysolde-crane"
+      ],
+      "groups": [
+        "occupation warden",
+        "drowned-saints trusted+"
+      ]
+    },
+    "origin": "authored"
+  },
+  {
+    "id": "survey",
+    "version": 1,
+    "kind": "fact",
+    "short": "Grid surveyors are working on the stairs.",
+    "text": "Grid surveyors have been seen on the Ninth Turn’s lower stairs on their way to the pump stations.",
+    "ties": {
+      "places": [
+        "lower-stairs",
+        "sump-lantern"
+      ],
+      "people": [
+        "brask"
+      ]
+    },
+    "keywords": [
+      "survey",
+      "surveyors",
+      "working",
+      "stairs"
+    ],
+    "audience": {
+      "common": true
+    },
+    "origin": "authored"
+  },
+  {
+    "id": "stairs-seals",
+    "version": 1,
+    "kind": "fact",
+    "short": "Three stair pump seals are leaking.",
+    "text": "The lower-stairs pump seals are overdue for service. Three are bleeding Aether.",
+    "ties": {
+      "places": [
+        "lower-stairs"
+      ],
+      "people": [
+        "brask"
+      ]
+    },
+    "keywords": [
+      "stairs",
+      "seals",
+      "stair",
+      "leaking"
+    ],
+    "audience": {
+      "people": [
+        "brask"
+      ]
+    },
+    "origin": "authored"
+  },
+  {
+    "id": "brask-lease",
+    "version": 1,
+    "kind": "fact",
+    "short": "The Grid made Pim a property offer.",
+    "text": "Pim Varga controls Brask’s workshop lease. Corvin Hale made her a Grid offer for the building.",
+    "ties": {
+      "places": [
+        "lower-stairs"
+      ],
+      "people": [
+        "corvin-hale",
+        "pim-varga",
+        "brask"
+      ]
+    },
+    "keywords": [
+      "brask",
+      "lease",
+      "property",
+      "offer"
+    ],
+    "audience": {
+      "people": [
+        "corvin-hale",
+        "pim-varga"
+      ]
+    },
+    "origin": "authored"
+  },
+  {
+    "id": "lift",
+    "version": 1,
+    "kind": "fact",
+    "short": "Only one lift works, downward only.",
+    "text": "One working lift serves the lower stairs and only goes down.",
+    "ties": {
+      "places": [
+        "lower-stairs"
+      ]
+    },
+    "keywords": [
+      "the landing",
+      "works",
+      "downward"
+    ],
+    "audience": {
+      "common": true
+    },
+    "origin": "authored"
+  },
+  {
+    "id": "workshop",
+    "version": 1,
+    "kind": "fact",
+    "short": "Brask works below the Sump Lantern.",
+    "text": "Brask’s workshop is two stairs below the Sump Lantern beside the noodle counter.",
+    "ties": {
+      "places": [
+        "lower-stairs",
+        "noodle-counter-room"
+      ],
+      "people": [
+        "brask"
+      ]
+    },
+    "keywords": [
+      "the landing",
+      "Rook's room",
+      "the room upstairs",
+      "brask",
+      "works",
+      "below",
+      "lantern"
+    ],
+    "audience": {
+      "common": true
+    },
+    "origin": "authored"
+  },
+  {
+    "id": "rent",
+    "version": 1,
+    "kind": "fact",
+    "short": "The workshop lease ends this season.",
+    "text": "Brask’s workshop lease ends at the close of the season.",
+    "ties": {
+      "places": [
+        "lower-stairs"
+      ],
+      "people": [
+        "pim-varga",
+        "brask"
+      ]
+    },
+    "keywords": [
+      "rent",
+      "workshop",
+      "lease",
+      "season"
+    ],
+    "audience": {
+      "people": [
+        "pim-varga"
+      ]
+    },
+    "origin": "authored"
+  },
+  {
+    "id": "visit-count",
+    "version": 1,
+    "kind": "fact",
+    "short": "The deacon tracks Corvin’s trips.",
+    "text": "Corvin notices the deacon counting each of his trips to Station Nine.",
+    "ties": {
+      "places": [
+        "lower-stairs"
+      ],
+      "people": [
+        "corvin-hale"
+      ]
+    },
+    "keywords": [
+      "visit",
+      "count",
+      "deacon",
+      "tracks",
+      "corvin",
+      "trips"
+    ],
+    "audience": {
+      "people": [
+        "corvin-hale"
+      ]
+    },
+    "origin": "authored"
+  },
+  {
+    "id": "clock",
+    "version": 1,
+    "kind": "fact",
+    "short": "The lift is marked down only.",
+    "text": "The working lift has a hand-painted down-only sign.",
+    "ties": {
+      "places": [
+        "lower-stairs"
+      ]
+    },
+    "keywords": [
+      "clock",
+      "marked"
+    ],
+    "audience": {
+      "present": [
+        "lower-stairs"
+      ]
+    },
+    "origin": "authored"
+  },
+  {
+    "id": "news-5-1",
+    "version": 1,
+    "kind": "fact",
+    "short": "Surveyors measure stair seals",
+    "text": "Grid surveyors have been measuring the stair seals",
+    "ties": {
+      "places": [
+        "lower-stairs"
+      ]
+    },
+    "keywords": [
+      "surveyors",
+      "measuring",
+      "stair",
+      "seals",
+      "measure"
+    ],
+    "audience": {
+      "present": [
+        "lower-stairs"
+      ]
+    },
+    "origin": "authored"
+  },
+  {
+    "id": "news-5-2",
+    "version": 1,
+    "kind": "fact",
+    "short": "Missing votive coins",
+    "text": "Someone keeps stealing the votive tins' coins, and the Saints are asking who",
+    "ties": {
+      "places": [
+        "lower-stairs"
+      ]
+    },
+    "keywords": [
+      "keeps",
+      "stealing",
+      "votive",
+      "coins",
+      "missing"
+    ],
+    "audience": {
+      "present": [
+        "lower-stairs"
+      ]
+    },
+    "origin": "authored"
+  }
+]

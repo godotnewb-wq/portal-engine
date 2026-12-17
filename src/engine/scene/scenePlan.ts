@@ -3,7 +3,7 @@ import { candidates, mentions } from '@engine/codex'
 import type { Feeling } from '@engine/characters'
 import { firstName } from '@engine/core'
 import { characterById, type Pack } from '@engine/pack'
-import type { GameState } from '@engine/state'
+import { personalKnowledge, type GameState } from '@engine/state'
 import type { Ruleset } from '@engine/rules'
 import { justSaid, referencedSecret, type Gathered, type LiveRecord, type TieOption } from './gather'
 import { feltNow, NEW_FACT_WORDS, playerChecks, RawFeelsSchema, validateChecks, validateLeaves, validateWalkOns } from './plan'
@@ -301,7 +301,11 @@ export function validateScenePlan(
       secretTexts.some(
         (t) =>
           sharedWords(text, t) >= DETAIL_SECRET_WORDS &&
-          sharedBeyond(text, t, (characterById(content, id)?.knowledge ?? []).join(' ')) >= DETAIL_SECRET_BEYOND
+          sharedBeyond(
+            text,
+            t,
+            [...(characterById(content, id)?.knowledge ?? []), ...personalKnowledge(content, state, id).map((x) => x.say ?? '')].join(' ')
+          ) >= DETAIL_SECRET_BEYOND
       )
     )
       fix(`dropped ${id}'s detail "${text}": it says a secret`)

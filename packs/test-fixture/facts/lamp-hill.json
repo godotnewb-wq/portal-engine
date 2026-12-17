@@ -1,0 +1,23 @@
+[
+  {
+    "id": "lamps",
+    "version": 1,
+    "kind": "fact",
+    "short": "Lamp Hill keeps its lights on.",
+    "text": "Lamp Hill keeps its lamps lit all night with shutters closed.",
+    "ties": {
+      "places": [
+        "location.upper.lamp-hill"
+      ]
+    },
+    "keywords": [
+      "lamps",
+      "keeps",
+      "lights"
+    ],
+    "audience": {
+      "common": true
+    },
+    "origin": "authored"
+  }
+]

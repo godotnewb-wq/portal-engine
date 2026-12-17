@@ -1,0 +1,26 @@
+[
+  {
+    "id": "syndicates",
+    "version": 1,
+    "kind": "fact",
+    "short": "The Houses invest throughout the city.",
+    "text": "Off-world Houses hold High Turns estates and capital in businesses across the city.",
+    "ties": {
+      "groups": [
+        "off-world-houses"
+      ]
+    },
+    "keywords": [
+      "retainer",
+      "retainers",
+      "factor",
+      "houses",
+      "invest",
+      "throughout"
+    ],
+    "audience": {
+      "common": true
+    },
+    "origin": "authored"
+  }
+]

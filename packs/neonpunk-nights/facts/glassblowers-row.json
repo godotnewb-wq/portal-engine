@@ -1,0 +1,145 @@
+[
+  {
+    "id": "glass",
+    "version": 1,
+    "kind": "fact",
+    "short": "Apprentices start before dawn.",
+    "text": "Glassblowers’ Row apprentices begin work before dawn.",
+    "ties": {
+      "places": [
+        "glassblowers-row"
+      ]
+    },
+    "keywords": [
+      "glassworks",
+      "apprentices",
+      "start"
+    ],
+    "audience": {
+      "common": true
+    },
+    "origin": "authored"
+  },
+  {
+    "id": "apprentice",
+    "version": 1,
+    "kind": "fact",
+    "short": "Jun’s brother apprentices on the Row.",
+    "text": "Jun’s brother is apprenticed to a glassworks on Glassblowers’ Row.",
+    "ties": {
+      "places": [
+        "glassblowers-row"
+      ],
+      "people": [
+        "jun-halloway"
+      ]
+    },
+    "keywords": [
+      "glassworks",
+      "brother",
+      "apprentices"
+    ],
+    "audience": {
+      "common": true
+    },
+    "origin": "authored"
+  },
+  {
+    "id": "furnaces",
+    "version": 1,
+    "kind": "fact",
+    "short": "Small furnaces are closing.",
+    "text": "Odile attributes small furnace closures on the Row to Grid prices.",
+    "ties": {
+      "places": [
+        "glassblowers-row"
+      ],
+      "people": [
+        "odile-marsh"
+      ]
+    },
+    "keywords": [
+      "furnaces",
+      "small",
+      "closing"
+    ],
+    "audience": {
+      "people": [
+        "odile-marsh"
+      ]
+    },
+    "origin": "authored"
+  },
+  {
+    "id": "meter",
+    "version": 1,
+    "kind": "fact",
+    "short": "Tam leaves the hum unreported.",
+    "text": "Tam reads meters on the Row and has never reported the hum on Odile’s line.",
+    "ties": {
+      "places": [
+        "glassblowers-row"
+      ],
+      "people": [
+        "odile-marsh"
+      ]
+    },
+    "keywords": [
+      "meter",
+      "leaves",
+      "unreported"
+    ],
+    "audience": {
+      "people": [
+        "odile-marsh"
+      ]
+    },
+    "origin": "authored"
+  },
+  {
+    "id": "news-2-1",
+    "version": 1,
+    "kind": "fact",
+    "short": "A meter reader is checking feeds",
+    "text": "A Grid meter-man has been checking furnace feeds along the row",
+    "ties": {
+      "places": [
+        "glassblowers-row"
+      ]
+    },
+    "keywords": [
+      "meter",
+      "checking",
+      "furnace",
+      "feeds",
+      "reader"
+    ],
+    "audience": {
+      "present": [
+        "glassblowers-row"
+      ]
+    },
+    "origin": "authored"
+  },
+  {
+    "id": "news-2-2",
+    "version": 1,
+    "kind": "fact",
+    "short": "Two apprentices took Grid jobs",
+    "text": "Two apprentices left for Grid jobs this month",
+    "ties": {
+      "places": [
+        "glassblowers-row"
+      ]
+    },
+    "keywords": [
+      "apprentices"
+    ],
+    "audience": {
+      "present": [
+        "glassblowers-row"
+      ]
+    },
+    "origin": "authored"
+  }
+]

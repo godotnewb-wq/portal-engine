@@ -1,0 +1,58 @@
+[
+  {
+    "id": "sarrant",
+    "version": 1,
+    "kind": "fact",
+    "short": "Sarrant owns a large Grid share.",
+    "text": "House Sarrant has a large stake in the Grid and a factor’s office in the High Turns.",
+    "ties": {
+      "groups": [
+        "house-sarrant",
+        "aether-grid-corporation"
+      ]
+    },
+    "keywords": [
+      "meter-men",
+      "meter-man",
+      "line crews",
+      "Grid bills",
+      "outages",
+      "driver cores",
+      "driver core",
+      "sarrant",
+      "large",
+      "share"
+    ],
+    "audience": {
+      "common": true
+    },
+    "origin": "authored"
+  },
+  {
+    "id": "sarrant-money",
+    "version": 1,
+    "kind": "fact",
+    "short": "Sarrant money finances reclamation.",
+    "text": "Sarrant money is paying for the Grid’s Ninth Turn reclamation. Raw Aether from the reopened stations is worth far more off-world than piped Aether is here.",
+    "ties": {
+      "groups": [
+        "house-sarrant",
+        "aether-grid-corporation"
+      ]
+    },
+    "keywords": [
+      "sarrant money",
+      "sarrant",
+      "money",
+      "finances",
+      "reclamation"
+    ],
+    "audience": {},
+    "origin": "authored",
+    "eligible": [
+      "house-sarrant trusted+",
+      "aether-grid-corporation trusted+"
+    ],
+    "topic": "commercial interests"
+  }
+]

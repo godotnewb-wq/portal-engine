@@ -3,7 +3,7 @@ title: The Upper Ward
 label: The Upper Ward
 kind: location
 keywords: [upper ward]
-summary: The clean half of Testhold, where gossip is the danger.
-stage: The Upper Ward has clean streets and long memories.
+summary: People in the Upper Ward talk about anyone who neglects the street.
+stage: People in the Upper Ward talk about anyone who neglects the street.
 ---
-The Upper Ward sweeps its streets twice a day and talks about everyone who doesn't.
+People in the Upper Ward talk about anyone who neglects the street.

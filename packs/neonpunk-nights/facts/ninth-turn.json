@@ -1,0 +1,23 @@
+[
+  {
+    "id": "ninth-turn",
+    "version": 1,
+    "kind": "fact",
+    "short": "The Grid’s influence is growing.",
+    "text": "The Grid is gaining influence in the Ninth Turn each week.",
+    "ties": {
+      "places": [
+        "location.low-turns.ninth-turn"
+      ]
+    },
+    "keywords": [
+      "the old pumphouse",
+      "influence",
+      "growing"
+    ],
+    "audience": {
+      "common": true
+    },
+    "origin": "authored"
+  }
+]

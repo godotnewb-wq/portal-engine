@@ -1,0 +1,61 @@
+[
+  {
+    "id": "aether-sickness",
+    "version": 1,
+    "kind": "fact",
+    "short": "Exposure beyond tolerance causes illness.",
+    "text": "People raised from birth on Faeworld carry Aether. Potential determines tolerance. Too much causes illness without transformation or marks. Raw exposure is especially dangerous in the Low Turns and Deepwell.",
+    "ties": {
+      "things": [
+        "concept.aether-in-the-body"
+      ],
+      "places": [
+        "location.deepwell",
+        "location.low-turns"
+      ]
+    },
+    "keywords": [
+      "Aether sickness",
+      "Aether-sick",
+      "grid-sick",
+      "tolerance",
+      "potential",
+      "exposure",
+      "beyond",
+      "causes",
+      "illness"
+    ],
+    "audience": {
+      "common": true
+    },
+    "origin": "authored",
+    "related": [
+      "golem-safe"
+    ]
+  },
+  {
+    "id": "potential",
+    "version": 1,
+    "kind": "fact",
+    "short": "High magical work requires high potential.",
+    "text": "High-class mages and other magic workers need high potential and tolerance.",
+    "ties": {
+      "things": [
+        "concept.aether-in-the-body"
+      ]
+    },
+    "keywords": [
+      "Aether sickness",
+      "Aether-sick",
+      "grid-sick",
+      "tolerance",
+      "potential",
+      "magical",
+      "requires"
+    ],
+    "audience": {
+      "common": true
+    },
+    "origin": "authored"
+  }
+]

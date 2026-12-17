@@ -75,7 +75,11 @@ const clip = (t: string) => (t.length > 80 ? `${t.slice(0, 77)}…` : t)
  * Since writing issue 1 the voice's rhythm and vocabulary say how they sound, never a device to perform (`VOICE_DEVICE`). A card with an occupation needs `work`. Each
  * problem names the field, the lines and the words, so a generator can be told what to change.
  */
-export function cardShapeProblems(c: Character, names: readonly string[] = []): string[] {
+export function cardShapeProblems(
+  c: Character,
+  names: readonly string[] = [],
+  entries: readonly { id: string; text: string }[] = []
+): string[] {
   const problems: string[] = []
   for (const [field, text] of [['the role', c.role]] as const) {
     const hit = text.match(ONE_NIGHT)
@@ -152,6 +156,7 @@ export function cardShapeProblems(c: Character, names: readonly string[] = []): 
   })
   // An example line about tonight's people, places, prices or facts was said as written (writing issue 2, 2026-11-25).
   const facts: [string, string][] = [
+    ...entries.map((e): [string, string] => ['fact ' + e.id, e.text]),
     ...c.knowledge.map((t, i): [string, string] => [`knowledge ${i + 1}`, t]),
     ...c.secrets.flatMap((s, i): [string, string][] => (s.text ? [[`secret ${i + 1}`, s.text]] : [])),
     ...c.relations.flatMap((r): [string, string][] => (r.note ? [[`the note on ${r.to}`, r.note]] : [])),
@@ -194,6 +199,8 @@ export function cardShapeProblems(c: Character, names: readonly string[] = []): 
   // The same fact in two places on a card is said twice as often (a bartender's knowledge and his note on a regular both saying when she pays her tab).
   for (let i = 0; i < facts.length; i++)
     for (let j = i + 1; j < facts.length; j++) {
+      // Compare entries against card prose. Similar words across two entries often express different access or attribution.
+      if (i < entries.length && j < entries.length) continue
       if (facts[i]![0].startsWith('secret') || facts[j]![0].startsWith('secret')) continue
       const a = new Set(keyed[i]![1])
       const b = new Set(keyed[j]![1])

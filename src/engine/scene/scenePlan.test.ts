@@ -159,9 +159,9 @@ describe('pressures', () => {
 describe('facts drawn on', () => {
   it('come only from the character’s pool', () => {
     const { plan, corrections } = check('Who was in the yard after closing?', {
-      draws_on: [{ who: 'mara', facts: ['[mara.k1]', 'mara.k1', 'tobin.after-closing'] }]
+      draws_on: [{ who: 'mara', facts: ['[knowledge.after-hours.1]', 'knowledge.after-hours.1', 'tobin.after-closing'] }]
     })
-    expect(plan.pools['mara']!.map((f) => f.id)).toEqual(['mara.k1'])
+    expect(plan.pools['mara']!.map((f) => f.id)).toEqual(['knowledge.after-hours.1'])
     expect(corrections).toEqual(['mara can\'t draw on "tobin.after-closing": not in their pool'])
   })
 })

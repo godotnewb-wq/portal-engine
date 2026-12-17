@@ -15,7 +15,11 @@ export function knowledgeProblems(content: Pack, state: GameState): string[] {
       if (records.has(key)) problems.push('Duplicate account: ' + key)
       records.add(key)
       const version = view.at(a.entry, a.version)
-      if (version && (a.degree === 'said' ? a.meaning !== version.text : !version.text.includes(a.meaning) || a.meaning === version.text))
+      if (
+        version &&
+        !version.learned?.some((r) => r.person === a.person && r.degree === a.degree && r.meaning === a.meaning) &&
+        (a.degree === 'said' ? a.meaning !== version.text : !version.text.includes(a.meaning) || a.meaning === version.text)
+      )
         problems.push('Unsupported account: ' + key)
       if (!view.at(a.entry, a.version) || (a.person !== 'player' && !characterById(content, a.person)))
         problems.push('Unknown account reference: ' + a.entry + ' for ' + a.person)
@@ -50,13 +54,14 @@ export function personalKnowledge(content: Pack, state: GameState, id: string) {
   return [...knowledgePool(content, state).current.values()].flatMap((e) => {
     if (e.expires?.at !== undefined && e.expires.at <= state.time) return []
     const a = accountFor(content.setting, who, e, state.knowledge, notes ?? undefined)
-    return a ? [{ account: a, say: disclosure(a, keeping) }] : []
+    return a ? [{ account: a, say: disclosure(a, keeping), entry: e }] : []
   })
 }
 
 export function worldAnswers(content: Pack, state: GameState) {
   return [...knowledgePool(content, state).current.values()].flatMap((e) => {
-    if (!e.ties.places.includes(state.scene?.locationId ?? '') || (e.expires?.at !== undefined && state.time >= e.expires.at)) return []
+    if (e.topic || !e.ties.places.includes(state.scene?.locationId ?? '') || (e.expires?.at !== undefined && state.time >= e.expires.at))
+      return []
     if (e.kind === 'rumor' && state.scene) {
       const scene = state.scene
       const decision = scene.evidence.settlements.find((s) => s.entry === e.id && s.version === e.version)
@@ -77,8 +82,24 @@ export function worldAnswers(content: Pack, state: GameState) {
       return proof ? [proof.words] : []
     }
     const text = outcome(e, state.startDate, state.time)
-    return text ? [text] : []
+    return text ? [text + (e.conditions ? ' ' + e.conditions : '')] : []
   })
+}
+
+/** Unsettled guidance is private to the director. It is never a fact or a speaker account. */
+export function rumorHints(content: Pack, state: GameState) {
+  const scene = state.scene
+  if (!scene) return []
+  return [...knowledgePool(content, state).current.values()].flatMap((e) =>
+    e.kind === 'rumor' &&
+    e.hint &&
+    (!e.ties.places.length || e.ties.places.includes(scene.locationId)) &&
+    (e.expires?.at === undefined || state.time < e.expires.at) &&
+    !e.settlement &&
+    !scene.evidence.settlements.some((r) => r.entry === e.id && r.version === e.version)
+      ? [e.id + ': ' + e.hint]
+      : []
+  )
 }
 
 function retained(scene: Scene, p: Passage) {

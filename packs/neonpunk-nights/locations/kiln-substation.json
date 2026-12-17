@@ -4,7 +4,7 @@
   "tier": "bulk",
   "parent": "location.bulk.kilnworks",
   "district": "the Kilnworks",
-  "description": "The substation that feeds the Kilnworks and the Wheel; when the Bulk goes dark, it goes dark from here. Meter-men and line crews in green-banded coats come and go. A deep hum runs through the street, and a Garden Guard spiral keeps being scrubbed off its gate. A schedule is pinned inside the guard hut, face to the wall.",
+  "description": "The Kiln substation hums deeply enough to feel in the street. Meter-men and line crews in green-banded coats come and go.",
   "texture": {
     "sights": [
       "green-banded Grid coats on the hooks by the gate",
@@ -26,10 +26,6 @@
       "the schedule (which districts go dark, and when)",
       "a cut (a meter shut off)",
       "green-bands (Grid line crews)"
-    ],
-    "current": [
-      "Someone has been leaking the blackout times",
-      "The Garden Guard spiral was back on the gate this morning"
     ],
     "byPeriod": {
       "morning": {

@@ -1,0 +1,25 @@
+[
+  {
+    "id": "augmentation",
+    "version": 1,
+    "kind": "fact",
+    "short": "All species can have augmentations.",
+    "text": "Every species can have body augmentation. Golems can take it furthest because they are entirely built.",
+    "ties": {
+      "things": [
+        "concept.body-augmentation"
+      ]
+    },
+    "keywords": [
+      "augmentation",
+      "augmented",
+      "augments",
+      "species",
+      "augmentations"
+    ],
+    "audience": {
+      "common": true
+    },
+    "origin": "authored"
+  }
+]

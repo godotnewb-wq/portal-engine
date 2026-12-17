@@ -4,7 +4,7 @@
   "tier": "bulk",
   "parent": "location.bulk.kilnworks",
   "district": "the Kilnworks, at the foundry gates",
-  "description": "The Coil Line platform at the foundry gates, with a shift canteen under it that never closes. Ash settles on everything. The shift whistle cuts through every conversation, and crews argue at the canteen tables about whose district goes dark next.",
+  "description": "The foundry stop is a platform at the foundry gates with a shift canteen below. Ash settles on everything, the whistle cuts through talk and crews argue about whose district goes dark next.",
   "texture": {
     "sights": [
       "ash on every rail, bench and shoulder",
@@ -26,10 +26,6 @@
       "the whistle (a shift's start or end)",
       "going dark (a district losing power)",
       "a canteen bowl (the cheapest hot meal in the Kilnworks)"
-    ],
-    "current": [
-      "The canteen is running a book on the Grid's blackout schedule, quietly",
-      "The foundries paid late again this week"
     ],
     "byPeriod": {
       "early morning": {

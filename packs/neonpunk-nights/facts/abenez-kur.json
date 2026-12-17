@@ -1,0 +1,27 @@
+[
+  {
+    "id": "core-flickers",
+    "version": 1,
+    "kind": "fact",
+    "short": "His core blacks out for seconds at a time, more often lately.",
+    "text": "Since the Kiln overload his core flickers: a few seconds' blackout every few days, more often lately. If it happens mid-surgery someone could die. He's told no one.",
+    "ties": {
+      "people": [
+        "abenez-kur"
+      ]
+    },
+    "keywords": [
+      "your core",
+      "the flicker",
+      "blackout",
+      "the overload"
+    ],
+    "audience": {
+      "people": [
+        "abenez-kur"
+      ]
+    },
+    "origin": "authored",
+    "topic": "personal wellbeing"
+  }
+]

@@ -1,0 +1,25 @@
+[
+  {
+    "id": "ferry",
+    "version": 1,
+    "kind": "fact",
+    "short": "Ferry service depends on the water.",
+    "text": "The Riverside ferry runs until the small hours when the water allows. It ties up at the steps.",
+    "ties": {
+      "places": [
+        "ferry-steps",
+        "location.lower.riverside"
+      ]
+    },
+    "keywords": [
+      "ferry",
+      "service",
+      "depends",
+      "water"
+    ],
+    "audience": {
+      "common": true
+    },
+    "origin": "authored"
+  }
+]

@@ -1,0 +1,22 @@
+[
+  {
+    "id": "shutters",
+    "version": 1,
+    "kind": "fact",
+    "short": "Shops open only on rest days.",
+    "text": "Lamp Street shops open their shutters only on rest days.",
+    "ties": {
+      "places": [
+        "lamp-street"
+      ]
+    },
+    "keywords": [
+      "shutters",
+      "shops"
+    ],
+    "audience": {
+      "common": true
+    },
+    "origin": "authored"
+  }
+]

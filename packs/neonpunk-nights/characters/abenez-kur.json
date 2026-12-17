@@ -8,11 +8,24 @@
   "appearance": "adult golem, tall and heavy, scuffed dark-blue panels, rune-circuitry glowing a tired amber at the throat, a doctor's long coat patched at the elbows, a stethoscope he doesn't need, hands steady as stone",
   "role": "The Wheel clinic's only doctor, on shift around the clock; Jun Halloway's boss",
   "occupation": "doctor",
-  "work": { "domain": ["patients", "clinic", "wounds", "medicine", "doses", "stitches", "fevers", "wards", "bandages"], "talks": "when someone is hurt or ill, or asks about the clinic" },
+  "work": {
+    "domain": [
+      "patients",
+      "clinic",
+      "wounds",
+      "medicine",
+      "doses",
+      "stitches",
+      "fevers",
+      "wards",
+      "bandages"
+    ],
+    "talks": "when someone is hurt or ill, or asks about the clinic"
+  },
   "portrait": "With strangers Abenez is calm and plain: he asks what hurts, listens all the way through, and tells the truth gently. With people he knows he's dry and funny, and he lets Jun boss him around. He notices breathing, color, grid-sickness, who's been waiting longest, and when his own core is running hot. He's easier to talk to about anyone's troubles than his own. When he's worried he gets slower and more careful.",
   "agenda": {
     "longTerm": [
-      "Keep the clinic open on donations",
+      "Keep the clinic open",
       "Train a second doctor before he can't do it alone"
     ]
   },
@@ -91,31 +104,13 @@
       "note": "in the clinic, every hour he isn't elsewhere"
     }
   ],
-  "mood": { "text": "calm, tired, careful", "shade": "nervousness", "intensity": 1 },
+  "mood": {
+    "text": "calm, tired, careful",
+    "shade": "nervousness",
+    "intensity": 1
+  },
   "knowledge": [
-    "The clinic runs on donations, and the burn gel is out until Thursday",
-    "Someone at the Grid leaves the clinic a note before every planned blackout",
-    "Jun Halloway has worked nights at the clinic for six years and runs it more than he does",
-    "His core was overloaded in the Kiln substation overload seven years ago"
-  ],
-  "secrets": [
-    {
-      "id": "core-flickers",
-      "text": "Since the Kiln overload his core flickers: a few seconds' blackout every few days, more often lately. If it happens mid-surgery someone could die. He's told no one.",
-      "summary": "His core blacks out for seconds at a time, more often lately.",
-      "keywords": [
-        "your core",
-        "the flicker",
-        "blackout",
-        "the overload"
-      ],
-      "tell": "Gives very long, exact medical answers",
-      "revealWhen": "Jun catches one, or a patient is at risk",
-      "disclose": {
-        "trust": "high",
-        "approval": "moderate"
-      }
-    }
+    "Abenez thinks Jun runs the clinic more than he does."
   ],
   "meters": {
     "approval": 0,
@@ -136,6 +131,17 @@
         "approval": 35,
         "trust": 40,
         "interest": 15
+      }
+    }
+  ],
+  "keeping": [
+    {
+      "entry": "core-flickers",
+      "tell": "Gives very long, exact medical answers",
+      "revealWhen": "Jun catches one, or a patient is at risk",
+      "disclose": {
+        "trust": "high",
+        "approval": "moderate"
       }
     }
   ]

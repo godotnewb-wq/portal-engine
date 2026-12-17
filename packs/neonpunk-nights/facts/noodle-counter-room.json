@@ -1,0 +1,27 @@
+[
+  {
+    "id": "room",
+    "version": 1,
+    "kind": "fact",
+    "short": "Rook rents the room over the counter.",
+    "text": "Rook rents the room above the noodle counter, one of Pim Varga’s three stair flats.",
+    "ties": {
+      "places": [
+        "noodle-counter-room"
+      ],
+      "people": [
+        "pim-varga"
+      ]
+    },
+    "keywords": [
+      "Rook's room",
+      "the room upstairs",
+      "rents",
+      "counter"
+    ],
+    "audience": {
+      "common": true
+    },
+    "origin": "authored"
+  }
+]

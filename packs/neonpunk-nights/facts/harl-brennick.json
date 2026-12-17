@@ -1,0 +1,28 @@
+[
+  {
+    "id": "signed-the-overload",
+    "version": 1,
+    "kind": "fact",
+    "short": "Signed off the skipped maintenance behind the Kiln overload.",
+    "text": "Seven years ago he signed off a skipped maintenance at the Kiln substation to meet the schedule. The overload that followed made half the street grid-sick, Ilse and Tam Dace's mother among them. Nobody ever traced it to him.",
+    "ties": {
+      "people": [
+        "harl-brennick",
+        "tam-dace"
+      ]
+    },
+    "keywords": [
+      "the overload",
+      "seven years ago",
+      "the maintenance",
+      "grid-sick"
+    ],
+    "audience": {
+      "people": [
+        "harl-brennick"
+      ]
+    },
+    "origin": "authored",
+    "topic": "past decisions"
+  }
+]

@@ -1,0 +1,28 @@
+[
+  {
+    "id": "surge",
+    "version": 1,
+    "kind": "fact",
+    "short": "A surge flickers all lights together.",
+    "text": "When the grid surges, every light in a building flickers at once.",
+    "ties": {
+      "things": [
+        "concept.daily-life"
+      ]
+    },
+    "keywords": [
+      "rune-lamp",
+      "rune-lamps",
+      "drive coil",
+      "conduits",
+      "surge",
+      "flickers",
+      "lights",
+      "together"
+    ],
+    "audience": {
+      "common": true
+    },
+    "origin": "authored"
+  }
+]

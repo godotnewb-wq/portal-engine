@@ -1,0 +1,25 @@
+[
+  {
+    "id": "sweep",
+    "version": 1,
+    "kind": "fact",
+    "short": "The Upper Ward sweeps twice daily.",
+    "text": "The Upper Ward sweeps its streets twice daily.",
+    "ties": {
+      "places": [
+        "location.upper"
+      ]
+    },
+    "keywords": [
+      "upper ward",
+      "upper",
+      "sweeps",
+      "twice",
+      "daily"
+    ],
+    "audience": {
+      "common": true
+    },
+    "origin": "authored"
+  }
+]

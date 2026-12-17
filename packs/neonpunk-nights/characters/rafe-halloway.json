@@ -8,7 +8,18 @@
   "appearance": "teenage human boy of fifteen, gangly and still growing, untidy dark hair, his sister's tired brown eyes, burn-scarred apprentice's gloves tucked in his belt, a soot-streaked smock several sizes too big",
   "role": "Glassblower's apprentice on Glassblowers' Row; Jun Halloway's younger brother",
   "occupation": "apprentice",
-  "work": { "domain": ["glass", "furnaces", "gathers", "molten", "blowpipes", "masters", "pieces"], "talks": "when someone asks about glass or his apprenticeship" },
+  "work": {
+    "domain": [
+      "glass",
+      "furnaces",
+      "gathers",
+      "molten",
+      "blowpipes",
+      "masters",
+      "pieces"
+    ],
+    "talks": "when someone asks about glass or his apprenticeship"
+  },
   "portrait": "With strangers Rafe is shy for a minute and then can't stop talking, mostly about glass and the Coil Line. With people he knows he's cheeky and loud, and protective of his sister in a way he'd never admit. He notices color, heat, how things are made, and who's looking down on him for his age. He's proud of a great deal and says so, and prouder of his sister than he lets her hear. When he's caught out he gets loud.",
   "agenda": {
     "longTerm": [
@@ -102,31 +113,14 @@
       ]
     }
   ],
-  "mood": { "text": "tired, proud, restless", "shade": "pride", "intensity": 2 },
+  "mood": {
+    "text": "tired, proud, restless",
+    "shade": "pride",
+    "intensity": 2
+  },
   "knowledge": [
-    "His sister Jun works nights at the Wheel clinic; it's out of burn gel again",
     "Odile Marsh, his master, has the best hands on Glassblowers' Row and the worst temper",
-    "The Wheelhouse pays a few cinders for short packets across the Wheel, and doesn't ask a runner's age",
-    "Teo Varrin studies for the Phoenix Academy from borrowed books; Rafe thinks that's brave"
-  ],
-  "secrets": [
-    {
-      "id": "runs-packets",
-      "text": "After his shifts he runs short packets across the Wheel for the Wheelhouse, for cinders he puts in the clinic's donation tin. Jun thinks he's asleep.",
-      "summary": "Runs packets for the Couriers after his shifts; Jun doesn't know.",
-      "keywords": [
-        "the Wheelhouse",
-        "packets",
-        "running",
-        "the donation tin"
-      ],
-      "tell": "Talks very fast and too much",
-      "revealWhen": "Jun is in trouble the cinders could fix",
-      "disclose": {
-        "trust": "low",
-        "approval": "any positive"
-      }
-    }
+    "Rafe thinks Teo is brave to study from borrowed books."
   ],
   "meters": {
     "approval": 0,
@@ -162,6 +156,17 @@
         "approval": 20,
         "trust": 25,
         "interest": 25
+      }
+    }
+  ],
+  "keeping": [
+    {
+      "entry": "runs-packets",
+      "tell": "Talks very fast and too much",
+      "revealWhen": "Jun is in trouble the cinders could fix",
+      "disclose": {
+        "trust": "low",
+        "approval": "any positive"
       }
     }
   ]

@@ -11,7 +11,18 @@
   "level": "trusted",
   "rank": "shift boss",
   "occupation": "shift boss",
-  "work": { "domain": ["crews", "shifts", "meters", "quotas", "schedules", "substations", "rosters"], "talks": "when the talk turns to the substation, his crews or the schedule" },
+  "work": {
+    "domain": [
+      "crews",
+      "shifts",
+      "meters",
+      "quotas",
+      "schedules",
+      "substations",
+      "rosters"
+    ],
+    "talks": "when the talk turns to the substation, his crews or the schedule"
+  },
   "portrait": "With strangers Harl is gruff and short: company business, company answers. With people he knows he's fair, blunt and quietly protective, and he'll cover for a tech who made an honest mistake. He notices the substation's hum, who's tired, who's careless and who's been near a panel they shouldn't. He speaks up for his crews before himself, and for himself before the board. When something touches the old overload he goes quiet and finds a reason to leave.",
   "agenda": {
     "longTerm": [
@@ -21,7 +32,7 @@
   },
   "contradictions": [
     "Covers for his crews' mistakes and has never forgiven himself one of his own",
-    "Says the schedule isn't his call, and signs it every week"
+    "Insists scheduling is beyond him while taking personal responsibility for the shift"
   ],
   "voice": {
     "rhythm": "Short, blunt, company phrases worn thin",
@@ -98,31 +109,14 @@
       "days": "weekdays"
     }
   ],
-  "mood": { "text": "gruff, tired, watchful", "shade": "irritation", "intensity": 1 },
+  "mood": {
+    "text": "gruff, tired, watchful",
+    "shade": "irritation",
+    "intensity": 1
+  },
   "knowledge": [
-    "Somebody has been warning the Wheel clinic before planned blackouts; the timing matches the substation's schedule",
-    "Teo Varrin did an unauthorized repair last month and is on a final warning; Harl wrote it as lightly as he could",
-    "Tam Dace is the best meter-man on his crew and lets the poor ones slide",
-    "The Kiln substation overloaded seven years ago and sickened the streets around it"
-  ],
-  "secrets": [
-    {
-      "id": "signed-the-overload",
-      "text": "Seven years ago he signed off a skipped maintenance at the Kiln substation to meet the schedule. The overload that followed made half the street grid-sick, Ilse and Tam Dace's mother among them. Nobody ever traced it to him.",
-      "summary": "Signed off the skipped maintenance behind the Kiln overload.",
-      "keywords": [
-        "the overload",
-        "seven years ago",
-        "the maintenance",
-        "grid-sick"
-      ],
-      "tell": "Quotes the company handbook",
-      "revealWhen": "Tam or someone hurt by the overload is about to pay for it again",
-      "disclose": {
-        "trust": "very high",
-        "approval": "moderate"
-      }
-    }
+    "Harl wrote Teo’s warning as lightly as he could.",
+    "Harl rates Tam his best meter reader."
   ],
   "meters": {
     "approval": 0,
@@ -158,6 +152,17 @@
         "approval": 10,
         "trust": 0,
         "interest": 10
+      }
+    }
+  ],
+  "keeping": [
+    {
+      "entry": "signed-the-overload",
+      "tell": "Quotes the company handbook",
+      "revealWhen": "Tam or someone hurt by the overload is about to pay for it again",
+      "disclose": {
+        "trust": "very high",
+        "approval": "moderate"
       }
     }
   ]

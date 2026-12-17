@@ -1,0 +1,27 @@
+[
+  {
+    "id": "hidden-keeper",
+    "version": 1,
+    "kind": "fact",
+    "short": "Hiding a keeper who cut a Grid line, behind the Spiral Wall.",
+    "text": "A keeper who cut the Kiln substation's line last month is hiding in the old maintenance tunnel behind the Spiral Wall. Ansel brings them water and says nothing.",
+    "ties": {
+      "people": [
+        "ansel-rowe"
+      ]
+    },
+    "keywords": [
+      "the cut line",
+      "the tunnel",
+      "who cut",
+      "the substation"
+    ],
+    "audience": {
+      "people": [
+        "ansel-rowe"
+      ]
+    },
+    "origin": "authored",
+    "topic": "a private guest"
+  }
+]

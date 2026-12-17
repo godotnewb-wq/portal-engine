@@ -208,7 +208,12 @@ export function referencedSecret(
   if (!shown || shown.form === 'off') return undefined
   const names = contentWords(ignore.join(' '))
   const entry = s.codex ? entryById(content.codex, s.codex) : undefined
-  const subject = contentWords((entry ? [entry.title, entry.summary, s.role ?? ''] : [s.text, s.summary ?? '']).join(' '), names)
+  const subject = contentWords(
+    (entry ? [entry.title, entry.summary, s.role ?? ''] : s.entry && s.role ? [s.summary ?? '', s.role] : [s.text, s.summary ?? '']).join(
+      ' '
+    ),
+    names
+  )
   const recent = state.scene!.turns.slice(-content.ruleset.scene.recentTurns)
   const onScreen = contentWords([input, ...recent.flatMap((t) => [t.player, ...t.beats.map((b) => b.text)])].join('\n'), names)
   const supported = [...contentWords(touched, names)].filter((w) => w.length >= 4 && subject.has(w) && onScreen.has(w))
@@ -298,14 +303,37 @@ export function recentlyLive(content: Pack, state: GameState): Record<string, Li
  * record (`said`, task 4). Never a secret: a secret is a pressure, and the bookkeeper and the who-knows-what notes
  * guard it.
  */
-function poolOf(content: Pack, state: GameState, c: Character, briefs: Briefs, brought: CodexEntry[]): PoolFact[] {
+function poolOf(content: Pack, state: GameState, c: Character, briefs: Briefs, brought: CodexEntry[], input: string): PoolFact[] {
   const scene = state.scene!
   const facts = new Map(sceneFacts(content, state).map((f) => [f.id, f]))
   const pool: PoolFact[] = []
   const add = (f: PoolFact) => {
     if (!pool.some((x) => x.id === f.id)) pool.push(f)
   }
-  for (const { account, say } of personalKnowledge(content, state, c.id)) {
+  // A large public catalog must not displace every personal fact. Filter before the existing cap.
+  const recent = justSaid(state, input)
+  const answers = new Set(briefs.details.filter((d) => d.owner === c.id && d.rank === 'answer').map((d) => d.id))
+  const direct = new Set<string>()
+  const relevant = personalKnowledge(content, state, c.id)
+    .flatMap(({ account, say, entry: e }) => {
+      if (!say) return []
+      const local = e.ties.places.includes(scene.locationId)
+      const id = 'knowledge.' + account.entry + '.' + account.version
+      if (e.keywords.some((k) => mentions(input, k))) direct.add(id)
+      const asked = answers.has(id) || direct.has(id)
+      const recentHit = e.keywords.some((k) => [...recent.texts, ...recent.written].some((t) => mentions(t, k)))
+      const personal = e.audience.people.includes(c.id) || e.learned?.some((r) => r.person === c.id) || account.version !== e.version
+      if (!local && !recentHit && !asked && !personal) return []
+      return [{ account, say, asked, local, recentHit, personal }]
+    })
+    .sort(
+      (a, b) =>
+        Number(b.asked) - Number(a.asked) ||
+        Number(b.recentHit) - Number(a.recentHit) ||
+        Number(b.personal) - Number(a.personal) ||
+        Number(b.local) - Number(a.local)
+    )
+  for (const { account, say } of relevant) {
     if (!say) continue
     const id = 'knowledge.' + account.entry + '.' + account.version
     if (!scene.told.includes(id)) add({ id, text: say, source: 'knowledge', unheard: true })
@@ -317,7 +345,7 @@ function poolOf(content: Pack, state: GameState, c: Character, briefs: Briefs, b
     if (d.kind === 'knows') {
       const f = facts.get(d.id)
       if (f && f.kind === 'knows' && canSay(scene, f, c.id) && (!told(f.id) || d.rank === 'answer'))
-        add({ id: f.id, text: f.text, source: 'card', unheard: !toldPlayer(scene, f) })
+        add({ id: f.id, text: f.text, source: f.id.startsWith('knowledge.') ? 'knowledge' : 'card', unheard: !toldPlayer(scene, f) })
     } else if (d.kind === 'memory') {
       const m = state.memories.find((x) => x.id === d.id)
       if (m && !told(m.id)) add({ id: m.id, text: m.text, source: 'memory', unheard: true })
@@ -330,7 +358,9 @@ function poolOf(content: Pack, state: GameState, c: Character, briefs: Briefs, b
   for (const m of recall(content.ruleset, state, c)) if (!told(m.id)) add({ id: m.id, text: m.text, source: 'memory', unheard: true })
   for (const f of facts.values())
     if (f.kind === 'place' && !told(f.id)) add({ id: f.id, text: f.text, source: 'place', unheard: !toldPlayer(scene, f) })
-  return pool.slice(0, content.ruleset.scene.factPool)
+  return pool
+    .sort((a, b) => Number(direct.has(b.id)) - Number(direct.has(a.id)) || Number(answers.has(b.id)) - Number(answers.has(a.id)))
+    .slice(0, content.ruleset.scene.factPool)
 }
 
 /** Everything the `scene` pipeline's director chooses from this turn, for everyone present. */
@@ -350,7 +380,7 @@ export function gatherScene(
     const c = characterById(content, id)
     if (!c) continue
     options[id] = { secrets: secrets[id] ?? [], ties: tieOptions(content, state, c, input) }
-    pools[id] = poolOf(content, state, c, briefs, brought)
+    pools[id] = poolOf(content, state, c, briefs, brought, input)
   }
   const readers = Object.fromEntries(
     Object.keys(secrets)

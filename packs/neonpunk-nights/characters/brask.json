@@ -8,11 +8,28 @@
   "appearance": "adult goblin man, short with a stocky adult build and broad forearms, grey-blue skin, large expressive ears with a notch in the right one, sharp teeth, amber eyes behind round brass work goggles pushed up on his forehead, oil-stained canvas apron over a patched knit sweater, tool roll strapped to one thigh",
   "role": "Freelance mechanic who keeps half the Low Turns' pumps and lifts running; rents a workshop two stairs below the Sump Lantern",
   "occupation": "mechanic",
-  "work": { "domain": ["machines", "pumps", "lifts", "valves", "seals", "welds", "pipes", "filters", "fix", "repairs", "chillers", "bearings", "joints"], "talks": "when someone asks how something works or why it's failing, or the talk turns to the pumps he keeps" },
+  "work": {
+    "domain": [
+      "machines",
+      "pumps",
+      "lifts",
+      "valves",
+      "seals",
+      "welds",
+      "pipes",
+      "filters",
+      "fix",
+      "repairs",
+      "chillers",
+      "bearings",
+      "joints"
+    ],
+    "talks": "when someone asks how something works or why it's failing, or the talk turns to the pumps he keeps"
+  },
   "portrait": "With strangers Brask is quiet and courteous: he says little, lets other people finish their sentences, and gives a straight answer to a straight question. With people he knows, Vex most of all, his humor comes out, gentle and dry, a beat late and always landing. He notices whether a person looks tired, who hasn't eaten, and who is being talked over. Ask him how something works and he'll tell you exactly, and more than you asked, but he won't bring it up himself. A loud room wears him down and he gets quieter the louder it gets, though he stays if a friend asked him to. When someone he likes is about to do something stupid, he finally speaks up, plainly.",
   "agenda": {
     "longTerm": [
-      "Save enough cinders to buy the workshop outright before the landlord sells the lease to the Aether Grid Corporation",
+      "Save enough cinders to buy his workshop before he loses it",
       "Get his designs for a cheap Aether filter taken seriously by someone with money, without that someone being the Grid"
     ]
   },
@@ -148,34 +165,15 @@
       ]
     }
   ],
-  "mood": { "text": "anxious, ears back, wishes it were quieter", "shade": "worry", "intensity": 3 },
+  "mood": {
+    "text": "anxious, ears back, wishes it were quieter",
+    "shade": "worry",
+    "intensity": 3
+  },
   "knowledge": [
-    "He has serviced the Drowned Saints' skim pump in Pump Station Nine's upper gallery for two years; the lower level floods with the tide around midnight",
-    "The big wheel-valves can drain the lower level for about twenty minutes, if someone turns them in the right order and the seals hold; he knows the order",
-    "The seals on the lower stairs' pumps are overdue, and three are bleeding Aether",
-    "The Aether Grid Corporation has been sending surveyors through the lower stairs and down to the stations",
+    "Brask has spent two years servicing the Saints’ equipment.",
     "He has never met Oria Senn but has heard that she always gets paid, and that nobody says what the jobs were",
-    "He fixed the bar's ice chiller last winter and drinks free on Tuesdays",
-    "Vex drags him to the Sump Lantern now and then, always promising it will be one drink",
-    "His filter design needs a ceramic core that costs more than he makes in a month"
-  ],
-  "secrets": [
-    {
-      "id": "landlord-offer",
-      "text": "A Grid Corporation agent has already offered to buy his filter design. He hasn't said no.",
-      "summary": "A Grid agent wants to buy his filter design.",
-      "keywords": [
-        "filter",
-        "filter design",
-        "offer",
-        "buyer"
-      ],
-      "tell": "Changes the subject, fast, whenever the Grid Corporation comes up",
-      "revealWhen": "the Grid Corporation is named in front of him and he trusts the player",
-      "disclose": {
-        "trust": "high"
-      }
-    }
+    "Vex drags him to the Sump Lantern now and then, always promising it will be one drink"
   ],
   "meters": {
     "approval": 10,
@@ -244,7 +242,7 @@
           "tag": "client"
         }
       ],
-      "note": "the deacon who pays him for the Saints' skim pump, on time, and never charges him the tithe",
+      "note": "the deacon who always pays him on time",
       "meters": {
         "approval": -5,
         "trust": 10,
@@ -254,7 +252,7 @@
     {
       "to": "corvin-hale",
       "tags": [],
-      "note": "the Grid surveyor who made the offer for his filter design; polite, admiring, and the reason he can't sleep",
+      "note": "the polite surveyor whose admiration makes him uneasy",
       "meters": {
         "approval": 0,
         "trust": -10,
@@ -287,5 +285,16 @@
       "perception": 2,
       "endurance": 1
     }
-  }
+  },
+  "keeping": [
+    {
+      "entry": "offer",
+      "id": "landlord-offer",
+      "tell": "Changes the subject, fast, whenever the Grid Corporation comes up",
+      "revealWhen": "the Grid Corporation is named in front of him and he trusts the player",
+      "disclose": {
+        "trust": "high"
+      }
+    }
+  ]
 }

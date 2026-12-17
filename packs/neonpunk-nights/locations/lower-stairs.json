@@ -4,7 +4,7 @@
   "tier": "low-turns",
   "parent": "location.low-turns.ninth-turn",
   "district": "Ninth Turn, from the pumphouse down to the water",
-  "description": "The switchback stair from the old pumphouse down to the water, lined with workshops, noodle counters and lift shafts. Brask's workshop is two stairs below the Sump Lantern. The Drowned Saints take their tithe at the landing halfway down. Water runs under the steps, and only one of the lifts still goes down.",
+  "description": "The lower stairs switch back from the old pumphouse to the water, lined with workshops, noodle counters and lift shafts. Votive tins are nailed to the rail. Water runs under the steps.",
   "texture": {
     "sights": [
       "votive tins nailed to the rail, some with coins in them",
@@ -24,13 +24,9 @@
       "damp stone"
     ],
     "slang": [
-      "the landing (where the Saints take their tithe)",
+      "the landing (the halfway turn)",
       "down-only (the lift, and anyone going to the water)",
       "two stairs down (close enough to shout)"
-    ],
-    "current": [
-      "Grid surveyors have been measuring the stair seals",
-      "Someone keeps stealing the votive tins' coins, and the Saints are asking who"
     ],
     "byPeriod": {
       "morning": {
@@ -48,7 +44,7 @@
       },
       "late evening": {
         "sights": [
-          "a Saints deacon at the landing with the tithe box"
+          "a votive tin catching the lamplight on the rail"
         ],
         "sounds": [
           "the Sump Lantern's noise coming down the stairwell"

@@ -2,11 +2,8 @@
 title: The Wardens of the Ninth Turn
 label: The Wardens of the Ninth Turn
 kind: faction
-keywords: [the envelope]
-summary: The Ninth Turn’s Wardens are paid by the Drowned Saints.
-knowledge: circles
-circle: occupation warden
-also: [drowned-saints trusted+]
+keywords: []
+summary: The Council’s local Wardens in the Ninth Turn.
 source: Factions > The factions in depth > The Spire Council > The Wardens of the Ninth Turn
 ---
-The Ninth Turn’s Wardens take a monthly envelope from the Drowned Saints and keep their patrols off the lower stairs.
+The Wardens of the Ninth Turn are the Spire Council’s local officers.

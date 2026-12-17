@@ -10,7 +10,7 @@ describe('gathering in the Sump Lantern', () => {
 
   it('asking about the case brings Oria’s facts about the job, no lore, and no secret in play', () => {
     const g = gatherScene(content, barScene(), "What's in the sealed case, Oria?")
-    expect(g.pools['oria-senn']!.filter((f) => f.source === 'card').length).toBeGreaterThan(0)
+    expect(g.pools['oria-senn']!.filter((f) => f.id === 'knowledge.sealed-job.1').length).toBeGreaterThan(0)
     expect(
       Object.values(g.pools)
         .flat()
@@ -21,11 +21,9 @@ describe('gathering in the Sump Lantern', () => {
   })
 
   it('naming the Grid’s load shedding brings it to Vex, who knows it, and not to Oria or Brask', () => {
-    expect(ids('Is the Grid shedding load down here again?', 'vex')).toContain('lore.faction.aether-grid-corporation.load-shedding')
-    expect(ids('Is the Grid shedding load down here again?', 'oria-senn')).not.toContain(
-      'lore.faction.aether-grid-corporation.load-shedding'
-    )
-    expect(ids('Is the Grid shedding load down here again?', 'brask')).not.toContain('lore.faction.aether-grid-corporation.load-shedding')
+    expect(ids('Is the Grid shedding load down here again?', 'vex')).toContain('knowledge.priority.1')
+    expect(ids('Is the Grid shedding load down here again?', 'oria-senn')).not.toContain('knowledge.priority.1')
+    expect(ids('Is the Grid shedding load down here again?', 'brask')).not.toContain('knowledge.priority.1')
   })
 
   it('never offers more than the ruleset’s pool size', () => {

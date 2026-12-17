@@ -1,4 +1,5 @@
-import type { Entry } from '@engine/knowledge'
+import { EntrySchema, type Entry } from '@engine/knowledge'
+import { factProblems } from './facts'
 import { z } from 'zod'
 import {
   cardShapeProblems,
@@ -78,6 +79,7 @@ export interface Pack {
 
 /** A pack's files as read from disk, before anything is checked. Each named so problems can say where they are. */
 export interface PackFiles {
+  facts?: { file: string; data: unknown }[]
   manifest: unknown
   ruleset: unknown
   setting: unknown
@@ -117,6 +119,7 @@ export function buildPack(files: PackFiles): BuiltPack {
   const player = parse(PlayerSchema, 'player.json', files.player, problems)
   const characters = files.characters.flatMap((f) => parse(CharacterSchema, `characters/${f.file}`, f.data, problems) ?? [])
   const locations = files.locations.flatMap((f) => parse(LocationSchema, `locations/${f.file}`, f.data, problems) ?? [])
+  const knowledge = (files.facts ?? []).flatMap((f) => parse(z.array(EntrySchema).min(1), 'facts/' + f.file, f.data, problems) ?? [])
   const codex = buildCodex(files.codex)
   problems.push(...codex.problems)
   if (manifest && !satisfies(ENGINE_VERSION, manifest.engine))
@@ -137,14 +140,25 @@ export function buildPack(files: PackFiles): BuiltPack {
     phrases: overused,
     vocabulary,
     codex: codex.entries,
-    characters: characters.map((c) => withSecretTexts(c, codex.entries)),
+    knowledge,
+    characters: characters.map((c) => withSecretTexts(c, codex.entries, knowledge)),
     locations,
     player
   }
   const cross = packProblems(pack)
   return cross.length > 0
     ? { ok: false, problems: cross, manifest }
-    : { ok: true, pack, warnings: pack.characters.flatMap((c) => cardShapeProblems(c, worldNames(pack)).map((p) => `characters: ${p}`)) }
+    : {
+        ok: true,
+        pack,
+        warnings: pack.characters.flatMap((c) =>
+          cardShapeProblems(
+            c,
+            worldNames(pack),
+            knowledge.filter((e) => !e.topic && e.audience.people.includes(c.id))
+          ).map((p) => `characters: ${p}`)
+        )
+      }
 }
 
 /**
@@ -157,15 +171,28 @@ const sentence = (t: string) => {
   return /[.!?]["'’”)]?$/.test(s) ? s : `${s}.`
 }
 
-export function withSecretTexts(c: CharacterFile, codex: CodexEntry[]): Character {
+export function withSecretTexts(c: CharacterFile, codex: CodexEntry[], knowledge: readonly Entry[] = []): Character {
+  // Keep the existing secret consumers on a derived view until the full keeper integration.
+  const held = (c.keeping ?? []).map((k) => {
+    const e = knowledge.find((x) => x.id === k.entry)
+    const who = firstName(c.name)
+    const text =
+      e && k.role && k.angle
+        ? `${who}'s part: ${sentence(k.role)} ${sentence(e.text)} How ${who} feels about it: ${sentence(k.angle)}`
+        : (e?.text ?? '')
+    return { ...k, id: k.id ?? k.entry, text, summary: e?.short, keywords: e?.keywords, topic: e?.topic }
+  })
   return {
     ...c,
-    secrets: c.secrets.map((s) => {
-      if (!s.codex) return { ...s, text: s.text! }
-      const fact = entryById(codex, s.codex)?.full ?? `(missing codex secret "${s.codex}")`
-      const who = firstName(c.name)
-      return { ...s, text: `${who}'s part: ${sentence(s.role!)} ${sentence(fact)} How ${who} feels about it: ${sentence(s.angle!)}` }
-    })
+    secrets: [
+      ...held,
+      ...c.secrets.map((s) => {
+        if (!s.codex) return { ...s, text: s.text! }
+        const fact = entryById(codex, s.codex)?.full ?? `(missing codex secret "${s.codex}")`
+        const who = firstName(c.name)
+        return { ...s, text: `${who}'s part: ${sentence(s.role!)} ${sentence(fact)} How ${who} feels about it: ${sentence(s.angle!)}` }
+      })
+    ]
   }
 }
 
@@ -232,7 +259,7 @@ export function packWarnings(pack: Pack): string[] {
  */
 export function packProblems(pack: Pack): string[] {
   const { ruleset: r, setting: s } = pack
-  const problems: string[] = []
+  const problems: string[] = factProblems(pack)
   const ids = new Set<string>()
   const seen = (kind: string, id: string) => {
     if (ids.has(id)) problems.push(`${kind} id "${id}" is used twice`)

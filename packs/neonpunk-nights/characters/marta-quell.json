@@ -11,7 +11,18 @@
   "level": "member",
   "rank": "warden sergeant",
   "occupation": "warden",
-  "work": { "domain": ["patrols", "arrests", "reports", "orders", "beats", "cells", "warrants"], "talks": "when there's trouble, or someone asks about the law" },
+  "work": {
+    "domain": [
+      "patrols",
+      "arrests",
+      "reports",
+      "orders",
+      "beats",
+      "cells",
+      "warrants"
+    ],
+    "talks": "when there's trouble, or someone asks about the law"
+  },
   "portrait": "With strangers Marta is polite and direct: she asks your name and business and writes both down. With people she knows she's wry, and she'll tell you which patrols to avoid if she likes you. She notices lies, nerves, new faces, forged papers and who's wearing someone else's coat. She's plain-spoken about her own work and goes quiet about the people above her. When she's sure of something she stops writing it down.",
   "agenda": {
     "longTerm": [
@@ -107,32 +118,12 @@
       ]
     }
   ],
-  "mood": { "text": "dogged, polite, unconvinced", "shade": "frustration", "intensity": 2 },
-  "knowledge": [
-    "A magistrate's warrant names a family of four the Council wants returned off-world",
-    "The family was last seen near Kettle Court in the Seep",
-    "The Ninth Turn's Wardens take a monthly envelope from the Drowned Saints",
-    "The Ward Offices below the Bulk are short of Wardens and money"
-  ],
-  "secrets": [
-    {
-      "id": "warrant-doubts",
-      "text": "She has read the warrant's evidence and thinks the family was named to settle a Crown family's off-world debt, not for any crime. She's been searching slowly on purpose.",
-      "summary": "Thinks the warrant is a Crown debt, not a crime, and searches slowly.",
-      "keywords": [
-        "the warrant",
-        "the family",
-        "the evidence",
-        "the magistrate"
-      ],
-      "tell": "Repeats your question back to you, word for word",
-      "revealWhen": "someone shows her the family is in real danger",
-      "disclose": {
-        "trust": "high",
-        "approval": "moderate"
-      }
-    }
-  ],
+  "mood": {
+    "text": "dogged, polite, unconvinced",
+    "shade": "frustration",
+    "intensity": 2
+  },
+  "knowledge": [],
   "meters": {
     "approval": 0,
     "trust": 0,
@@ -147,6 +138,17 @@
         "approval": 15,
         "trust": -15,
         "interest": 20
+      }
+    }
+  ],
+  "keeping": [
+    {
+      "entry": "warrant-doubts",
+      "tell": "Repeats your question back to you, word for word",
+      "revealWhen": "someone shows her the family is in real danger",
+      "disclose": {
+        "trust": "high",
+        "approval": "moderate"
       }
     }
   ]

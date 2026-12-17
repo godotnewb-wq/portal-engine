@@ -79,7 +79,7 @@ export const SecretSchema = z
     message: 'a linked secret takes its summary and keywords from its codex entry'
   })
 /** After loading every secret has its text: written, or resolved from the codex. */
-export type Secret = z.infer<typeof SecretSchema> & { text: string }
+export type Secret = z.infer<typeof SecretSchema> & { text: string; entry?: string; topic?: string }
 
 /**
  * A schedule entry (npc design §2): a codex location, a time window ("16:00"–"20:00"; a window may cross midnight),
@@ -172,6 +172,8 @@ export const PlayerTieSchema = z.object({ tags: z.array(TieTagSchema).default([]
 
 export const KeepingSchema = z
   .object({
+    id: IdSchema.optional(),
+    pinned: z.boolean().optional(),
     entry: z.string().min(1),
     tell: z.string().min(1),
     revealWhen: z.string().optional(),

@@ -1,0 +1,107 @@
+[
+  {
+    "id": "golem-safe",
+    "version": 1,
+    "kind": "fact",
+    "short": "Golems overload instead of getting sick.",
+    "text": "Golems cannot get Aether sickness. Excess Aether can overload their rune-cores.",
+    "ties": {
+      "things": [
+        "species.golem",
+        "concept.aether-in-the-body"
+      ]
+    },
+    "keywords": [
+      "Aether sickness",
+      "Aether-sick",
+      "grid-sick",
+      "tolerance",
+      "potential",
+      "golem",
+      "golems",
+      "rune-core",
+      "overload",
+      "instead",
+      "getting"
+    ],
+    "audience": {
+      "common": true
+    },
+    "origin": "authored"
+  },
+  {
+    "id": "golem-body",
+    "version": 1,
+    "kind": "fact",
+    "short": "Golems recharge from Aether.",
+    "text": "A golem’s core is the person. Golems do not eat, sleep or breathe. They recharge from Aether.",
+    "ties": {
+      "things": [
+        "species.golem"
+      ]
+    },
+    "keywords": [
+      "golem",
+      "golems",
+      "rune-core",
+      "recharge",
+      "aether"
+    ],
+    "audience": {
+      "common": true
+    },
+    "origin": "authored"
+  },
+  {
+    "id": "golem-access",
+    "version": 1,
+    "kind": "fact",
+    "short": "Golems reach the Lattice remotely.",
+    "text": "Golems can reach the Lattice remotely.",
+    "ties": {
+      "things": [
+        "species.golem",
+        "concept.the-lattice"
+      ]
+    },
+    "keywords": [
+      "ley lines",
+      "golem",
+      "golems",
+      "rune-core",
+      "reach",
+      "lattice",
+      "remotely"
+    ],
+    "audience": {
+      "common": true
+    },
+    "origin": "authored"
+  },
+  {
+    "id": "golem-law",
+    "version": 1,
+    "kind": "fact",
+    "short": "Golem personhood is established.",
+    "text": "Golems were built as laborers and servants. Their cores developed memories and personalities. Personhood emerged over generations, without a single named movement. Disputes persist over ownership contracts and corporate claims to core designs.",
+    "ties": {
+      "things": [
+        "species.golem",
+        "concept.golem-rights"
+      ]
+    },
+    "keywords": [
+      "golem personhood",
+      "ownership contracts",
+      "golem",
+      "golems",
+      "rune-core",
+      "personhood",
+      "established"
+    ],
+    "audience": {
+      "common": true
+    },
+    "origin": "authored"
+  }
+]

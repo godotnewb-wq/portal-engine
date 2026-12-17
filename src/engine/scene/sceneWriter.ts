@@ -229,6 +229,7 @@ const KEEPING: Record<Approach, (self: string) => string> = {
 export function keptAbout(content: Pack, p: LivePressure): string | undefined {
   if (p.kind !== 'secret' || (p.approach ?? 'deflect') !== 'deflect') return undefined
   const secret = characterById(content, p.who)?.secrets.find((s) => `${p.who}.${s.id}` === p.ref)
+  if (secret?.topic) return secret.topic
   const title = secret?.codex ? entryById(content.codex, secret.codex)?.title.trim() : undefined
   if (!title) return undefined
   // "What the sealed case holds" reads mid-sentence in lower case; a name ("House Ada") keeps its capital.

@@ -1,24 +1,14 @@
 import { describe, expect, it } from 'vitest'
 import { rulesetProblems, RulesetSchema } from '@engine/rules'
-import { fixture, fixtureCodex } from '@tests/fixture'
+import { fixture as legacy } from '@tests/legacyCodex'
+import { readPackFiles } from '@platform/packs'
+import { fixture, FIXTURE_DIR } from '@tests/fixture'
 import { buildPack, characterById, packProblems, type PackFiles } from './content'
 import { ENGINE_VERSION, satisfies } from './manifest'
 
 /** The fixture pack's files again, as plain data, to break one thing at a time. */
 function files(): PackFiles {
-  const { manifest, ruleset, setting, primer, tone, phrases, vocabulary, player, characters, locations } = structuredClone(fixture)
-  return {
-    manifest,
-    ruleset,
-    setting,
-    primer,
-    tone,
-    phrases: { overused: phrases, ...vocabulary },
-    player,
-    characters: characters.map((data) => ({ file: `${data.id}.json`, data })),
-    locations: locations.map((data) => ({ file: `${data.id}.json`, data })),
-    codex: fixtureCodex()
-  }
+  return readPackFiles(FIXTURE_DIR).files
 }
 const problemsOf = (f: PackFiles) => {
   const built = buildPack(f)
@@ -188,6 +178,7 @@ describe('buildPack', () => {
   })
 
   it('checks secret pointers: the entry exists and is a secret, the holder may know it, and the cap holds', () => {
+    const fixture = legacy
     const mara = characterById(fixture, 'mara')!
     const tobin = characterById(fixture, 'tobin')!
     const point = (codex: string) => ({ id: 'p', codex, role: 'knows of it', angle: 'uneasy', tell: 'hums', text: 'x' })

@@ -20,13 +20,13 @@
           {
             "with": "oria-senn",
             "words": "client",
-            "note": "ran sealed packets for her twice; both paid on time, and one went bad in a way Oria smoothed over too easily",
+            "note": "an old client who smoothed over trouble far too easily. Both payments were on time",
             "how": "present"
           },
           {
             "with": "dunmar",
             "words": "",
-            "note": "drinks at his bar most nights and owes him a small, permanent slate",
+            "note": "his bar is a regular stop between jobs",
             "how": "present"
           }
         ]
@@ -73,7 +73,7 @@
           {
             "with": "vex",
             "words": "runner",
-            "note": "a runner she's hired before who doesn't like her; one job went wrong and Oria didn't ask the questions she should have",
+            "note": "a former runner who dislikes her. Oria regrets failing to ask the right questions",
             "how": "present"
           },
           {
@@ -124,63 +124,153 @@
     "pools": {
       "vex": [
         {
-          "id": "place.1",
-          "text": "Grid Corporation surveyors were seen on the lower stairs this week",
-          "source": "place",
+          "id": "knowledge.stairs-access.1",
+          "text": "The Sump Lantern’s back door opens onto an unpatrolled maintenance stair.",
+          "source": "knowledge",
           "unheard": true
         },
         {
-          "id": "place.2",
-          "text": "Someone chalked an Animist spiral on the back door",
-          "source": "place",
+          "id": "knowledge.vex-slate.1",
+          "text": "Vex carries a small standing debt at the Sump Lantern.",
+          "source": "knowledge",
+          "unheard": true
+        },
+        {
+          "id": "knowledge.gin.1",
+          "text": "authored reported: Vex says the bartender waters the cheap gin.",
+          "source": "knowledge",
+          "unheard": true
+        },
+        {
+          "id": "knowledge.courier-pass.1",
+          "text": "A Courier on a run owes no tithe on the lower stairs. Off-duty status alone grants no exemption.",
+          "source": "knowledge",
+          "unheard": true
+        },
+        {
+          "id": "knowledge.sef-stop.1",
+          "text": "Two years ago the Drowned Saints stopped Sef at a checkpoint.",
+          "source": "knowledge",
+          "unheard": true
+        },
+        {
+          "id": "knowledge.sef-tip.1",
+          "text": "The Saints stopped Sef on a tip. This does not identify who supplied it.",
+          "source": "knowledge",
           "unheard": true
         }
       ],
       "brask": [
         {
-          "id": "place.1",
-          "text": "Grid Corporation surveyors were seen on the lower stairs this week",
-          "source": "place",
+          "id": "knowledge.chiller.1",
+          "text": "Brask fixed the Sump Lantern’s ice chiller last winter and drinks free there on Tuesdays.",
+          "source": "knowledge",
           "unheard": true
         },
         {
-          "id": "place.2",
-          "text": "Someone chalked an Animist spiral on the back door",
-          "source": "place",
+          "id": "knowledge.filter.1",
+          "text": "Brask’s filter design needs a ceramic core costing more than a month of his wages.",
+          "source": "knowledge",
+          "unheard": true
+        },
+        {
+          "id": "knowledge.brask-pass.1",
+          "text": "Ysolde does not charge Brask the tithe. Her arrangement with him does not bind every collector.",
+          "source": "knowledge",
+          "unheard": true
+        },
+        {
+          "id": "knowledge.stairs-seals.1",
+          "text": "The lower-stairs pump seals are overdue for service. Three are bleeding Aether.",
+          "source": "knowledge",
+          "unheard": true
+        },
+        {
+          "id": "knowledge.tide.1",
+          "text": "The lower level at Pump Station Nine fills with the tide around midnight. Its upper route is separate.",
+          "source": "knowledge",
+          "unheard": true
+        },
+        {
+          "id": "knowledge.drain.1",
+          "text": "At Pump Station Nine, turning the big wheel-valves in the right order drains the lower level for about twenty minutes only if the seals hold. Failed seals or a wrong sequence grant no dry interval.",
+          "source": "knowledge",
           "unheard": true
         }
       ],
       "oria-senn": [
         {
-          "id": "oria-senn.k3",
-          "text": "The client will pay triple the usual rate, and has told her nothing about why",
+          "id": "knowledge.job-pay.1",
+          "text": "The client offers triple the usual rate and has not told Oria why.",
+          "source": "knowledge",
+          "unheard": true
+        },
+        {
+          "id": "knowledge.brask-friend.1",
+          "text": "Oria knows Vex is Brask’s friend and that Brask services many Ninth Turn pumps.",
+          "source": "knowledge",
+          "unheard": true
+        },
+        {
+          "id": "knowledge.network-trade.1",
+          "text": "Oria’s network passes information to buyers.",
+          "source": "knowledge",
+          "unheard": true
+        },
+        {
+          "id": "knowledge.sealed-job.1",
+          "text": "Oria’s assignment is to retrieve a sealed case from Pump Station Nine’s lower level before a rival crew does.",
+          "source": "knowledge",
+          "unheard": true
+        },
+        {
+          "id": "oria-senn.k1",
+          "text": "Oria believes Vex dislikes her.",
           "source": "card",
           "unheard": true
         },
         {
-          "id": "place.1",
-          "text": "Grid Corporation surveyors were seen on the lower stairs this week",
-          "source": "place",
-          "unheard": true
-        },
-        {
-          "id": "place.2",
-          "text": "Someone chalked an Animist spiral on the back door",
-          "source": "place",
+          "id": "oria-senn.k2",
+          "text": "Oria has heard good things about Brask’s work.",
+          "source": "card",
           "unheard": true
         }
       ],
       "dunmar": [
         {
-          "id": "place.1",
-          "text": "Grid Corporation surveyors were seen on the lower stairs this week",
-          "source": "place",
+          "id": "knowledge.oria-tab.1",
+          "text": "Oria Senn pays her booth's tab on the first of every month, never late.",
+          "source": "knowledge",
           "unheard": true
         },
         {
-          "id": "place.2",
-          "text": "Someone chalked an Animist spiral on the back door",
-          "source": "place",
+          "id": "knowledge.chiller.1",
+          "text": "Brask fixed the Sump Lantern’s ice chiller last winter and drinks free there on Tuesdays.",
+          "source": "knowledge",
+          "unheard": true
+        },
+        {
+          "id": "knowledge.bar-inquiry.1",
+          "text": "A Grid agent has asked Dunmar who drinks together. Dunmar has not answered.",
+          "source": "knowledge",
+          "unheard": true
+        },
+        {
+          "id": "knowledge.vex-slate.1",
+          "text": "Vex’s bar slate has stood near forty cinders for three years.",
+          "source": "knowledge",
+          "unheard": true
+        },
+        {
+          "id": "knowledge.part.1",
+          "text": "The cracked conduit above the bar needs a part the Grid will not sell to the Low Turns.",
+          "source": "knowledge",
+          "unheard": true
+        },
+        {
+          "id": "knowledge.bar-debt.1",
+          "text": "The bar has an outstanding lease debt. Dunmar fears losing control.",
+          "source": "knowledge",
           "unheard": true
         }
       ]
@@ -257,9 +347,9 @@
     "pools": {
       "oria-senn": [
         {
-          "id": "oria-senn.k3",
-          "text": "The client will pay triple the usual rate, and has told her nothing about why",
-          "source": "card",
+          "id": "knowledge.job-pay.1",
+          "text": "The client offers triple the usual rate and has not told Oria why.",
+          "source": "knowledge",
           "unheard": true
         }
       ]

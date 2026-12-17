@@ -1,0 +1,81 @@
+[
+  {
+    "id": "offer",
+    "version": 1,
+    "kind": "fact",
+    "short": "The Grid offered to buy Brask’s filter design.",
+    "text": "A Grid agent has offered to buy Brask’s filter design. Brask has not said no.",
+    "ties": {
+      "people": [
+        "brask",
+        "corvin-hale"
+      ],
+      "groups": [
+        "aether-grid-corporation"
+      ]
+    },
+    "keywords": [
+      "filter",
+      "filter design",
+      "offer",
+      "buyer"
+    ],
+    "audience": {
+      "people": [
+        "brask",
+        "corvin-hale"
+      ]
+    },
+    "origin": "authored",
+    "topic": "a business decision"
+  },
+  {
+    "id": "brask-friend",
+    "version": 1,
+    "kind": "fact",
+    "short": "Oria knows Brask and Vex are friends.",
+    "text": "Oria knows Vex is Brask’s friend and that Brask services many Ninth Turn pumps.",
+    "ties": {
+      "people": [
+        "brask",
+        "oria-senn",
+        "vex"
+      ]
+    },
+    "keywords": [
+      "brask",
+      "friend",
+      "friends"
+    ],
+    "audience": {
+      "people": [
+        "oria-senn"
+      ]
+    },
+    "origin": "authored"
+  },
+  {
+    "id": "filter",
+    "version": 1,
+    "kind": "fact",
+    "short": "The filter needs an expensive ceramic core.",
+    "text": "Brask’s filter design needs a ceramic core costing more than a month of his wages.",
+    "ties": {
+      "people": [
+        "brask"
+      ]
+    },
+    "keywords": [
+      "filter",
+      "needs",
+      "expensive",
+      "ceramic"
+    ],
+    "audience": {
+      "people": [
+        "brask"
+      ]
+    },
+    "origin": "authored"
+  }
+]

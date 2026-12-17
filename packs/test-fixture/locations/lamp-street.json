@@ -4,8 +4,18 @@
   "tier": "upper",
   "parent": "location.upper.lamp-hill",
   "district": "lamp hill",
-  "description": "A street of small shops that open on rest days.",
-  "texture": { "sights": ["painted shutters"], "sounds": ["a shop bell"], "smells": ["fresh bread"] },
+  "description": "Lamp Street is a street of small shops.",
+  "texture": {
+    "sights": [
+      "painted shutters"
+    ],
+    "sounds": [
+      "a shop bell"
+    ],
+    "smells": [
+      "fresh bread"
+    ]
+  },
   "walkOns": [],
   "extras": []
 }

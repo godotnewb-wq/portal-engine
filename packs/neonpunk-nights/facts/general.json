@@ -1,0 +1,128 @@
+[
+  {
+    "id": "galaxy",
+    "version": 1,
+    "kind": "fact",
+    "short": "Faeworld is a galactic backwater.",
+    "text": "Faeworld belongs to galactic society but is widely regarded as a backwater. Off-worlders live at all levels of society. Outside events arrive through news, rumors, prices and occasional artifacts.",
+    "ties": {},
+    "keywords": [
+      "off-worlder",
+      "off-worlders",
+      "aliens",
+      "off-world artifact",
+      "faeworld",
+      "galactic",
+      "backwater"
+    ],
+    "audience": {
+      "common": true
+    },
+    "origin": "authored"
+  },
+  {
+    "id": "stillness",
+    "version": 1,
+    "kind": "fact",
+    "short": "The Stillness acts indirectly here.",
+    "text": "The Stillness conquers worlds. Only its agents, its debts and displaced people appear in Spire City.",
+    "ties": {},
+    "keywords": [
+      "stillness",
+      "indirectly"
+    ],
+    "audience": {
+      "common": true
+    },
+    "origin": "authored"
+  },
+  {
+    "id": "elves",
+    "version": 1,
+    "kind": "fact",
+    "short": "The elven divide is centuries old.",
+    "text": "The two elven peoples once lived together. Some descended toward raw Aether while others climbed with the tower. The divide is cultural and familial, not moral.",
+    "ties": {
+      "things": [
+        "species.deep-elf",
+        "species.light-elf"
+      ]
+    },
+    "keywords": [
+      "deep elf",
+      "deep elves",
+      "light elf",
+      "light elves",
+      "elven",
+      "divide",
+      "centuries"
+    ],
+    "audience": {
+      "common": true
+    },
+    "origin": "authored"
+  },
+  {
+    "id": "faeworld",
+    "version": 1,
+    "kind": "fact",
+    "short": "Most of Faeworld is wasteland.",
+    "text": "Much of Faeworld is desolate: ash-barren land, endless deserts, frozen tundra. The few places where life is still viable are heavily controlled by the corporations, and about ninety percent of the planet’s people live in megacities like Spire City.",
+    "ties": {},
+    "keywords": [
+      "the wastes",
+      "megacities",
+      "megacity",
+      "faeworld",
+      "wasteland"
+    ],
+    "audience": {
+      "common": true
+    },
+    "origin": "authored"
+  },
+  {
+    "id": "burn",
+    "version": 1,
+    "kind": "fact",
+    "short": "The Burn devastated Faeworld three centuries ago.",
+    "text": "Three hundred years ago the Aether ignited. The Burn nearly destroyed the planet and killed most of its people, and no one knows what caused it. Most off-worlders left afterward, except a few corporate interests; the megacities were built from the ashes.",
+    "ties": {},
+    "keywords": [
+      "pre-Burn",
+      "post-Burn",
+      "devastated",
+      "faeworld",
+      "centuries"
+    ],
+    "audience": {
+      "common": true
+    },
+    "origin": "authored"
+  },
+  {
+    "id": "faith-mix",
+    "version": 1,
+    "kind": "fact",
+    "short": "Most residents mix philosophies.",
+    "text": "Most residents hold a casual mixture of Animist, Mechanist and True Source beliefs.",
+    "ties": {
+      "things": [
+        "philosophy.animist",
+        "philosophy.mechanist",
+        "philosophy.true-source"
+      ]
+    },
+    "keywords": [
+      "animists",
+      "animism",
+      "mechanists",
+      "residents",
+      "philosophies"
+    ],
+    "audience": {
+      "common": true
+    },
+    "origin": "authored"
+  }
+]

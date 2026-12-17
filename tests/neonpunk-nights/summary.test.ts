@@ -64,7 +64,7 @@ describe('summary prompt', () => {
     expect(user).toMatch(/Secret \[client-is-grid-corporation\]/)
     expect(user).toMatch(/toward Rook: approval: no settled opinion; trust: wary, distrustful; interest: intrigued/)
     expect(user).toMatch(
-      /Toward Vex: approval: no settled opinion; trust: undecided; interest: intrigued \(a runner she's hired before who doesn't like her;/
+      /Toward Vex: approval: no settled opinion; trust: undecided; interest: intrigued \(a former runner who dislikes her. Oria regrets failing to ask the right questions\)/
     )
     expect(user).not.toMatch(/-?\d+–-?\d+|approval -?\d/)
     expect(buildMemoryPrompt(content, playedScene(), 'brask').user).toMatch(/left before the scene was over/)
@@ -137,7 +137,7 @@ describe('applySummaries', () => {
     // Oria → Vex moves; the authored note stays (relationship notes change only through story developments, 4b).
     const toVex = next.relations.find((r) => r.from === 'oria-senn' && r.to === 'vex')!
     expect(toVex.meters).toEqual({ approval: -18, trust: -9, interest: 20 })
-    expect(toVex.note).toMatch(/^a runner she's hired before/)
+    expect(toVex.note).toMatch(/^a former runner who dislikes her/)
     expect(reports.find((r) => r.id === 'brask')).toMatchObject({ error: 'timeout', level: 'fleeting' })
     expect(GameStateSchema.parse(next)).toEqual(next)
   })

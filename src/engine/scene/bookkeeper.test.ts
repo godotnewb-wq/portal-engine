@@ -80,9 +80,9 @@ describe('what the bookkeeper is shown', () => {
 
   it('numbers the lines, lists the secrets and checks, and takes the new-detail limit from the ruleset', () => {
     const p = buildBookkeeperPrompt(fixture, yardScene(), turn([say('tobin', 'Nothing happened.'), narrate('Mara looks away.')]))
-    expect(p.user).toContain(`[${TOBIN}] Tobin's secret: ${tobinText.replace(/\.$/, '')}. In full: ${tobinText}`)
-    // A linked secret is named by its codex title: what is hidden, apart from the background in full.
-    expect(p.user).toMatch(/\[mara\.two-books\] Mara's secret: [a-z][^.]*\. In full: /)
+    expect(p.user).toContain(`[${TOBIN}] Tobin's secret: Tobin admitted a visitor. In full: ${tobinText}`)
+    // A migrated secret is named by its short form: what is hidden, apart from the background in full.
+    expect(p.user).toMatch(/\[mara\.two-books\] Mara's secret: [A-Za-z][^.]*\. In full: /)
     expect(p.system).toContain('Only the hidden part counts')
     expect(p.user).toContain('1. Tobin: "Nothing happened."')
     expect(p.user).toContain('2. (narration) Mara looks away.')
@@ -570,11 +570,11 @@ describe('keeping the record true (task 6)', () => {
   it('shows the bookkeeper the terms on the table and the speakers’ own facts, and tells it an offer is not an agreement', () => {
     const p = buildBookkeeperPrompt(fixture, yardScene(), turn([say('tobin', 'Nothing happened.')]))
     expect(p.user).toContain('Terms on the table:\n(none)')
-    expect(p.user).not.toContain('[mara.k1]')
+    expect(p.user).not.toContain('[knowledge.after-hours.1]')
     expect(p.system).toContain('An offer, a demand or a counteroffer is not an agreement')
     expect(p.system).toContain('only as exact as the line: "it\'s not far" gives no distance')
     const mara = buildBookkeeperPrompt(fixture, yardScene(), turn([say('mara', 'Tobin was in the yard.')]))
-    expect(mara.user).toContain('Other things the speakers know:\n- [mara.k1] Tobin was in the yard after closing')
+    expect(mara.user).toContain('Other things the speakers know:\n- [knowledge.after-hours.1] Tobin was in the yard after closing')
     expect(p.user).not.toContain('What people here know')
   })
 
@@ -709,14 +709,19 @@ describe('keeping the record true (task 6)', () => {
   })
 
   it('records a known fact its knower said, offered or not, and refuses it from anyone else', () => {
-    const said = { facts: [{ id: 'mara.k1', at: 1, words: 'Tobin was in the yard after closing' }] }
+    const said = { facts: [{ id: 'knowledge.after-hours.1', at: 1, words: 'Tobin was in the yard after closing' }] }
     const mara = check(yardScene(), [say('mara', 'Tobin was in the yard after closing.')], [], {}, said)
     expect(mara.said).toEqual([
-      { fact: 'mara.k1', text: 'Tobin was in the yard after closing', by: 'mara', words: 'Tobin was in the yard after closing' }
+      {
+        fact: 'knowledge.after-hours.1',
+        text: 'Tobin was in the yard after closing',
+        by: 'mara',
+        words: 'Tobin was in the yard after closing'
+      }
     ])
     const tobin = check(yardScene(), [say('tobin', 'Tobin was in the yard after closing.'), say('mara', 'Was he.')], [], {}, said)
     expect(tobin.said).toEqual([])
-    expect(tobin.refused.join(' | ')).toMatch(/fact mara\.k1: not said by the one who knows it/)
+    expect(tobin.refused.join(' | ')).toMatch(/fact knowledge\.after-hours\.1: not said by the one who knows it/)
   })
 
   it('tells the bookkeeper that saying a fact’s opposite or only part of it doesn’t say it', () => {

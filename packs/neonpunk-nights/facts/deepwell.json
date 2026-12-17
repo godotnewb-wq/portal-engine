@@ -1,0 +1,24 @@
+[
+  {
+    "id": "deepwell",
+    "version": 1,
+    "kind": "fact",
+    "short": "The Garden Guard tends the edge.",
+    "text": "The Garden Guard tends the Deepwell’s edge. Monsters and wild magic live below.",
+    "ties": {
+      "places": [
+        "location.deepwell"
+      ]
+    },
+    "keywords": [
+      "deepwell",
+      "garden",
+      "guard",
+      "tends"
+    ],
+    "audience": {
+      "common": true
+    },
+    "origin": "authored"
+  }
+]

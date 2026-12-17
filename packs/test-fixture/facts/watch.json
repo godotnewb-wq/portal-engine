@@ -1,0 +1,24 @@
+[
+  {
+    "id": "pairs",
+    "version": 1,
+    "kind": "fact",
+    "short": "The Watch patrols in pairs.",
+    "text": "The Ward Watch patrols the wards in pairs.",
+    "ties": {
+      "groups": [
+        "watch"
+      ]
+    },
+    "keywords": [
+      "watchmen",
+      "watch",
+      "patrols",
+      "pairs"
+    ],
+    "audience": {
+      "common": true
+    },
+    "origin": "authored"
+  }
+]

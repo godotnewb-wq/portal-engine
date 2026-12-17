@@ -1,0 +1,23 @@
+[
+  {
+    "id": "bulk-population",
+    "version": 1,
+    "kind": "fact",
+    "short": "Most residents live in the Bulk.",
+    "text": "Most city residents live in the Bulk, often in flats over shops.",
+    "ties": {
+      "places": [
+        "location.bulk"
+      ]
+    },
+    "keywords": [
+      "bulk",
+      "population",
+      "residents"
+    ],
+    "audience": {
+      "common": true
+    },
+    "origin": "authored"
+  }
+]

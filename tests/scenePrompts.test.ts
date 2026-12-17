@@ -69,7 +69,7 @@ describe('prompt snapshots: the scene director, test fixture', () => {
             { who: 'tobin', lands: 'he has wondered the same and never asked', wants: 'to watch her answer', pressure: 'idle' }
           ],
           pressures: [{ who: 'mara', kind: 'secret', secret: 'mara.two-books', touched: 'second ledger', approach: 'lie' }],
-          draws_on: [{ who: 'mara', facts: ['lore.faction.guild.tallies'] }],
+          draws_on: [{ who: 'mara', facts: ['knowledge.tallies.1'] }],
           stakes: 'whether Kit believes there is one book, and whether Tobin catches the lie'
         }
       }

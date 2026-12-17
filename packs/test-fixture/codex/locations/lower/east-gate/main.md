@@ -3,7 +3,7 @@ title: East Gate
 label: East Gate
 kind: location
 keywords: [east gate]
-summary: The gate district where carts come in.
+summary: East Gate is the cart entrance to the Lower Ward.
 related: [faction.guild]
 ---
-Carts queue at East Gate from dawn, and the Guild counts every one of them.
+East Gate is the cart entrance to the Lower Ward.

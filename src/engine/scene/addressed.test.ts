@@ -97,14 +97,16 @@ describe('the plan from the player’s action', () => {
   const unrelated = (input: string) => {
     const state = yardScene()
     const gathered = gatherScene(fixture, state, input)
-    gathered.pools['mara'] = [{ id: 'mara.k1', text: 'Tobin was in the yard after closing', source: 'card', unheard: true }]
+    gathered.pools['mara'] = [
+      { id: 'knowledge.after-hours.1', text: 'Tobin was in the yard after closing', source: 'knowledge', unheard: true }
+    ]
     const raw = RawScenePlanSchema.parse({
       focus: ['mara', 'tobin'],
       moments: [
         { who: 'mara', lands: 'a fair question' },
         { who: 'tobin', lands: 'asked about the carts' }
       ],
-      draws_on: [{ who: 'mara', facts: ['mara.k1'] }]
+      draws_on: [{ who: 'mara', facts: ['knowledge.after-hours.1'] }]
     })
     return validateScenePlan(fixture, state, raw, gathered, input)
   }
@@ -113,24 +115,24 @@ describe('the plan from the player’s action', () => {
     const asked = check('Mara, was anyone in the yard after closing?', {
       focus: ['mara'],
       moments: [{ who: 'mara', lands: 'a fair question' }],
-      draws_on: [{ who: 'mara', facts: ['mara.k1'] }]
+      draws_on: [{ who: 'mara', facts: ['knowledge.after-hours.1'] }]
     })
-    expect(asked.plan.pools['mara']!.map((f) => f.id)).toEqual(['mara.k1'])
+    expect(asked.plan.pools['mara']!.map((f) => f.id)).toEqual(['knowledge.after-hours.1'])
   })
 
   it('drops an unrelated fact held by someone the player didn’t address (W5)', () => {
     const { plan, corrections } = unrelated('Tobin, how much do the carts cost?')
     expect(plan.pools['mara']).toBeUndefined()
-    expect(corrections).toContain('mara can\'t draw on "mara.k1": nothing in it answers what was asked')
+    expect(corrections).toContain('mara can\'t draw on "knowledge.after-hours.1": nothing in it answers what was asked')
     expect(plan.asked).toEqual(expect.arrayContaining(['cart', 'cost']))
   })
 
   // Decided 2026-12-06: 23 of the 39 facts dropped in m65-task4-scored were the addressed person's own.
   it('never drops a fact held by the person the player addressed, or by anyone when the player asks the group', () => {
-    expect(unrelated('Mara, how much do the carts cost?').plan.pools['mara']!.map((f) => f.id)).toEqual(['mara.k1'])
+    expect(unrelated('Mara, how much do the carts cost?').plan.pools['mara']!.map((f) => f.id)).toEqual(['knowledge.after-hours.1'])
     const group = unrelated('Anything else we should know about the carts?')
     expect(group.plan.toEveryone).toBe(true)
-    expect(group.plan.pools['mara']!.map((f) => f.id)).toEqual(['mara.k1'])
+    expect(group.plan.pools['mara']!.map((f) => f.id)).toEqual(['knowledge.after-hours.1'])
   })
 })
 
@@ -150,7 +152,7 @@ describe('the facts on hand in the writer’s brief', () => {
   const plan = (fact: string | { id: string; for: string }) => {
     const state = yardScene()
     const gathered = gatherScene(fixture, state, ASK)
-    gathered.pools['mara'] = [{ id: 'mara.k1', text: 'Tobin was in the yard after closing', source: 'card', unheard: true }]
+    gathered.pools['mara'] = [{ id: 'knowledge.after-hours.1', text: 'Tobin was in the yard after closing', source: 'card', unheard: true }]
     const raw = RawScenePlanSchema.parse({
       focus: ['mara'],
       moments: [{ who: 'mara', lands: 'a fair question' }],
@@ -162,21 +164,23 @@ describe('the facts on hand in the writer’s brief', () => {
   }
 
   it('keeps what the director says a fact is for, as the words after "If"', () => {
-    const { plan: p } = plan({ id: 'mara.k1', for: 'If someone asks who was in the yard.' })
-    expect(p.pools['mara']).toContainEqual(expect.objectContaining({ id: 'mara.k1', for: 'someone asks who was in the yard' }))
+    const { plan: p } = plan({ id: 'knowledge.after-hours.1', for: 'If someone asks who was in the yard.' })
+    expect(p.pools['mara']).toContainEqual(
+      expect.objectContaining({ id: 'knowledge.after-hours.1', for: 'someone asks who was in the yard' })
+    )
     // A bare id, as older replies give it, has none.
-    expect(plan('mara.k1').plan.pools['mara']!.find((f) => f.id === 'mara.k1')!.for).toBeUndefined()
+    expect(plan('knowledge.after-hours.1').plan.pools['mara']!.find((f) => f.id === 'knowledge.after-hours.1')!.for).toBeUndefined()
   })
 
   it('sets them apart, on that condition, and leaves the director’s details with the person', () => {
-    const { state, plan: p } = plan({ id: 'mara.k1', for: 'someone asks who was in the yard' })
+    const { state, plan: p } = plan({ id: 'knowledge.after-hours.1', for: 'someone asks who was in the yard' })
     const user = buildSceneWriterPrompt(fixture, state, p, ASK).user
     expect(user).toContain(
       '# What they know, if it comes up (background: most turns use none of it; a fact is said only when the conversation asks for it)\n- If someone asks who was in the yard, Mara knows: Tobin was in the yard after closing.'
     )
     expect(user).toContain('May draw on, if a line needs it: the gate: locked at nine.')
     expect(user).not.toContain('[new to the player]')
-    const bare = plan('mara.k1')
+    const bare = plan('knowledge.after-hours.1')
     expect(buildSceneWriterPrompt(fixture, bare.state, bare.plan, ASK).user).toContain('- Mara knows: Tobin was in the yard after closing.')
   })
 })

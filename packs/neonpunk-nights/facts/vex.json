@@ -1,0 +1,186 @@
+[
+  {
+    "id": "sef-stop",
+    "version": 1,
+    "kind": "fact",
+    "short": "Sef was stopped two years ago.",
+    "text": "Two years ago the Drowned Saints stopped Sef at a checkpoint.",
+    "ties": {
+      "people": [
+        "vex",
+        "ilse-dace"
+      ]
+    },
+    "keywords": [
+      "stop",
+      "stopped",
+      "years"
+    ],
+    "audience": {
+      "people": [
+        "vex",
+        "ilse-dace"
+      ]
+    },
+    "origin": "authored"
+  },
+  {
+    "id": "sef-tip",
+    "version": 1,
+    "kind": "fact",
+    "short": "The checkpoint stop followed a tip.",
+    "text": "The Saints stopped Sef on a tip. This does not identify who supplied it.",
+    "ties": {
+      "people": [
+        "vex",
+        "ilse-dace"
+      ]
+    },
+    "keywords": [
+      "vex",
+      "checkpoint",
+      "followed"
+    ],
+    "audience": {
+      "people": [
+        "vex",
+        "ilse-dace"
+      ]
+    },
+    "origin": "authored"
+  },
+  {
+    "id": "sef-aftermath",
+    "version": 1,
+    "kind": "fact",
+    "short": "Sef has not run since the stop.",
+    "text": "Sef has not worked as a runner since the checkpoint stop.",
+    "ties": {
+      "people": [
+        "vex"
+      ]
+    },
+    "keywords": [
+      "aftermath",
+      "since"
+    ],
+    "audience": {
+      "people": [
+        "vex"
+      ]
+    },
+    "origin": "authored"
+  },
+  {
+    "id": "vex-runs",
+    "version": 1,
+    "kind": "fact",
+    "short": "Vex ran two sealed packets for Oria.",
+    "text": "Vex made two sealed runs for Oria. Both paid on time. One went wrong.",
+    "ties": {
+      "people": [
+        "vex",
+        "oria-senn"
+      ]
+    },
+    "keywords": [
+      "runs",
+      "sealed",
+      "packets"
+    ],
+    "audience": {
+      "people": [
+        "vex",
+        "oria-senn"
+      ]
+    },
+    "origin": "authored"
+  },
+  {
+    "id": "savings",
+    "version": 1,
+    "kind": "fact",
+    "short": "Vex has saved over half the fee.",
+    "text": "Vex has saved a little over half the route-license fee. Ilse sees Vex taking night runs to cover the rest.",
+    "ties": {
+      "people": [
+        "vex",
+        "ilse-dace"
+      ]
+    },
+    "keywords": [
+      "savings",
+      "saved"
+    ],
+    "audience": {
+      "people": [
+        "ilse-dace",
+        "vex"
+      ]
+    },
+    "origin": "authored"
+  },
+  {
+    "id": "route-discretion",
+    "version": 1,
+    "kind": "fact",
+    "short": "Vex has never refused a Wheelhouse run.",
+    "text": "Vex has never turned down a run handed to her by the Wheelhouse.",
+    "ties": {
+      "people": [
+        "vex"
+      ]
+    },
+    "keywords": [
+      "route",
+      "discretion",
+      "refused",
+      "wheelhouse"
+    ],
+    "audience": {
+      "people": [
+        "vex"
+      ]
+    },
+    "origin": "authored"
+  },
+  {
+    "id": "partner-sold-out",
+    "version": 1,
+    "kind": "fact",
+    "short": "Vex suspects a network link to the tip.",
+    "text": "Vex suspects Oria Senn’s network passed on the tip about Sef. Vex has shared that suspicion only with Brask. This establishes neither who sent the tip nor Oria’s involvement.",
+    "ties": {
+      "people": [
+        "vex",
+        "brask",
+        "oria-senn"
+      ],
+      "groups": [
+        "drowned-saints"
+      ]
+    },
+    "keywords": [
+      "partner",
+      "old route",
+      "tip-off",
+      "tipped off"
+    ],
+    "audience": {
+      "people": [
+        "vex"
+      ]
+    },
+    "origin": "authored",
+    "learned": [
+      {
+        "person": "brask",
+        "basis": "report",
+        "source": "vex",
+        "degree": "said",
+        "meaning": "Vex suspects Oria Senn’s network passed on the tip about Sef. Vex has shared that suspicion only with Brask. This establishes neither who sent the tip nor Oria’s involvement."
+      }
+    ],
+    "topic": "a past friendship"
+  }
+]

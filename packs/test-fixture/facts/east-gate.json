@@ -1,0 +1,24 @@
+[
+  {
+    "id": "gate",
+    "version": 1,
+    "kind": "fact",
+    "short": "The Guild counts carts at dawn.",
+    "text": "Carts queue at East Gate from dawn, and the Guild counts every one of them.",
+    "ties": {
+      "places": [
+        "location.lower.east-gate"
+      ]
+    },
+    "keywords": [
+      "east gate",
+      "guild",
+      "counts",
+      "carts"
+    ],
+    "audience": {
+      "common": true
+    },
+    "origin": "authored"
+  }
+]

@@ -4,7 +4,7 @@
   "tier": "bulk",
   "parent": "location.bulk.wheel",
   "district": "the Wheel's inner rim",
-  "description": "The line of glassworks along the Wheel's inner rim, where apprentices start before dawn. Furnaces roar behind open doors, and glass floats in every color hang in the windows. Odile Marsh has the best furnace on the row.",
+  "description": "Glassblowers’ Row follows the inner rim of the Wheel. Furnaces roar behind open doors. Glass floats of every color hang in the windows. Locals call Odile’s furnace the best on the Row.",
   "texture": {
     "sights": [
       "glass floats in every color hanging in the windows",
@@ -26,10 +26,6 @@
       "a gather (a gob of molten glass on the pipe)",
       "the glory hole (the furnace mouth for reheating)",
       "a float (a hanging glass ball, the row's best seller)"
-    ],
-    "current": [
-      "A Grid meter-man has been checking furnace feeds along the row",
-      "Two apprentices left for Grid jobs this month"
     ],
     "byPeriod": {
       "early morning": {

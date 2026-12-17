@@ -40,7 +40,7 @@ describe('the always-on brief', () => {
     // Aims were removed in Milestone 6.5 task 3.
     expect(mara).not.toContain('Wants now')
     // Nothing touches the yard, the guild or Tobin: no knowledge, goals or contradictions this turn.
-    expect(mara).not.toContain('[mara.k1]')
+    expect(mara).not.toContain('[knowledge.after-hours.1]')
     expect(mara).not.toContain("Become the Guild's chief clerk")
     expect(mara).not.toContain('Relevant now')
   })
@@ -82,18 +82,18 @@ describe('the always-on brief', () => {
 describe('choosing optional detail', () => {
   it('a name brings in what the person spoken to knows about them, not what everyone here does (task 7)', () => {
     const asked = selectDetails(fixture, yardScene(), 'Mara, where was Tobin last night?').details
-    expect(asked.find((d) => d.id === 'mara.k1')).toMatchObject({
+    expect(asked.find((d) => d.id === 'knowledge.after-hours.1')).toMatchObject({
       owner: 'mara',
       rank: 'answer',
       trigger: expect.stringContaining('named: Tobin')
     })
     const toTobin = selectDetails(fixture, yardScene(), 'Tobin, where were you last night?').details
-    expect(toTobin.find((d) => d.id === 'mara.k1')).toBeUndefined()
+    expect(toTobin.find((d) => d.id === 'knowledge.after-hours.1')).toBeUndefined()
   })
 
   it('the player’s own words qualify a detail; a direct question outranks a passing mention', () => {
     const chosen = selectDetails(fixture, yardScene(), 'Who was in the yard after closing?').details
-    expect(chosen[0]).toMatchObject({ id: 'mara.k1', rank: 'answer' })
+    expect(chosen[0]).toMatchObject({ id: 'knowledge.after-hours.1', rank: 'answer' })
   })
 
   it('brings in a history note when the pair both spoke last turn', () => {
@@ -107,12 +107,12 @@ describe('choosing optional detail', () => {
   })
 
   it('fits the shared budget, ranking first, and records what it cut', () => {
-    const tight = withBriefs({ detailTokens: 12 })
+    const tight = withBriefs({ detailTokens: 16 })
     const { details, trace } = selectDetails(tight, yardScene(), 'Tobin, were you in the yard after closing?')
-    expect(trace.used).toBeLessThanOrEqual(12)
-    expect(details.map((d) => d.id)).toEqual(['mara.k1'])
+    expect(trace.used).toBeLessThanOrEqual(16)
+    expect(details.map((d) => d.id)).toEqual(['knowledge.after-hours.1'])
     expect(trace.cut.map((c) => c.why)).toContain('budget')
-    expect(trace.budget).toBe(12)
+    expect(trace.budget).toBe(16)
   })
 
   it('caps ties to people who aren’t here', () => {
@@ -209,7 +209,7 @@ describe('the director prompt', () => {
     const briefs = buildBriefs(fixture, state, 'Mara, where was Tobin?')
     const prompt = buildSceneDirectorPrompt(fixture, state, 'Mara, where was Tobin?', undefined, briefs)
     expect(prompt.system).toContain(briefs.sheets.mara!)
-    expect(prompt.system).toContain('[mara.k1]')
+    expect(prompt.system).toContain('[knowledge.after-hours.1]')
   })
 
   it('a fact in one person’s brief can’t be drawn on by another', () => {
@@ -217,9 +217,11 @@ describe('the director prompt', () => {
       player_action: { doing: 'asks', uncertain: false },
       focus: ['tobin'],
       moments: [{ who: 'tobin', lands: 'a question', wants: 'to answer' }],
-      draws_on: [{ who: 'tobin', facts: ['mara.k1'] }]
+      draws_on: [{ who: 'tobin', facts: ['knowledge.after-hours.1'] }]
     }
-    expect(scenePlan(fixture, yardScene(), 'Evening.', raw).corrections).toContain('tobin can\'t draw on "mara.k1": not in their pool')
+    expect(scenePlan(fixture, yardScene(), 'Evening.', raw).corrections).toContain(
+      'tobin can\'t draw on "knowledge.after-hours.1": not in their pool'
+    )
   })
 })
 
@@ -267,7 +269,7 @@ describe('the writer prompt', () => {
     expect(text(plan(['mara']), 'Well?')).not.toContain('keeping something')
     // Milestone 6.5 revision, phase 2 (user, 2026-12-11): a deflected linked secret reaches the writer as its title.
     const kept = text(plan(['mara'], true), 'Is there a second ledger?')
-    expect(kept).toContain('Underneath, Mara is keeping something about the second ledger, and knows what it is.')
+    expect(kept).toContain('Underneath, Mara is keeping something about clerical duties, and knows what it is.')
     expect(kept).not.toContain(secret)
   })
 })

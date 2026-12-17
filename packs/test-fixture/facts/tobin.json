@@ -1,0 +1,22 @@
+[
+  {
+    "id": "after-closing",
+    "version": 1,
+    "kind": "fact",
+    "short": "Tobin admitted a visitor.",
+    "text": "Tobin let someone into the yard after closing.",
+    "ties": {
+      "people": [
+        "tobin"
+      ]
+    },
+    "keywords": [],
+    "audience": {
+      "people": [
+        "tobin"
+      ]
+    },
+    "origin": "authored",
+    "topic": "a private matter"
+  }
+]

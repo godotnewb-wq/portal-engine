@@ -4,7 +4,7 @@
   "tier": "bulk",
   "parent": "location.bulk.kilnworks",
   "district": "the Coil Line, on the loop between the foundry stop and the market stop",
-  "description": "A narrow forty-year-old tram car on the Coil Line, the transit loop that carries the Bulk's shift workers around the city's spiral; Kesh has been its conductor for eleven years. A conductor's cabin at the front, twelve seats, standing room and a roof hatch. Between the foundry stop and the market stop it crosses the mid-span, the stretch of rail above the foundry district where cars stall more often than they used to.",
+  "description": "Car 14 is a narrow tram with a conductor’s cabin at the front, twelve seats, standing room and a roof hatch.",
   "texture": {
     "sights": [
       "the car swaying on its rail above the foundry chimneys",
@@ -27,10 +27,6 @@
       "a dead span (a stretch of rail with no grid power)",
       "coil-sick (dizzy from a drive coil's field)",
       "riding the hatch (climbing out onto the roof)"
-    ],
-    "current": [
-      "The Coil Line has stalled three times this month",
-      "The Grid Corporation says the outages are maintenance; the foundries say it's rationing"
     ],
     "byPeriod": {
       "early morning": {
@@ -66,10 +62,22 @@
   "extras": [],
   "route": {
     "stops": [
-      { "place": "foundry-stop", "wait": 2, "next": 6 },
-      { "place": "market-stop", "wait": 2, "next": 6 }
+      {
+        "place": "foundry-stop",
+        "wait": 2,
+        "next": 6
+      },
+      {
+        "place": "market-stop",
+        "wait": 2,
+        "next": 6
+      }
     ],
-    "hours": { "from": "21:00", "to": "05:00", "days": "weekdays" },
+    "hours": {
+      "from": "21:00",
+      "to": "05:00",
+      "days": "weekdays"
+    },
     "rests": "foundry-stop"
   }
 }

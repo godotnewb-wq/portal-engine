@@ -38,7 +38,7 @@ const STEPS: Step[] = [
     input: 'Oria, what is the job?',
     who: 'oria-senn',
     line: "A sealed case in Pump Station Nine's flooded lower level, before a rival crew gets it.",
-    books: { facts: [{ id: 'oria-senn.k1', at: 1, words: "Pump Station Nine's flooded lower level" }] }
+    books: { facts: [{ id: 'knowledge.sealed-job.1', at: 1, words: "Pump Station Nine's flooded lower level" }] }
   },
   {
     input: 'What does it pay?',
@@ -47,10 +47,10 @@ const STEPS: Step[] = [
     books: { terms: [term('offer', 'forty cinders a head, half on the case, half on delivery', 1)] }
   },
   {
-    input: 'Brask, have you been down there?',
+    input: 'Brask, when does the lower level flood?',
     who: 'brask',
     line: 'I service the skim pump up in the gallery. The lower level floods with the tide around midnight.',
-    books: { facts: [{ id: 'brask.k1', at: 1, words: 'The lower level floods with the tide around midnight' }] }
+    books: { facts: [{ id: 'knowledge.tide.1', at: 1, words: 'The lower level floods with the tide around midnight' }] }
   },
   { input: 'Vex, what do you think?', who: 'vex', line: "I think it's a wet night for forty." },
   {
@@ -79,14 +79,14 @@ const STEPS: Step[] = [
   {
     input: 'Brask, can the valves buy us time?',
     who: 'brask',
-    line: 'If someone turns the big wheel-valves in the right order, twenty minutes. I know the order.',
-    books: { facts: [{ id: 'brask.k2', at: 1, words: 'I know the order' }] }
+    line: 'If someone turns the big wheel-valves in the right order and the seals hold, about twenty minutes. I know the order.',
+    books: { facts: [{ id: 'knowledge.sequence.1', at: 1, words: 'I know the order' }] }
   },
   {
     input: 'Vex, the back door. Where does it go?',
     who: 'vex',
     line: 'A maintenance stair nobody patrols. I have used it.',
-    books: { facts: [{ id: 'vex.k3', at: 1, words: 'A maintenance stair nobody patrols' }] }
+    books: { facts: [{ id: 'knowledge.stairs-access.1', at: 1, words: 'A maintenance stair nobody patrols' }] }
   },
   {
     input: 'Fifty, half now. Deal, Oria.',
@@ -99,19 +99,19 @@ const STEPS: Step[] = [
     input: 'Oria, who else is looking for the case?',
     who: 'oria-senn',
     line: 'A rival crew has been asking about the same station.',
-    books: { facts: [{ id: 'oria-senn.k4', at: 1, words: 'A rival crew has been asking about the same station' }] }
+    books: { facts: [{ id: 'knowledge.crew.1', at: 1, words: 'A rival crew has been asking about the same station' }] }
   },
   {
     input: 'Brask, what about the seals?',
     who: 'brask',
     line: 'Three are bleeding Aether. Overdue.',
-    books: { facts: [{ id: 'brask.k3', at: 1, words: 'Three are bleeding Aether' }] }
+    books: { facts: [{ id: 'knowledge.stairs-seals.1', at: 1, words: 'Three are bleeding Aether' }] }
   },
   {
     input: 'Vex, can you get us past the Saints?',
     who: 'vex',
     line: 'Couriers on a run pass free at the landing. You two are my run.',
-    books: { facts: [{ id: 'vex.k5', at: 1, words: 'Couriers on a run pass free' }] }
+    books: { facts: [{ id: 'knowledge.courier-pass.1', at: 1, words: 'Couriers on a run pass free' }] }
   },
   { input: 'Oria, the half now. Put it on the table.', who: 'oria-senn', line: 'Twenty-five a head, counted. There.' },
   { input: 'Kesh, will you come with us?', who: 'kesh', line: 'No. I have a car to run.' },
@@ -158,6 +158,7 @@ describe('prompt growth over a long scene (task 9)', () => {
       const plan = {
         player_action: { doing: step.input, uncertain: false },
         checks: [],
+        draws_on: step.books?.facts?.map((f) => ({ who: step.who, facts: [f.id] })) ?? [],
         focus: [step.who],
         moments: [{ who: step.who, lands: 'a plain question, answered plainly' }],
         pressures: [],
@@ -240,6 +241,8 @@ describe('prompt growth over a long scene (task 9)', () => {
       "[term.3] Oria's counteroffer to Rook: fifty cinders a head, half now. Accepted by Rook."
     )
     expect(sectionText(late, '# Terms on the table').match(/\[term\./g)).toHaveLength(3)
-    expect(sectionText(late, '# What the player has been told')).toContain('the lower level floods with the tide around midnight')
+    expect(sectionText(late, '# What the player has been told')).toContain(
+      'The lower level at Pump Station Nine fills with the tide around midnight'
+    )
   })
 })

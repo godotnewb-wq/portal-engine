@@ -62,6 +62,7 @@ export function readPackFiles(root: string): { files: PackFiles; problems: strin
     player: json(join(root, 'player.json'), problems, 'player.json'),
     characters: dir(root, 'characters', problems),
     locations: dir(root, 'locations', problems),
+    facts: dir(root,'facts',problems),
     codex: codexFiles(root)
   }
   return { files, problems }

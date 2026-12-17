@@ -11,7 +11,17 @@
   "level": "member",
   "rank": "meter-man",
   "occupation": "meter-man",
-  "work": { "domain": ["meters", "readings", "cut-offs", "bills", "accounts", "arrears"], "talks": "when the talk turns to the grid's meters, a bill or a cut-off" },
+  "work": {
+    "domain": [
+      "meters",
+      "readings",
+      "cut-offs",
+      "bills",
+      "accounts",
+      "arrears"
+    ],
+    "talks": "when the talk turns to the grid's meters, a bill or a cut-off"
+  },
   "portrait": "With strangers Tam is friendly and chatty: he asks your name, remembers it, and has a story about your street. With people he knows he jokes, borrows things and gives them back better. With his sister he gets defensive in under a minute, every time. He notices meters, wiring, who's behind on a bill and who's stealing current, and he lets the poor ones slide. He'll chatter about anything at all long before he'll go near the Grid. When he's cornered he jokes, and when he's proud of something he doesn't tell anyone.",
   "agenda": {
     "longTerm": [
@@ -106,32 +116,13 @@
       "days": "weekdays"
     }
   ],
-  "mood": { "text": "cheerful, defensive the moment his sister speaks", "shade": "delight", "intensity": 2 },
+  "mood": {
+    "text": "cheerful, defensive the moment his sister speaks",
+    "shade": "delight",
+    "intensity": 2
+  },
   "knowledge": [
-    "The Kiln substation's load-shedding schedule says which Bulk districts go dark, and when; it comes in a sealed packet",
-    "The Wheel goes dark next on Thursday night, for six hours",
-    "He shares a flat above a noodle shop by the market stop with three other Grid technicians, including Teo Varrin",
-    "His sister Ilse dispatches for the Couriers at the Wheelhouse and thinks the Grid is killing their mother",
-    "Their mother has been grid-sick since the Kiln substation's last overload",
-    "He still owes about a third of his apprenticeship debt"
-  ],
-  "secrets": [
-    {
-      "id": "warns-the-clinic",
-      "text": "He leaves an unsigned note at the Wheel clinic a day before every planned blackout, copied from the schedule he isn't allowed to share. If the Grid finds out, he's fired with his debt still owed.",
-      "summary": "Warns the Wheel clinic of blackouts from the schedule he can't share.",
-      "keywords": [
-        "the schedule",
-        "blackout",
-        "the notes",
-        "the clinic"
-      ],
-      "tell": "Fiddles with his scarf and jokes too fast",
-      "revealWhen": "someone he trusts would be hurt by not knowing, or his sister calls him a company man once too often",
-      "disclose": {
-        "trust": "high"
-      }
-    }
+    "Tam says Ilse blames the Grid for their mother’s illness."
   ],
   "meters": {
     "approval": 5,
@@ -184,11 +175,21 @@
           "word": "shift boss"
         }
       ],
-      "note": "his shift boss; covers for Tam's soft meters and is hunting whoever leaks the schedule",
+      "note": "his shift boss who sometimes covers for him",
       "meters": {
         "approval": 15,
         "trust": 15,
         "interest": 5
+      }
+    }
+  ],
+  "keeping": [
+    {
+      "entry": "warns-the-clinic",
+      "tell": "Fiddles with his scarf and jokes too fast",
+      "revealWhen": "someone he trusts would be hurt by not knowing, or his sister calls him a company man once too often",
+      "disclose": {
+        "trust": "high"
       }
     }
   ]

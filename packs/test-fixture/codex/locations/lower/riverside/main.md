@@ -1,6 +1,6 @@
 ---
 title: Riverside
 kind: location
-summary: The muddy bank below the Lower Ward.
+summary: Barges tie up along Riverside.
 ---
-Barges tie up along Riverside, and the ferry crosses when the water allows.
+Barges tie up along Riverside.

@@ -1,0 +1,51 @@
+[
+  {
+    "id": "exam",
+    "version": 1,
+    "kind": "fact",
+    "short": "The entrance exam runs each spring.",
+    "text": "Each spring the Phoenix Academy awards a handful of scholarships by entrance exam.",
+    "ties": {
+      "groups": [
+        "phoenix-academy"
+      ],
+      "people": [
+        "teo-varrin"
+      ]
+    },
+    "keywords": [
+      "entrance exam",
+      "scholarship",
+      "entrance",
+      "spring"
+    ],
+    "audience": {
+      "common": true
+    },
+    "origin": "authored"
+  },
+  {
+    "id": "artifact-trade",
+    "version": 1,
+    "kind": "fact",
+    "short": "The Academy buys artifacts through intermediaries.",
+    "text": "The Academy’s collection buys off-world artifacts through intermediaries with no questions asked, which keeps the syndicates’ artifact trade alive.",
+    "ties": {
+      "groups": [
+        "phoenix-academy"
+      ]
+    },
+    "keywords": [
+      "the collection",
+      "academy",
+      "artifacts",
+      "intermediaries"
+    ],
+    "audience": {
+      "groups": [
+        "phoenix-academy trusted+"
+      ]
+    },
+    "origin": "authored"
+  }
+]

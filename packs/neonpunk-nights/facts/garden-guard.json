@@ -1,0 +1,142 @@
+[
+  {
+    "id": "grid-cuts",
+    "version": 1,
+    "kind": "fact",
+    "short": "Some keepers sabotage Grid lines.",
+    "text": "A few keepers cut Grid lines, causing some Bulk outages. The Grid also blames them for planned cuts.",
+    "ties": {
+      "groups": [
+        "garden-guard"
+      ],
+      "people": [
+        "ansel-rowe"
+      ]
+    },
+    "keywords": [
+      "cut lines",
+      "keepers",
+      "sabotage",
+      "lines"
+    ],
+    "audience": {
+      "groups": [
+        "garden-guard member+"
+      ],
+      "people": [
+        "ansel-rowe"
+      ]
+    },
+    "origin": "authored"
+  },
+  {
+    "id": "spiral-purpose",
+    "version": 1,
+    "kind": "fact",
+    "short": "Spirals mark surveyed sites.",
+    "text": "A chalk spiral on a door marks a Grid survey site. The Garden Guard is watching the Ninth Turn.",
+    "ties": {
+      "groups": [
+        "garden-guard"
+      ],
+      "people": [
+        "ansel-rowe"
+      ]
+    },
+    "keywords": [
+      "the spirals",
+      "spirals",
+      "surveyed",
+      "sites"
+    ],
+    "audience": {
+      "groups": [
+        "garden-guard member+"
+      ],
+      "people": [
+        "ansel-rowe"
+      ]
+    },
+    "origin": "authored"
+  },
+  {
+    "id": "spiral-talk",
+    "version": 1,
+    "kind": "fact",
+    "short": "People dispute the new door spirals.",
+    "text": "Chalk spirals appear on Ninth Turn doors near Grid work. People disagree about whether they bless or warn.",
+    "ties": {
+      "groups": [
+        "garden-guard"
+      ]
+    },
+    "keywords": [
+      "spiral on the door",
+      "spirals on doors",
+      "keeper",
+      "keepers",
+      "chalked spiral",
+      "people",
+      "dispute",
+      "spirals"
+    ],
+    "audience": {
+      "common": true
+    },
+    "origin": "authored"
+  },
+  {
+    "id": "keeper-attitudes",
+    "version": 1,
+    "kind": "fact",
+    "short": "Keepers accuse the Grid of theft.",
+    "text": "Keepers say the Grid is stealing the source from everyone who lives near it, the Academy at least asks the right questions, and the Council looks away.",
+    "ties": {
+      "groups": [
+        "garden-guard"
+      ]
+    },
+    "keywords": [
+      "keeper",
+      "attitudes",
+      "keepers",
+      "accuse",
+      "theft"
+    ],
+    "audience": {
+      "groups": [
+        "garden-guard member+"
+      ]
+    },
+    "origin": "authored"
+  },
+  {
+    "id": "guard",
+    "version": 1,
+    "kind": "fact",
+    "short": "The Garden Guard is Animist.",
+    "text": "The Garden Guard is an Animist order that tends the Aether source and its shrines. Its keepers protest at Grid sites.",
+    "ties": {
+      "groups": [
+        "garden-guard"
+      ],
+      "things": [
+        "philosophy.animist"
+      ]
+    },
+    "keywords": [
+      "animists",
+      "animism",
+      "keeper",
+      "keepers",
+      "chalked spiral",
+      "garden",
+      "guard",
+      "animist"
+    ],
+    "audience": {
+      "common": true
+    },
+    "origin": "authored"
+  }
+]

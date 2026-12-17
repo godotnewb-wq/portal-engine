@@ -1,0 +1,27 @@
+[
+  {
+    "id": "back-rooms",
+    "version": 1,
+    "kind": "fact",
+    "short": "Hiding a family the Wardens want in Kettle Court's back rooms.",
+    "text": "Her circle is hiding a family the Wardens want in the back rooms at Kettle Court, with forged papers ready to move them on. If they're found, the kitchen is closed and she goes to the magistrate.",
+    "ties": {
+      "people": [
+        "sabe-morrow"
+      ]
+    },
+    "keywords": [
+      "the back rooms",
+      "the family",
+      "papers",
+      "the Wardens"
+    ],
+    "audience": {
+      "people": [
+        "sabe-morrow"
+      ]
+    },
+    "origin": "authored",
+    "topic": "local responsibilities"
+  }
+]

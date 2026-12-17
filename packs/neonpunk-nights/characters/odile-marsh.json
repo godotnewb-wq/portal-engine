@@ -8,7 +8,18 @@
   "appearance": "adult human woman in her sixties, short and powerful, burn-scarred forearms, cropped white hair, heavy leather apron, dark glass goggles pushed up on her head",
   "role": "Master glassblower with the best furnace on Glassblowers' Row; Rafe Halloway's master",
   "occupation": "glassblower",
-  "work": { "domain": ["glass", "furnaces", "gathers", "molten", "kilns", "blowpipes", "annealing"], "talks": "when someone asks about glass or the furnace" },
+  "work": {
+    "domain": [
+      "glass",
+      "furnaces",
+      "gathers",
+      "molten",
+      "kilns",
+      "blowpipes",
+      "annealing"
+    ],
+    "talks": "when someone asks about glass or the furnace"
+  },
   "portrait": "With strangers Odile is gruff and busy: she talks over the furnace and expects you to keep up. With people she knows she's loud and warm, and she'll sell you a float at cost if she likes your face. She notices heat, color, steady hands, and who's touching what in her shop. She has strong opinions and shares them, loudest about whoever is making life hard for small people. When she's frightened she gets louder at everyone around her.",
   "agenda": {
     "longTerm": [
@@ -18,7 +29,7 @@
   },
   "contradictions": [
     "Shouts at Rafe and would fight anyone else who did",
-    "Rails against the Grid's prices and runs her furnace on stolen current"
+    "Rails against high prices and refuses to shut her furnace down"
   ],
   "voice": {
     "rhythm": "Loud, short, bossy, warm underneath",
@@ -102,30 +113,13 @@
       ]
     }
   ],
-  "mood": { "text": "busy, loud, sweating at the furnace", "shade": "irritation", "intensity": 1 },
+  "mood": {
+    "text": "busy, loud, sweating at the furnace",
+    "shade": "irritation",
+    "intensity": 1
+  },
   "knowledge": [
-    "Rafe Halloway is the best apprentice she's had in twenty years",
-    "Small furnaces on the Row are closing because of the Grid's prices",
-    "Tam Dace reads the meters on the Row and never reports the hum on her line",
-    "Rafe's sister Jun works nights at the Wheel clinic"
-  ],
-  "secrets": [
-    {
-      "id": "stolen-feed",
-      "text": "Her furnace runs on a line tapped off the Grid's main below the Row. If the Grid finds it, she loses the furnace and pays a fine she can't afford.",
-      "summary": "Her furnace runs on a tapped Grid line.",
-      "keywords": [
-        "the feed",
-        "the meter",
-        "the line",
-        "your furnace"
-      ],
-      "tell": "Shouts about something else",
-      "revealWhen": "the meter-man is in trouble for covering for her",
-      "disclose": {
-        "trust": "high"
-      }
-    }
+    "Rafe Halloway is the best apprentice she's had in twenty years"
   ],
   "meters": {
     "approval": 0,
@@ -156,6 +150,16 @@
         "approval": 20,
         "trust": 20,
         "interest": 10
+      }
+    }
+  ],
+  "keeping": [
+    {
+      "entry": "stolen-feed",
+      "tell": "Shouts about something else",
+      "revealWhen": "the meter-man is in trouble for covering for her",
+      "disclose": {
+        "trust": "high"
       }
     }
   ]

@@ -27,8 +27,40 @@
     },
     "recent": {},
     "pools": {
-      "mara": [],
-      "tobin": []
+      "mara": [
+        {
+          "id": "knowledge.night.1",
+          "text": "The Night Shift unloads what comes in after the gate closes. They answer to the Guild, mostly.",
+          "source": "knowledge",
+          "unheard": true
+        },
+        {
+          "id": "knowledge.after-hours.1",
+          "text": "Tobin was in the yard after closing",
+          "source": "knowledge",
+          "unheard": true
+        },
+        {
+          "id": "knowledge.cart.1",
+          "text": "A cart with a broken wheel has stood in the yard since last winter.",
+          "source": "knowledge",
+          "unheard": true
+        }
+      ],
+      "tobin": [
+        {
+          "id": "knowledge.night.1",
+          "text": "The Night Shift unloads what comes in after the gate closes. They answer to the Guild, mostly.",
+          "source": "knowledge",
+          "unheard": true
+        },
+        {
+          "id": "knowledge.cart.1",
+          "text": "A cart with a broken wheel has stood in the yard since last winter.",
+          "source": "knowledge",
+          "unheard": true
+        }
+      ]
     },
     "readers": {}
   },
@@ -116,17 +148,71 @@
     "pools": {
       "mara": [
         {
-          "id": "lore.faction.guild.tallies",
-          "text": "The tallies are rounded in the Guild's favor.",
-          "source": "lore",
+          "id": "knowledge.tallies.1",
+          "text": "Every tally is rounded up a crate or two. Porters see it at the gate; members are told to call it spoilage.",
+          "source": "knowledge",
+          "unheard": true
+        },
+        {
+          "id": "knowledge.lamps.1",
+          "text": "Lamp Hill keeps its lamps lit all night with shutters closed.",
+          "source": "knowledge",
+          "unheard": true
+        },
+        {
+          "id": "knowledge.night.1",
+          "text": "The Night Shift unloads what comes in after the gate closes. They answer to the Guild, mostly.",
+          "source": "knowledge",
+          "unheard": true
+        },
+        {
+          "id": "knowledge.books.1",
+          "text": "Clerks at long desks copy the yard's tallies into the Guild's books.",
+          "source": "knowledge",
+          "unheard": true
+        },
+        {
+          "id": "knowledge.after-hours.1",
+          "text": "Tobin was in the yard after closing",
+          "source": "knowledge",
+          "unheard": true
+        },
+        {
+          "id": "knowledge.cart.1",
+          "text": "A cart with a broken wheel has stood in the yard since last winter.",
+          "source": "knowledge",
           "unheard": true
         }
       ],
       "tobin": [
         {
-          "id": "lore.faction.guild.tallies",
-          "text": "The tallies are rounded in the Guild's favor.",
-          "source": "lore",
+          "id": "knowledge.tallies.1",
+          "text": "Every tally is rounded up a crate or two. Porters see it at the gate; members are told to call it spoilage.",
+          "source": "knowledge",
+          "unheard": true
+        },
+        {
+          "id": "knowledge.lamps.1",
+          "text": "Lamp Hill keeps its lamps lit all night with shutters closed.",
+          "source": "knowledge",
+          "unheard": true
+        },
+        {
+          "id": "knowledge.night.1",
+          "text": "The Night Shift unloads what comes in after the gate closes. They answer to the Guild, mostly.",
+          "source": "knowledge",
+          "unheard": true
+        },
+        {
+          "id": "knowledge.books.1",
+          "text": "Clerks at long desks copy the yard's tallies into the Guild's books.",
+          "source": "knowledge",
+          "unheard": true
+        },
+        {
+          "id": "knowledge.cart.1",
+          "text": "A cart with a broken wheel has stood in the yard since last winter.",
+          "source": "knowledge",
           "unheard": true
         }
       ]
@@ -200,9 +286,9 @@
     "pools": {
       "mara": [
         {
-          "id": "lore.faction.guild.tallies",
-          "text": "The tallies are rounded in the Guild's favor.",
-          "source": "lore",
+          "id": "knowledge.tallies.1",
+          "text": "Every tally is rounded up a crate or two. Porters see it at the gate; members are told to call it spoilage.",
+          "source": "knowledge",
           "unheard": true
         }
       ]

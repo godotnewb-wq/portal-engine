@@ -1,0 +1,76 @@
+[
+  {
+    "id": "valve-reach",
+    "version": 1,
+    "kind": "fact",
+    "short": "The Saints know the flooded passages.",
+    "text": "The Saints know the flooded passages under the Turn and how high the water rises at night.",
+    "ties": {
+      "groups": [
+        "drowned-saints"
+      ]
+    },
+    "keywords": [
+      "flooded passages",
+      "saints",
+      "flooded",
+      "passages"
+    ],
+    "audience": {
+      "groups": [
+        "drowned-saints member+"
+      ]
+    },
+    "origin": "authored"
+  },
+  {
+    "id": "tithe-use",
+    "version": 1,
+    "kind": "fact",
+    "short": "Tithes pay the Wardens.",
+    "text": "The Saints use the lower-stairs tithe to pay the Ninth Turn Wardens.",
+    "ties": {
+      "groups": [
+        "drowned-saints"
+      ],
+      "places": [
+        "lower-stairs"
+      ]
+    },
+    "keywords": [
+      "flooded passages",
+      "tithes",
+      "wardens"
+    ],
+    "audience": {
+      "groups": [
+        "drowned-saints member+"
+      ]
+    },
+    "origin": "authored"
+  },
+  {
+    "id": "saints-grid",
+    "version": 1,
+    "kind": "fact",
+    "short": "The Saints fear losing their business.",
+    "text": "The Saints know the Grid has been mapping pump stations. They ask about Station Nine and fear the work will end their business.",
+    "ties": {
+      "groups": [
+        "drowned-saints"
+      ]
+    },
+    "keywords": [
+      "grid surveyors",
+      "saints",
+      "losing",
+      "business"
+    ],
+    "audience": {
+      "groups": [
+        "drowned-saints trusted+"
+      ]
+    },
+    "origin": "authored"
+  }
+]

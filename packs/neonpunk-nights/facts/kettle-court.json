@@ -1,0 +1,323 @@
+[
+  {
+    "id": "meal",
+    "version": 1,
+    "kind": "fact",
+    "short": "Anyone can eat once daily at Kettle Court.",
+    "text": "The network kitchen at Kettle Court offers anyone one meal per day.",
+    "ties": {
+      "places": [
+        "kettle-court"
+      ],
+      "people": [
+        "sabe-morrow"
+      ],
+      "groups": [
+        "refugee-networks"
+      ]
+    },
+    "keywords": [
+      "the job board",
+      "the networks",
+      "refugee",
+      "refugees",
+      "mutual aid",
+      "anyone",
+      "daily",
+      "kettle",
+      "court"
+    ],
+    "audience": {
+      "common": true
+    },
+    "origin": "authored"
+  },
+  {
+    "id": "refuge",
+    "version": 1,
+    "kind": "fact",
+    "short": "The biggest refugee services are in the Seep.",
+    "text": "Most refugees live in the Seep. The largest network kitchens and shared housing are around Kettle Court, where Korrath families are a major presence.",
+    "ties": {
+      "places": [
+        "kettle-court",
+        "location.low-turns.seep"
+      ],
+      "groups": [
+        "refugee-networks"
+      ]
+    },
+    "keywords": [
+      "the networks",
+      "refugee",
+      "refugees",
+      "mutual aid",
+      "biggest",
+      "services"
+    ],
+    "audience": {
+      "common": true
+    },
+    "origin": "authored"
+  },
+  {
+    "id": "network",
+    "version": 1,
+    "kind": "fact",
+    "short": "Sabe’s circle helps people evade Wardens.",
+    "text": "Sabe’s circle forges papers and moves people wanted by Wardens.",
+    "ties": {
+      "places": [
+        "kettle-court"
+      ],
+      "people": [
+        "sabe-morrow"
+      ]
+    },
+    "keywords": [
+      "network",
+      "circle",
+      "helps",
+      "people",
+      "evade",
+      "wardens"
+    ],
+    "audience": {
+      "people": [
+        "sabe-morrow"
+      ]
+    },
+    "origin": "authored"
+  },
+  {
+    "id": "refugees",
+    "version": 1,
+    "kind": "fact",
+    "short": "Korrath families form most of the queue.",
+    "text": "Most people in the Kettle Court meal queue are Korrath families.",
+    "ties": {
+      "places": [
+        "kettle-court"
+      ],
+      "people": [
+        "sabe-morrow"
+      ]
+    },
+    "keywords": [
+      "refugees",
+      "korrath",
+      "families",
+      "queue"
+    ],
+    "audience": {
+      "people": [
+        "sabe-morrow"
+      ]
+    },
+    "origin": "authored"
+  },
+  {
+    "id": "jobs",
+    "version": 1,
+    "kind": "fact",
+    "short": "Foundry shifts dominate the board.",
+    "text": "Most postings at Kettle Court are foundry shifts.",
+    "ties": {
+      "places": [
+        "kettle-court"
+      ],
+      "people": [
+        "sabe-morrow"
+      ]
+    },
+    "keywords": [
+      "jobs",
+      "foundry",
+      "shifts",
+      "dominate",
+      "board"
+    ],
+    "audience": {
+      "people": [
+        "sabe-morrow"
+      ]
+    },
+    "origin": "authored"
+  },
+  {
+    "id": "court-lead",
+    "version": 1,
+    "kind": "fact",
+    "short": "Sabe runs the court.",
+    "text": "Sabe Morrow runs Kettle Court.",
+    "ties": {
+      "places": [
+        "kettle-court"
+      ],
+      "people": [
+        "ansel-rowe",
+        "sabe-morrow"
+      ]
+    },
+    "keywords": [
+      "court",
+      "lead"
+    ],
+    "audience": {
+      "people": [
+        "ansel-rowe"
+      ]
+    },
+    "origin": "authored"
+  },
+  {
+    "id": "last-seen",
+    "version": 1,
+    "kind": "rumor",
+    "short": "A family was seen near the court.",
+    "text": "Marta’s last report places the wanted family near Kettle Court in the Seep.",
+    "ties": {
+      "places": [
+        "kettle-court"
+      ],
+      "people": [
+        "marta-quell"
+      ]
+    },
+    "keywords": [
+      "last",
+      "seen",
+      "family",
+      "court"
+    ],
+    "audience": {
+      "people": [
+        "marta-quell"
+      ]
+    },
+    "origin": "authored"
+  },
+  {
+    "id": "court-inquiry",
+    "version": 1,
+    "kind": "fact",
+    "short": "Wardens are asking about a family.",
+    "text": "Wardens have asked about a family at Kettle Court.",
+    "ties": {
+      "places": [
+        "kettle-court"
+      ],
+      "people": [
+        "sabe-morrow"
+      ]
+    },
+    "keywords": [
+      "court",
+      "inquiry",
+      "wardens",
+      "asking",
+      "family"
+    ],
+    "audience": {
+      "people": [
+        "sabe-morrow"
+      ],
+      "present": [
+        "kettle-court"
+      ]
+    },
+    "origin": "authored"
+  },
+  {
+    "id": "visits-week",
+    "version": 1,
+    "kind": "fact",
+    "short": "Two visits this week.",
+    "text": "Wardens came twice this week asking about the family.",
+    "ties": {
+      "places": [
+        "kettle-court"
+      ],
+      "people": [
+        "sabe-morrow"
+      ]
+    },
+    "keywords": [
+      "visits",
+      "week"
+    ],
+    "audience": {
+      "people": [
+        "sabe-morrow"
+      ]
+    },
+    "origin": "authored"
+  },
+  {
+    "id": "wardens-warrant",
+    "version": 1,
+    "kind": "fact",
+    "short": "A warrant is mentioned at the gate.",
+    "text": "Wardens asking at the gate say the family is named in a warrant.",
+    "ties": {
+      "places": [
+        "kettle-court"
+      ]
+    },
+    "keywords": [
+      "wardens",
+      "warrant",
+      "mentioned"
+    ],
+    "audience": {
+      "present": [
+        "kettle-court"
+      ]
+    },
+    "origin": "authored"
+  },
+  {
+    "id": "korrath-presence",
+    "version": 1,
+    "kind": "fact",
+    "short": "Korrath families use the kitchens.",
+    "text": "Korrath families are part of daily life around the refugee kitchens and shared housing.",
+    "ties": {
+      "places": [
+        "kettle-court"
+      ]
+    },
+    "keywords": [
+      "korrath",
+      "presence",
+      "families",
+      "kitchens"
+    ],
+    "audience": {
+      "common": true
+    },
+    "origin": "authored"
+  },
+  {
+    "id": "news-3-2",
+    "version": 1,
+    "kind": "fact",
+    "short": "More Grid postings",
+    "text": "The job board has more Grid work on it than it used to",
+    "ties": {
+      "places": [
+        "kettle-court"
+      ]
+    },
+    "keywords": [
+      "board",
+      "postings"
+    ],
+    "audience": {
+      "present": [
+        "kettle-court"
+      ]
+    },
+    "origin": "authored"
+  }
+]

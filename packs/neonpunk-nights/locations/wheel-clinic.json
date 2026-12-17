@@ -4,7 +4,7 @@
   "tier": "bulk",
   "parent": "location.bulk.wheel",
   "district": "the Wheel, by the market stop",
-  "description": "A free clinic by the market stop that runs on donations and one tired doctor. The queue goes out the door. A donation tin is chained to the desk, two curtained beds take whoever is worst off, and it smells of burn gel when there is any.",
+  "description": "The Wheel clinic has two curtained beds and a donation tin chained to the desk. It smells of burn gel when they have any.",
   "texture": {
     "sights": [
       "the queue out the door and along the stall fronts",
@@ -26,10 +26,6 @@
       "burn gel (the clinic's most needed salve, often out)",
       "the queue (everyone waiting, all night)",
       "a tin shift (when nobody paid and the tin is empty)"
-    ],
-    "current": [
-      "The clinic ran out of burn gel twice this month",
-      "More foundry burns than usual since the blackouts started"
     ],
     "byPeriod": {
       "night": {

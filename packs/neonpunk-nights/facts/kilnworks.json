@@ -1,0 +1,25 @@
+[
+  {
+    "id": "kiln-control",
+    "version": 1,
+    "kind": "fact",
+    "short": "Three interests shape the Kilnworks.",
+    "text": "The Grid holds influence through the substation, the Council through the line and the foundries through wages.",
+    "ties": {
+      "places": [
+        "location.bulk.kilnworks"
+      ]
+    },
+    "keywords": [
+      "the foundries",
+      "foundry hands",
+      "interests",
+      "shape",
+      "kilnworks"
+    ],
+    "audience": {
+      "common": true
+    },
+    "origin": "authored"
+  }
+]

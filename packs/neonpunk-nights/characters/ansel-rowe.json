@@ -11,7 +11,17 @@
   "level": "member",
   "rank": "keeper",
   "occupation": "keeper",
-  "work": { "domain": ["blessings", "rune-cores", "rites", "shrines", "prayers", "offerings"], "talks": "when someone asks about the Aether, the Wall or a blessing" },
+  "work": {
+    "domain": [
+      "blessings",
+      "rune-cores",
+      "rites",
+      "shrines",
+      "prayers",
+      "offerings"
+    ],
+    "talks": "when someone asks about the Aether, the Wall or a blessing"
+  },
   "portrait": "With strangers Ansel is gentle and slow: they ask what brought you to the wall, and wait for the real answer. With people they know they're dry and funny, and they argue fondly with whatever they love. They notice how the Aether runs down the wall, who's grid-sick, whose core is running hot, and which doors have spirals on them. They listen more than they talk, and remember what they hear. When they're angry they go very still, like stone.",
   "agenda": {
     "longTerm": [
@@ -20,7 +30,7 @@
     ]
   },
   "contradictions": [
-    "Preaches that no one should be harmed for the source, and is hiding a keeper who cut a Grid line",
+    "Preaches that no one should be harmed for the source, yet takes risks to protect friends",
     "Says the Aether decides everything, and decides most things themselves"
   ],
   "voice": {
@@ -107,30 +117,13 @@
       ]
     }
   ],
-  "mood": { "text": "calm, patient, listening to the wall", "shade": "hope", "intensity": 1 },
+  "mood": {
+    "text": "calm, patient, listening to the wall",
+    "shade": "hope",
+    "intensity": 1
+  },
   "knowledge": [
-    "Chalked spirals mark places the Grid has surveyed; the Garden Guard is watching the Ninth Turn",
-    "A few keepers cut Grid lines, and the Grid blames them for the outages it schedules too",
-    "Kettle Court's golems come to the wall to have their cores blessed; Ansel doesn't charge",
-    "Sabe Morrow runs Kettle Court and never asks what Ansel believes"
-  ],
-  "secrets": [
-    {
-      "id": "hidden-keeper",
-      "text": "A keeper who cut the Kiln substation's line last month is hiding in the old maintenance tunnel behind the Spiral Wall. Ansel brings them water and says nothing.",
-      "summary": "Hiding a keeper who cut a Grid line, behind the Spiral Wall.",
-      "keywords": [
-        "the cut line",
-        "the tunnel",
-        "who cut",
-        "the substation"
-      ],
-      "tell": "His rune-light flickers, and he answers a different question",
-      "revealWhen": "the Grid comes for the wall, or someone innocent is blamed for the cut",
-      "disclose": {
-        "trust": "very high"
-      }
-    }
+    "Sabe has never asked Ansel what he believes."
   ],
   "meters": {
     "approval": 0,
@@ -151,6 +144,16 @@
         "approval": 30,
         "trust": 35,
         "interest": 10
+      }
+    }
+  ],
+  "keeping": [
+    {
+      "entry": "hidden-keeper",
+      "tell": "His rune-light flickers, and he answers a different question",
+      "revealWhen": "the Grid comes for the wall, or someone innocent is blamed for the cut",
+      "disclose": {
+        "trust": "very high"
       }
     }
   ]

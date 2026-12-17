@@ -15,6 +15,7 @@ import {
 } from '@engine/scene'
 import { BookkeepingSchema, GameStateSchema, startScene, type Bookkeeping, type GameState } from '@engine/state'
 import type { CheckResult } from '@engine/rules'
+import { fixture as legacy } from '@tests/legacyCodex'
 import { fixture, yardScene } from '@tests/fixture'
 import { scenePlan } from '@tests/scenePlan'
 import { applySummaries, buildMemoryPrompt, plainSummary, type Summary } from './summary'
@@ -184,7 +185,13 @@ describe('learning a secret', () => {
     // Mara warm enough toward the player to tell it (her secret's disclosure minimums).
     const base = { ...yardScene(), meters: { ...yardScene().meters, mara: { warmth: 9, bond: 9 } } }
     const exposed = outBy(base, 'mara', 'mara.two-books', ['tobin'])
-    const { state } = end(exposed, 'tobin', { heard: [{ id: 'mara.two-books', memory: 'Mara keeps a second ledger.' }] })
+    const fixture = legacy
+    const { state } = applySummaries(fixture, exposed, [
+      {
+        id: 'tobin',
+        summary: { ...plainSummary(fixture, exposed, 'tobin'), heard: [{ id: 'mara.two-books', memory: 'Mara keeps a second ledger.' }] }
+      }
+    ])
     const learned = state.memories.find((m) => m.secret === 'mara.two-books')!
     expect(learned.codex).toBe('faction.guild.second-ledger')
     const entry = entryById(fixture.codex, 'faction.guild.second-ledger')!

@@ -46,7 +46,7 @@ const TURNS: ScriptedTurn[] = [
       ],
       draws_on: [
         { who: 'vex', facts: [{ id: 'vex.k1', for: 'someone asks whether Oria can be believed' }] },
-        { who: 'brask', facts: ['brask.k5'] }
+        { who: 'brask', facts: ['brask.k2'] }
       ],
       details: [{ who: 'brask', text: 'condensation dripping from an Aether-cooled pipe overhead' }],
       stakes: 'whether the table believes Oria',
@@ -83,7 +83,7 @@ NARRATION: Kesh keeps her eyes on the door.
       pressures: [
         { who: 'oria-senn', kind: 'secret', secret: 'oria-senn.client-is-grid-corporation', touched: 'client', approach: 'deflect' }
       ],
-      draws_on: [{ who: 'oria-senn', facts: ['oria-senn.k1'] }],
+      draws_on: [{ who: 'oria-senn', facts: ['knowledge.sealed-job.1'] }],
       stakes: 'whether Oria says what the case holds',
       leaves: [],
       end_scene: false
@@ -117,8 +117,8 @@ NARRATION: Brask turns his glass in a slow circle. Kesh checks the time.
       ],
       pressures: [],
       draws_on: [
-        { who: 'oria-senn', facts: ['oria-senn.k3', 'oria-senn.k4'] },
-        { who: 'brask', facts: ['brask.k1'] }
+        { who: 'oria-senn', facts: ['knowledge.job-pay.1', 'knowledge.crew.1'] },
+        { who: 'brask', facts: ['knowledge.tide.1'] }
       ],
       stakes: 'whether the crew takes the job before midnight',
       leaves: [],

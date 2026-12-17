@@ -1,6 +1,6 @@
 ---
 title: The Tally House
 kind: location
-summary: The Guild's counting room beside the yard.
+summary: The Tally House is a long room of desks and ledgers beside the yard.
 ---
-Clerks at long desks copy the yard's tallies into the Guild's books.
+The Tally House is a long room of desks and ledgers beside the yard.

@@ -1,0 +1,78 @@
+[
+  {
+    "id": "guild",
+    "version": 1,
+    "kind": "fact",
+    "short": "The Guild controls the yard.",
+    "text": "The Guild owns the yard, sets the cart fees and keeps the tallies. Everyone in the Lower Ward pays it something.",
+    "ties": {
+      "groups": [
+        "guild"
+      ]
+    },
+    "keywords": [
+      "guild hall",
+      "guild",
+      "controls"
+    ],
+    "audience": {
+      "common": true
+    },
+    "origin": "authored"
+  },
+  {
+    "id": "tallies",
+    "version": 1,
+    "kind": "fact",
+    "short": "The Guild inflates tallies.",
+    "text": "Every tally is rounded up a crate or two. Porters see it at the gate; members are told to call it spoilage.",
+    "ties": {
+      "groups": [
+        "guild"
+      ]
+    },
+    "keywords": [
+      "tallies",
+      "tally",
+      "guild",
+      "inflates"
+    ],
+    "audience": {
+      "groups": [
+        "guild member+",
+        "occupation porter"
+      ]
+    },
+    "origin": "authored"
+  },
+  {
+    "id": "two-books",
+    "version": 1,
+    "kind": "fact",
+    "short": "The Guild keeps a second set of books.",
+    "text": "A second ledger records what the yard really takes in. It is kept in the tally office, under the floor.",
+    "ties": {
+      "groups": [
+        "guild"
+      ],
+      "people": [
+        "mara"
+      ]
+    },
+    "keywords": [
+      "second ledger"
+    ],
+    "audience": {
+      "people": [
+        "mara"
+      ]
+    },
+    "origin": "authored",
+    "cap": 2,
+    "eligible": [
+      "guild trusted+",
+      "character mara"
+    ],
+    "topic": "clerical duties"
+  }
+]

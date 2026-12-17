@@ -1,0 +1,29 @@
+[
+  {
+    "id": "sold-the-route",
+    "version": 1,
+    "kind": "fact",
+    "short": "Ilse sold Sef’s route to a network buyer.",
+    "text": "Two years ago she sold Sef's route to a buyer in Oria Senn's network to cover a payment on her brother's apprenticeship debt. Sef was stopped at a Saints checkpoint because of it. Nobody knows, Tam least of all.",
+    "ties": {
+      "people": [
+        "ilse-dace",
+        "oria-senn"
+      ]
+    },
+    "keywords": [
+      "Sef",
+      "sold out",
+      "the tip",
+      "his route",
+      "checkpoint"
+    ],
+    "audience": {
+      "people": [
+        "ilse-dace"
+      ]
+    },
+    "origin": "authored",
+    "topic": "a family obligation"
+  }
+]

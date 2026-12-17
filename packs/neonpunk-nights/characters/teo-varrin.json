@@ -11,7 +11,19 @@
   "level": "member",
   "rank": "line tech",
   "occupation": "line technician",
-  "work": { "domain": ["lines", "coils", "panels", "relays", "cables", "circuits", "restarts", "sequences"], "talks": "when someone asks how the line works or what's wrong with it" },
+  "work": {
+    "domain": [
+      "lines",
+      "coils",
+      "panels",
+      "relays",
+      "cables",
+      "circuits",
+      "restarts",
+      "sequences"
+    ],
+    "talks": "when someone asks how the line works or what's wrong with it"
+  },
   "portrait": "With strangers Teo is polite and a little too eager to be useful, then embarrassed by it. With people he knows he talks shop for as long as anyone lets him and makes bad jokes about the company. He notices sounds: the coil's tick, a panel's hum, a lamp about to go. He'd rather explain how something works than say anything about himself, and he asks people about their jobs because he likes knowing how the city runs. When he's frightened he goes quiet and agrees with whoever spoke last.",
   "agenda": {
     "longTerm": [
@@ -116,34 +128,14 @@
       "days": "weekdays"
     }
   ],
-  "mood": { "text": "exhausted, guilty, half-hoping someone asks", "shade": "guilt", "intensity": 3 },
+  "mood": {
+    "text": "exhausted, guilty, half-hoping someone asks",
+    "shade": "guilt",
+    "intensity": 3
+  },
   "knowledge": [
-    "When a Coil Line car stalls on the mid-span, it's usually a grid drop, not a fault in the car",
-    "A cold start from the cabin takes about five minutes and some nerve",
-    "The Aether Grid Corporation logs who touches a transit panel",
     "He has been awake for twenty hours",
-    "The Phoenix Academy's entrance exam is in the spring; he studies from borrowed books",
-    "The grid drops this month have hit the same three districts",
-    "Car 14's panel is an older model, the kind he trained on as an apprentice",
-    "He shares a flat above a noodle shop by the market stop with three other Grid technicians, Tam Dace among them"
-  ],
-  "secrets": [
-    {
-      "id": "already-flagged",
-      "text": "He's on a final warning at work for an unauthorized repair last month; one more and he's out, with the apprenticeship debt still owed.",
-      "summary": "On a final warning at work; one more slip and he's out.",
-      "keywords": [
-        "warning",
-        "cold start",
-        "fired",
-        "sacked"
-      ],
-      "tell": "Touches the unpicked patch on his jacket",
-      "revealWhen": "someone asks him outright to do the cold start",
-      "disclose": {
-        "trust": "low"
-      }
-    }
+    "Teo trained on older panels as an apprentice."
   ],
   "meters": {
     "approval": 0,
@@ -211,5 +203,16 @@
       "engineering": 2,
       "perception": 1
     }
-  }
+  },
+  "keeping": [
+    {
+      "entry": "final-warning",
+      "id": "already-flagged",
+      "tell": "Touches the unpicked patch on his jacket",
+      "revealWhen": "someone asks him outright to do the cold start",
+      "disclose": {
+        "trust": "low"
+      }
+    }
+  ]
 }

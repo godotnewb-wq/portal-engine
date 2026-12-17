@@ -1,0 +1,150 @@
+[
+  {
+    "id": "warden-staff",
+    "version": 1,
+    "kind": "fact",
+    "short": "Low Turns Ward Offices lack resources.",
+    "text": "Ward Offices below the Bulk are short of Wardens and money.",
+    "ties": {
+      "groups": [
+        "spire-council"
+      ],
+      "people": [
+        "marta-quell"
+      ]
+    },
+    "keywords": [
+      "council seats",
+      "turns",
+      "offices",
+      "resources"
+    ],
+    "audience": {
+      "people": [
+        "marta-quell"
+      ],
+      "groups": [
+        "spire-council member+"
+      ]
+    },
+    "origin": "authored"
+  },
+  {
+    "id": "council",
+    "version": 1,
+    "kind": "fact",
+    "short": "The Council governs and runs transit.",
+    "text": "The Council makes law, maintains Wardens, courts and one Ward Office per Turn. Its transit office runs the Coil Line.",
+    "ties": {
+      "groups": [
+        "spire-council"
+      ],
+      "things": [
+        "concept.the-coil-line"
+      ],
+      "places": [
+        "coil-line-car-14"
+      ]
+    },
+    "keywords": [
+      "Ward Office",
+      "Wardens",
+      "warden",
+      "transit office",
+      "magistrate",
+      "councillor",
+      "tram",
+      "trams",
+      "tram car",
+      "transit loop",
+      "car 14",
+      "the mid-span",
+      "council",
+      "governs",
+      "transit"
+    ],
+    "audience": {
+      "common": true
+    },
+    "origin": "authored"
+  },
+  {
+    "id": "votes",
+    "version": 1,
+    "kind": "fact",
+    "short": "Crown families trade Council votes.",
+    "text": "A handful of Crown families share seats and trade votes. The lower offices get what is left.",
+    "ties": {
+      "groups": [
+        "spire-council"
+      ]
+    },
+    "keywords": [
+      "council seats",
+      "crown",
+      "families",
+      "trade",
+      "council",
+      "votes"
+    ],
+    "audience": {
+      "groups": [
+        "spire-council member+"
+      ]
+    },
+    "origin": "authored"
+  },
+  {
+    "id": "warrant",
+    "version": 1,
+    "kind": "fact",
+    "short": "The Council seeks a family of four.",
+    "text": "A magistrate’s warrant names a family of four for return off-world.",
+    "ties": {
+      "groups": [
+        "spire-council"
+      ],
+      "people": [
+        "marta-quell"
+      ]
+    },
+    "keywords": [
+      "warrant",
+      "council",
+      "seeks",
+      "family"
+    ],
+    "audience": {
+      "people": [
+        "marta-quell"
+      ]
+    },
+    "origin": "authored"
+  },
+  {
+    "id": "council-attitudes",
+    "version": 1,
+    "kind": "fact",
+    "short": "Council insiders court House money.",
+    "text": "Council people court the Off-world Houses for their money while resenting being talked down to. They treat the syndicates as a sickness, call the Garden Guard “useful when quiet”, and find the Couriers convenient but never quite trust them.",
+    "ties": {
+      "groups": [
+        "spire-council"
+      ]
+    },
+    "keywords": [
+      "council",
+      "attitudes",
+      "insiders",
+      "court",
+      "house",
+      "money"
+    ],
+    "audience": {
+      "groups": [
+        "spire-council member+"
+      ]
+    },
+    "origin": "authored"
+  }
+]

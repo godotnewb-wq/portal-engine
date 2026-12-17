@@ -313,22 +313,22 @@ describe('what the player has heard, on the scene pipeline (task 4, Q12)', () =>
     player_action: { doing: 'asks how the tallies work', uncertain: false },
     focus: ['tobin'],
     moments: [{ who: 'tobin', lands: 'a question he can answer', wants: 'to explain', pressure: 'idle' }],
-    draws_on: [{ who: 'tobin', facts: ['lore.faction.guild.tallies'] }],
+    draws_on: [{ who: 'tobin', facts: ['knowledge.tallies.1'] }],
     stakes: 'whether Kit learns how the tallies work'
   }
-  const SAID = 'Tobin: "The tallies are rounded in the Guild\'s favor. Always have been."\n[Tobin: EXPRESSION frank]'
+  const SAID = 'Tobin: "Every tally is rounded up a crate or two. Always has been."\n[Tobin: EXPRESSION frank]'
 
   it('a pool fact a line said is heard: it joins told, leaves the pool, and the writer lists it as told', async () => {
     const out = await runTurn(fixture, yardScene(13), 'How do the tallies work?', scripted(TALLIES, [SAID]))
     const scene = out.state.scene!
-    expect(scene.told).toContain('lore.faction.guild.tallies')
-    expect(scene.turns.at(-1)!.toldFacts).toEqual(['lore.faction.guild.tallies'])
+    expect(scene.told).toContain('knowledge.tallies.1')
+    expect(scene.turns.at(-1)!.toldFacts).toEqual(['knowledge.tallies.1'])
     expect((gatherScene(fixture, out.state, 'How do the tallies work?').pools['tobin'] ?? []).map((f) => f.id)).not.toContain(
-      'lore.faction.guild.tallies'
+      'knowledge.tallies.1'
     )
     const next = scripted({ ...TALLIES, draws_on: [] }, ['Tobin: "Same as ever."'])
     await runTurn(fixture, out.state, 'And the watch?', next)
-    expect(next.prompts[1]!.user).toContain("# What the player has been told this scene\n- The tallies are rounded in the Guild's favor.")
+    expect(next.prompts[1]!.user).toContain('# What the player has been told this scene\n- Every tally is rounded up a crate or two.')
     // Applying the same records again changes nothing.
     expect(applyRecords(out.state, scene.turns.at(-1)!.records!)).toEqual(out.state)
   })
@@ -393,15 +393,15 @@ describe('what a kept secret gives the writer', () => {
     ...(approach && { approach })
   })
 
-  it('is the entry’s title when a linked secret is deflected, the default approach', () => {
-    expect(keptAbout(fixture, secret('mara', 'mara.two-books', 'deflect'))).toBe('the second ledger')
-    expect(keptAbout(fixture, secret('mara', 'mara.two-books'))).toBe('the second ledger')
+  it('uses a safe topic when a linked secret is deflected, the default approach', () => {
+    expect(keptAbout(fixture, secret('mara', 'mara.two-books', 'deflect'))).toBe('clerical duties')
+    expect(keptAbout(fixture, secret('mara', 'mara.two-books'))).toBe('clerical duties')
   })
 
-  it('is the whole secret for a lie or a partial truth, and for a personal secret', () => {
+  it('is the whole secret for a lie or a partial truth, and uses a safe topic for personal deflection', () => {
     expect(keptAbout(fixture, secret('mara', 'mara.two-books', 'lie'))).toBeUndefined()
     expect(keptAbout(fixture, secret('mara', 'mara.two-books', 'partial truth'))).toBeUndefined()
-    expect(keptAbout(fixture, secret('tobin', 'tobin.after-closing'))).toBeUndefined()
+    expect(keptAbout(fixture, secret('tobin', 'tobin.after-closing'))).toBe('a private matter')
   })
 })
 

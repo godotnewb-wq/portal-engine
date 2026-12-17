@@ -1,0 +1,109 @@
+[
+  {
+    "id": "paperwork",
+    "version": 1,
+    "kind": "fact",
+    "short": "Some networks forge papers.",
+    "text": "Some refugee circles forge papers and move people sought by the Wardens.",
+    "ties": {
+      "groups": [
+        "refugee-networks"
+      ],
+      "people": [
+        "sabe-morrow"
+      ]
+    },
+    "keywords": [
+      "forged papers",
+      "resistance cell",
+      "networks",
+      "forge",
+      "papers"
+    ],
+    "audience": {
+      "people": [
+        "sabe-morrow"
+      ],
+      "groups": [
+        "refugee-networks member+"
+      ]
+    },
+    "origin": "authored"
+  },
+  {
+    "id": "korrath",
+    "version": 1,
+    "kind": "fact",
+    "short": "The Stillness took the Korrath homeworld.",
+    "text": "The Stillness conquered the Korrath homeworld. The Korrath are the largest refugee people in Spire City.",
+    "ties": {
+      "groups": [
+        "refugee-networks"
+      ]
+    },
+    "keywords": [
+      "the networks",
+      "refugee",
+      "refugees",
+      "mutual aid",
+      "stillness",
+      "korrath",
+      "homeworld"
+    ],
+    "audience": {
+      "common": true
+    },
+    "origin": "authored"
+  },
+  {
+    "id": "hidden-work",
+    "version": 1,
+    "kind": "fact",
+    "short": "Networks watch for infiltrators.",
+    "text": "Some refugee circles watch for the Stillness’s agents. A few operate like resistance cells.",
+    "ties": {
+      "groups": [
+        "refugee-networks"
+      ]
+    },
+    "keywords": [
+      "forged papers",
+      "resistance cell",
+      "networks",
+      "watch",
+      "infiltrators"
+    ],
+    "audience": {
+      "groups": [
+        "refugee-networks member+"
+      ]
+    },
+    "origin": "authored"
+  },
+  {
+    "id": "network-care",
+    "version": 1,
+    "kind": "fact",
+    "short": "Network kitchens help hungry visitors.",
+    "text": "Refugee circles house, feed and find work for refugees and help anyone who turns up hungry.",
+    "ties": {
+      "groups": [
+        "refugee-networks"
+      ]
+    },
+    "keywords": [
+      "the networks",
+      "refugee",
+      "refugees",
+      "mutual aid",
+      "network",
+      "kitchens",
+      "hungry",
+      "visitors"
+    ],
+    "audience": {
+      "common": true
+    },
+    "origin": "authored"
+  }
+]

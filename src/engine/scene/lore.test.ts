@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest'
-import { fixture, yardScene } from '@tests/fixture'
+import { fixture, yardScene } from '@tests/legacyCodex'
 import { turnLore } from './lore'
 import { buildSceneDirectorPrompt } from './sceneDirector'
 

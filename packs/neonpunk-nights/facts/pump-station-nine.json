@@ -1,0 +1,405 @@
+[
+  {
+    "id": "tide",
+    "version": 1,
+    "kind": "fact",
+    "short": "The lower level at Station Nine floods around midnight.",
+    "text": "The lower level at Pump Station Nine fills with the tide around midnight. Its upper route is separate.",
+    "ties": {
+      "places": [
+        "pump-station-nine"
+      ],
+      "people": [
+        "brask",
+        "corvin-hale",
+        "oria-senn"
+      ]
+    },
+    "keywords": [
+      "tide",
+      "lower level",
+      "flood",
+      "midnight",
+      "lower",
+      "level",
+      "station",
+      "floods",
+      "around"
+    ],
+    "audience": {
+      "common": true,
+      "people": [
+        "brask",
+        "corvin-hale",
+        "oria-senn"
+      ]
+    },
+    "origin": "authored",
+    "conditions": "Director only. The default blocks unassisted lower passage from 00:00 through 04:59, including 03:00. Drainage starts at 05:00. Require observed clearance before reopening. Working valves can override temporarily if seals hold and the sequence is correct.",
+    "related": [
+      "drain"
+    ]
+  },
+  {
+    "id": "upper",
+    "version": 1,
+    "kind": "fact",
+    "short": "The upper galleries stay dry.",
+    "text": "Pump Station Nine’s upper galleries are dry iron catwalks above the flooding. The lower route is a separate question.",
+    "ties": {
+      "places": [
+        "pump-station-nine"
+      ]
+    },
+    "keywords": [
+      "the pump stations",
+      "flooded stations",
+      "upper",
+      "galleries"
+    ],
+    "audience": {
+      "common": true
+    },
+    "origin": "authored"
+  },
+  {
+    "id": "drain",
+    "version": 1,
+    "kind": "fact",
+    "short": "The wheel-valves can briefly drain the lower level.",
+    "text": "At Pump Station Nine, turning the big wheel-valves in the right order drains the lower level for about twenty minutes only if the seals hold. Failed seals or a wrong sequence grant no dry interval.",
+    "ties": {
+      "places": [
+        "pump-station-nine"
+      ],
+      "people": [
+        "brask"
+      ]
+    },
+    "keywords": [
+      "drain",
+      "wheel",
+      "valves",
+      "briefly",
+      "lower",
+      "level"
+    ],
+    "audience": {
+      "people": [
+        "brask"
+      ]
+    },
+    "origin": "authored",
+    "related": [
+      "sequence"
+    ]
+  },
+  {
+    "id": "sequence",
+    "version": 1,
+    "kind": "fact",
+    "short": "Brask knows the valve sequence.",
+    "text": "Brask knows how to operate the station valves in order.",
+    "ties": {
+      "places": [
+        "pump-station-nine"
+      ],
+      "people": [
+        "brask"
+      ]
+    },
+    "keywords": [
+      "sequence",
+      "brask",
+      "valve",
+      "valves"
+    ],
+    "audience": {
+      "people": [
+        "brask"
+      ]
+    },
+    "origin": "authored",
+    "conditions": "The actual steps have not been authored."
+  },
+  {
+    "id": "service",
+    "version": 1,
+    "kind": "fact",
+    "short": "Brask services the Saints’ upper-gallery pump.",
+    "text": "Brask services the Saints’ skim pump in the upper gallery at Station Nine. Ysolde knows he understands the valves.",
+    "ties": {
+      "places": [
+        "pump-station-nine"
+      ],
+      "people": [
+        "brask",
+        "ysolde-crane"
+      ]
+    },
+    "keywords": [
+      "service",
+      "brask",
+      "services",
+      "saints",
+      "upper",
+      "gallery"
+    ],
+    "audience": {
+      "people": [
+        "brask",
+        "ysolde-crane"
+      ]
+    },
+    "origin": "authored"
+  },
+  {
+    "id": "skim",
+    "version": 1,
+    "kind": "fact",
+    "short": "The Saints skim raw Aether here.",
+    "text": "The Drowned Saints skim raw Aether from the water at Pump Station Nine.",
+    "ties": {
+      "places": [
+        "pump-station-nine"
+      ],
+      "people": [
+        "ysolde-crane"
+      ],
+      "groups": [
+        "drowned-saints"
+      ]
+    },
+    "keywords": [
+      "the pump stations",
+      "flooded stations",
+      "the tithe",
+      "the Abbess",
+      "deacon",
+      "saints",
+      "aether"
+    ],
+    "audience": {
+      "common": true
+    },
+    "origin": "authored"
+  },
+  {
+    "id": "low-tide",
+    "version": 1,
+    "kind": "fact",
+    "short": "The Saints skim at low tide.",
+    "text": "At low tide the Saints skim raw Aether from the flooded lower level of Station Nine. This does not establish when the route is dry.",
+    "ties": {
+      "places": [
+        "pump-station-nine"
+      ],
+      "people": [
+        "ysolde-crane"
+      ]
+    },
+    "keywords": [
+      "tide",
+      "saints"
+    ],
+    "audience": {
+      "people": [
+        "ysolde-crane"
+      ]
+    },
+    "origin": "authored"
+  },
+  {
+    "id": "mapping",
+    "version": 1,
+    "kind": "fact",
+    "short": "Grid surveyors mapped the station.",
+    "text": "Grid surveyors have mapped every gallery of Pump Station Nine.",
+    "ties": {
+      "places": [
+        "pump-station-nine"
+      ]
+    },
+    "keywords": [
+      "the pump stations",
+      "flooded stations",
+      "grid surveyors",
+      "surveyors",
+      "mapped",
+      "station"
+    ],
+    "audience": {
+      "common": true
+    },
+    "origin": "authored"
+  },
+  {
+    "id": "visits",
+    "version": 1,
+    "kind": "rumor",
+    "short": "Two survey visits reported this month.",
+    "text": "People here report two visits by Grid surveyors this month.",
+    "ties": {
+      "places": [
+        "pump-station-nine"
+      ]
+    },
+    "keywords": [
+      "visits",
+      "survey",
+      "reported",
+      "month"
+    ],
+    "audience": {
+      "present": [
+        "pump-station-nine"
+      ]
+    },
+    "origin": "authored"
+  },
+  {
+    "id": "corvin-visits",
+    "version": 1,
+    "kind": "rumor",
+    "short": "Ysolde counts three visits by Corvin.",
+    "text": "Ysolde reports three trips by Corvin Hale to Pump Station Nine this month.",
+    "ties": {
+      "places": [
+        "pump-station-nine"
+      ],
+      "people": [
+        "ysolde-crane",
+        "corvin-hale"
+      ]
+    },
+    "keywords": [
+      "corvin",
+      "visits",
+      "ysolde",
+      "counts"
+    ],
+    "audience": {
+      "people": [
+        "ysolde-crane"
+      ]
+    },
+    "origin": "authored"
+  },
+  {
+    "id": "sealed-job",
+    "version": 1,
+    "kind": "fact",
+    "short": "Oria needs the case before a rival crew.",
+    "text": "Oria’s assignment is to retrieve a sealed case from Pump Station Nine’s lower level before a rival crew does.",
+    "ties": {
+      "places": [
+        "pump-station-nine"
+      ],
+      "people": [
+        "oria-senn"
+      ]
+    },
+    "keywords": [
+      "sealed",
+      "needs",
+      "rival",
+      "case",
+      "job"
+    ],
+    "audience": {
+      "people": [
+        "oria-senn"
+      ]
+    },
+    "origin": "authored",
+    "related": [
+      "job-pay",
+      "client-is-grid-corporation",
+      "the-case"
+    ],
+    "conditions": "The Grid commissions the retrieval through fixers, offering far above the going rate to beat competitors. Job holders who know the contents do not thereby know the Grid’s plans."
+  },
+  {
+    "id": "crew",
+    "version": 1,
+    "kind": "fact",
+    "short": "A rival crew is asking about the station.",
+    "text": "A rival crew has been asking about Pump Station Nine.",
+    "ties": {
+      "places": [
+        "pump-station-nine"
+      ],
+      "people": [
+        "oria-senn"
+      ]
+    },
+    "keywords": [
+      "crew",
+      "rival",
+      "asking",
+      "station",
+      "case"
+    ],
+    "audience": {
+      "people": [
+        "oria-senn"
+      ]
+    },
+    "origin": "authored"
+  },
+  {
+    "id": "the-case",
+    "version": 1,
+    "kind": "fact",
+    "short": "The case holds the original control core, a legal key to Station Nine.",
+    "text": "The sealed case on Pump Station Nine’s lower level holds its original control core. This pre-Burn rune-key allows its holder to restart the station as its legal owner.",
+    "ties": {
+      "places": [
+        "pump-station-nine"
+      ],
+      "people": [
+        "oria-senn"
+      ],
+      "groups": [
+        "aether-grid-corporation"
+      ]
+    },
+    "keywords": [
+      "control core"
+    ],
+    "audience": {
+      "people": [
+        "oria-senn"
+      ]
+    },
+    "origin": "authored",
+    "eligible": [
+      "aether-grid-corporation trusted+",
+      "character oria-senn"
+    ],
+    "topic": "a sensitive errand"
+  },
+  {
+    "id": "news-8-2",
+    "version": 1,
+    "kind": "fact",
+    "short": "High water cost a hose",
+    "text": "The tide came higher than usual last week and took a Saints' hose",
+    "ties": {
+      "places": [
+        "pump-station-nine"
+      ]
+    },
+    "keywords": [
+      "higher",
+      "saints",
+      "water"
+    ],
+    "audience": {
+      "present": [
+        "pump-station-nine"
+      ]
+    },
+    "origin": "authored"
+  }
+]

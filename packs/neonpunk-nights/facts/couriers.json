@@ -1,0 +1,145 @@
+[
+  {
+    "id": "route-trade",
+    "version": 1,
+    "kind": "fact",
+    "short": "Dispatchers sometimes sell routes.",
+    "text": "Dispatchers trade route information and some sell it.",
+    "ties": {
+      "groups": [
+        "couriers"
+      ],
+      "people": [
+        "ilse-dace"
+      ]
+    },
+    "keywords": [
+      "route information",
+      "dispatchers",
+      "sometimes",
+      "routes"
+    ],
+    "audience": {
+      "people": [
+        "ilse-dace"
+      ],
+      "groups": [
+        "couriers member+"
+      ]
+    },
+    "origin": "authored"
+  },
+  {
+    "id": "night-fee",
+    "version": 1,
+    "kind": "fact",
+    "short": "A Low Turns night run pays about forty.",
+    "text": "A Courier earns about forty cinders for a night run across the Low Turns.",
+    "ties": {
+      "groups": [
+        "couriers"
+      ],
+      "people": [
+        "vex"
+      ],
+      "things": [
+        "concept.cinders"
+      ]
+    },
+    "keywords": [
+      "cinder",
+      "credits",
+      "drop a cinder",
+      "turns",
+      "night",
+      "forty"
+    ],
+    "audience": {
+      "common": true
+    },
+    "origin": "authored"
+  },
+  {
+    "id": "route-license",
+    "version": 1,
+    "kind": "fact",
+    "short": "A license protects a runner’s place.",
+    "text": "Dispatchers cannot drop a runner who holds a route license.",
+    "ties": {
+      "groups": [
+        "couriers"
+      ],
+      "people": [
+        "vex"
+      ]
+    },
+    "keywords": [
+      "courier sigil",
+      "route sash",
+      "dispatcher",
+      "dispatchers",
+      "sigil-runner",
+      "route license",
+      "license",
+      "protects",
+      "runner",
+      "place"
+    ],
+    "audience": {
+      "common": true
+    },
+    "origin": "authored"
+  },
+  {
+    "id": "sigil",
+    "version": 1,
+    "kind": "fact",
+    "short": "Harming a working Courier costs service.",
+    "text": "Couriers carry for any side. Anyone fast and discreet can start through dispatch. The city respects the seal. Hurt a Courier on a run and no Courier will carry for you again.",
+    "ties": {
+      "groups": [
+        "couriers"
+      ]
+    },
+    "keywords": [
+      "courier sigil",
+      "route sash",
+      "dispatcher",
+      "dispatchers",
+      "sigil-runner",
+      "route license",
+      "harming",
+      "working",
+      "courier",
+      "costs",
+      "service"
+    ],
+    "audience": {
+      "common": true
+    },
+    "origin": "authored"
+  },
+  {
+    "id": "route-risk",
+    "version": 1,
+    "kind": "fact",
+    "short": "Runners can be sold out through a dispatcher.",
+    "text": "Couriers consider dispatchers and client networks likely sources of checkpoint betrayals. Public neutrality is often bent in private.",
+    "ties": {
+      "groups": [
+        "couriers"
+      ]
+    },
+    "keywords": [
+      "route information",
+      "runners",
+      "dispatcher"
+    ],
+    "audience": {
+      "groups": [
+        "couriers member+"
+      ]
+    },
+    "origin": "authored"
+  }
+]

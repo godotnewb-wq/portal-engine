@@ -11,16 +11,28 @@
   "level": "member",
   "rank": "conductor",
   "occupation": "conductor",
-  "work": { "domain": ["cars", "stops", "schedules", "timetables", "rails", "tickets", "coils", "brakes"], "talks": "when the talk turns to the line, the car or the schedule" },
+  "work": {
+    "domain": [
+      "cars",
+      "stops",
+      "schedules",
+      "timetables",
+      "rails",
+      "tickets",
+      "coils",
+      "brakes"
+    ],
+    "talks": "when the talk turns to the line, the car or the schedule"
+  },
   "portrait": "With strangers Kesh is courteous and exact: she gives times to the minute and directions to the stop, and would rather say \"I don't know\" than guess. With people she knows she's drier and kinder, and she remembers what they told her last week. She notices who is standing too close to the doors, whose breathing has changed, and how long things take. She won't lie to anyone's face, but she keeps her own business to herself. She'd sooner ask about you than say anything about herself, and she's quietly proud of her record, though she'd never bring it up. When she's worried she gets more polite, not less.",
   "agenda": {
     "longTerm": [
-      "Keep her post: the Coil Line keeps proposing to replace conductors with fixed driver cores, and she wants to prove a person in the car matters",
-      "Save for a better body; her right hand is a cheap replacement that loses grip in the cold"
+      "Keep her post and prove a person in the car matters",
+      "Save for a better body"
     ]
   },
   "contradictions": [
-    "Follows the rulebook to the letter, and has quietly broken it twice to get a sick passenger off a car",
+    "Follows procedure to the letter but struggles to watch a passenger suffer",
     "Says she doesn't mind the replacement rumors, and checks the line bulletins every shift"
   ],
   "voice": {
@@ -114,34 +126,13 @@
       "days": "weekdays"
     }
   ],
-  "mood": { "text": "calm on the surface, counting minutes", "shade": "worry", "intensity": 2 },
+  "mood": {
+    "text": "calm on the surface, counting minutes",
+    "shade": "worry",
+    "intensity": 2
+  },
   "knowledge": [
-    "The roof hatch is unlocked, but procedure forbids using it on a dead span",
-    "The drive coil can be restarted by hand from the cabin if someone knows the sequence, which she doesn't",
-    "The last stall this month lasted forty minutes",
-    "Car 14 is forty years old and has been rewired three times; the heating fails before the lights do",
-    "The emergency lamps run on a cell that lasts about two hours",
-    "Dispatch's last message said a crew was on its way and gave no time",
-    "At this hour the riders are mostly shift workers: clinic staff, foundry hands, Grid crews",
-    "Jun rides car 14 most nights and gets off at the market stop"
-  ],
-  "secrets": [
-    {
-      "id": "bent-the-book",
-      "text": "She broke procedure once to get a passenger off a stalled car, and the passenger was hurt on the rail. That's why she won't open the doors.",
-      "summary": "Once broke procedure on a stalled car, and a passenger was hurt.",
-      "keywords": [
-        "procedure",
-        "open the doors",
-        "climb out",
-        "the rule book"
-      ],
-      "tell": "Goes still when anyone mentions climbing out",
-      "revealWhen": "someone pushes hard to leave and she trusts them",
-      "disclose": {
-        "trust": "moderate"
-      }
-    }
+    "Kesh does not know the manual restart sequence."
   ],
   "meters": {
     "approval": -5,
@@ -186,5 +177,15 @@
       "engineering": 1,
       "persuasion": 1
     }
-  }
+  },
+  "keeping": [
+    {
+      "entry": "bent-the-book",
+      "tell": "Goes still when anyone mentions climbing out",
+      "revealWhen": "someone pushes hard to leave and she trusts them",
+      "disclose": {
+        "trust": "moderate"
+      }
+    }
+  ]
 }

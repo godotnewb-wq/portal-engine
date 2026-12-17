@@ -4,7 +4,7 @@
   "tier": "low-turns",
   "parent": "location.low-turns.ninth-turn",
   "district": "Ninth Turn, on the lower stairs",
-  "description": "Rook's rented room on the lower stairs, up a ladder from the noodle counter next to Brask's workshop. One window onto the stairwell, a bed, a stove the size of a book, hooks for the coat and a box of tools from a dozen jobs. The broth from below gets into everything, and the pipes in the wall tick all night.",
+  "description": "A ladder leads up from the noodle counter to a room with one window, a bed, a stove and tools from a dozen jobs. The smell of broth gets into everything.",
   "texture": {
     "sights": [
       "the coat on its hook, still damp at the hem",
@@ -22,7 +22,6 @@
       "damp wool and machine oil"
     ],
     "slang": [],
-    "current": [],
     "byPeriod": {
       "morning": {
         "sounds": [

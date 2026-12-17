@@ -1,0 +1,99 @@
+[
+  {
+    "id": "watch",
+    "version": 1,
+    "kind": "fact",
+    "short": "Tam lets poorer customers slide.",
+    "text": "Harl has seen Tam waive enforcement for poorer customers.",
+    "ties": {
+      "people": [
+        "tam-dace",
+        "harl-brennick"
+      ]
+    },
+    "keywords": [
+      "watch",
+      "poorer",
+      "customers",
+      "slide"
+    ],
+    "audience": {
+      "people": [
+        "harl-brennick",
+        "tam-dace"
+      ]
+    },
+    "origin": "authored"
+  },
+  {
+    "id": "tam-work",
+    "version": 1,
+    "kind": "fact",
+    "short": "Tam sends money home.",
+    "text": "Tam has worked for the Grid for six years and sends half his wage to his mother.",
+    "ties": {
+      "people": [
+        "tam-dace",
+        "ilse-dace"
+      ]
+    },
+    "keywords": [
+      "work",
+      "sends",
+      "money"
+    ],
+    "audience": {
+      "people": [
+        "ilse-dace"
+      ]
+    },
+    "origin": "authored"
+  },
+  {
+    "id": "debt",
+    "version": 1,
+    "kind": "fact",
+    "short": "Tam owes about a third.",
+    "text": "About a third of Tam’s apprenticeship debt remains.",
+    "ties": {
+      "people": [
+        "tam-dace"
+      ]
+    },
+    "keywords": [
+      "debt",
+      "third"
+    ],
+    "audience": {
+      "people": [
+        "tam-dace"
+      ]
+    },
+    "origin": "authored"
+  },
+  {
+    "id": "warns-the-clinic",
+    "version": 1,
+    "kind": "fact",
+    "short": "Warns the Wheel clinic of blackouts from the schedule he can't share.",
+    "text": "He leaves an unsigned note at the Wheel clinic a day before every planned blackout, copied from the schedule he isn't allowed to share. If the Grid finds out, he's fired with his debt still owed.",
+    "ties": {
+      "people": [
+        "tam-dace"
+      ]
+    },
+    "keywords": [
+      "the schedule",
+      "blackout",
+      "the notes",
+      "the clinic"
+    ],
+    "audience": {
+      "people": [
+        "tam-dace"
+      ]
+    },
+    "origin": "authored",
+    "topic": "a personal risk"
+  }
+]

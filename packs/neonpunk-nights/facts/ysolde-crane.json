@@ -1,0 +1,27 @@
+[
+  {
+    "id": "abbess-sold-out",
+    "version": 1,
+    "kind": "fact",
+    "short": "Ysolde found evidence of a payment to the Abbess.",
+    "text": "The Abbess has already taken a Grid payment to clear the Saints off the pump stations by spring. Ysolde found the receipt and is the only deacon who knows; she hasn't decided whether to tell the others or the Turn.",
+    "ties": {
+      "people": [
+        "ysolde-crane"
+      ]
+    },
+    "keywords": [
+      "the Abbess",
+      "the stations",
+      "by spring",
+      "the Grid payment"
+    ],
+    "audience": {
+      "people": [
+        "ysolde-crane"
+      ]
+    },
+    "origin": "authored",
+    "topic": "divided loyalties"
+  }
+]

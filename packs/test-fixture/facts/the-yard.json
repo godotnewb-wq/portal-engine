@@ -1,0 +1,51 @@
+[
+  {
+    "id": "cart",
+    "version": 1,
+    "kind": "fact",
+    "short": "The broken cart remains in the yard.",
+    "text": "A cart with a broken wheel has stood in the yard since last winter.",
+    "ties": {
+      "places": [
+        "the-yard"
+      ]
+    },
+    "keywords": [
+      "guild yard",
+      "broken",
+      "remains"
+    ],
+    "audience": {
+      "common": true
+    },
+    "origin": "authored"
+  },
+  {
+    "id": "after-hours",
+    "version": 1,
+    "kind": "fact",
+    "short": "Mara saw Tobin after closing.",
+    "text": "Tobin was in the yard after closing",
+    "ties": {
+      "places": [
+        "the-yard"
+      ],
+      "people": [
+        "mara",
+        "tobin"
+      ]
+    },
+    "keywords": [
+      "after",
+      "hours",
+      "tobin",
+      "closing"
+    ],
+    "audience": {
+      "people": [
+        "mara"
+      ]
+    },
+    "origin": "authored"
+  }
+]

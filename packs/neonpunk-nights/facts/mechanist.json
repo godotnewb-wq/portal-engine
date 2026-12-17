@@ -1,0 +1,24 @@
+[
+  {
+    "id": "industry",
+    "version": 1,
+    "kind": "fact",
+    "short": "Mechanism dominates industry.",
+    "text": "The Mechanist view dominates industry.",
+    "ties": {
+      "things": [
+        "philosophy.mechanist"
+      ]
+    },
+    "keywords": [
+      "mechanists",
+      "mechanism",
+      "dominates",
+      "industry"
+    ],
+    "audience": {
+      "common": true
+    },
+    "origin": "authored"
+  }
+]

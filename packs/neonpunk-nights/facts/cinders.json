@@ -1,0 +1,26 @@
+[
+  {
+    "id": "payments",
+    "version": 1,
+    "kind": "fact",
+    "short": "Readers transfer cinder credit.",
+    "text": "Cinders carry digital credit values. Tap to pay, withdraw credits onto coins or deposit their value back into standard galactic credits.",
+    "ties": {
+      "things": [
+        "concept.cinders"
+      ]
+    },
+    "keywords": [
+      "cinder",
+      "credits",
+      "drop a cinder",
+      "readers",
+      "transfer",
+      "credit"
+    ],
+    "audience": {
+      "common": true
+    },
+    "origin": "authored"
+  }
+]

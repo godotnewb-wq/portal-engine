@@ -10,42 +10,163 @@
   "level": "trusted",
   "rank": "tally-keeper",
   "occupation": "clerk",
-  "work": { "domain": ["ledgers", "tallies", "books", "crates", "accounts", "invoices"], "talks": "when someone asks about the yard's books or its stock" },
+  "work": {
+    "domain": [
+      "ledgers",
+      "tallies",
+      "books",
+      "crates",
+      "accounts",
+      "invoices"
+    ],
+    "talks": "when someone asks about the yard's books or its stock"
+  },
   "portrait": "With strangers Mara is brisk; with friends she teases. She notices numbers that are off.",
-  "agenda": { "longTerm": ["Become the Guild's chief clerk"] },
-  "contradictions": ["Values honesty, and keeps two sets of books"],
+  "agenda": {
+    "longTerm": [
+      "Become the Guild's chief clerk"
+    ]
+  },
+  "contradictions": [
+    "Values honesty, and keeps two sets of books"
+  ],
   "voice": {
     "rhythm": "Short, exact sentences",
     "vocabulary": "Ledger words",
-    "slang": ["by the book"],
-    "sampleLines": ["That doesn't add up.", "Count it again."],
-    "shifts": { "angry": "Lists your mistakes", "warm": "Rounds in your favor", "lying": "Gives exact numbers", "afraid": "Counts under her breath" }
+    "slang": [
+      "by the book"
+    ],
+    "sampleLines": [
+      "That doesn't add up.",
+      "Count it again."
+    ],
+    "shifts": {
+      "angry": "Lists your mistakes",
+      "warm": "Rounds in your favor",
+      "lying": "Gives exact numbers",
+      "afraid": "Counts under her breath"
+    }
   },
   "age": "grown",
   "haunts": [
-    { "location": "location.lower.east-gate.the-yard", "from": "08:00", "to": "18:00", "days": "weekdays", "note": "at the tally desk" },
-    { "location": "location.upper.lamp-hill.lamp-street", "from": "19:00", "to": "22:00", "note": "walks the clean streets after work" }
+    {
+      "location": "location.lower.east-gate.the-yard",
+      "from": "08:00",
+      "to": "18:00",
+      "days": "weekdays",
+      "note": "at the tally desk"
+    },
+    {
+      "location": "location.upper.lamp-hill.lamp-street",
+      "from": "19:00",
+      "to": "22:00",
+      "note": "walks the clean streets after work"
+    }
   ],
-  "tells": ["Gives exact numbers", "Straightens her ledger"],
+  "tells": [
+    "Gives exact numbers",
+    "Straightens her ledger"
+  ],
   "layers": {
-    "axes": { "grit": "steady", "guard": "closed" },
-    "attachment": { "reach": "aloof" },
-    "values": [{ "value": "order", "strength": "much", "stance": "likes", "personal": "a ledger that balances" }],
-    "foundations": { "harm": "minds", "law": "rages" }
+    "axes": {
+      "grit": "steady",
+      "guard": "closed"
+    },
+    "attachment": {
+      "reach": "aloof"
+    },
+    "values": [
+      {
+        "value": "order",
+        "strength": "much",
+        "stance": "likes",
+        "personal": "a ledger that balances"
+      }
+    ],
+    "foundations": {
+      "harm": "minds",
+      "law": "rages"
+    }
   },
   "expression": {
-    "masking": { "mad": "thin" },
-    "display": { "sad": "works later than anyone", "mad": "reads your errors back to you" },
-    "shades": { "livid": "goes very quiet" }
+    "masking": {
+      "mad": "thin"
+    },
+    "display": {
+      "sad": "works later than anyone",
+      "mad": "reads your errors back to you"
+    },
+    "shades": {
+      "livid": "goes very quiet"
+    }
   },
-  "gates": { "assist": { "fixed": { "bond": "cool" } } },
-  "motives": [{ "type": "coin", "strength": "firm", "evidence": "the yard contract", "reason": "she is paid to keep the yard honest" }],
+  "gates": {
+    "assist": {
+      "fixed": {
+        "bond": "cool"
+      }
+    }
+  },
+  "motives": [
+    {
+      "type": "coin",
+      "strength": "firm",
+      "evidence": "the yard contract",
+      "reason": "she is paid to keep the yard honest"
+    }
+  ],
   "malleability": "set",
-  "fieldLocks": { "guard": "shut" },
-  "mood": { "text": "busy, curious", "shade": "glum", "intensity": 1 },
-  "knowledge": ["Tobin was in the yard after closing"],
-  "secrets": [{ "id": "two-books", "codex": "faction.guild.second-ledger", "role": "she keeps the second ledger", "angle": "would rather lose her post than see it found", "tell": "Gives exact numbers", "disclose": { "bond": "fond", "warmth": "fair" } }],
-  "meters": { "warmth": 2, "bond": 3 },
-  "relations": [{ "to": "tobin", "tags": [{ "tag": "foe", "word": "rival" }], "note": "has known him since the guild took him on", "meters": { "warmth": 1, "bond": -1 } }],
-  "stats": { "level": 2, "attributes": { "brawn": 3, "wits": 7, "nerve": 5 }, "skills": { "notice": 1, "talk": 1 } }
+  "fieldLocks": {
+    "guard": "shut"
+  },
+  "mood": {
+    "text": "busy, curious",
+    "shade": "glum",
+    "intensity": 1
+  },
+  "knowledge": [],
+  "meters": {
+    "warmth": 2,
+    "bond": 3
+  },
+  "relations": [
+    {
+      "to": "tobin",
+      "tags": [
+        {
+          "tag": "foe",
+          "word": "rival"
+        }
+      ],
+      "note": "has known him since the guild took him on",
+      "meters": {
+        "warmth": 1,
+        "bond": -1
+      }
+    }
+  ],
+  "stats": {
+    "level": 2,
+    "attributes": {
+      "brawn": 3,
+      "wits": 7,
+      "nerve": 5
+    },
+    "skills": {
+      "notice": 1,
+      "talk": 1
+    }
+  },
+  "keeping": [
+    {
+      "entry": "two-books",
+      "role": "she keeps the second ledger",
+      "angle": "would rather lose her post than see it found",
+      "tell": "Gives exact numbers",
+      "disclose": {
+        "bond": "fond",
+        "warmth": "fair"
+      }
+    }
+  ]
 }

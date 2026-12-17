@@ -1,0 +1,63 @@
+[
+  {
+    "id": "driver-cores",
+    "version": 1,
+    "kind": "fact",
+    "short": "The Council wants driver cores.",
+    "text": "The transit office proposes fixed driver cores to replace conductors. House Sarrant is pursuing the venture. Staff gossip about it and conductors fear losing work.",
+    "ties": {
+      "things": [
+        "concept.the-coil-line"
+      ],
+      "people": [
+        "kesh"
+      ],
+      "groups": [
+        "house-sarrant"
+      ]
+    },
+    "keywords": [
+      "replace conductors",
+      "conductors",
+      "driver cores",
+      "driver core",
+      "council",
+      "wants",
+      "driver",
+      "cores"
+    ],
+    "audience": {
+      "common": true
+    },
+    "origin": "authored"
+  },
+  {
+    "id": "line",
+    "version": 1,
+    "kind": "fact",
+    "short": "The line crosses the Kilnworks.",
+    "text": "The Coil Line runs a Bulk loop. Car 14 crosses the Kilnworks on the mid-span between the foundry and market stops.",
+    "ties": {
+      "things": [
+        "concept.the-coil-line"
+      ],
+      "places": [
+        "coil-line-car-14"
+      ]
+    },
+    "keywords": [
+      "tram",
+      "trams",
+      "tram car",
+      "transit loop",
+      "car 14",
+      "the mid-span",
+      "crosses",
+      "kilnworks"
+    ],
+    "audience": {
+      "common": true
+    },
+    "origin": "authored"
+  }
+]

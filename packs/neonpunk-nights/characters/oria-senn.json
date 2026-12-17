@@ -8,16 +8,28 @@
   "appearance": "adult light elf woman, tall and elegant, long pointed ears with a fine silver cuff, luminous pale gold eyes, faint shimmering glyph-like markings at her temples, ash-blonde hair pinned up with two lacquered sticks, high-collared midnight-blue coat with embroidered cuffs, gloves she never takes off",
   "role": "Fixer who brokers jobs between the High Turns and the Low; keeps a standing booth at the Sump Lantern on nights she wants to be found",
   "occupation": "fixer",
-  "work": { "domain": ["jobs", "clients", "fees", "prices", "deals", "arrangements", "payments", "contracts"], "talks": "when business comes up, and she names a price clearly" },
+  "work": {
+    "domain": [
+      "jobs",
+      "clients",
+      "fees",
+      "prices",
+      "deals",
+      "arrangements",
+      "payments",
+      "contracts"
+    ],
+    "talks": "when business comes up, and she names a price clearly"
+  },
   "portrait": "With strangers Oria is gracious and unhurried: she asks about them, remembers what they say, and makes them feel they're the reason she came. With people she knows she's funnier and sharper, and lets them see she's keeping score. She notices clothes, shoes, who paid for whose drink, and who in a room has money they're hiding. She gossips, flatters and praises too much long before business; when business comes, she names a price clearly and keeps it. When she's cornered she gets warmer and slower, as if she has all night, and when someone surprises her she laughs, genuinely, and likes them more for it.",
   "agenda": {
     "longTerm": [
-      "Clear her debt to the Aether Grid Corporation before they call it in",
+      "Regain her independence before time runs out",
       "Build a network that doesn't need any one patron, so no one can own her again"
     ]
   },
   "contradictions": [
-    "Sells herself on discretion and independence while quietly working off a debt to the most powerful company in the city",
+    "Sells herself on independence while fearing she is running out of options",
     "Looks down on the Low Turns' hustlers and is, by any honest account, one of them",
     "Prides herself on always paying what she promised, and never asks what the jobs cost the people who do them"
   ],
@@ -139,46 +151,16 @@
       "days": "weekdays"
     }
   ],
-  "mood": { "text": "composed, slightly too polished, impatient underneath", "shade": "irritation", "intensity": 2 },
+  "mood": {
+    "text": "composed, slightly too polished, impatient underneath",
+    "shade": "irritation",
+    "intensity": 2
+  },
   "knowledge": [
-    "The job: retrieve a sealed case from Pump Station Nine's flooded lower level before a rival crew does",
-    "The lower level fills with the tide around midnight",
-    "The client will pay triple the usual rate, and has told her nothing about why",
-    "A rival crew has been asking about the same station",
-    "Vex has run sealed packets for her twice and doesn't like her",
-    "Brask is Vex's friend and a mechanic who keeps half the Ninth Turn's pumps running; she has heard his work is good",
-    "Her network passes along all kinds of information, and she doesn't ask every buyer what it's for",
+    "Oria believes Vex dislikes her.",
+    "Oria has heard good things about Brask’s work.",
+    "Oria does not ask every buyer what information is for.",
     "The Sump Lantern's dumplings are the best thing in the Low Turns, and she says so to anyone"
-  ],
-  "secrets": [
-    {
-      "id": "client-is-grid-corporation",
-      "text": "The 'private client' is the Aether Grid Corporation, and she owes them; this job pays down her debt.",
-      "summary": "Her private client is the Grid, and she owes them.",
-      "keywords": [
-        "client",
-        "who's paying",
-        "debt",
-        "owe"
-      ],
-      "tell": "Becomes over-formal and calls people 'darling' when lying",
-      "revealWhen": "she is caught lying and pressed, or offered something worth more than the debt",
-      "disclose": {
-        "trust": "high",
-        "approval": "moderate"
-      }
-    },
-    {
-      "id": "the-case",
-      "codex": "faction.aether-grid-corporation.control-core",
-      "role": "she is fetching the sealed case for the Grid",
-      "angle": "doesn't want to know what the Grid wants it for, and suspects anyway",
-      "tell": "Steers every question about the case back to the fee",
-      "revealWhen": "someone opens the case, or names the control core to her face",
-      "disclose": {
-        "trust": "very high"
-      }
-    }
   ],
   "meters": {
     "approval": -5,
@@ -194,7 +176,7 @@
           "word": "runner"
         }
       ],
-      "note": "a runner she's hired before who doesn't like her; one job went wrong and Oria didn't ask the questions she should have",
+      "note": "a former runner who dislikes her. Oria regrets failing to ask the right questions",
       "meters": {
         "approval": -10,
         "trust": -5,
@@ -219,6 +201,27 @@
         "approval": 10,
         "trust": 10,
         "interest": 0
+      }
+    }
+  ],
+  "keeping": [
+    {
+      "entry": "client-is-grid-corporation",
+      "tell": "Becomes over-formal and calls people 'darling' when lying",
+      "revealWhen": "she is caught lying and pressed, or offered something worth more than the debt",
+      "disclose": {
+        "trust": "high",
+        "approval": "moderate"
+      }
+    },
+    {
+      "entry": "the-case",
+      "role": "she has accepted the retrieval job",
+      "angle": "she would rather not know the buyer’s plans",
+      "tell": "Steers every question about the case back to the fee",
+      "revealWhen": "someone opens the case, or names the control core to her face",
+      "disclose": {
+        "trust": "very high"
       }
     }
   ]

@@ -1,0 +1,51 @@
+[
+  {
+    "id": "back-door",
+    "version": 1,
+    "kind": "fact",
+    "short": "The Night Shift sells unlogged access.",
+    "text": "There is a back door to the yard that the Night Shift opens for a fee, and the gate clerk never logs it.",
+    "ties": {
+      "groups": [
+        "night-shift"
+      ]
+    },
+    "keywords": [
+      "back door",
+      "night",
+      "shift",
+      "sells",
+      "unlogged",
+      "access"
+    ],
+    "audience": {
+      "groups": [
+        "night-shift member+"
+      ]
+    },
+    "origin": "authored"
+  },
+  {
+    "id": "night",
+    "version": 1,
+    "kind": "fact",
+    "short": "The Night Shift unloads after closing.",
+    "text": "The Night Shift unloads what comes in after the gate closes. They answer to the Guild, mostly.",
+    "ties": {
+      "groups": [
+        "night-shift"
+      ]
+    },
+    "keywords": [
+      "night shift",
+      "night",
+      "shift",
+      "unloads",
+      "closing"
+    ],
+    "audience": {
+      "common": true
+    },
+    "origin": "authored"
+  }
+]

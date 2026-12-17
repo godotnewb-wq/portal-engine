@@ -1,0 +1,103 @@
+[
+  {
+    "id": "flat",
+    "version": 1,
+    "kind": "fact",
+    "short": "Tam and Teo share a flat.",
+    "text": "Tam Dace and Teo Varrin share a flat with two other Grid technicians above a noodle shop by the market stop.",
+    "ties": {
+      "places": [
+        "market-stop"
+      ],
+      "people": [
+        "tam-dace",
+        "teo-varrin"
+      ]
+    },
+    "keywords": [
+      "flat",
+      "share"
+    ],
+    "audience": {
+      "people": [
+        "tam-dace",
+        "teo-varrin"
+      ]
+    },
+    "origin": "authored"
+  },
+  {
+    "id": "market",
+    "version": 1,
+    "kind": "fact",
+    "short": "The platform is about 400 meters away.",
+    "text": "From the usual mid-span stall point the market platform is about four hundred meters along the rail.",
+    "ties": {
+      "places": [
+        "market-stop"
+      ],
+      "people": [
+        "jun-halloway"
+      ]
+    },
+    "keywords": [
+      "market",
+      "platform",
+      "meters"
+    ],
+    "audience": {
+      "common": true
+    },
+    "origin": "authored"
+  },
+  {
+    "id": "market-watch",
+    "version": 1,
+    "kind": "fact",
+    "short": "Wardens patrol the Wheel.",
+    "text": "Wardens patrol the Wheel, especially the market stop. The Couriers and market traders also hold influence.",
+    "ties": {
+      "places": [
+        "market-stop",
+        "location.bulk.wheel"
+      ]
+    },
+    "keywords": [
+      "the Wheel market",
+      "the turntable",
+      "wardens",
+      "patrol",
+      "wheel"
+    ],
+    "audience": {
+      "common": true
+    },
+    "origin": "authored"
+  },
+  {
+    "id": "news-6-2",
+    "version": 1,
+    "kind": "fact",
+    "short": "Paper checks this week",
+    "text": "Wardens are checking papers at the stairs this week",
+    "ties": {
+      "places": [
+        "market-stop"
+      ]
+    },
+    "keywords": [
+      "wardens",
+      "checking",
+      "papers",
+      "stairs",
+      "paper",
+      "checks"
+    ],
+    "audience": {
+      "present": [
+        "market-stop"
+      ]
+    },
+    "origin": "authored"
+  }
+]

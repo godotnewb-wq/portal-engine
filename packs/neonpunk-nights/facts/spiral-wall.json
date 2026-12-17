@@ -1,0 +1,117 @@
+[
+  {
+    "id": "shrine",
+    "version": 1,
+    "kind": "fact",
+    "short": "Golems bring rune-cores for blessings.",
+    "text": "Garden Guard keepers bless the rune-cores of golems who ask. Golems visit the Spiral Wall for blessings.",
+    "ties": {
+      "places": [
+        "spiral-wall"
+      ],
+      "people": [
+        "ansel-rowe",
+        "sabe-morrow"
+      ],
+      "groups": [
+        "garden-guard"
+      ]
+    },
+    "keywords": [
+      "the shrine",
+      "keeper",
+      "keepers",
+      "chalked spiral",
+      "golems",
+      "bring",
+      "cores",
+      "blessings"
+    ],
+    "audience": {
+      "common": true
+    },
+    "origin": "authored"
+  },
+  {
+    "id": "free-blessing",
+    "version": 1,
+    "kind": "fact",
+    "short": "Ansel blesses the court’s golems for free.",
+    "text": "Ansel Rowe charges Kettle Court’s golems nothing for a blessing at the Spiral Wall.",
+    "ties": {
+      "places": [
+        "spiral-wall"
+      ],
+      "people": [
+        "ansel-rowe",
+        "sabe-morrow"
+      ]
+    },
+    "keywords": [
+      "free",
+      "blessing",
+      "ansel",
+      "blesses",
+      "court",
+      "golems"
+    ],
+    "audience": {
+      "people": [
+        "ansel-rowe",
+        "sabe-morrow"
+      ]
+    },
+    "origin": "authored"
+  },
+  {
+    "id": "news-9-1",
+    "version": 1,
+    "kind": "fact",
+    "short": "Grid seeks a source meter",
+    "text": "The Grid has asked the Council for a meter on the Seep's source",
+    "ties": {
+      "places": [
+        "spiral-wall"
+      ]
+    },
+    "keywords": [
+      "asked",
+      "council",
+      "meter",
+      "source",
+      "seeks"
+    ],
+    "audience": {
+      "present": [
+        "spiral-wall"
+      ]
+    },
+    "origin": "authored"
+  },
+  {
+    "id": "news-9-2",
+    "version": 1,
+    "kind": "fact",
+    "short": "More blessing requests",
+    "text": "More golems than usual are coming to have their cores blessed",
+    "ties": {
+      "places": [
+        "spiral-wall"
+      ]
+    },
+    "keywords": [
+      "golems",
+      "coming",
+      "cores",
+      "blessed",
+      "blessing",
+      "requests"
+    ],
+    "audience": {
+      "present": [
+        "spiral-wall"
+      ]
+    },
+    "origin": "authored"
+  }
+]

@@ -1,0 +1,28 @@
+[
+  {
+    "id": "rewrite-the-report",
+    "version": 1,
+    "kind": "fact",
+    "short": "Told to rewrite a survey finding that the station's walls are unsafe.",
+    "text": "His survey found Pump Station Nine's lower walls too weak to pump dry safely for years yet. His district manager told him to rewrite the finding, and he hasn't decided whether he will.",
+    "ties": {
+      "people": [
+        "corvin-hale"
+      ]
+    },
+    "keywords": [
+      "the report",
+      "the walls",
+      "unsafe",
+      "your survey",
+      "rewrite"
+    ],
+    "audience": {
+      "people": [
+        "corvin-hale"
+      ]
+    },
+    "origin": "authored",
+    "topic": "workplace pressure"
+  }
+]

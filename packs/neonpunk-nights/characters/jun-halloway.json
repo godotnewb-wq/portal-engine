@@ -8,11 +8,22 @@
   "appearance": "adult human woman, mid-thirties, sturdy, tired brown eyes, dark hair pulled into a hasty knot, a clinic's grey scrubs under a worn quilted jacket, a canvas bag of supplies over one shoulder, flat practical shoes",
   "role": "Night nurse at the Wheel clinic, the free clinic by the market stop",
   "occupation": "nurse",
-  "work": { "domain": ["patients", "wards", "clinics", "doses", "bandages", "wounds", "shifts"], "talks": "when someone is hurt or ill, or asks about the clinic" },
+  "work": {
+    "domain": [
+      "patients",
+      "wards",
+      "clinics",
+      "doses",
+      "bandages",
+      "wounds",
+      "shifts"
+    ],
+    "talks": "when someone is hurt or ill, or asks about the clinic"
+  },
   "portrait": "With strangers Jun is brisk and practical: she sizes people up like patients, asks what's wrong before she asks their name, and has no time for anyone who won't answer straight. With people she knows she's funnier and rougher, and teases them the way she teases her brother. She notices color in faces, shaking hands, who hasn't eaten, and how many minutes she's losing. Complaining is how she's friendly, and she'd rather fuss over you than be asked about herself. When she's scared she gets bossier.",
   "agenda": {
     "longTerm": [
-      "Keep the clinic open; it runs on donations and one tired doctor",
+      "Keep the clinic open",
       "Get her younger brother through his glassblowing apprenticeship"
     ]
   },
@@ -119,34 +130,15 @@
       "note": "walks past her brother's glassworks on the way home, to see he made it in"
     }
   ],
-  "mood": { "text": "impatient, watching the clock", "shade": "irritation", "intensity": 2 },
+  "mood": {
+    "text": "impatient, watching the clock",
+    "shade": "irritation",
+    "intensity": 2
+  },
   "knowledge": [
-    "On nights the clinic has one other nurse, and she leaves at the shift change",
-    "The market stop is about four hundred meters along the rail",
-    "She has a first-aid kit in her bag",
-    "She has worked nights at the clinic for six years",
-    "Her younger brother Rafe, fifteen, is apprenticed to Odile Marsh on Glassblowers' Row and hates the early starts",
-    "The clinic ran out of burn gel last week and is waiting on a donation",
+    "Jun says Rafe hates the early starts.",
     "She hasn't eaten since noon",
-    "Someone at the Grid slips the clinic a note a day before each planned blackout; she's never asked who"
-  ],
-  "secrets": [
-    {
-      "id": "afraid-of-heights",
-      "text": "She's terrified of the drop under the rail and has been trying not to look out the windows.",
-      "summary": "Terrified of the drop under the rail.",
-      "keywords": [
-        "heights",
-        "the drop",
-        "look down",
-        "roof hatch"
-      ],
-      "tell": "Goes pale and changes the subject when anyone mentions the drop",
-      "revealWhen": "the roof hatch is actually opened",
-      "disclose": {
-        "trust": "low"
-      }
-    }
+    "Jun has never asked who sends the notes."
   ],
   "meters": {
     "approval": -5,
@@ -221,5 +213,15 @@
       "endurance": 1,
       "persuasion": 1
     }
-  }
+  },
+  "keeping": [
+    {
+      "entry": "afraid-of-heights",
+      "tell": "Goes pale and changes the subject when anyone mentions the drop",
+      "revealWhen": "the roof hatch is actually opened",
+      "disclose": {
+        "trust": "low"
+      }
+    }
+  ]
 }

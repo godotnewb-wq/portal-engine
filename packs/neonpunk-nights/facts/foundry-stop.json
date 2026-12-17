@@ -1,0 +1,205 @@
+[
+  {
+    "id": "late-pay",
+    "version": 1,
+    "kind": "fact",
+    "short": "The foundries are paying late.",
+    "text": "Foundry wages have been arriving late.",
+    "ties": {
+      "places": [
+        "foundry-stop"
+      ],
+      "people": [
+        "mags-tolliver",
+        "sabe-morrow"
+      ]
+    },
+    "keywords": [
+      "late",
+      "foundries",
+      "paying"
+    ],
+    "audience": {
+      "people": [
+        "mags-tolliver",
+        "sabe-morrow"
+      ],
+      "present": [
+        "foundry-stop"
+      ]
+    },
+    "origin": "authored"
+  },
+  {
+    "id": "canteen",
+    "version": 1,
+    "kind": "fact",
+    "short": "The shift canteen never closes.",
+    "text": "The shift canteen under the foundry stop operates around the clock.",
+    "ties": {
+      "places": [
+        "foundry-stop"
+      ]
+    },
+    "keywords": [
+      "canteen",
+      "shift",
+      "closes"
+    ],
+    "audience": {
+      "common": true
+    },
+    "origin": "authored"
+  },
+  {
+    "id": "bet",
+    "version": 1,
+    "kind": "fact",
+    "short": "Mags knows the betting odds.",
+    "text": "Mags has odds on the Wheel’s scheduled blackout.",
+    "ties": {
+      "places": [
+        "foundry-stop"
+      ],
+      "people": [
+        "mags-tolliver"
+      ]
+    },
+    "keywords": [
+      "foundry stop",
+      "betting"
+    ],
+    "audience": {
+      "people": [
+        "mags-tolliver"
+      ]
+    },
+    "origin": "authored"
+  },
+  {
+    "id": "wages",
+    "version": 1,
+    "kind": "fact",
+    "short": "Foundries pay a week late.",
+    "text": "Mags reports that the foundries have been paying a week late.",
+    "ties": {
+      "places": [
+        "foundry-stop"
+      ],
+      "people": [
+        "mags-tolliver"
+      ]
+    },
+    "keywords": [
+      "wages",
+      "foundries"
+    ],
+    "audience": {
+      "people": [
+        "mags-tolliver"
+      ]
+    },
+    "origin": "authored"
+  },
+  {
+    "id": "canteen-kesh",
+    "version": 1,
+    "kind": "fact",
+    "short": "Kesh visits after work.",
+    "text": "Mags sees Kesh at the canteen each morning after duty. She never sees her eat.",
+    "ties": {
+      "places": [
+        "foundry-stop"
+      ],
+      "people": [
+        "mags-tolliver",
+        "kesh"
+      ]
+    },
+    "keywords": [
+      "canteen",
+      "kesh",
+      "visits"
+    ],
+    "audience": {
+      "people": [
+        "mags-tolliver"
+      ]
+    },
+    "origin": "authored"
+  },
+  {
+    "id": "canteen-tam",
+    "version": 1,
+    "kind": "fact",
+    "short": "Tam visits after rounds.",
+    "text": "Tam eats at the canteen after rounds and debates the next outage.",
+    "ties": {
+      "places": [
+        "foundry-stop"
+      ],
+      "people": [
+        "mags-tolliver"
+      ]
+    },
+    "keywords": [
+      "canteen",
+      "visits",
+      "rounds"
+    ],
+    "audience": {
+      "people": [
+        "mags-tolliver"
+      ]
+    },
+    "origin": "authored"
+  },
+  {
+    "id": "payday",
+    "version": 1,
+    "kind": "fact",
+    "short": "This week’s wages were late.",
+    "text": "The foundries paid late again this week.",
+    "ties": {
+      "places": [
+        "foundry-stop"
+      ]
+    },
+    "keywords": [
+      "payday",
+      "wages"
+    ],
+    "audience": {
+      "present": [
+        "foundry-stop"
+      ]
+    },
+    "origin": "authored"
+  },
+  {
+    "id": "news-1-1",
+    "version": 1,
+    "kind": "rumor",
+    "short": "Talk of an outage betting book",
+    "text": "The canteen is running a book on the Grid's blackout schedule, quietly",
+    "ties": {
+      "places": [
+        "foundry-stop"
+      ]
+    },
+    "keywords": [
+      "canteen",
+      "running",
+      "blackout",
+      "schedule",
+      "outage",
+      "betting"
+    ],
+    "audience": {
+      "present": [
+        "foundry-stop"
+      ]
+    },
+    "origin": "authored"
+  }
+]

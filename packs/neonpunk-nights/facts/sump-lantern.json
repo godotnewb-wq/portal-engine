@@ -1,0 +1,297 @@
+[
+  {
+    "id": "chiller",
+    "version": 1,
+    "kind": "fact",
+    "short": "Brask drinks free on Tuesdays.",
+    "text": "Brask fixed the Sump Lantern’s ice chiller last winter and drinks free there on Tuesdays.",
+    "ties": {
+      "places": [
+        "sump-lantern"
+      ],
+      "people": [
+        "brask",
+        "dunmar"
+      ]
+    },
+    "keywords": [
+      "chiller",
+      "brask",
+      "drinks",
+      "tuesdays"
+    ],
+    "audience": {
+      "people": [
+        "brask",
+        "dunmar"
+      ]
+    },
+    "origin": "authored"
+  },
+  {
+    "id": "lantern",
+    "version": 1,
+    "kind": "fact",
+    "short": "Dunmar keeps the slate.",
+    "text": "Dunmar keeps the debt slate at the Sump Lantern. A lantern-pour is the cheapest drink. The cracked conduit is still beyond the bar’s repair budget.",
+    "ties": {
+      "places": [
+        "sump-lantern"
+      ],
+      "people": [
+        "dunmar"
+      ]
+    },
+    "keywords": [
+      "lantern-pour",
+      "dunmar",
+      "keeps",
+      "slate"
+    ],
+    "audience": {
+      "common": true
+    },
+    "origin": "authored"
+  },
+  {
+    "id": "stairs-access",
+    "version": 1,
+    "kind": "fact",
+    "short": "The rear stair is unpatrolled.",
+    "text": "The Sump Lantern’s back door opens onto an unpatrolled maintenance stair.",
+    "ties": {
+      "places": [
+        "sump-lantern"
+      ],
+      "people": [
+        "vex"
+      ]
+    },
+    "keywords": [
+      "stairs",
+      "access",
+      "stair",
+      "unpatrolled",
+      "back door"
+    ],
+    "audience": {
+      "people": [
+        "vex"
+      ]
+    },
+    "origin": "authored"
+  },
+  {
+    "id": "bar-inquiry",
+    "version": 1,
+    "kind": "fact",
+    "short": "A Grid agent asks about patrons.",
+    "text": "A Grid agent has asked Dunmar who drinks together. Dunmar has not answered.",
+    "ties": {
+      "places": [
+        "sump-lantern"
+      ],
+      "people": [
+        "dunmar"
+      ]
+    },
+    "keywords": [
+      "inquiry",
+      "agent",
+      "patrons"
+    ],
+    "audience": {
+      "people": [
+        "dunmar"
+      ]
+    },
+    "origin": "authored"
+  },
+  {
+    "id": "oria-tab",
+    "version": 1,
+    "kind": "fact",
+    "short": "Oria pays on the first.",
+    "text": "Oria Senn pays her booth's tab on the first of every month, never late.",
+    "ties": {
+      "places": [
+        "sump-lantern"
+      ],
+      "people": [
+        "dunmar",
+        "oria-senn"
+      ]
+    },
+    "keywords": [
+      "oria",
+      "first"
+    ],
+    "audience": {
+      "people": [
+        "dunmar"
+      ]
+    },
+    "origin": "authored"
+  },
+  {
+    "id": "vex-slate",
+    "version": 1,
+    "kind": "fact",
+    "short": "Vex owes about forty cinders.",
+    "text": "Vex’s bar slate has stood near forty cinders for three years.",
+    "ties": {
+      "places": [
+        "sump-lantern"
+      ],
+      "people": [
+        "dunmar",
+        "vex"
+      ]
+    },
+    "keywords": [
+      "slate",
+      "forty",
+      "cinders"
+    ],
+    "audience": {
+      "people": [
+        "dunmar"
+      ]
+    },
+    "origin": "authored",
+    "learned": [
+      {
+        "person": "vex",
+        "basis": "firsthand",
+        "source": "vex",
+        "degree": "part",
+        "meaning": "Vex carries a small standing debt at the Sump Lantern."
+      }
+    ]
+  },
+  {
+    "id": "part",
+    "version": 1,
+    "kind": "fact",
+    "short": "The Grid withholds the needed part.",
+    "text": "The cracked conduit above the bar needs a part the Grid will not sell to the Low Turns.",
+    "ties": {
+      "places": [
+        "sump-lantern"
+      ],
+      "people": [
+        "dunmar"
+      ]
+    },
+    "keywords": [
+      "part",
+      "withholds",
+      "needed"
+    ],
+    "audience": {
+      "people": [
+        "dunmar"
+      ]
+    },
+    "origin": "authored"
+  },
+  {
+    "id": "gin",
+    "version": 1,
+    "kind": "rumor",
+    "short": "Vex reports watered gin.",
+    "text": "Vex says the bartender waters the cheap gin.",
+    "ties": {
+      "places": [
+        "sump-lantern"
+      ],
+      "people": [
+        "vex"
+      ]
+    },
+    "keywords": [
+      "sump lantern",
+      "reports",
+      "watered"
+    ],
+    "audience": {
+      "people": [
+        "vex"
+      ]
+    },
+    "origin": "authored"
+  },
+  {
+    "id": "recent-survey",
+    "version": 1,
+    "kind": "fact",
+    "short": "Surveyors were seen this week.",
+    "text": "Grid surveyors were seen on the lower stairs this week.",
+    "ties": {
+      "places": [
+        "sump-lantern"
+      ]
+    },
+    "keywords": [
+      "recent",
+      "survey",
+      "surveyors"
+    ],
+    "audience": {
+      "present": [
+        "sump-lantern"
+      ]
+    },
+    "origin": "authored"
+  },
+  {
+    "id": "bar-debt",
+    "version": 1,
+    "kind": "fact",
+    "short": "Dunmar worries about the lease debt.",
+    "text": "The bar has an outstanding lease debt. Dunmar fears losing control.",
+    "ties": {
+      "places": [
+        "sump-lantern"
+      ],
+      "people": [
+        "dunmar"
+      ]
+    },
+    "keywords": [
+      "debt",
+      "dunmar",
+      "worries",
+      "lease"
+    ],
+    "audience": {
+      "people": [
+        "dunmar"
+      ]
+    },
+    "origin": "authored"
+  },
+  {
+    "id": "news-10-2",
+    "version": 1,
+    "kind": "fact",
+    "short": "Spiral on the back door",
+    "text": "Someone chalked an Animist spiral on the back door",
+    "ties": {
+      "places": [
+        "sump-lantern"
+      ]
+    },
+    "keywords": [
+      "chalked",
+      "animist",
+      "spiral"
+    ],
+    "audience": {
+      "present": [
+        "sump-lantern"
+      ]
+    },
+    "origin": "authored"
+  }
+]

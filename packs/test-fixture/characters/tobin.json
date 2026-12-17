@@ -7,24 +7,92 @@
   "appearance": "adult-sized automaton, dented brass plates, one cracked glass eye",
   "role": "Night porter in the yard",
   "occupation": "porter",
-  "work": { "domain": ["crates", "carts", "loads", "lifting", "carrying", "deliveries"], "talks": "when there's something to move, or the talk turns to the yard's work" },
+  "work": {
+    "domain": [
+      "crates",
+      "carts",
+      "loads",
+      "lifting",
+      "carrying",
+      "deliveries"
+    ],
+    "talks": "when there's something to move, or the talk turns to the yard's work"
+  },
   "portrait": "With strangers Tobin is shy; with friends he talks about the yard horses.",
-  "agenda": { "longTerm": ["Earn his own key to the gate"] },
-  "contradictions": ["Never lies, and avoids every question"],
+  "agenda": {
+    "longTerm": [
+      "Earn his own key to the gate"
+    ]
+  },
+  "contradictions": [
+    "Never lies, and avoids every question"
+  ],
   "voice": {
     "rhythm": "Slow, formal",
     "vocabulary": "Old-fashioned",
-    "sampleLines": ["I could not say, miss."],
-    "shifts": { "angry": "Goes silent", "warm": "Polishes his plates", "lying": "Hums", "afraid": "Repeats the rules" }
+    "sampleLines": [
+      "I could not say, miss."
+    ],
+    "shifts": {
+      "angry": "Goes silent",
+      "warm": "Polishes his plates",
+      "lying": "Hums",
+      "afraid": "Repeats the rules"
+    }
   },
   "age": "grown",
-  "tells": ["Hums"],
-  "layers": { "axes": { "grit": "soft" }, "values": [{ "value": "kin", "strength": "some", "stance": "likes" }] },
-  "expression": { "display": { "sad": "stands very still", "mad": "slams the gate" } },
-  "blockers": [{ "action": "recruit", "reason": "bound to the yard by his maker's oath" }],
+  "tells": [
+    "Hums"
+  ],
+  "layers": {
+    "axes": {
+      "grit": "soft"
+    },
+    "values": [
+      {
+        "value": "kin",
+        "strength": "some",
+        "stance": "likes"
+      }
+    ]
+  },
+  "expression": {
+    "display": {
+      "sad": "stands very still",
+      "mad": "slams the gate"
+    }
+  },
+  "blockers": [
+    {
+      "action": "recruit",
+      "reason": "bound to the yard by his maker's oath"
+    }
+  ],
   "malleability": "loose",
-  "playerTie": { "tags": [{ "tag": "master", "word": "employer" }], "note": "took him on for the night shift last month" },
-  "mood": { "text": "uneasy", "shade": "sore", "family": "sad", "intensity": 2 },
-  "secrets": [{ "id": "after-closing", "text": "Tobin let someone into the yard after closing.", "tell": "Hums" }],
-  "meters": { "warmth": -2, "bond": -2 }
+  "playerTie": {
+    "tags": [
+      {
+        "tag": "master",
+        "word": "employer"
+      }
+    ],
+    "note": "took him on for the night shift last month"
+  },
+  "mood": {
+    "text": "uneasy",
+    "shade": "sore",
+    "family": "sad",
+    "intensity": 2
+  },
+  "meters": {
+    "warmth": -2,
+    "bond": -2
+  },
+  "knowledge": [],
+  "keeping": [
+    {
+      "entry": "after-closing",
+      "tell": "Hums"
+    }
+  ]
 }

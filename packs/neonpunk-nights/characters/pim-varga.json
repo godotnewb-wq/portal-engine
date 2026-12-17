@@ -8,7 +8,18 @@
   "appearance": "adult goblin woman in her sixties, small and wiry, grey-green skin, large ears weighed down with old brass rings, a shawl over a mechanic's coverall, a ring of keys at her belt",
   "role": "Owns Brask's workshop and three flats on the lower stairs, Rook's room among them; has lived on the Turn all her life",
   "occupation": "landlady",
-  "work": { "domain": ["rent", "leases", "flats", "tenants", "keys", "landlords", "deposits"], "talks": "when the talk turns to rent, the flats or the lease" },
+  "work": {
+    "domain": [
+      "rent",
+      "leases",
+      "flats",
+      "tenants",
+      "keys",
+      "landlords",
+      "deposits"
+    ],
+    "talks": "when the talk turns to rent, the flats or the lease"
+  },
   "portrait": "With strangers Pim is sharp and nosy: she asks who you are, who you're seeing and what you're paying, and remembers all three. With people she knows she's sentimental and sly, and tells stories about the Turn before the water came. She notices whose rent is late, whose light is on, who's new, and which pipes are bleeding into her walls. She'd rather remember how things were than discuss how they are. When she's guilty she brings people food.",
   "agenda": {
     "longTerm": [
@@ -17,7 +28,7 @@
     ]
   },
   "contradictions": [
-    "Says she'll never sell to the Grid, and has their offer folded in her shawl",
+    "Says she will never sell and dreams about retirement",
     "Loves Brask like a son and charges him full rent"
   ],
   "voice": {
@@ -93,31 +104,14 @@
       "note": "on her stoop, collecting rent and gossip"
     }
   ],
-  "mood": { "text": "nosy, cheerful, guilty underneath", "shade": "guilt", "intensity": 2 },
+  "mood": {
+    "text": "nosy, cheerful, guilty underneath",
+    "shade": "guilt",
+    "intensity": 2
+  },
   "knowledge": [
-    "Brask's workshop lease is up at the end of the season",
-    "A Grid surveyor, Corvin Hale, has made her an offer for the building; it's more than she'll ever see otherwise",
-    "Her late husband, Arvo, kept the lower stairs' pumps running for forty years",
-    "The Drowned Saints raised the tithe this month"
-  ],
-  "secrets": [
-    {
-      "id": "took-the-offer",
-      "text": "She's signed the Grid's offer for the building, to take effect at the end of the season unless someone matches it. She hasn't told Brask, and she can't look at him.",
-      "summary": "Has signed the Grid's offer for Brask's building.",
-      "keywords": [
-        "the lease",
-        "the building",
-        "the offer",
-        "end of the season"
-      ],
-      "tell": "Jingles her keys and changes the subject",
-      "revealWhen": "Brask asks her straight out",
-      "disclose": {
-        "trust": "moderate",
-        "approval": "low"
-      }
-    }
+    "Pim thinks she will never see a better price.",
+    "Her late husband, Arvo, kept the lower stairs' pumps running for forty years"
   ],
   "meters": {
     "approval": 5,
@@ -140,5 +134,23 @@
       }
     }
   ],
-  "playerTie": { "tags": [{ "tag": "tenant" }], "note": "rents the room over the noodle counter from her, next to Brask's workshop" }
+  "playerTie": {
+    "tags": [
+      {
+        "tag": "tenant"
+      }
+    ],
+    "note": "rents the room over the noodle counter from her, next to Brask's workshop"
+  },
+  "keeping": [
+    {
+      "entry": "took-the-offer",
+      "tell": "Jingles her keys and changes the subject",
+      "revealWhen": "Brask asks her straight out",
+      "disclose": {
+        "trust": "moderate",
+        "approval": "low"
+      }
+    }
+  ]
 }

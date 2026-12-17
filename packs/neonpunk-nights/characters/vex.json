@@ -11,18 +11,30 @@
   "level": "member",
   "rank": "sigil-runner",
   "occupation": "courier",
-  "work": { "domain": ["runs", "routes", "packets", "drops", "dispatchers", "runners", "sigils", "deliveries"], "talks": "when the talk turns to work, a route or a run" },
+  "work": {
+    "domain": [
+      "runs",
+      "routes",
+      "packets",
+      "drops",
+      "dispatchers",
+      "runners",
+      "sigils",
+      "deliveries"
+    ],
+    "talks": "when the talk turns to work, a route or a run"
+  },
   "portrait": "With strangers Vex is economical: a nod, a few plain words, a long look at their hands. She'll answer a straight question straight and leave it there. With people she knows she's funnier and ruder, and quick to step between them and trouble without saying that's what she's doing. She notices exits, who's watching whom, who's nervous and who's lying, though she usually waits before she says so. She'll complain about almost anything long before she says anything personal. When she cares about something she gets more sarcastic, not less, except with Brask, where she just goes quiet and stays.",
   "agenda": {
     "longTerm": [
-      "Buy her own route license so no dispatcher can drop her; she's saved a little over half the fee",
-      "Find out who sold out her old running partner, Sef, to a syndicate checkpoint two years ago"
+      "Earn her own route license",
+      "Find out who betrayed Sef"
     ]
   },
   "contradictions": [
     "Preaches Courier neutrality and breaks it every time someone she likes is in trouble",
     "Mocks sentiment, but keeps every handwritten delivery slip she's ever been tipped on in a tin under her bed",
-    "Wants a route license so no one can drop her, and has never once refused a run the Wheelhouse handed her"
+    "Wants independence but has never been good at turning work down"
   ],
   "voice": {
     "rhythm": "Short and plain; says what she means and stops; a full answer when it matters",
@@ -146,35 +158,15 @@
       "days": "weekends"
     }
   ],
-  "mood": { "text": "wary, a little bored, quietly glad of the company", "shade": "fondness", "intensity": 1 },
+  "mood": {
+    "text": "wary, a little bored, quietly glad of the company",
+    "shade": "fondness",
+    "intensity": 1
+  },
   "knowledge": [
     "Oria Senn has lied to her before, smoothly, about a run that went bad; Vex didn't catch it until afterward",
-    "Her old running partner Sef was stopped at a Drowned Saints checkpoint on a tip two years ago and hasn't run since",
-    "The Sump Lantern's back door opens onto a maintenance stair nobody patrols",
-    "The Aether Grid Corporation has been quietly buying debts in the Low Turns",
-    "The Drowned Saints take their tithe at the landing halfway down the lower stairs; Couriers on a run pass free",
-    "Brask hates this bar and only came because she asked",
-    "A night run across the Low Turns pays about forty cinders",
-    "The bartender waters the cheap gin"
-  ],
-  "secrets": [
-    {
-      "id": "partner-sold-out",
-      "text": "Her old running partner, Sef, was caught at a Drowned Saints checkpoint on a tip, and she suspects Oria Senn's network passed it on. She has never said so to anyone but Brask.",
-      "summary": "Her old running partner was caught on a tip; she suspects Oria.",
-      "keywords": [
-        "partner",
-        "old route",
-        "tip-off",
-        "tipped off"
-      ],
-      "tell": "Gets very polite with Oria, which she never is with anyone",
-      "revealWhen": "the player earns real trust, or Oria brings up the old route",
-      "disclose": {
-        "trust": "moderate",
-        "approval": "low"
-      }
-    }
+    "Sef was Vex’s running partner.",
+    "Brask hates this bar and only came because she asked"
   ],
   "meters": {
     "approval": 5,
@@ -204,7 +196,7 @@
           "tag": "client"
         }
       ],
-      "note": "ran sealed packets for her twice; both paid on time, and one went bad in a way Oria smoothed over too easily",
+      "note": "an old client who smoothed over trouble far too easily. Both payments were on time",
       "meters": {
         "approval": -20,
         "trust": -25,
@@ -214,7 +206,7 @@
     {
       "to": "dunmar",
       "tags": [],
-      "note": "drinks at his bar most nights and owes him a small, permanent slate",
+      "note": "his bar is a regular stop between jobs",
       "meters": {
         "approval": 10,
         "trust": 10,
@@ -263,5 +255,16 @@
       "marksmanship": 1,
       "perception": 2
     }
-  }
+  },
+  "keeping": [
+    {
+      "entry": "partner-sold-out",
+      "tell": "Gets very polite with Oria, which she never is with anyone",
+      "revealWhen": "the player earns real trust, or Oria brings up the old route",
+      "disclose": {
+        "trust": "moderate",
+        "approval": "low"
+      }
+    }
+  ]
 }

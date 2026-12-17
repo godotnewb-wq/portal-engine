@@ -45,6 +45,7 @@ describe('a character card keeps its trade to one strand (issue 4)', () => {
 
   it('keeps an example line to the voice: no names, figures or facts of the card (writing issue 2)', () => {
     const c = card('vex')
+    c.relations = c.relations.map((r) => (r.to === 'oria-senn' ? { ...r, note: 'ran sealed packets twice for her' } : r))
     c.voice.sampleLines = [
       "Forty cinders for a night run. Pump Station Nine isn't clear.",
       'You eat yet? No? Brask, get them something.',
@@ -73,6 +74,7 @@ describe('a character card keeps its trade to one strand (issue 4)', () => {
 
   it('tells each fact once, in the knowledge or a note', () => {
     const c = card('dunmar')
+    c.knowledge.push(content.knowledge!.find((e) => e.short === 'Oria pays on the first.')!.text)
     c.relations = c.relations.map((r) =>
       r.to === 'oria-senn' ? { ...r, note: 'her booth, her tab, paid on the first of every month without fail' } : r
     )

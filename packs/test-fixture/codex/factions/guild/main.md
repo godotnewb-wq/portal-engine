@@ -4,7 +4,7 @@ label: The Guild
 kind: faction
 aliases: [the hall]
 keywords: [guild hall]
-summary: Runs the yard and counts every crate.
-stage: The Guild runs the yard and counts every crate that passes.
+summary: The Guild is the Lower Ward’s trading organization.
+stage: The Guild is the Lower Ward’s trading organization.
 ---
-The Guild owns the yard, sets the cart fees and keeps the tallies. Everyone in the Lower Ward pays it something.
+The Guild is the Lower Ward’s trading organization.
