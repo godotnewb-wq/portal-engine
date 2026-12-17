@@ -425,7 +425,7 @@
     "version": 1,
     "kind": "fact",
     "short": "Car 14 has an older panel.",
-    "text": "Car 14 uses an older panel familiar to Teo.",
+    "text": "Car 14 has an older panel of the type Teo trained on.",
     "ties": {
       "places": [
         "coil-line-car-14"

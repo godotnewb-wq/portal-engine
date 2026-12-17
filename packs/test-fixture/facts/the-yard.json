@@ -25,7 +25,7 @@
     "version": 1,
     "kind": "fact",
     "short": "Mara saw Tobin after closing.",
-    "text": "Tobin was in the yard after closing",
+    "text": "Tobin was in the yard after closing.",
     "ties": {
       "places": [
         "the-yard"

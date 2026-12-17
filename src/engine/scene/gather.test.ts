@@ -111,7 +111,7 @@ describe('the fact pool', () => {
     const pool = gatherScene(fixture, yardScene(), 'Who was in the yard after closing?').pools['mara']!
     expect(pool).toContainEqual({
       id: 'knowledge.after-hours.1',
-      text: 'Tobin was in the yard after closing',
+      text: 'Tobin was in the yard after closing.',
       source: 'knowledge',
       unheard: true
     })

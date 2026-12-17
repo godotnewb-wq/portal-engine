@@ -36,7 +36,7 @@
         },
         {
           "id": "knowledge.after-hours.1",
-          "text": "Tobin was in the yard after closing",
+          "text": "Tobin was in the yard after closing.",
           "source": "knowledge",
           "unheard": true
         },
@@ -173,7 +173,7 @@
         },
         {
           "id": "knowledge.after-hours.1",
-          "text": "Tobin was in the yard after closing",
+          "text": "Tobin was in the yard after closing.",
           "source": "knowledge",
           "unheard": true
         },

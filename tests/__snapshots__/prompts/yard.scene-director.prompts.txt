@@ -124,7 +124,7 @@ Mara would back the player up.
 
 # Current constraints for resolving actions only. Never grant speakers knowledge from these.
 A cart with a broken wheel has stood in the yard since last winter.
-Tobin was in the yard after closing
+Tobin was in the yard after closing.
 
 # What could press on each person this turn (at most one each; usually none)
 - Mara Quill [mara]. Ties in play: Tobin [tobin] (rival).
@@ -133,7 +133,7 @@ Tobin was in the yard after closing
 # Facts they could draw on (ids for draws_on)
 Mara Quill [mara]:
 - [knowledge.night.1] The Night Shift unloads what comes in after the gate closes. They answer to the Guild, mostly.
-- [knowledge.after-hours.1] Tobin was in the yard after closing
+- [knowledge.after-hours.1] Tobin was in the yard after closing.
 - [knowledge.cart.1] A cart with a broken wheel has stood in the yard since last winter.
 
 Tobin [tobin]:
@@ -281,7 +281,7 @@ Mara would back the player up.
 
 # Current constraints for resolving actions only. Never grant speakers knowledge from these.
 A cart with a broken wheel has stood in the yard since last winter.
-Tobin was in the yard after closing
+Tobin was in the yard after closing.
 
 # Where the scene stands (all of it stays true unless someone changes it on screen)
 - Turn 1: Kit has noticed Mara guarding the tally book.
@@ -296,7 +296,7 @@ Mara Quill [mara]:
 - [knowledge.lamps.1] Lamp Hill keeps its lamps lit all night with shutters closed.
 - [knowledge.night.1] The Night Shift unloads what comes in after the gate closes. They answer to the Guild, mostly.
 - [knowledge.books.1] Clerks at long desks copy the yard's tallies into the Guild's books.
-- [knowledge.after-hours.1] Tobin was in the yard after closing
+- [knowledge.after-hours.1] Tobin was in the yard after closing.
 - [knowledge.cart.1] A cart with a broken wheel has stood in the yard since last winter.
 
 Tobin [tobin]:

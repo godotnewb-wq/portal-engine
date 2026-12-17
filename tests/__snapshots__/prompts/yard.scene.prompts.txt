@@ -122,7 +122,7 @@ Mara would back the player up.
 
 # Current constraints for resolving actions only. Never grant speakers knowledge from these.
 A cart with a broken wheel has stood in the yard since last winter.
-Tobin was in the yard after closing
+Tobin was in the yard after closing.
 
 # What could press on each person this turn (at most one each; usually none)
 - Mara Quill [mara]. Ties in play: Tobin [tobin] (rival).
@@ -131,7 +131,7 @@ Tobin was in the yard after closing
 # Facts they could draw on (ids for draws_on)
 Mara Quill [mara]:
 - [knowledge.night.1] The Night Shift unloads what comes in after the gate closes. They answer to the Guild, mostly.
-- [knowledge.after-hours.1] Tobin was in the yard after closing
+- [knowledge.after-hours.1] Tobin was in the yard after closing.
 - [knowledge.cart.1] A cart with a broken wheel has stood in the yard since last winter.
 
 Tobin [tobin]:
@@ -428,7 +428,7 @@ Mara would back the player up.
 
 # Current constraints for resolving actions only. Never grant speakers knowledge from these.
 A cart with a broken wheel has stood in the yard since last winter.
-Tobin was in the yard after closing
+Tobin was in the yard after closing.
 
 # What could press on each person this turn (at most one each; usually none)
 - Mara Quill [mara]. Secret [mara.two-books], touched by "second ledger". Ties in play: Tobin [tobin] (rival).
@@ -436,7 +436,7 @@ Tobin was in the yard after closing
 
 # Facts they could draw on (ids for draws_on)
 Mara Quill [mara]:
-- [knowledge.after-hours.1] Tobin was in the yard after closing
+- [knowledge.after-hours.1] Tobin was in the yard after closing.
 - [knowledge.gate.1] Carts queue at East Gate from dawn, and the Guild counts every one of them.
 - [knowledge.night.1] The Night Shift unloads what comes in after the gate closes. They answer to the Guild, mostly.
 - [knowledge.cart.1] A cart with a broken wheel has stood in the yard since last winter.
@@ -916,7 +916,7 @@ Mara would back the player up.
 
 # Current constraints for resolving actions only. Never grant speakers knowledge from these.
 A cart with a broken wheel has stood in the yard since last winter.
-Tobin was in the yard after closing
+Tobin was in the yard after closing.
 
 # What could press on each person this turn (at most one each; usually none)
 - Mara Quill [mara]. Ties in play: Tobin [tobin] (rival). Live lately: secret [mara.two-books].
@@ -924,7 +924,7 @@ Tobin was in the yard after closing
 
 # Facts they could draw on (ids for draws_on)
 Mara Quill [mara]:
-- [knowledge.after-hours.1] Tobin was in the yard after closing
+- [knowledge.after-hours.1] Tobin was in the yard after closing.
 - [knowledge.cart.1] A cart with a broken wheel has stood in the yard since last winter.
 
 Tobin [tobin]:

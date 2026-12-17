@@ -714,7 +714,7 @@ describe('keeping the record true (task 6)', () => {
     expect(mara.said).toEqual([
       {
         fact: 'knowledge.after-hours.1',
-        text: 'Tobin was in the yard after closing',
+        text: 'Tobin was in the yard after closing.',
         by: 'mara',
         words: 'Tobin was in the yard after closing'
       }
