@@ -1,3 +1,5 @@
+import { emptyKnowledge, emptyNotes } from '@engine/knowledge'
+import { knowledgeProblems } from './knowledge'
 import type { GameState, Relation } from './schema'
 import type { Scene } from './scene'
 import { characterById, locationById, placeById, placeOfLocation, type Pack } from '@engine/pack'
@@ -14,6 +16,7 @@ export function createInitialState(content: Pack, seed: number): GameState {
     c.relations.map((r) => ({ from: c.id, to: r.to, tags: r.tags, note: r.note, meters: r.meters }))
   )
   const state: GameState = {
+    knowledge: emptyKnowledge(),
     player: content.player,
     // The first day, at the hour the pack opens on (time and travel §2).
     time: minutesOf(content.manifest.start.time),
@@ -89,6 +92,7 @@ export function startScene(
   if (!location) throw new Error(`Unknown location "${locationId}"`)
   const arriving = cast.map((who) => arrival(content, state, who, cast))
   const scene: Scene = {
+    evidence: emptyNotes(),
     id,
     locationId,
     cast,
@@ -168,7 +172,7 @@ export function sawTurn(scene: Scene, id: string, index: number): boolean {
  */
 export function stateProblems(content: Pack, state: GameState): string[] {
   const known = new Set(content.characters.map((c) => c.id))
-  const problems: string[] = []
+  const problems: string[] = knowledgeProblems(content, state)
   const unknown = (what: string, id: string) => {
     if (!known.has(id)) problems.push(`${what} names unknown character "${id}"`)
   }

@@ -434,6 +434,10 @@
     "dropped": []
   },
   "scene": {
+    "evidence": {
+      "passages": [],
+      "settlements": []
+    },
     "id": "scene-1260",
     "locationId": "sump-lantern",
     "cast": [
@@ -1026,6 +1030,10 @@
     ]
   },
   "scene": {
+    "evidence": {
+      "passages": [],
+      "settlements": []
+    },
     "id": "scene-1260",
     "locationId": "sump-lantern",
     "cast": [
@@ -1618,6 +1626,10 @@
     ]
   },
   "scene": {
+    "evidence": {
+      "passages": [],
+      "settlements": []
+    },
     "id": "scene-1260",
     "locationId": "sump-lantern",
     "cast": [

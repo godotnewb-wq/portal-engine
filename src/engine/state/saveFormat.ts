@@ -12,7 +12,8 @@ import { clockLabel } from '@engine/time'
  * people named to the player), 14 details said on screen with who said them and what known fact they conflict with
  * (Milestone 6.5 task 6), 15 the terms on the table in place of said details (task 6, trimmed after the facts design).
  */
-export const SAVE_VERSION = 15
+// 16 adds the knowledge overlay and retained scene evidence.
+export const SAVE_VERSION = 16
 
 /** The slots: the game's own autosave, then the player's numbered ones. Their ids are the save files' names. */
 export const [AUTO_SLOT_ID, MANUAL_SLOTS] = ['auto', 8] as const

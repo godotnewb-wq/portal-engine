@@ -1,3 +1,4 @@
+import type { Entry } from '@engine/knowledge'
 import { z } from 'zod'
 import {
   cardShapeProblems,
@@ -56,6 +57,7 @@ export type Vocabulary = Omit<z.infer<typeof PhrasesSchema>, 'overused'>
 
 /** Everything one game is played with: a loaded, validated pack. */
 export interface Pack {
+  knowledge?: readonly Entry[]
   manifest: PackManifest
   ruleset: Ruleset
   setting: Setting

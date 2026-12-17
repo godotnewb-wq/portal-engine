@@ -1,3 +1,4 @@
+import { NotesSchema } from '@engine/knowledge'
 import { z } from 'zod'
 import { IdSchema } from '@engine/core'
 import { FeelingSchema, MetersSchema } from '@engine/characters'
@@ -271,6 +272,7 @@ export type Judgment = z.infer<typeof JudgmentSchema>
 
 /** A scene in progress. Prompts are rebuilt from this every turn, never from a growing chat log. */
 export const SceneSchema = z.object({
+  evidence: NotesSchema,
   /** Names the scene in logs; turn ids start from it. */
   id: z.string().min(1),
   locationId: IdSchema,

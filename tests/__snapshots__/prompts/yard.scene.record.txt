@@ -184,6 +184,10 @@
     "dropped": []
   },
   "scene": {
+    "evidence": {
+      "passages": [],
+      "settlements": []
+    },
     "id": "scene-1200",
     "locationId": "the-yard",
     "cast": [
@@ -486,6 +490,10 @@
     "dropped": []
   },
   "scene": {
+    "evidence": {
+      "passages": [],
+      "settlements": []
+    },
     "id": "scene-1200",
     "locationId": "the-yard",
     "cast": [
@@ -750,6 +758,10 @@
     "dropped": []
   },
   "scene": {
+    "evidence": {
+      "passages": [],
+      "settlements": []
+    },
     "id": "scene-1200",
     "locationId": "the-yard",
     "cast": [

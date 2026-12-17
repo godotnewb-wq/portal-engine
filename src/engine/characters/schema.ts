@@ -170,7 +170,19 @@ export const RelationSeedSchema = z.object({
 /** What the player is to them, if anything (tags and a note); their feelings toward the player are `meters`. The player holds no tags. */
 export const PlayerTieSchema = z.object({ tags: z.array(TieTagSchema).default([]), note: z.string().min(1) })
 
+export const KeepingSchema = z
+  .object({
+    entry: z.string().min(1),
+    tell: z.string().min(1),
+    revealWhen: z.string().optional(),
+    role: z.string().optional(),
+    angle: z.string().optional(),
+    disclose: z.record(z.string(), z.string().min(1)).optional()
+  })
+  .strict()
+
 export const CharacterSchema = z.object({
+  keeping: z.array(KeepingSchema).optional(),
   id,
   name: z.string(),
   tier: CharacterTierSchema,

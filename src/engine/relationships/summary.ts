@@ -1,3 +1,4 @@
+import { visibleTurns } from '@engine/state'
 import { caresAbout, feelingWords, tagWord, type Character, type Meters } from '@engine/characters'
 import { meterWords, type Ruleset } from '@engine/rules'
 import {
@@ -94,7 +95,7 @@ export function transcript(content: Pack, state: GameState, witness?: string): s
     scene.opening && scene.opening.length > 0 && (witness === undefined || sawTurn(scene, witness, 0))
       ? [`(How the scene opened.)\n${scene.opening.map((b) => b.text).join('\n')}`]
       : []
-  const turns = scene.turns
+  const turns = (witness === undefined ? scene.turns : visibleTurns(scene, [witness]))
     .flatMap((t, i) => (witness === undefined || sawTurn(scene, witness, i) ? [{ t, i }] : []))
     .map(({ t, i }) =>
       [

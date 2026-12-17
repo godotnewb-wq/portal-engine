@@ -1,3 +1,4 @@
+export * from './knowledge'
 export * from './saveFormat'
 export * from './scene'
 export * from './schema'

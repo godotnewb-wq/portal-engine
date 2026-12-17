@@ -1,3 +1,4 @@
+import { visibleTurns } from '@engine/state'
 import { entryById, knows, writerStage } from '@engine/codex'
 import { textureAt } from '@engine/world'
 import { firstName, type Prompt } from '@engine/core'
@@ -246,6 +247,10 @@ function undercurrent(content: Pack, who: string, p: LivePressure, tell?: string
 
 /** The writer's brief from the turn's plan (redesign §6.2). */
 export function buildSceneWriterPrompt(content: Pack, state: GameState, plan: TurnPlan, input: string): Prompt {
+  const original = state.scene!
+  if (original.evidence.passages.length) {
+    state = { ...state, scene: { ...original, turns: visibleTurns(original, original.cast) } }
+  }
   const scene = state.scene!
   const location = locationById(content, scene.locationId)!
   const present = presentCast(scene)

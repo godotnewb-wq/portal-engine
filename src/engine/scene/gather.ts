@@ -1,3 +1,4 @@
+import { personalKnowledge } from '@engine/state'
 import { entryById, knows, mentions, triggeredEntries, type CodexEntry } from '@engine/codex'
 import { firstName } from '@engine/core'
 import { tagWord, type Character } from '@engine/characters'
@@ -303,6 +304,11 @@ function poolOf(content: Pack, state: GameState, c: Character, briefs: Briefs, b
   const pool: PoolFact[] = []
   const add = (f: PoolFact) => {
     if (!pool.some((x) => x.id === f.id)) pool.push(f)
+  }
+  for (const { account, say } of personalKnowledge(content, state, c.id)) {
+    if (!say) continue
+    const id = 'knowledge.' + account.entry + '.' + account.version
+    if (!scene.told.includes(id)) add({ id, text: say, source: 'knowledge', unheard: true })
   }
   const told = (id: string) => scene.told.includes(id)
   // What only the running summary brought in stays background in the director's brief, never something to say (task 9,

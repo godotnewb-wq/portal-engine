@@ -124,7 +124,7 @@ export interface PoolFact {
   id: string
   text: string
   /** `plan`: a concrete detail the director added this turn (task 4). */
-  source: 'card' | 'memory' | 'lore' | 'place' | 'plan'
+  source: 'card' | 'memory' | 'lore' | 'place' | 'plan' | 'knowledge'
   /** The player hasn't been told it on screen this scene. */
   unheard: boolean
   /**

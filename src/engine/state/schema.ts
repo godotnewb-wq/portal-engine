@@ -1,3 +1,4 @@
+import { KnowledgeSchema } from '@engine/knowledge'
 import { z } from 'zod'
 import { IdSchema } from '@engine/core'
 import { MetersSchema, TieTagSchema } from '@engine/characters'
@@ -133,6 +134,7 @@ export const ArrivedSchema = z.object({ from: z.string(), at: z.number().int(), 
 export type Arrived = z.infer<typeof ArrivedSchema>
 
 export const GameStateSchema = z.object({
+  knowledge: KnowledgeSchema,
   player: PlayerSchema,
   /** Minutes since midnight on the game's first day (time and travel §2). */
   time: z.number().int().min(0),

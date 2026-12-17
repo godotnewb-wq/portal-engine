@@ -1,3 +1,4 @@
+import { worldAnswers } from '@engine/state'
 import type { Ruleset } from '@engine/rules'
 import { firstName, type Prompt } from '@engine/core'
 import { characterById, type Pack } from '@engine/pack'
@@ -148,8 +149,17 @@ export function buildSceneDirectorPrompt(
   const room = inRoomLines(content, state, true)
   const sched = scheduleLines(content, state)
   const logged = loggedLines(content, state)
+  const answers = worldAnswers(content, state)
+  const restrictions = state.scene.evidence.passages.flatMap((p) => {
+    if (p.provisional || p.audience.length === 0) return [p.turn + ' beat ' + (p.beat + 1) + ': no listener may react to the words.']
+    return [p.turn + ' beat ' + (p.beat + 1) + ': only ' + p.audience.join(', ') + ' heard the words.']
+  })
   const user = [
     ...so.before,
+    restrictions.length > 0 &&
+      '# Restricted passages. Never give other listeners reactions or goals based on the words.\n' + restrictions.join('\n'),
+    answers.length > 0 &&
+      '# Current constraints for resolving actions only. Never grant speakers knowledge from these.\n' + answers.join('\n'),
     stands.length > 0 && `# Where the scene stands (all of it stays true unless someone changes it on screen)\n${stands.join('\n')}`,
     ...so.after,
     pressing.length > 0

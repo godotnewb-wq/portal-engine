@@ -1,5 +1,7 @@
 # engine/scene
 
+**Milestone 6.6 Task 1.** The director gets current local constraints separately from personal pools. `gatherScene` uses the speaker’s permitted account. The shared writer history omits restricted beats that the whole cast did not receive. See [the synthetic bridge test](knowledge.test.ts).
+
 **Current baseline:** `milestone-6` at `04e7b5d` (documentation synchronized 2026-12-04). Only `scene` is selectable. Milestone 6 task 11 model scenarios are complete; manual app play, writer replay and content review remain. A known name is met, named to/by the player, party membership or a starting player tie; starting meters do not count. People In the room have no dialogue until drawn in. A haunt ending soon does not itself make someone leave early, and asking someone along now does not delay a move for another answer.
 
 **Milestone 6.5 Task 1.** A director check carries a success statement and can supply a concrete cost. The writer receives the cost only on that degree of success. For a kept secret, the usual first-use and repeat rules apply only when the holder lies or the player touches the subject. Validation also checks the holder’s moment for material from a rejected secret or aim and records any removed clause. The writer can use place details that the player would notice during the exchange.
