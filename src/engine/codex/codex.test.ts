@@ -49,7 +49,7 @@ describe('the fixture codex', () => {
     ])
   })
 
-  it('gives circles entries their faction at member and above when no circle is written, and secrets only the director', () => {
+  it('gives circles entries their faction at member and above when no circle is written', () => {
     expect(entryById(fixture.codex, 'faction.guild.tallies')).toMatchObject({
       faction: 'guild',
       circle: { by: 'faction', faction: 'guild', level: 'member' },
@@ -59,14 +59,6 @@ describe('the fixture codex', () => {
       by: 'faction',
       faction: 'night-shift',
       level: 'member'
-    })
-    expect(entryById(fixture.codex, 'faction.guild.second-ledger')).toMatchObject({
-      audience: ['director'],
-      cap: 2,
-      knownBy: [
-        { by: 'faction', faction: 'guild', level: 'trusted' },
-        { by: 'character', character: 'mara' }
-      ]
     })
   })
 })
@@ -184,28 +176,25 @@ describe('content checks', () => {
     )
   })
 
-  it('keep secrets from the writer, and stage lines on common top-level entries', () => {
+  it('refuse a secret entry, which belongs in the knowledge pool, and keep stage lines on common top-level entries', () => {
     const p = problemsWith(
-      entry(
-        'factions/guild/leak.md',
-        'title: Leak\nkind: faction\nsummary: x\nknowledge: secret\nknown-by: [guild]\naudience: [director, writer]'
-      ),
+      entry('factions/guild/leak.md', 'title: Leak\nkind: faction\nsummary: x\nknowledge: secret\nknown-by: [guild]'),
       entry('factions/guild/inner.md', 'title: Inner\nkind: faction\nsummary: x\nknowledge: circles\nstage: Everyone knows.'),
       entry('factions/guild/night-shift/crew.md', 'title: Crew\nkind: faction\nsummary: x\nstage: A line.')
     )
-    expect(p).toContain('codex/factions/guild/leak.md: a secret entry can’t have the writer in its audience')
+    // Secrets are pool entries with keeping records since Milestone 6.6 task 3 (knowledge pool design §§10–11).
+    expect(p).toContain('codex/factions/guild/leak.md: knowledge: Invalid option: expected one of "common"|"circles"')
+    expect(p).toContain('codex/factions/guild/leak.md: header: Unrecognized key: "known-by"')
     expect(p).toContain('codex/factions/guild/inner.md: only common entries have a stage line')
     expect(p).toContain('codex/factions/guild/night-shift/crew.md: only a top-level faction’s main entry has a stage line')
   })
 
-  it('keep circle and also to circles entries, known-by to secrets, and need someone to know each', () => {
+  it('keep circle and also to circles entries, and need someone to know each', () => {
     const p = problemsWith(
       entry('factions/guild/open.md', 'title: Open\nkind: faction\nsummary: x\nalso: [occupation porter]'),
-      entry('factions/guild/hush.md', 'title: Hush\nkind: faction\nsummary: x\nknowledge: secret'),
       entry('concepts/inside.md', 'title: Inside\nkind: concept\nsummary: x\nknowledge: circles')
     )
-    expect(p).toContain('codex/factions/guild/open.md: "circle" and "also" are for circles entries only (secrets use "known-by")')
-    expect(p).toContain('codex/factions/guild/hush.md: a secret entry needs "known-by": who may hold it')
+    expect(p).toContain('codex/factions/guild/open.md: "circle" and "also" are for circles entries only')
     expect(p).toContain('codex/concepts/inside.md: a circles entry outside a faction needs a "circle" or "also" saying who’s inside')
   })
 

@@ -39,49 +39,6 @@ export const VoiceCardSchema = z.object({
 export type VoiceCard = z.infer<typeof VoiceCardSchema>
 
 /**
- * A secret is personal (free text about their own life, which may name factions and places) or linked: a pointer to
- * a codex secret, with their part in it and how they feel about it, so faction canon is written once, in the codex
- * (lore injection.md §7.1). A linked secret's text is filled in from the codex when the pack loads.
- */
-export const SecretSchema = z
-  .object({
-    id,
-    text: z.string().min(1).optional(),
-    /** Linked: the codex secret it points to, e.g. "faction.ada-guild.ledger". */
-    codex: z.string().min(1).optional(),
-    /** Linked: their part in it, in words ("moved it for them", "knows of it"). */
-    role: z.string().min(1).optional(),
-    /** Linked: how they feel about it, what they'd do to keep it. */
-    angle: z.string().min(1).optional(),
-    /** How they behave when guarding it, so deception reads on the page. */
-    tell: z.string(),
-    /** When they would let it go: prose the director weighs, alongside the minimums below. */
-    revealWhen: z.string().optional(),
-    /** Kept on the director's sheet however long it goes unused (milestone 4b: dormancy); it counts toward the sheet's limit. */
-    pinned: z.boolean().optional(),
-    /**
-     * Voluntary disclosure (npc design §6, milestone 4a): ladder words per meter that the holder's feelings toward the
-     * listener must all meet before they choose to share it. A meter left out asks nothing.
-     */
-    disclose: z.record(z.string(), z.string().min(1)).optional(),
-    /**
-     * Personal: the short form the director sees until the secret is expanded (lore injection.md §7.1); without
-     * one, the text's first sentence. A linked secret's short form is its codex entry's summary.
-     */
-    summary: z.string().min(1).optional(),
-    /** Personal: words that, said in the scene, put the secret first in line to be shown in full. Linked: the codex entry's. */
-    keywords: z.array(z.string().min(1)).optional()
-  })
-  .refine((s) => (s.codex ? !!s.role && !!s.angle : !!s.text), {
-    message: 'a secret needs its text, or a codex pointer with a role and an angle'
-  })
-  .refine((s) => !s.codex || (!s.summary && !s.keywords), {
-    message: 'a linked secret takes its summary and keywords from its codex entry'
-  })
-/** After loading every secret has its text: written, or resolved from the codex. */
-export type Secret = z.infer<typeof SecretSchema> & { text: string; entry?: string; topic?: string }
-
-/**
  * A schedule entry (npc design §2): a codex location, a time window ("16:00"–"20:00"; a window may cross midnight),
  * which days (left out, every day: "weekdays", "weekends" or day names), and a line in words. Used from milestone 6.
  */
@@ -170,21 +127,39 @@ export const RelationSeedSchema = z.object({
 /** What the player is to them, if anything (tags and a note); their feelings toward the player are `meters`. The player holds no tags. */
 export const PlayerTieSchema = z.object({ tags: z.array(TieTagSchema).default([]), note: z.string().min(1) })
 
+/**
+ * How one person keeps a secret (knowledge pool design §10.1): the content is a pool entry with a safe `topic`, known to
+ * few; the record says how this keeper guards it. Several people can keep the same entry, each in their own way. Only
+ * authored cards have records: someone who learns a secret in play becomes a knower, and any promise to keep it lives in
+ * their memory of the scene (decided 2026-12-15, user).
+ */
 export const KeepingSchema = z
   .object({
+    /** What plans and turns call it, as `<keeper>.<id>`; the entry's id when left out. */
     id: IdSchema.optional(),
+    /** Kept on the director's sheet however long it goes unused (milestone 4b: dormancy); it counts toward the sheet's limit. */
     pinned: z.boolean().optional(),
+    /** The pool entry kept. */
     entry: z.string().min(1),
+    /** How they behave when guarding it, so deception reads on the page. */
     tell: z.string().min(1),
+    /** When they would let it go: prose the director weighs, alongside the minimums below. */
     revealWhen: z.string().optional(),
+    /** Their part in it, in words ("moved it for them"), when it isn't simply theirs. */
     role: z.string().optional(),
+    /** How they feel about it, what they'd do to keep it; given with `role`. */
     angle: z.string().optional(),
+    /**
+     * Voluntary disclosure (npc design §6, milestone 4a): ladder words per meter that the keeper's feelings toward the
+     * listener must all meet before they choose to share it. A meter left out asks nothing.
+     */
     disclose: z.record(z.string(), z.string().min(1)).optional()
   })
   .strict()
+  .refine((k) => !k.role === !k.angle, { message: 'a keeping record gives its part and how they feel about it together' })
+export type Keeping = z.infer<typeof KeepingSchema>
 
 export const CharacterSchema = z.object({
-  keeping: z.array(KeepingSchema).optional(),
   id,
   name: z.string(),
   tier: CharacterTierSchema,
@@ -251,7 +226,8 @@ export const CharacterSchema = z.object({
   fieldLocks: z.record(z.string(), z.string()).default({}),
   /** What they know that could matter: about the city, the player, the others. */
   knowledge: z.array(z.string()).default([]),
-  secrets: z.array(SecretSchema).default([]),
+  /** The secrets they keep: pool entries, each with how they keep it (knowledge pool design §10.1). */
+  keeping: z.array(KeepingSchema).default([]),
   /** How they start out toward the player. */
   meters: MetersSchema,
   relations: z.array(RelationSeedSchema).default([]),
@@ -261,7 +237,5 @@ export const CharacterSchema = z.object({
   /** Placeholder sprite path relative to the content folder, until art generation exists. */
   sprite: z.string().optional()
 })
-/** A character file as written; linked secrets have no text yet. */
 export type CharacterFile = z.infer<typeof CharacterSchema>
-/** A loaded character: every secret has its text. */
-export type Character = Omit<CharacterFile, 'secrets'> & { secrets: Secret[] }
+export type Character = CharacterFile

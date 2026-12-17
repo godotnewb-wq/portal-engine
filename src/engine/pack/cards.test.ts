@@ -68,9 +68,9 @@ describe('cardProblems', () => {
   })
 
   it('checks gates, blockers and disclosure minimums against the actions, meters and ladder', () => {
-    const secret = { ...mara.secrets[0]!, disclose: { bond: 'besties', trust: 'fair' } }
+    const secret = { ...mara.keeping[0]!, disclose: { bond: 'besties', trust: 'fair' } }
     expect(
-      check({ gates: { assist: { base: { bond: 'warm' } }, flirt: {} }, blockers: [{ action: 'marry', reason: 'x' }], secrets: [secret] })
+      check({ gates: { assist: { base: { bond: 'warm' } }, flirt: {} }, blockers: [{ action: 'marry', reason: 'x' }], keeping: [secret] })
     ).toEqual([
       'mara: gates.assist.base\'s bond "warm" isn\'t one of: any, cool, fair, fond, nope',
       'mara: gated action "flirt" isn\'t one of: assist, recruit, warning, leave, bond',

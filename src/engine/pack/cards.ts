@@ -117,7 +117,7 @@ export function cardProblems(r: Ruleset, codex: CodexEntry[], c: Character): str
     bad(`lock on "${field}"`, lock, p.fieldLocks)
   }
 
-  for (const s of c.secrets) if (s.disclose) meterWords(`secret "${s.id}"'s disclose`, s.disclose)
+  for (const k of c.keeping) if (k.disclose) meterWords(`secret "${k.id ?? k.entry}"'s disclose`, k.disclose)
   return problems
 }
 

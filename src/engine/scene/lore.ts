@@ -9,7 +9,6 @@ import {
   type Stage
 } from '@engine/codex'
 import type { Character } from '@engine/characters'
-import { learnedEntries } from '@engine/memory'
 import { firstName } from '@engine/core'
 import { characterById, knowerOf, locationById, type Pack } from '@engine/pack'
 import { loreBudgets, type LoreBudgetOverrides, type LoreBudgets } from '@engine/rules'
@@ -44,11 +43,8 @@ export interface LoreTrace {
   secrets?: SecretShown[]
 }
 
-/** Who someone is to the knowledge filter, with the codex secrets they learned in play: their memories' pointers (milestone 4b). */
-export function knowerIn(state: GameState, c: Character): Knower {
-  const k = knowerOf(c)
-  return { ...k, holds: [...new Set([...k.holds, ...learnedEntries(state, c.id)])] }
-}
+/** Who someone is to the codex's knowledge filter. Secrets aren't codex entries (knowledge pool design §11). */
+export const knowerIn = (_state: GameState, c: Character): Knower => knowerOf(c)
 
 export function turnLore(content: Pack, state: GameState, input: string, overrides: LoreBudgetOverrides = {}): TurnLore {
   const scene = state.scene!

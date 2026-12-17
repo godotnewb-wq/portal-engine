@@ -1,5 +1,5 @@
-import { personalKnowledge } from '@engine/state'
-import { entryById, knows, mentions, triggeredEntries, type CodexEntry } from '@engine/codex'
+import { personalKnowledge, secretById } from '@engine/state'
+import { knows, mentions, triggeredEntries, type CodexEntry } from '@engine/codex'
 import { firstName } from '@engine/core'
 import { tagWord, type Character } from '@engine/characters'
 import { recall } from '@engine/memory'
@@ -107,8 +107,8 @@ export function tellApplies(content: Pack, state: GameState, pressure: LivePress
   if (pressure.approach === 'lie') return true
   // A reading the game checked (`referencedSecret`): the player's words asked about the secret's subject by referring back.
   if (pressure.how === 'reference') return true
-  const secret = characterById(content, pressure.who)?.secrets.find((s) => `${pressure.who}.${s.id}` === pressure.ref)
-  if (!input.trim() || !secret) return false
+  const secret = secretById(content, state, pressure.ref)
+  if (!input.trim() || !secret || secret.keeper !== pressure.who) return false
   if (pressure.touched && mentions(input, pressure.touched)) return true
   const entries = triggeredEntries(content.codex, [input], peopleNames(content, state), [])
   return !!touchOf(content, secret, { texts: [input], mentioned: new Set(entries.map((e) => e.id)) })
@@ -149,12 +149,12 @@ function secretOptions(content: Pack, state: GameState, input: string): Record<s
   const away = movedOn(content, state, input)
   const present = new Set(presentCast(state.scene!))
   const out: Record<string, SecretOption[]> = {}
-  for (const holder of content.characters.filter((c) => present.has(c.id) && c.secrets.length > 0).map((c) => c.id)) {
+  for (const holder of content.characters.filter((c) => present.has(c.id) && c.keeping.length > 0).map((c) => c.id)) {
     const scan = scanFor(holder)
     for (const shown of secretDisplay(content, state, scan)) {
       if (shown.holder !== holder || shown.form === 'off') continue
       const c = characterById(content, shown.holder)!
-      const s = c.secrets.find((x) => `${c.id}.${x.id}` === shown.id)!
+      const s = secretById(content, state, shown.id)!
       const again = wasLive.has(shown.id)
       const touch = touchOf(content, s, again || away ? fromPlayer : scan)
       const person = touch
@@ -181,8 +181,9 @@ function secretOptions(content: Pack, state: GameState, input: string): Record<s
  * revision, phase 2; director writer §4; findings §3.7: asked "What is in it?" just after a fixer named the sealed
  * case, the director read her secret about the case, and the game dropped it for want of a keyword). The director
  * interprets; this checks that the reading has support in the conversation: the holder keeps the secret from someone
- * here; the director's words for what was touched name the secret's own subject (a linked secret's entry title and
- * summary and the holder's part, or a personal secret's text); someone said that subject on screen in the last turns,
+ * here; the director's words for what was touched name the secret's own subject (the entry's short form, which says
+ * what is hidden, and the keeper's part when they have one; never the full text's background); someone said that
+ * subject on screen in the last turns,
  * the holder included, or the player says it now; and the player's words name it, point back at what was said, or carry
  * no topic of their own. A pronoun supplies no subject: the subject has to have been said. What the question asks of it
  * is the director's reading. Undefined when the reading has no support.
@@ -196,8 +197,8 @@ export function referencedSecret(
   touched: string
 ): SecretOption | undefined {
   const c = characterById(content, holder)
-  const s = c?.secrets.find((x) => `${holder}.${x.id}` === id)
-  if (!c || !s || !touched.trim()) return undefined
+  const s = secretById(content, state, id)
+  if (!c || !s || s.keeper !== holder || !touched.trim()) return undefined
   const { texts, written } = justSaid(state, input)
   const ignore = peopleNames(content, state)
   const scan: SecretScan = {
@@ -207,13 +208,7 @@ export function referencedSecret(
   const shown = secretDisplay(content, state, scan).find((x) => x.id === id && x.holder === holder)
   if (!shown || shown.form === 'off') return undefined
   const names = contentWords(ignore.join(' '))
-  const entry = s.codex ? entryById(content.codex, s.codex) : undefined
-  const subject = contentWords(
-    (entry ? [entry.title, entry.summary, s.role ?? ''] : s.entry && s.role ? [s.summary ?? '', s.role] : [s.text, s.summary ?? '']).join(
-      ' '
-    ),
-    names
-  )
+  const subject = contentWords([s.entry.short || s.entry.text, s.role ?? ''].join(' '), names)
   const recent = state.scene!.turns.slice(-content.ruleset.scene.recentTurns)
   const onScreen = contentWords([input, ...recent.flatMap((t) => [t.player, ...t.beats.map((b) => b.text)])].join('\n'), names)
   const supported = [...contentWords(touched, names)].filter((w) => w.length >= 4 && subject.has(w) && onScreen.has(w))
@@ -316,7 +311,9 @@ function poolOf(content: Pack, state: GameState, c: Character, briefs: Briefs, b
   const direct = new Set<string>()
   const relevant = personalKnowledge(content, state, c.id)
     .flatMap(({ account, say, entry: e }) => {
-      if (!say) return []
+      // Never a secret, even for someone who knows it without keeping it: a secret reaches the writer only as a
+      // pressure, guarded by the bookkeeper and the who-knows-what notes (knowledge pool design §10).
+      if (!say || e.topic) return []
       const local = e.ties.places.includes(scene.locationId)
       const id = 'knowledge.' + account.entry + '.' + account.version
       if (e.keywords.some((k) => mentions(input, k))) direct.add(id)
@@ -353,7 +350,7 @@ function poolOf(content: Pack, state: GameState, c: Character, briefs: Briefs, b
   }
   const knower = knowerIn(state, c)
   for (const entry of brought)
-    if (entry.knowledge !== 'secret' && knows(content.setting, entry, knower) && !told(`lore.${entry.id}`))
+    if (knows(content.setting, entry, knower) && !told(`lore.${entry.id}`))
       add({ id: `lore.${entry.id}`, text: entry.summary, source: 'lore', unheard: true })
   for (const m of recall(content.ruleset, state, c)) if (!told(m.id)) add({ id: m.id, text: m.text, source: 'memory', unheard: true })
   for (const f of facts.values())

@@ -202,10 +202,10 @@ export const RulesetSchema = z.object({
       triggeredTokens: z.number().int().min(0).default(800),
       /**
        * Per character, the extra estimated tokens the director's sheet may spend showing secrets in full rather than as
-       * short cues: one budget for secrets linked to the codex, one for personal secrets (lore injection.md §7.1).
+       * short cues (lore injection.md §7.1). One budget since secrets became one kind (Milestone 6.6 task 3): the sum
+       * of the old linked (200) and personal (100) budgets, so no character has less room than before.
        */
-      linkedSecretTokens: z.number().int().min(0).default(200),
-      personalSecretTokens: z.number().int().min(0).default(100),
+      secretTokens: z.number().int().min(0).default(300),
       /** An authored character starting with more secrets than this gets an authoring warning. */
       startingSecrets: z.number().int().min(0).default(3),
       /**
@@ -218,8 +218,7 @@ export const RulesetSchema = z.object({
       fullWords: 120,
       sceneTokens: 1200,
       triggeredTokens: 800,
-      linkedSecretTokens: 200,
-      personalSecretTokens: 100,
+      secretTokens: 300,
       startingSecrets: 3,
       activeSecrets: 3
     }),

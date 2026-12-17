@@ -1,7 +1,7 @@
 import { describe, expect, it } from 'vitest'
 import type { Pack } from '@engine/pack'
 import type { GameState } from '@engine/state'
-import { fixture, yardScene } from '@tests/fixture'
+import { fixture, withKept, yardScene, type TestSecret } from '@tests/fixture'
 import { wouldDisclose } from './resolve'
 import { buildSceneDirectorPrompt } from './sceneDirector'
 
@@ -59,6 +59,6 @@ describe('voluntary disclosure', () => {
   })
 })
 
-function withSecret(secret: Pack['characters'][number]['secrets'][number]): Pack {
-  return { ...fixture, characters: fixture.characters.map((c) => (c.id === 'mara' ? { ...c, secrets: [...c.secrets, secret] } : c)) }
+function withSecret(secret: TestSecret): Pack {
+  return withKept(fixture, 'mara', [secret])
 }

@@ -3,7 +3,7 @@ import { MAX_LOCATION_LAYER, selectorText, type CodexEntry, type Selector } from
 
 /**
  * The most words in an entry's summary: one fact in plain words. A summary stands in for the entry where the prompts
- * are short of room (a linked entry in the scene layer, an entry cut to fit its budget, a linked secret's cue). It was
+ * are short of room (a linked entry in the scene layer, an entry cut to fit its budget). It was
  * set for the situation director's lore lines (lore injection.md §8), which went in Milestone 5 task 9.
  */
 export const SUMMARY_WORDS = 30
@@ -48,7 +48,7 @@ function selectorProblems(s: Selector, ctx: CodexContext): string[] {
 
 /**
  * Problems across the codex that stop a pack loading (lore injection.md §4, Content check): duplicate ids and
- * keywords, clashing aliases, oversized text, secrets the writer could see, misplaced stage lines and selectors, names
+ * keywords, clashing aliases, oversized text, misplaced stage lines and selectors, names
  * of things that don't exist, and a map tree that doesn't fit the setting. Warnings are in `codexWarnings`.
  */
 export function codexProblems(entries: CodexEntry[], ctx: CodexContext): string[] {
@@ -69,16 +69,12 @@ export function codexProblems(entries: CodexEntry[], ctx: CodexContext): string[
         `its summary is ${words(e.summary)} words; the most is ${SUMMARY_WORDS}, since it stands in for the entry where the prompts are short of room`
       )
     if (words(e.full) > ctx.fullWords) at(e, `its text is ${words(e.full)} words; the most is ${ctx.fullWords}`)
-    if (e.knowledge === 'secret' && e.audience.includes('writer')) at(e, 'a secret entry can’t have the writer in its audience')
     if (e.stage && e.knowledge !== 'common') at(e, 'only common entries have a stage line')
     if (e.stage && e.kind === 'faction' && e.id.split('.').length !== 2) at(e, 'only a top-level faction’s main entry has a stage line')
-    if (e.knowledge !== 'circles' && (e.circle || e.also.length > 0))
-      at(e, '"circle" and "also" are for circles entries only (secrets use "known-by")')
+    if (e.knowledge !== 'circles' && (e.circle || e.also.length > 0)) at(e, '"circle" and "also" are for circles entries only')
     if (e.knowledge === 'circles' && !e.circle && e.also.length === 0)
       at(e, 'a circles entry outside a faction needs a "circle" or "also" saying who’s inside')
-    if (e.knowledge !== 'secret' && (e.knownBy.length > 0 || e.cap !== undefined)) at(e, '"known-by" and "cap" are for secret entries only')
-    if (e.knowledge === 'secret' && e.knownBy.length === 0) at(e, 'a secret entry needs "known-by": who may hold it')
-    for (const s of [...(e.circle ? [e.circle] : []), ...e.also, ...e.knownBy]) for (const p of selectorProblems(s, ctx)) at(e, p)
+    for (const s of [...(e.circle ? [e.circle] : []), ...e.also]) for (const p of selectorProblems(s, ctx)) at(e, p)
     for (const r of e.related) if (!ids.has(r)) at(e, `"related" names unknown entry "${r}"`)
 
     if (e.kind === 'location') {

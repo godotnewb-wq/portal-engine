@@ -383,7 +383,8 @@ describe('gestures over the whole scene, on the scene pipeline (task 8)', () => 
 
 // Milestone 6.5 task 5 (2026-12-08): the writer's style after the guidance replay.
 // Milestone 6.5 revision, phase 2 (decided with the user 2026-12-11): told to deflect with the whole entry in hand, a
-// fixer named the case's contents in 1 of 3 drafts. Deflecting, the writer gets what a linked secret is about.
+// fixer named the case's contents in 1 of 3 drafts. Deflecting, the writer gets the safe topic of what is kept, for every
+// secret since secrets became one kind (Milestone 6.6 task 3).
 describe('what a kept secret gives the writer', () => {
   const secret = (who: string, ref: string, approach?: 'deflect' | 'lie' | 'partial truth') => ({
     who,
@@ -393,15 +394,17 @@ describe('what a kept secret gives the writer', () => {
     ...(approach && { approach })
   })
 
-  it('uses a safe topic when a linked secret is deflected, the default approach', () => {
-    expect(keptAbout(fixture, secret('mara', 'mara.two-books', 'deflect'))).toBe('clerical duties')
-    expect(keptAbout(fixture, secret('mara', 'mara.two-books'))).toBe('clerical duties')
+  it('uses the entry’s safe topic when a secret is deflected, the default approach, whoever keeps it', () => {
+    const state = yardScene()
+    expect(keptAbout(fixture, state, secret('mara', 'mara.two-books', 'deflect'))).toBe('clerical duties')
+    expect(keptAbout(fixture, state, secret('mara', 'mara.two-books'))).toBe('clerical duties')
+    expect(keptAbout(fixture, state, secret('tobin', 'tobin.after-closing'))).toBe('a private matter')
   })
 
-  it('is the whole secret for a lie or a partial truth, and uses a safe topic for personal deflection', () => {
-    expect(keptAbout(fixture, secret('mara', 'mara.two-books', 'lie'))).toBeUndefined()
-    expect(keptAbout(fixture, secret('mara', 'mara.two-books', 'partial truth'))).toBeUndefined()
-    expect(keptAbout(fixture, secret('tobin', 'tobin.after-closing'))).toBe('a private matter')
+  it('is the whole secret for a lie or a partial truth', () => {
+    const state = yardScene()
+    expect(keptAbout(fixture, state, secret('mara', 'mara.two-books', 'lie'))).toBeUndefined()
+    expect(keptAbout(fixture, state, secret('mara', 'mara.two-books', 'partial truth'))).toBeUndefined()
   })
 })
 

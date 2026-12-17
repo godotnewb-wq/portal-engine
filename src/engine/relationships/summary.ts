@@ -1,4 +1,4 @@
-import { visibleTurns } from '@engine/state'
+import { holdsSecret, learnSecrets, secretById, secretsOf, visibleTurns } from '@engine/state'
 import { caresAbout, feelingWords, tagWord, type Character, type Meters } from '@engine/characters'
 import { meterWords, type Ruleset } from '@engine/rules'
 import {
@@ -17,7 +17,7 @@ import { applyCarried, fade, whoIs, type CarriedReport, type WrittenFeeling } fr
 import { characterById, locationById, type Pack } from '@engine/pack'
 import { entryById } from '@engine/codex'
 import type { Prompt } from '@engine/core'
-import { hasLearned, memoryId, recall, recallContext } from '@engine/memory'
+import { memoryId, recall, recallContext } from '@engine/memory'
 import { firstName } from '@engine/core'
 import { agoWords, daysSince } from '@engine/time'
 
@@ -197,7 +197,8 @@ function tieLines(content: Pack, state: GameState, c: Character): string[] {
 }
 
 /** Their own secrets said on screen this scene (memory §4: one of their secrets revealed forces a Core memory). */
-const revealedSecrets = (state: GameState, c: Character) => c.secrets.filter((s) => state.scene!.told.includes(`${c.id}.${s.id}`))
+const revealedSecrets = (content: Pack, state: GameState, c: Character) =>
+  secretsOf(content, state, c).filter((s) => state.scene!.told.includes(`${c.id}.${s.id}`))
 
 /**
  * The memories a witness brings to their summary, with ids so it can name what the scene revisited: what they recalled
@@ -210,17 +211,16 @@ function remembered(content: Pack, state: GameState, c: Character): Memory[] {
 }
 
 /**
- * Other people's secrets that came out in front of a witness this scene (milestone 4b; decided 2026-11-13): only these
- * can become secrets they learned, and only once. The holder's own don't count.
+ * Other people's secrets that came out in front of a witness this scene (milestone 4b; decided 2026-11-13): what they
+ * learn, and only once; one they already knew before the scene isn't news. A keeper's own don't count. What they learn
+ * is the entry's text, never the keeper's part or feelings (knowledge pool design §10.1).
  */
-function exposedTo(content: Pack, state: GameState, c: Character): { id: string; holder: Character; text: string; codex?: string }[] {
+function exposedTo(content: Pack, state: GameState, c: Character): { id: string; holder: Character; text: string }[] {
   const ids = [...new Set(state.scene!.turns.flatMap((t) => (t.exposed ?? []).filter((e) => e.to.includes(c.id)).map((e) => e.secret)))]
   return ids.flatMap((id) => {
-    const holder = characterById(content, id.slice(0, id.indexOf('.')))
-    const s = holder?.secrets.find((x) => `${holder.id}.${x.id}` === id)
-    return holder && s && holder.id !== c.id && !hasLearned(state, c.id, id)
-      ? [{ id, holder, text: s.text, ...(s.codex && { codex: s.codex }) }]
-      : []
+    const s = secretById(content, state, id)
+    const holder = s && characterById(content, s.keeper)
+    return holder && s && holder.id !== c.id && !holdsSecret(content, state, c.id, s) ? [{ id, holder, text: s.entry.text }] : []
   })
 }
 
@@ -233,8 +233,8 @@ export function sceneTopics(content: Pack, state: GameState): { id: string; titl
   return ids.flatMap((id) => {
     const entry = entryById(content.codex, id)
     if (entry) return [{ id, title: entry.title }]
-    const holder = characterById(content, id.slice(0, id.indexOf('.')))
-    return holder?.secrets.some((s) => `${holder.id}.${s.id}` === id) ? [{ id, title: `${firstName(holder.name)}'s secret` }] : []
+    const holder = secretById(content, state, id) && characterById(content, id.slice(0, id.indexOf('.')))
+    return holder ? [{ id, title: `${firstName(holder.name)}'s secret` }] : []
   })
 }
 
@@ -272,14 +272,14 @@ export function about(content: Pack, state: GameState, c: Character, others: Cha
     `- ${c.portrait}`,
     `- Wants: ${c.agenda.longTerm.join('; ')}`,
     caresAbout(r, c) && `- Values: ${caresAbout(r, c)}`,
-    ...c.secrets.map((s) => `- Secret [${s.id}]: ${s.text}`),
+    ...secretsOf(content, state, c).map((s) => `- Secret [${s.id}]: ${s.text}`),
     `- Before this scene, toward ${state.player.name}: ${meterWords(r, meters)}`,
     ...relations,
     !memory && tiesNow(content, state, c, others),
     memories.length > 0 && `- Remembers:\n${memories.map((m) => `  - [${m.id}] (${m.level}) ${m.text}`).join('\n')}`,
     ...carriedLines(content, state, c, others),
     ...(memory ? tieLines(content, state, c) : []),
-    ...revealedSecrets(state, c).map(
+    ...revealedSecrets(content, state, c).map(
       (s) => `- ${me}'s secret [${s.id}] came out on screen this scene${memory ? ` (a Core memory for ${me})` : ''}.`
     ),
     ...(() => {
@@ -640,7 +640,7 @@ function makeMemories(
     revisited.push({ id, level })
   }
   // Secrets they learned (milestone 4b): accepted only from what came out in front of them; each a memory of at least
-  // Normal outside the limits, carrying the secret and, for a linked one, the codex pointer.
+  // Normal outside the limits. The memory recounts learning it; the knowledge itself is the pool's (`learnSecrets`).
   const heard: string[] = []
   const exposed = exposedTo(content, state, c)
   for (const h of summary.heard ?? []) {
@@ -663,8 +663,6 @@ function makeMemories(
       about: [e.holder.id],
       focus: [e.holder.id],
       inRecall: true,
-      secret: e.id,
-      ...(e.codex && { codex: e.codex }),
       topics: [e.id]
     }
     memories = [...memories, made]
@@ -673,13 +671,12 @@ function makeMemories(
   }
   // Everyone present takes in a secret that came out in front of them (decided 2026-11-16, user, after the
   // end-of-Milestone-4 bench run 2: a summary left one out of `heard` though its memory was about it). One the summary
-  // left out is learned all the same: a memory of theirs from this scene tagged with it carries it (at least Normal),
+  // left out is learned all the same: a memory of theirs from this scene tagged with it recounts it (at least Normal),
   // or the game writes a plain one.
   for (const e of exposed.filter((x) => !heard.includes(x.id))) {
-    const tagged = mine.find((m) => !m.secret && (m.topics ?? []).includes(e.id))
-    const carry = { secret: e.id, ...(e.codex && { codex: e.codex }) }
+    const tagged = mine.find((m) => (m.topics ?? []).includes(e.id))
     if (tagged) {
-      const made: Memory = { ...tagged, ...carry, level: tagged.level === 'fleeting' ? 'normal' : tagged.level }
+      const made: Memory = { ...tagged, level: tagged.level === 'fleeting' ? 'normal' : tagged.level }
       memories = memories.map((m) => (m === tagged ? made : m))
       mine[mine.indexOf(tagged)] = made
     } else {
@@ -696,7 +693,6 @@ function makeMemories(
         about: [e.holder.id],
         focus: [e.holder.id],
         inRecall: true,
-        ...carry,
         topics: [e.id]
       }
       memories = [...memories, made]
@@ -710,8 +706,8 @@ function makeMemories(
 
 /**
  * Closes the scene: each witness's memory is stored, their meters toward the player and toward the other witnesses
- * move by the words they chose (kept within the ruleset's range), secrets that truly came out become facts the player knows, and the
- * scene is cleared. Only secrets the character actually has and only witnesses who were there are accepted. What each
+ * move by the words they chose (kept within the ruleset's range), whoever a secret truly came out in front of, the player
+ * included, becomes a knower of it in the pool (`learnSecrets`), and the scene is cleared. Only secrets the character actually has and only witnesses who were there are accepted. What each
  * witness carries out of the scene (aftermath, feelings toward a person) is applied after the meters (`applyCarried`),
  * and everyone who was there has now seen the player (`lastSeen`).
  */
@@ -725,7 +721,7 @@ export function applySummaries(
   const present = witnesses(state)
   let meters = { ...state.meters }
   let relations: Relation[] = [...state.relations]
-  const facts = { ...state.facts }
+  const { knowledge } = learnSecrets(content, state)
   const memories: Memory[] = [...state.memories]
   const reports: WitnessReport[] = []
   const r = content.ruleset
@@ -740,9 +736,8 @@ export function applySummaries(
     meters = { ...meters, [id]: after }
 
     // What the player found out is the game's record of what came out on screen, not the witness's say (milestone 4c;
-    // decided 2026-11-16, user): each of their secrets given away this scene.
-    const learnedSecrets = revealedSecrets(state, c)
-    if (learnedSecrets.length > 0) facts[id] = [...new Set([...(facts[id] ?? []), ...learnedSecrets.map((s) => s.text)])]
+    // decided 2026-11-16, user): each of their secrets given away this scene, as the pool now records it.
+    const learnedSecrets = revealedSecrets(content, state, c)
 
     const made = makeMemories(
       content,
@@ -793,7 +788,7 @@ export function applySummaries(
       reason: summary.reason,
       before,
       after: meters[id]!,
-      learned: learnedSecrets.map((s) => s.text),
+      learned: learnedSecrets.map((s) => s.entry.text),
       others: othersAfter,
       carried: applied.report,
       ...(error && { error })
@@ -801,5 +796,5 @@ export function applySummaries(
   }
 
   const lastSeen = { ...state.lastSeen, ...Object.fromEntries(present.map((id) => [id, state.time])) }
-  return { state: { ...state, meters, relations, facts, memories, aftermath, endedFeelings, lastSeen, scene: null }, reports }
+  return { state: { ...state, meters, relations, knowledge, memories, aftermath, endedFeelings, lastSeen, scene: null }, reports }
 }

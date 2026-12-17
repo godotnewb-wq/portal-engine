@@ -293,15 +293,16 @@
       {
         "holder": "vex",
         "id": "vex.partner-sold-out",
-        "kind": "personal",
         "form": "cue",
         "cueTokens": 21,
-        "expansionTokens": 0
+        "expansionTokens": 0,
+        "knownBy": [
+          "brask"
+        ]
       },
       {
         "holder": "brask",
         "id": "brask.landlord-offer",
-        "kind": "personal",
         "form": "cue",
         "cueTokens": 22,
         "expansionTokens": 0
@@ -309,7 +310,6 @@
       {
         "holder": "oria-senn",
         "id": "oria-senn.client-is-grid-corporation",
-        "kind": "personal",
         "form": "full",
         "priority": "keyword",
         "cueTokens": 27,
@@ -318,7 +318,6 @@
       {
         "holder": "oria-senn",
         "id": "oria-senn.the-case",
-        "kind": "linked",
         "form": "cue",
         "cueTokens": 40,
         "expansionTokens": 0
@@ -326,7 +325,6 @@
       {
         "holder": "kesh",
         "id": "kesh.bent-the-book",
-        "kind": "personal",
         "form": "cue",
         "cueTokens": 26,
         "expansionTokens": 0
@@ -428,7 +426,7 @@
     ],
     "cut": [],
     "recurring": {
-      "vex": 322,
+      "vex": 328,
       "brask": 346,
       "oria-senn": 395,
       "kesh": 312
@@ -871,15 +869,16 @@
       {
         "holder": "vex",
         "id": "vex.partner-sold-out",
-        "kind": "personal",
         "form": "cue",
         "cueTokens": 21,
-        "expansionTokens": 0
+        "expansionTokens": 0,
+        "knownBy": [
+          "brask"
+        ]
       },
       {
         "holder": "brask",
         "id": "brask.landlord-offer",
-        "kind": "personal",
         "form": "cue",
         "cueTokens": 22,
         "expansionTokens": 0
@@ -887,7 +886,6 @@
       {
         "holder": "oria-senn",
         "id": "oria-senn.client-is-grid-corporation",
-        "kind": "personal",
         "form": "full",
         "priority": "kept",
         "cueTokens": 27,
@@ -896,7 +894,6 @@
       {
         "holder": "oria-senn",
         "id": "oria-senn.the-case",
-        "kind": "linked",
         "form": "cue",
         "cueTokens": 40,
         "expansionTokens": 0
@@ -904,7 +901,6 @@
       {
         "holder": "kesh",
         "id": "kesh.bent-the-book",
-        "kind": "personal",
         "form": "cue",
         "cueTokens": 26,
         "expansionTokens": 0
@@ -1022,7 +1018,7 @@
     ],
     "cut": [],
     "recurring": {
-      "vex": 313,
+      "vex": 319,
       "brask": 340,
       "oria-senn": 385,
       "kesh": 214
@@ -1488,15 +1484,16 @@
       {
         "holder": "vex",
         "id": "vex.partner-sold-out",
-        "kind": "personal",
         "form": "cue",
         "cueTokens": 21,
-        "expansionTokens": 0
+        "expansionTokens": 0,
+        "knownBy": [
+          "brask"
+        ]
       },
       {
         "holder": "brask",
         "id": "brask.landlord-offer",
-        "kind": "personal",
         "form": "cue",
         "cueTokens": 22,
         "expansionTokens": 0
@@ -1504,7 +1501,6 @@
       {
         "holder": "oria-senn",
         "id": "oria-senn.client-is-grid-corporation",
-        "kind": "personal",
         "form": "full",
         "priority": "kept",
         "cueTokens": 27,
@@ -1513,7 +1509,6 @@
       {
         "holder": "oria-senn",
         "id": "oria-senn.the-case",
-        "kind": "linked",
         "form": "cue",
         "cueTokens": 40,
         "expansionTokens": 0
@@ -1521,7 +1516,6 @@
       {
         "holder": "kesh",
         "id": "kesh.bent-the-book",
-        "kind": "personal",
         "form": "cue",
         "cueTokens": 26,
         "expansionTokens": 0
@@ -1599,7 +1593,7 @@
     ],
     "cut": [],
     "recurring": {
-      "vex": 313,
+      "vex": 319,
       "brask": 340,
       "oria-senn": 387,
       "kesh": 214

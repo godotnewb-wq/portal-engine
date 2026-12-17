@@ -2,20 +2,11 @@ import { existsSync, readdirSync, readFileSync } from 'node:fs'
 import { basename, join } from 'node:path'
 import { z } from 'zod'
 import { IdSchema } from '@engine/core'
-import {
-  FeelingWordsSchema,
-  feelingProblem,
-  MetersSchema,
-  readFeeling,
-  SecretSchema,
-  TieTagSchema,
-  type Character,
-  type Feeling
-} from '@engine/characters'
-import { entryById } from '@engine/codex'
+import { FeelingWordsSchema, feelingProblem, MetersSchema, readFeeling, TieTagSchema, type Feeling } from '@engine/characters'
+import { learned, type Entry } from '@engine/knowledge'
 import { memoryId } from '@engine/memory'
 import type { GameState, Memory, Relation } from '@engine/state'
-import { characterById, type Pack } from '@engine/pack'
+import { authoredSecrets, characterById, packProblems, type Pack } from '@engine/pack'
 import {
   BeatSchema,
   createInitialState,
@@ -73,6 +64,22 @@ const MoodsSchema = z
   .default({})
 const DaysAgoSchema = z.number().int().min(0).default(0)
 
+/** A secret kept for one run only: its entry's text, short form, keywords and safe topic, and how its keeper keeps it. */
+const ScenarioSecretSchema = z
+  .object({
+    id: IdSchema,
+    text: z.string().min(1),
+    short: z.string().min(1),
+    keywords: z.array(z.string().min(1)).default([]),
+    topic: z.string().min(1),
+    tell: z.string().min(1),
+    revealWhen: z.string().min(1).optional(),
+    disclose: z.record(z.string(), z.string().min(1)).optional(),
+    pinned: z.boolean().optional()
+  })
+  .strict()
+type ScenarioSecret = z.infer<typeof ScenarioSecretSchema>
+
 /**
  * Run-only starting state (milestone 4b, task 6; decided 2026-11-13): setup for existing characters that exists only for
  * this scenario, so couples, mourners and seeded secrets come from the shipped cast with no new cards. Ages are in days
@@ -120,11 +127,15 @@ export const StartSchema = z
         })
       )
       .default([]),
-    /** Secrets added to a character's card for this run, after their own (e.g. to hold more than the sheet shows, for dormancy). */
-    secrets: z.record(IdSchema, z.array(SecretSchema)).default({}),
+    /**
+     * Secrets a character keeps for this run only, after their own (e.g. to keep more than the sheet shows, for
+     * dormancy): each becomes a pool entry known to them alone, with its safe topic, and a keeping record on their card
+     * (knowledge pool design §10.1).
+     */
+    secrets: z.record(IdSchema, z.array(ScenarioSecretSchema)).default({}),
     /** When each character last saw the player, in days before the first scene. */
     lastSeen: z.record(IdSchema, z.number().int().min(0)).default({}),
-    /** Secrets the player already knows, by holder and secret id (the card's or one added above), as if learned in play. */
+    /** Secrets the player already knows, by keeper and secret id (the card's or one added above), as if learned in play. */
     facts: z.record(IdSchema, z.array(IdSchema)).default({}),
     /** Places the player knows besides the pack's start, by codex id, so a move by words can go there (Milestone 6 task 11). */
     discovered: z.array(z.string()).default([]),
@@ -319,6 +330,14 @@ export function scenarioProblems(content: Pack, scenario: Scenario): string[] {
   }
   for (const id of Object.keys(scenario.meters)) if (!isCharacter(id)) problems.push(`unknown character "${id}"`)
   problems.push(...startProblems(content, scenario.start))
+  // Run-only secrets follow the pack's own rules for an entry with keepers: a safe topic, a private audience.
+  const extra = Object.entries(scenario.start.secrets).flatMap(([id, secrets]) => secrets.map((s) => `${id}-${s.id}`))
+  if (extra.length > 0 && problems.length === 0)
+    problems.push(
+      ...packProblems(scenarioContent(content, scenario))
+        .filter((p) => extra.some((e) => p.includes(e)))
+        .map((p) => `run-only secret: ${p}`)
+    )
   if (problems.length === 0)
     problems.push(...stateProblems(scenarioContent(content, scenario), seededState(content, scenario)).map((p) => `starting state: ${p}`))
   const expected = scenario.expectedCheck
@@ -369,32 +388,62 @@ function startProblems(content: Pack, start: ScenarioStart): string[] {
       problems.push(`secrets for unknown character "${id}"`)
       continue
     }
-    const ids = [...c.secrets, ...secrets].map((s) => s.id)
+    const ids = [...c.keeping.map((k) => k.id ?? k.entry), ...secrets.map((s) => s.id)]
     for (const dup of new Set(ids.filter((x, i) => ids.indexOf(x) !== i))) problems.push(`${id} would hold two secrets "${dup}"`)
-    for (const s of secrets)
-      if (s.codex && !entryById(content.codex, s.codex))
-        problems.push(`${id}'s secret "${s.id}" points to unknown codex entry "${s.codex}"`)
   }
   for (const id of Object.keys(start.lastSeen)) if (!known(id)) problems.push(`last seen names unknown character "${id}"`)
   const locations = new Set(content.codex.filter((e) => e.kind === 'location').map((e) => e.id))
   for (const id of start.discovered) if (!locations.has(id)) problems.push(`the player knows "${id}", which isn't a codex location`)
   for (const a of start.accompanying) if (!known(a.id)) problems.push(`going along names unknown character "${a.id}"`)
   for (const [id, ids] of Object.entries(start.facts)) {
-    const held = [...(characterById(content, id)?.secrets ?? []), ...(start.secrets[id] ?? [])].map((s) => s.id)
+    const held = [...(characterById(content, id)?.keeping.map((k) => k.id ?? k.entry) ?? []), ...(start.secrets[id] ?? []).map((s) => s.id)]
     for (const s of ids)
       if (!held.includes(s)) problems.push(`the player knows "${id}.${s}", which ${known(id) ? `${id} doesn't hold` : 'no one holds'}`)
   }
   return problems
 }
 
-/** The content a scenario plays against: the pack's, with the run-only secrets added to their holders' cards. */
+/** A run-only secret's pool entry: known to its keeper alone, tied to them. */
+const scenarioEntry = (keeper: string, s: ScenarioSecret): Entry => ({
+  id: `${keeper}-${s.id}`,
+  version: 1,
+  kind: 'fact',
+  short: s.short,
+  text: s.text,
+  ties: { people: [keeper], places: [], groups: [], business: [] },
+  keywords: s.keywords,
+  audience: { common: false, people: [keeper], groups: [], present: [], regulars: [] },
+  origin: 'authored',
+  topic: s.topic
+})
+
+/** The content a scenario plays against: the pack's, with the run-only secrets added to the pool and their keepers' cards. */
 export function scenarioContent(content: Pack, scenario: Scenario): Pack {
   const extra = scenario.start.secrets
   if (Object.keys(extra).length === 0) return content
   return {
     ...content,
+    knowledge: [
+      ...(content.knowledge ?? []),
+      ...Object.entries(extra).flatMap(([id, secrets]) => secrets.map((s) => scenarioEntry(id, s)))
+    ],
     characters: content.characters.map((c) =>
-      extra[c.id] ? { ...c, secrets: [...c.secrets, ...(extra[c.id] as Character['secrets'])] } : c
+      extra[c.id]
+        ? {
+            ...c,
+            keeping: [
+              ...c.keeping,
+              ...extra[c.id]!.map(({ id, tell, revealWhen, disclose, pinned }) => ({
+                id,
+                entry: `${c.id}-${id}`,
+                tell,
+                ...(revealWhen && { revealWhen }),
+                ...(disclose && { disclose }),
+                ...(pinned && { pinned })
+              }))
+            ]
+          }
+        : c
     )
   }
 }
@@ -484,20 +533,29 @@ export function seededState(content: Pack, scenario: Scenario): GameState {
     })
   }
 
+  // What the player knows from before is their account in the pool, as if a keeper had told them (§10.1).
   const cards = scenarioContent(content, scenario)
-  const facts = Object.fromEntries(
-    Object.entries(s.facts).map(([id, ids]) => {
-      const secrets = characterById(cards, id)?.secrets ?? []
-      return [id, ids.flatMap((x) => secrets.filter((y) => y.id === x).map((y) => y.text))]
-    })
-  )
+  let knowledge = fresh.knowledge
+  for (const [id, ids] of Object.entries(s.facts)) {
+    const c = characterById(cards, id)
+    for (const kept of c ? authoredSecrets(cards, c).filter((x) => ids.includes(x.id)) : [])
+      knowledge = learned(knowledge, {
+        entry: kept.entry.id,
+        version: kept.entry.version,
+        person: 'player',
+        degree: 'said',
+        meaning: kept.entry.text,
+        source: id,
+        basis: 'report'
+      })
+  }
   return {
     ...discover(fresh, s.discovered),
     time,
     awake: fresh.awake + back * MINUTES_PER_DAY,
     upkept: fresh.upkept + back * MINUTES_PER_DAY,
     accompanying: s.accompanying.map((a) => ({ ...a, since: time })),
-    facts,
+    knowledge,
     meters: { ...fresh.meters, ...scenario.meters },
     relations,
     playerTies,

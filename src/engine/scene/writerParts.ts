@@ -1,12 +1,11 @@
 import type { Prompt } from '@engine/core'
 import { firstName } from '@engine/core'
 import { tagWord, type VoiceCard } from '@engine/characters'
-import type { GameState } from '@engine/state'
+import { secretById, secretKnowers, type GameState } from '@engine/state'
 import { characterById, locationById, type Pack } from '@engine/pack'
 import { type Speaker } from './beats'
 import { secretCandidates } from './bookkeeper'
 import { type TurnPlan } from './planShape'
-import { knowersOf } from '@engine/memory'
 import { listed, presentCast } from './sceneText'
 
 /** Everyone a beat or tag may name in this scene: the cast present, the walk-ons, and the player. */
@@ -42,7 +41,8 @@ export function knowledgeLines(content: Pack, state: GameState, plan: TurnPlan):
   for (const s of plan.speakers) for (const id of s.kept ?? []) given.set(id, `which ${name(s.id)} is keeping`)
   return secretCandidates(content, state).flatMap((secret) => {
     if (!given.has(secret.id)) return []
-    const knows = new Set([secret.holder, ...knowersOf(state, secret.id, secret.text)])
+    const kept = secretById(content, state, secret.id)
+    const knows = new Set([secret.holder, ...(kept ? secretKnowers(content, state, kept) : [])])
     const unaware = present.filter((id) => !knows.has(id))
     if (unaware.length === 0 || scene.told.includes(secret.id)) return []
     const knowing = present.filter((id) => knows.has(id))

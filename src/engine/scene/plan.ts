@@ -1,6 +1,6 @@
 import { z } from 'zod'
 import { tellApplies } from './gather'
-import type { GameState } from '@engine/state'
+import { secretsOf, type GameState } from '@engine/state'
 import { characterById, locationById, type Pack } from '@engine/pack'
 import { readFeeling, type Feeling } from '@engine/characters'
 import type { Ruleset } from '@engine/rules'
@@ -273,7 +273,8 @@ export function settlePlan(content: Pack, state: GameState, plan: TurnPlan, inpu
     const watched = plan.checks.some((c) => c.who !== s.id && passed.has(c.id))
     const first = secrets.some((id) => !scene.tells.includes(id))
     const card = characterById(content, s.id)
-    const tells = (card?.secrets ?? []).filter((x) => secrets.includes(`${s.id}.${x.id}`)).flatMap((x) => (x.tell ? [x.tell] : []))
+    // A keeping record's tell; someone keeping a secret they learned has no record, so a failed lie shows their lying voice.
+    const tells = (card ? secretsOf(content, state, card) : []).filter((x) => secrets.includes(`${s.id}.${x.id}`)).map((x) => x.tell)
     if (lied) return { ...s, tell: tells.length > 0 ? tells.join('; ') : card!.voice.shifts.lying }
     return (first || watched) && tells.length > 0 ? { ...s, tell: tells.join('; ') } : s
   })

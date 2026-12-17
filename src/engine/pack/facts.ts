@@ -1,12 +1,11 @@
 import { fits, parseSelector, SUMMARY_WORDS, type Knower } from '@engine/codex'
 import { factionById, speciesById } from '@engine/world'
-import type { Entry } from '@engine/knowledge'
+import { unsafeTopic, type Entry } from '@engine/knowledge'
 import type { Character } from '@engine/characters'
 import type { Setting, Location } from '@engine/world'
 import type { CodexEntry } from '@engine/codex'
 
 const words = (s: string) => s.toLowerCase().match(/[\p{L}\p{N}]+/gu) ?? []
-const stop = new Set('a an the of to in for her his their its on about something some at and from he she it is was with by'.split(' '))
 
 /** Cross-file checks for authored knowledge. An eligibility selector never grants knowledge. */
 export function factProblems(pack: {
@@ -87,7 +86,7 @@ export function factProblems(pack: {
       if ((r.degree === 'said') !== (r.meaning === e.text) || a.people.includes(r.person)) at('invalid personal account for ' + r.person)
     }
     if (e.hint && e.kind !== 'rumor') at('only rumors may have hints')
-    const keepers = pack.characters.filter((c) => c.keeping?.some((k) => k.entry === e.id))
+    const keepers = pack.characters.filter((c) => c.keeping.some((k) => k.entry === e.id))
     if (
       (keepers.length ||
         e.eligible?.length ||
@@ -99,13 +98,11 @@ export function factProblems(pack: {
     if (e.cap !== undefined && keepers.length > e.cap) at('keeper cap exceeded')
     if (e.topic) {
       if (a.common || a.groups.length || a.present.length || a.regulars.length) at('secret must have an explicit private audience')
-      const content = new Set(words(e.text + ' ' + e.short))
-      const names = new Set(e.ties.people.flatMap((id) => words(pack.characters.find((c) => c.id === id)?.name ?? '')))
-      const tokens = words(e.topic).filter((w) => !stop.has(w))
-      if (!tokens.length || tokens.some((w) => content.has(w) && !names.has(w))) at('unsafe topic')
+      const names = e.ties.people.map((id) => pack.characters.find((c) => c.id === id)?.name ?? '')
+      if (unsafeTopic(e, names)) at('unsafe topic')
     }
     for (const c of keepers) {
-      const reader: Knower = { ...c, holds: [] }
+      const reader: Knower = c
       if (!a.people.includes(c.id)) at('keeper lacks access: ' + c.id)
       if (
         e.eligible?.length &&
@@ -119,8 +116,9 @@ export function factProblems(pack: {
   }
   for (const c of pack.characters) {
     const refs = new Set<string>()
-    if (new Set(c.secrets.map((s) => s.id)).size !== c.secrets.length) problems.push(c.id + ' duplicate secret id')
-    for (const k of c.keeping ?? []) {
+    const ids = c.keeping.map((k) => k.id ?? k.entry)
+    if (new Set(ids).size !== ids.length) problems.push(c.id + ' duplicate secret id')
+    for (const k of c.keeping) {
       if (!index.has(k.entry) || refs.has(k.entry)) problems.push(c.id + ' unknown or duplicate keeping reference ' + k.entry)
       refs.add(k.entry)
     }

@@ -572,8 +572,8 @@ export class GameSession {
           }
           ended = { ...ended, trace: { ...ended.trace, endedBy: scene.endedBy ?? 'player', timing } }
           this.options.hooks?.sceneEnd?.(ended.trace)
-          const { meters, relations, facts, memories, aftermath, endedFeelings, lastSeen } = ended.state
-          this.current = { ...this.game(), meters, relations, facts, memories, aftermath, endedFeelings, lastSeen }
+          const { meters, relations, knowledge, memories, aftermath, endedFeelings, lastSeen } = ended.state
+          this.current = { ...this.game(), meters, relations, knowledge, memories, aftermath, endedFeelings, lastSeen }
           // Past the stay-awake limit, the upkeep runs now, never mid-scene (task 8).
           await this.upkeepIfDue(false)
           this.changed()

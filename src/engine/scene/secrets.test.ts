@@ -1,6 +1,7 @@
 import { describe, expect, it } from 'vitest'
 import type { Prompt } from '@engine/core'
-import { SecretSchema, type Character } from '@engine/characters'
+import { KeepingSchema } from '@engine/characters'
+import type { Entry } from '@engine/knowledge'
 import { packWarnings, type Pack } from '@engine/pack'
 import type { GameState } from '@engine/state'
 import { fixture, yardScene } from '@tests/fixture'
@@ -12,22 +13,33 @@ import { secretDisplay } from './secrets'
 
 // Secrets on the director's sheet (lore injection.md §7.1, milestone 3.5 task 5).
 
-/** The fixture with Tobin carrying extra personal secrets, and the secret budgets set. */
-function pack(secrets: Partial<Character['secrets'][number]>[] = [], budgets: { linked?: number; personal?: number } = {}): Pack {
+/** A secret Tobin keeps for a test: a pool entry known to him alone, and his keeping record (§10.1). */
+interface Extra {
+  id: string
+  text: string
+  short?: string
+  keywords?: string[]
+}
+/** The fixture with Tobin keeping extra secrets, and the per-character secret budget set. */
+function pack(secrets: Extra[] = [], budget?: number): Pack {
+  const entry = (s: Extra): Entry => ({
+    id: `tobin-${s.id}`,
+    version: 1,
+    kind: 'fact',
+    // An empty short form falls back to the text's first sentence.
+    short: s.short ?? '',
+    text: s.text,
+    ties: { people: ['tobin'], places: [], groups: [], business: [] },
+    keywords: s.keywords ?? [],
+    audience: { common: false, people: ['tobin'], groups: [], present: [], regulars: [] },
+    origin: 'authored'
+  })
   return {
     ...fixture,
-    ruleset: {
-      ...fixture.ruleset,
-      codex: {
-        ...fixture.ruleset.codex,
-        ...(budgets.linked !== undefined && { linkedSecretTokens: budgets.linked }),
-        ...(budgets.personal !== undefined && { personalSecretTokens: budgets.personal })
-      }
-    },
+    ruleset: { ...fixture.ruleset, codex: { ...fixture.ruleset.codex, ...(budget !== undefined && { secretTokens: budget }) } },
+    knowledge: [...fixture.knowledge!, ...secrets.map(entry)],
     characters: fixture.characters.map((c) =>
-      c.id === 'tobin'
-        ? { ...c, secrets: [...c.secrets, ...secrets.map((s) => ({ tell: 'Hums', ...s }) as Character['secrets'][number])] }
-        : c
+      c.id === 'tobin' ? { ...c, keeping: [...c.keeping, ...secrets.map((s) => ({ id: s.id, entry: `tobin-${s.id}`, tell: 'Hums' }))] } : c
     )
   }
 }
@@ -55,14 +67,11 @@ describe('secret cues and full text on the sheet', () => {
     expect(prompt).toContain('Secret [tobin.after-closing]')
   })
 
-  it('writes a linked cue from the holder’s part and the codex summary, and a personal one from its summary or first sentence', () => {
-    const content = pack(
-      [
-        { id: 'debt', text: LONG, summary: 'He owes a fence across the river' },
-        { id: 'name', text: 'He was born Tobias Hale. Nobody here knows it.' }
-      ],
-      { linked: 0 }
-    )
+  it('writes a cue from the keeper’s part and the entry’s short form, or the short form or first sentence alone', () => {
+    const content = pack([
+      { id: 'debt', text: LONG, short: 'He owes a fence across the river' },
+      { id: 'name', text: 'He was born Tobias Hale. Nobody here knows it.' }
+    ])
     const state = yardScene()
     const system = buildSceneDirectorPrompt(content, state, 'Nice evening.', turnLore(content, state, 'Nice evening.')).system
     expect(system).toContain(
@@ -74,7 +83,7 @@ describe('secret cues and full text on the sheet', () => {
     expect(system).not.toMatch(/\[tobin\.debt\][^\n]*Tell:/)
   })
 
-  it('expands a linked secret once the conversation brings up its faction, not because the faction is background here', () => {
+  it('expands a secret once the conversation brings up a group it is tied to, not because the group is background here', () => {
     // Mara is a Guild member, so the Guild's own entry is in the scene layer in full from the start.
     expect(turnLore(fixture, yardScene(), 'Nice evening.').layers.scene.entries.map((e) => e.id)).toContain('faction.guild')
     const quiet = form(shown(fixture, yardScene(), 'Nice evening.'), 'mara.two-books')
@@ -92,9 +101,9 @@ describe('secret cues and full text on the sheet', () => {
     ).toBe('context')
   })
 
-  it('expands a personal secret once the conversation names something canon in it', () => {
+  it('expands a secret once the conversation names something canon in it', () => {
     const content = pack([
-      { id: 'watch', text: 'He sold the Ward Watch a list of names, and they paid in pennies.', summary: 'Sold the Watch some names' }
+      { id: 'watch', text: 'He sold the Ward Watch a list of names, and they paid in pennies.', short: 'Sold the Watch some names' }
     ])
     expect(form(shown(content, yardScene(), 'Nice evening.'), 'tobin.watch')?.form).toBe('cue')
     expect(form(shown(content, yardScene(), 'Is the watch about tonight?'), 'tobin.watch')).toMatchObject({
@@ -103,7 +112,7 @@ describe('secret cues and full text on the sheet', () => {
     })
   })
 
-  it('expands a personal secret whose own keywords were just said', () => {
+  it('expands a secret whose entry’s keywords were just said', () => {
     const content = pack([{ id: 'debt', text: LONG, keywords: ['fence', 'tallow'] }])
     expect(form(shown(content, yardScene(), 'Who buys tallow round here?'), 'tobin.debt')).toMatchObject({
       form: 'full',
@@ -116,10 +125,10 @@ describe('secret cues and full text on the sheet', () => {
     // Room for exactly one of the two long secrets.
     const content = pack(
       [
-        { id: 'debt', text: LONG, summary: 'Owes a fence', keywords: ['fence'] },
-        { id: 'river', text: LONG.replace('tallow', 'lamp oil'), summary: 'Owes a fence too', keywords: ['fence'] }
+        { id: 'debt', text: LONG, short: 'Owes a fence', keywords: ['fence'] },
+        { id: 'river', text: LONG.replace('tallow', 'lamp oil'), short: 'Owes a fence too', keywords: ['fence'] }
       ],
-      { personal: 35 }
+      35
     )
     const list = shown(content, keptBefore(yardScene(), ['tobin.river']), 'Ask the fence.')
     expect(form(list, 'tobin.river')).toMatchObject({ form: 'full', priority: 'kept' })
@@ -129,10 +138,10 @@ describe('secret cues and full text on the sheet', () => {
   it('breaks ties by the most recently kept secret in the scene, then by id', () => {
     const content = pack(
       [
-        { id: 'debt', text: LONG, summary: 'Owes a fence', keywords: ['fence'] },
-        { id: 'river', text: LONG.replace('tallow', 'lamp oil'), summary: 'Owes a fence too', keywords: ['fence'] }
+        { id: 'debt', text: LONG, short: 'Owes a fence', keywords: ['fence'] },
+        { id: 'river', text: LONG.replace('tallow', 'lamp oil'), short: 'Owes a fence too', keywords: ['fence'] }
       ],
-      { personal: 35 }
+      35
     )
     // Neither was kept last turn, so both rank as keyword hits; river was kept more recently.
     const recent = shown(content, keptBefore(yardScene(), ['tobin.debt'], ['tobin.river'], []), 'Ask the fence.')
@@ -144,25 +153,19 @@ describe('secret cues and full text on the sheet', () => {
     expect(form(fresh, 'tobin.river')?.form).toBe('cue')
   })
 
-  it('keeps linked and personal budgets apart, charging only the extra text, and keeps every cue when both are spent', () => {
-    const content = pack([{ id: 'debt', text: LONG, summary: 'Owes a fence', keywords: ['fence'] }], { linked: 0, personal: 1000 })
+  it('gives each character one budget for all their secrets, charging only the extra text, and keeps every cue once it is spent', () => {
+    const content = pack([{ id: 'debt', text: LONG, short: 'Owes a fence', keywords: ['fence'] }], 1000)
     const list = shown(content, yardScene(), 'Ask the fence.')
+    // Nothing touched Mara's, so it stays a cue whatever the budget.
     expect(form(list, 'mara.two-books')).toMatchObject({ form: 'cue', expansionTokens: 0 })
     const debt = form(list, 'tobin.debt')!
     expect(debt.form).toBe('full')
     expect(debt.expansionTokens).toBeGreaterThan(0)
-    const spent = shown(
-      pack([{ id: 'debt', text: LONG, summary: 'Owes a fence', keywords: ['fence'] }], { linked: 0, personal: 0 }),
-      yardScene(),
-      'Ask the fence.'
-    )
+    const spent = shown(pack([{ id: 'debt', text: LONG, short: 'Owes a fence', keywords: ['fence'] }], 0), yardScene(), 'Ask the fence.')
     expect(spent.map((s) => s.form)).toEqual(['cue', 'cue', 'cue'])
     // A secret whose cue is as long as its full text costs nothing extra, so it shows in full even then.
     expect(
-      form(
-        shown(pack([{ id: 'short', text: 'He hums.', keywords: ['hum'] }], { personal: 0 }), yardScene(), 'Why do you hum?'),
-        'tobin.short'
-      )?.form
+      form(shown(pack([{ id: 'short', text: 'He hums.', keywords: ['hum'] }], 0), yardScene(), 'Why do you hum?'), 'tobin.short')?.form
     ).toBe('full')
   })
 })
@@ -175,7 +178,7 @@ describe('keeping a secret shown as a cue', () => {
       return reply
     }
   })
-  const content = pack([{ id: 'debt', text: LONG, summary: 'He owes a fence across the river', keywords: ['tallow'] }], { personal: 0 })
+  const content = pack([{ id: 'debt', text: LONG, short: 'He owes a fence across the river', keywords: ['tallow'] }], 0)
   const plan = {
     player_action: { doing: 'asks about the tallow across the river', uncertain: false },
     focus: ['tobin'],
@@ -195,7 +198,7 @@ describe('keeping a secret shown as a cue', () => {
 
   it('records the keep, so the secret is first in line next turn', async () => {
     const { state, trace } = await runTurn(
-      pack([{ id: 'debt', text: LONG, summary: 'He owes a fence across the river', keywords: ['tallow'] }]),
+      pack([{ id: 'debt', text: LONG, short: 'He owes a fence across the river', keywords: ['tallow'] }]),
       yardScene(),
       input,
       llm(JSON.stringify(plan), 'Tobin: "Not a soul."')
@@ -210,11 +213,13 @@ describe('keeping a secret shown as a cue', () => {
 })
 
 describe('secret authoring', () => {
-  it('takes a linked secret’s summary and keywords from its codex entry', () => {
-    expect(
-      SecretSchema.safeParse({ id: 'x', codex: 'faction.guild.second-ledger', role: 'r', angle: 'a', tell: 't', summary: 's' }).success
-    ).toBe(false)
-    expect(SecretSchema.safeParse({ id: 'x', text: 'A thing.', tell: 't', summary: 's', keywords: ['k'] }).success).toBe(true)
+  it('keeps a secret’s content in its pool entry: a keeping record says only how it is kept', () => {
+    expect(KeepingSchema.safeParse({ entry: 'x', tell: 't', role: 'r', angle: 'a' }).success).toBe(true)
+    // The content (text, short form, keywords) and a codex pointer belong to no record.
+    expect(KeepingSchema.safeParse({ entry: 'x', tell: 't', text: 'A thing.' }).success).toBe(false)
+    expect(KeepingSchema.safeParse({ entry: 'x', tell: 't', codex: 'faction.guild.second-ledger' }).success).toBe(false)
+    // A part goes with how they feel about it.
+    expect(KeepingSchema.safeParse({ entry: 'x', tell: 't', role: 'r' }).success).toBe(false)
   })
 
   it('warns when an authored character starts with more secrets than the ruleset allows', () => {

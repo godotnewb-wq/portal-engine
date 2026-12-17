@@ -12,8 +12,9 @@ import { clockLabel } from '@engine/time'
  * people named to the player), 14 details said on screen with who said them and what known fact they conflict with
  * (Milestone 6.5 task 6), 15 the terms on the table in place of said details (task 6, trimmed after the facts design).
  */
-// 16 adds the knowledge overlay and retained scene evidence.
-export const SAVE_VERSION = 16
+// 16 adds the knowledge overlay and retained scene evidence. 17 (Milestone 6.6 task 3): secrets are pool entries, so
+// memories carry no secret pointers and the player's learned secrets are their accounts in the pool, not `facts`.
+export const SAVE_VERSION = 17
 
 /** The slots: the game's own autosave, then the player's numbered ones. Their ids are the save files' names. */
 export const [AUTO_SLOT_ID, MANUAL_SLOTS] = ['auto', 8] as const

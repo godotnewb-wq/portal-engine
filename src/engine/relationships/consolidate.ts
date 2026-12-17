@@ -1,6 +1,6 @@
 import { firstName, traced, TracedError, type CallTrace, type Prompt } from '@engine/core'
 import { entryById } from '@engine/codex'
-import { memoryId, pointersOf } from '@engine/memory'
+import { memoryId } from '@engine/memory'
 import { characterById, type Pack } from '@engine/pack'
 import { type GameState, type Memory } from '@engine/state'
 import type { Summarize } from './endScene'
@@ -10,8 +10,8 @@ import { daysSince } from '@engine/time'
  * Consolidation (memory §7; decided 2026-11-13): when a character has many older memories on one subject, a background
  * call merges them into one memory in their own voice ("All month, the player kept covering for me"). Normal and
  * Fleeting memories only, never Core; a consolidated memory isn't merged again (no nesting in milestone 4b). The result
- * is Normal, recalled and faded like one, and takes over its originals' subjects and learned-secret pointers; the
- * originals stay in the save, out of recall, linked to it. Runs after the daily upkeep, never on a player's turn.
+ * is Normal, recalled and faded like one, and takes over its originals' subjects; the originals stay in the save, out
+ * of recall, linked to it. Runs after the daily upkeep, never on a player's turn.
  */
 
 /** A subject memories can share: a topic (a codex entry or a secret), a person, or the player. */
@@ -131,8 +131,8 @@ export function parseConsolidation(reply: string): string {
 }
 
 /**
- * Applies one merge: a Normal memory with the originals' people, place (when they share one), topics and learned-secret
- * pointers, linked to them; the originals leave recall and point to it. A text over the word cap, or none, is refused
+ * Applies one merge: a Normal memory with the originals' people, place (when they share one) and topics, linked to
+ * them (what anyone learned stays in the knowledge pool, whatever happens to the memory of learning it); the originals leave recall and point to it. A text over the word cap, or none, is refused
  * and the originals stay as they were.
  */
 export function applyConsolidation(
@@ -146,7 +146,6 @@ export function applyConsolidation(
   if (words > content.ruleset.memory.consolidate.words)
     return { state, refused: `${words} words; the most is ${content.ruleset.memory.consolidate.words}` }
   const places = [...new Set(g.memories.map((m) => m.place))]
-  const pointers = [...new Map(g.memories.flatMap(pointersOf).map((p) => [p.secret, p])).values()]
   const made: Memory = {
     id: memoryId(state.memories, g.owner),
     owner: g.owner,
@@ -160,8 +159,7 @@ export function applyConsolidation(
     focus: [...new Set(g.memories.flatMap((m) => m.focus))],
     inRecall: true,
     topics: [...new Set(g.memories.flatMap((m) => m.topics))],
-    from: g.memories.map((m) => m.id),
-    ...(pointers.length > 0 && { inherited: pointers })
+    from: g.memories.map((m) => m.id)
   }
   const ids = new Set(made.from)
   const memories = [...state.memories.map((m) => (ids.has(m.id) ? { ...m, inRecall: false, mergedInto: made.id } : m)), made]

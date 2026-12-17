@@ -48,18 +48,13 @@ export const MemorySchema = z.object({
   focus: z.array(z.string()).default([]),
   /** Whether it is still brought to scenes; a faded memory stays in the save and can come back when revisited. */
   inRecall: z.boolean().default(true),
-  /**
-   * For a memory of learning someone else's secret (milestone 4b): the secret, by fact id (`<holder>.<secret>`), and,
-   * when it is linked to the codex, the codex entry. The pointer grants the knowledge while the memory is in the save,
-   * in recall or not.
-   */
-  secret: z.string().optional(),
-  codex: z.string().optional(),
   /** What it is about besides people and place (memory §7): ids of codex entries and secrets that came up in its scene, chosen by the summary. */
   topics: z.array(z.string()).default([]),
-  /** A consolidated memory (memory §7): the memories it merged, and the learned secrets they carried, which it keeps. */
+  /**
+   * A consolidated memory (memory §7): the memories it merged. A memory recounts learning something; who knows a fact
+   * or secret is the knowledge pool's record, never a memory's (knowledge pool design §10.1, Milestone 6.6 task 3).
+   */
   from: z.array(z.string()).optional(),
-  inherited: z.array(z.object({ secret: z.string(), codex: z.string().optional() })).optional(),
   /** An original that was merged: the consolidated memory that stands for it in recall. */
   mergedInto: z.string().optional()
 })
@@ -161,8 +156,6 @@ export const GameStateSchema = z.object({
   secretActivity: z.record(z.string(), z.object({ at: z.number().int(), how: z.enum(['kept', 'full', 'keyword', 'context']) })).default({}),
   /** When each character last shared a scene with the player, in game time (milestone 4b: noticing absence). */
   lastSeen: z.record(IdSchema, z.number().int()).default({}),
-  /** Facts the player has learned, per character. */
-  facts: z.record(IdSchema, z.array(z.string())).default({}),
   /**
    * The locations the player has discovered, by codex id (Milestone 6 task 4; time and travel §3): the pack's
    * `start.known`, then what scenes tell them of and where they go. A place's region and tier come with it.

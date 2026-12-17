@@ -1,7 +1,7 @@
 import { describe, expect, it } from 'vitest'
 import { canonNames, checkNames, codexWarnings, triggeredEntries, entryById, locationChain } from '@engine/codex'
 import { packNames } from '@engine/scene'
-import { characterById } from '@engine/pack'
+import { authoredSecrets, characterById } from '@engine/pack'
 import { content } from './support'
 
 /** How the pack is written, checked here rather than in the engine (lore injection.md §2.1). */
@@ -217,17 +217,17 @@ describe('the name check on Neonpunk prose', () => {
   })
 })
 
-describe('Oria’s linked secret', () => {
+describe('Oria’s secrets', () => {
   it('keeps the case separate from the identity of the client', () => {
     const oria = characterById(content, 'oria-senn')!
-    const linked = oria.secrets.find((s) => s.id === 'the-case')!
-    expect(linked.entry).toBe('the-case')
+    const linked = authoredSecrets(content, oria).find((s) => s.id === 'the-case')!
+    expect(linked.entry.id).toBe('the-case')
     expect(linked.text).toContain(content.knowledge!.find((e) => e.id === 'the-case')!.text)
     expect(linked.text).not.toMatch(/Grid|debt/)
-    expect(oria.keeping?.map((k) => k.entry)).toEqual(['client-is-grid-corporation', 'the-case'])
+    expect(oria.keeping.map((k) => k.entry)).toEqual(['client-is-grid-corporation', 'the-case'])
   })
 
   it('leaves the reclamation itself held by nobody', () => {
-    expect(content.characters.flatMap((c) => c.keeping?.map((k) => k.entry) ?? [])).not.toContain('reclamation')
+    expect(content.characters.flatMap((c) => c.keeping.map((k) => k.entry))).not.toContain('reclamation')
   })
 })

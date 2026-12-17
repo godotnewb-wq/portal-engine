@@ -36,10 +36,12 @@ describe('focus and moments', () => {
   })
 
   it('clears a name introduced only by a rejected pressure, including people without cards', () => {
+    // Mara's secret, as a version of its entry that names someone with no card.
     const content = {
       ...fixture,
+      knowledge: fixture.knowledge!.map((e) => (e.id === 'two-books' ? { ...e, text: 'An old friend named Leto paid the debt.' } : e)),
       characters: fixture.characters.map((c) =>
-        c.id === 'mara' ? { ...c, secrets: c.secrets.map((s) => ({ ...s, text: 'An old friend named Leto paid the debt.' })) } : c
+        c.id === 'mara' ? { ...c, keeping: c.keeping.map(({ role: _r, angle: _a, ...k }) => k) } : c
       )
     }
     const state = yardScene()

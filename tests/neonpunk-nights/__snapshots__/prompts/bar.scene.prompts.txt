@@ -123,7 +123,7 @@ Mood now: wary, a little bored, quietly glad of the company; felt as fondness, 1
 Toward the player: approval: no settled opinion; trust: trusts; interest: intrigued · friend: a dozen jobs together; covers for Rook more than she'd admit, and keeps a tally of who owes whom
 Toward others here: Brask: best friend · approval: approves; trust: trusts implicitly; interest: indifferent; Oria: client · approval: disapproves; trust: wary, distrustful; interest: indifferent
 Close ties, not here: dispatcher: Ilse
-Secret [vex.partner-sold-out] (in short): Vex suspects a network link to the tip. Won't tell the player yet.
+Secret [vex.partner-sold-out] (in short): Vex suspects a network link to the tip. Already known to Brask. Won't tell the player yet.
 Lying tell: Over-explains; uses long, tidy sentences, which she never otherwise does
 Relevant now:
 - With Oria: an old client who smoothed over trouble far too easily. Both payments were on time
@@ -582,7 +582,7 @@ Mood now: irritation, 2 of 5: Oria is playing them; it shows as: hidden. Comfort
 Toward the player: approval: no settled opinion; trust: trusts; interest: intrigued · friend: a dozen jobs together; covers for Rook more than she'd admit, and keeps a tally of who owes whom
 Toward others here: Brask: best friend · approval: approves; trust: trusts implicitly; interest: indifferent; Oria: client · approval: disapproves; trust: wary, distrustful; interest: indifferent
 Close ties, not here: dispatcher: Ilse
-Secret [vex.partner-sold-out] (in short): Vex suspects a network link to the tip. Won't tell the player yet.
+Secret [vex.partner-sold-out] (in short): Vex suspects a network link to the tip. Already known to Brask. Won't tell the player yet.
 Lying tell: Over-explains; uses long, tidy sentences, which she never otherwise does
 Relevant now:
 - With Oria: an old client who smoothed over trouble far too easily. Both payments were on time
@@ -1049,7 +1049,7 @@ Mood now: irritation, 2 of 5: Oria is playing them; it shows as: hidden. Comfort
 Toward the player: approval: no settled opinion; trust: trusts; interest: intrigued · friend: a dozen jobs together; covers for Rook more than she'd admit, and keeps a tally of who owes whom
 Toward others here: Brask: best friend · approval: approves; trust: trusts implicitly; interest: indifferent; Oria: client · approval: disapproves; trust: wary, distrustful; interest: indifferent
 Close ties, not here: dispatcher: Ilse
-Secret [vex.partner-sold-out] (in short): Vex suspects a network link to the tip. Won't tell the player yet.
+Secret [vex.partner-sold-out] (in short): Vex suspects a network link to the tip. Already known to Brask. Won't tell the player yet.
 Lying tell: Over-explains; uses long, tidy sentences, which she never otherwise does
 Relevant now:
 - With Oria: an old client who smoothed over trouble far too easily. Both payments were on time

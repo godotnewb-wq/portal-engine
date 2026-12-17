@@ -1,7 +1,7 @@
 import { describe, expect, it } from 'vitest'
 import type { Pack } from '@engine/pack'
 import type { GameState, Turn } from '@engine/state'
-import { fixture, yardScene } from '@tests/fixture'
+import { fixture, withKept, yardScene } from '@tests/fixture'
 import { gatherScene, recentlyLive } from './gather'
 
 // The `scene` pipeline's gathering (Milestone 5 plan, task 1; scene system redesign §5): what could be live for each
@@ -47,14 +47,8 @@ describe('secrets that could be live', () => {
   })
 
   it('come from a person the secret names, only when that person isn’t here', () => {
-    const naming: Pack = {
-      ...fixture,
-      characters: fixture.characters.map((c) =>
-        c.id === 'mara'
-          ? { ...c, secrets: [{ id: 'owes', text: 'Mara owes Tobin a month of wages.', tell: 'looks away', disclose: {} } as never] }
-          : c
-      )
-    }
+    const mine = withKept(fixture, 'mara', [{ id: 'owes', text: 'Mara owes Tobin a month of wages.', tell: 'looks away' }])
+    const naming: Pack = { ...mine, characters: mine.characters.map((c) => (c.id === 'mara' ? { ...c, keeping: c.keeping.slice(1) } : c)) }
     // Tobin is here and named all the time: that alone doesn't put Mara's secret in play.
     expect(gatherScene(naming, yardScene(), 'Tobin, come here.').options['mara']!.secrets).toEqual([])
     expect(gatherScene(naming, without(yardScene(), 'tobin'), 'Where did Tobin go?').options['mara']!.secrets).toEqual([

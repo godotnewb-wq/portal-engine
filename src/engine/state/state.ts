@@ -33,7 +33,6 @@ export function createInitialState(content: Pack, seed: number): GameState {
     endedFeelings: [],
     secretActivity: {},
     lastSeen: {},
-    facts: {},
     // What the player knows of the map at the start (time and travel §3), with their home's place.
     discovered: [],
     knownHaunts: {},
@@ -214,7 +213,6 @@ export function stateProblems(content: Pack, state: GameState): string[] {
   }
   for (const id of Object.keys(state.lastSeen)) unknown('last seen', id)
   for (const id of state.named) unknown('named', id)
-  for (const id of Object.keys(state.facts)) unknown('facts', id)
   const locations = new Set(content.codex.filter((e) => e.kind === 'location').map((e) => e.id))
   for (const id of state.discovered) if (!locations.has(id)) problems.push(`it has discovered unknown location "${id}"`)
   for (const [id, indices] of Object.entries(state.knownHaunts)) {

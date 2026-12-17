@@ -131,7 +131,7 @@ export interface LoreBudget {
 }
 
 /** Entries the layers may carry. Secrets never come this way: they arrive on a holder's sheet (§5). */
-const open = (e: CodexEntry) => e.knowledge !== 'secret' && e.audience.includes('director') && e.kind !== 'species-drawable'
+const open = (e: CodexEntry) => e.audience.includes('director') && e.kind !== 'species-drawable'
 
 function sceneEntries(codex: CodexEntry[], setting: Setting, scene: LoreScene): { full: Set<string>; summary: Set<string> } {
   const full = new Set<string>()

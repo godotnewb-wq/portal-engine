@@ -41,7 +41,7 @@ describe('SaveStore', () => {
     expect(new SaveStore(tempDir(), PACK).list()).toHaveLength(0)
   })
 
-  it('round-trips memories, meters, relations and facts (acceptance 8)', () => {
+  it('round-trips memories, meters, relations and what the player learned (acceptance 8)', () => {
     const store = new SaveStore(tempDir(), PACK)
     const state = playedGame()
     store.save('slot2', state)
@@ -50,7 +50,8 @@ describe('SaveStore', () => {
     expect(loaded.memories[0]).toMatchObject({ owner: 'oria-senn', text: 'Oria was caught lying.', level: 'core' })
     expect(loaded.meters['oria-senn']).toEqual({ approval: -9, trust: -23, interest: 16 })
     expect(loaded.relations.some((r) => r.from === 'oria-senn' && r.to === 'brask')).toBe(true)
-    expect(loaded.facts['oria-senn']).toHaveLength(1)
+    // What the player learned is their account in the knowledge pool (Milestone 6.6 task 3).
+    expect(loaded.knowledge.accounts).toEqual([expect.objectContaining({ entry: 'client-is-grid-corporation', person: 'player' })])
   })
 
   // Milestone 3.6, task 8: the write is flushed before the rename, and a write cut off before its rename leaves nothing behind.

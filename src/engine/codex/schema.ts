@@ -18,8 +18,11 @@ export const CODEX_KINDS = [
 ] as const
 export type CodexKind = (typeof CODEX_KINDS)[number]
 
-/** Who may know an entry: everyone, people in certain circles, or only those who hold it as a secret. */
-export const KNOWLEDGE = ['common', 'circles', 'secret'] as const
+/**
+ * Who may know an entry: everyone, or people in certain circles. Secrets are pool entries with keeping records, not
+ * codex entries (knowledge pool design §§10–11, Milestone 6.6 task 3).
+ */
+export const KNOWLEDGE = ['common', 'circles'] as const
 export type Knowledge = (typeof KNOWLEDGE)[number]
 
 /** The LLM calls an entry may reach. */
@@ -47,7 +50,7 @@ export const CODEX_FOLDERS: Record<string, { prefix: string; kinds: readonly Cod
 export const MAX_LOCATION_LAYER = 3
 
 /**
- * One way of saying who counts, in `circle`, `also` and `known-by`:
+ * One way of saying who counts, in `circle` and `also` (and the pool's group knowers and eligibility):
  * - `<faction> [level+]` — a faction (or sub-group) at that level or above (member+ when no level is given);
  * - `occupation <words>`, `tier <id>`, `species <id>`, `character <id>`.
  */
@@ -106,8 +109,6 @@ export const EntryHeaderSchema = z
     knowledge: z.enum(KNOWLEDGE).default('common'),
     circle: z.string().min(1).optional(),
     also: list,
-    'known-by': list,
-    cap: z.coerce.number().int().positive().optional(),
     audience: z.array(z.enum(AUDIENCES)).optional(),
     belief: z.boolean().default(false),
     related: list,
@@ -144,9 +145,6 @@ export interface CodexEntry {
   circle?: Selector
   /** Circles entries: outsiders who also count. */
   also: Selector[]
-  /** Secret entries: who may hold it, and at most how many characters. */
-  knownBy: Selector[]
-  cap?: number
   belief: boolean
   related: string[]
   /** The one-line public version that goes on the stage. */

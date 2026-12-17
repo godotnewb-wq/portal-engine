@@ -1,7 +1,7 @@
 import { z } from 'zod'
 import type { Prompt } from '@engine/core'
 import { firstName } from '@engine/core'
-import { characterById, locationById, type Pack } from '@engine/pack'
+import { authoredSecrets, characterById, locationById, type Pack } from '@engine/pack'
 import { asLogged, lineText, moodOf, planLines as exchangeOf, scenePlanLines } from '@engine/scene'
 import { FLAG_REASONS, RATINGS, type FlagReason, type Rating } from './flags'
 import { itemsFor, itemText, type ScorableTurn } from './rubric'
@@ -84,7 +84,8 @@ export function buildScorerPrompt(content: Pack, turn: ScorableTurn, locationId:
         `Agenda: ${c.agenda.longTerm.join('; ')}`,
         `Voice: ${v.rhythm}. ${v.vocabulary}.${v.avoids.length ? ` Avoids: ${v.avoids.join('; ')}.` : ''} Sample lines: ${v.sampleLines.map((l) => `"${l}"`).join(' ')}`,
         `Lying: ${v.shifts.lying}`,
-        ...c.secrets.map((s) => `Secret: ${s.text} Tell: ${s.tell}.`),
+        // A logged turn carries no save, so the scorer reads the pack's own starting secrets.
+        ...authoredSecrets(content, c).map((s) => `Secret: ${s.text} Tell: ${s.tell}.`),
         `Going in: mood ${mood}, comfort ${comfort}/5.`
       ].join('\n')
     ]
@@ -104,11 +105,10 @@ export function buildScorerPrompt(content: Pack, turn: ScorableTurn, locationId:
   const scene = plan.scene
   const exchange = exchangeOf(plan)
   const secretText = (ref: string) =>
-    turn.cast.before.flatMap(
-      ({ id }) =>
-        characterById(content, id)
-          ?.secrets.filter((x) => `${id}.${x.id}` === ref || x.id === ref)
-          .map((x) => x.text) ?? []
+    turn.cast.before.flatMap(({ id }) =>
+      (characterById(content, id) ? authoredSecrets(content, characterById(content, id)!) : [])
+        .filter((x) => `${id}.${x.id}` === ref || x.id === ref)
+        .map((x) => x.text)
     )[0]
   const planLines = scene
     ? [

@@ -1,8 +1,8 @@
 import { describe, expect, it } from 'vitest'
-import { hasLearned, learnedEntries, recall } from '@engine/memory'
+import { recall } from '@engine/memory'
 import { characterById } from '@engine/pack'
 import { applyRecords, applyTurn, parseReply } from '@engine/scene'
-import { BookkeepingSchema, type GameState, type Memory } from '@engine/state'
+import { BookkeepingSchema, holdsSecret, secretById, type GameState, type Memory } from '@engine/state'
 import { fixture, yardScene } from '@tests/fixture'
 import { scenePlan } from '@tests/scenePlan'
 import { applyConsolidation, consolidate, consolidationGroups, parseConsolidation, subjectsOf } from './consolidate'
@@ -74,11 +74,10 @@ describe('which memories merge', () => {
 })
 
 describe('merging', () => {
-  const learned = (n: number) =>
-    mem(n, { secret: 'tobin.after-closing', about: ['tobin'], focus: ['tobin'], topics: ['tobin.after-closing'] })
+  const learned = (n: number) => mem(n, { about: ['tobin'], focus: ['tobin'], topics: ['tobin.after-closing'] })
   const group = (memories: Memory[]) => consolidationGroups(fixture, world(memories))[0]!
 
-  it('makes one Normal memory with its originals’ people, topics and learned secrets, and takes them out of recall, linked', () => {
+  it('makes one Normal memory with its originals’ people and topics, and takes them out of recall, linked', () => {
     const originals = [
       learned(1),
       ...[2, 3, 4, 5].map((n) =>
@@ -104,27 +103,16 @@ describe('merging', () => {
       focus: ['tobin', 'player'],
       inRecall: true,
       topics: ['tobin.after-closing'],
-      from: ['mara.m1', 'mara.m2', 'mara.m3', 'mara.m4', 'mara.m5'],
-      inherited: [{ secret: 'tobin.after-closing' }]
+      from: ['mara.m1', 'mara.m2', 'mara.m3', 'mara.m4', 'mara.m5']
     })
     expect(next.memories.filter((m) => m.from === undefined).every((m) => !m.inRecall && m.mergedInto === 'mara.m6')).toBe(true)
-    // What was learned is still known through the merged memory, and recall brings the merged one.
-    expect(hasLearned({ ...next, memories: next.memories.filter((m) => m.id === 'mara.m6') }, 'mara', 'tobin.after-closing')).toBe(true)
+    // Recall brings the merged one. What anyone knows is the pool's, untouched by a merge (knowledge pool design §10.1).
+    expect(next.knowledge).toEqual(state.knowledge)
     expect(recall(fixture.ruleset, next, characterById(fixture, 'mara')!).map((m) => m.id)).toEqual(['mara.m6'])
   })
 
-  it('carries codex pointers too, and refuses a text that is empty or over the word cap', () => {
-    const linked = [1, 2, 3, 4, 5].map((n) =>
-      mem(n, {
-        owner: 'tobin',
-        id: `tobin.m${n}`,
-        about: ['mara'],
-        focus: ['mara'],
-        ...(n === 1 && { secret: 'mara.two-books', codex: 'faction.guild.second-ledger' })
-      })
-    )
-    const { state } = applyConsolidation(fixture, world(linked), group(linked), 'Mara keeps the second ledger.')
-    expect(learnedEntries(state, 'tobin')).toEqual(['faction.guild.second-ledger'])
+  it('refuses a text that is empty or over the word cap', () => {
+    const linked = [1, 2, 3, 4, 5].map((n) => mem(n, { owner: 'tobin', id: `tobin.m${n}`, about: ['mara'], focus: ['mara'] }))
     expect(applyConsolidation(fixture, world(linked), group(linked), '').refused).toBe('no text')
     expect(applyConsolidation(fixture, world(linked), group(linked), Array(61).fill('word').join(' ')).refused).toBe(
       '61 words; the most is 60'
@@ -199,8 +187,10 @@ describe('topics', () => {
       }
     ])
     expect(next.memories[0]!.topics).toEqual(['tobin.after-closing'])
-    // The summary left the secret out of `heard`, but its memory is about it, so that memory carries it (as in the end-of-Milestone-4 bench run 2).
-    expect(next.memories.map((m) => m.secret)).toEqual(['tobin.after-closing'])
+    // The summary left the secret out of `heard`, but its memory is about it, so that memory recounts it (as in the
+    // end-of-Milestone-4 bench run 2), and the pool makes Mara a knower all the same.
+    expect(next.memories).toHaveLength(1)
+    expect(holdsSecret(fixture, next, 'mara', secretById(fixture, state, 'tobin.after-closing')!)).toBe(true)
     expect(reports[0]!.memoryNotes).toEqual([
       "dropped topics that didn't come up: faction.watch",
       'heard "tobin.after-closing": left out of the summary, learned all the same'

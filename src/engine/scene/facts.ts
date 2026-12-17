@@ -1,7 +1,6 @@
-import { personalKnowledge, type GameState, type Scene } from '@engine/state'
+import { knownSecrets, personalKnowledge, secretsOf, type GameState, type Scene } from '@engine/state'
 import type { Pack } from '@engine/pack'
 import { characterById, locationById } from '@engine/pack'
-import { learnedSecrets } from '@engine/memory'
 import { presentCast } from './sceneText'
 
 /**
@@ -16,7 +15,7 @@ export interface Fact {
   /** A character id, or `scene` for what anyone present can know. */
   owner: string
   kind: 'knows' | 'secret' | 'place'
-  /** For a secret: the characters present who learned it in play (milestone 4b), who can say it too. */
+  /** For a secret: the characters present who know it without keeping it (the pool's knowers), who can say it too. */
   knownBy?: string[]
 }
 
@@ -52,22 +51,24 @@ export function sceneFacts(content: Pack, state: GameState): Fact[] {
     return [
       ...ownedDetails(content, state, c.id),
       ...c.knowledge.map((text, i): Fact => ({ id: `${c.id}.k${i + 1}`, text, owner: c.id, kind: 'knows' })),
-      ...c.secrets.map((s): Fact => ({ id: `${c.id}.${s.id}`, text: s.text, owner: c.id, kind: 'secret' }))
+      ...secretsOf(content, state, c).map((s): Fact => ({ id: `${c.id}.${s.id}`, text: s.text, owner: c.id, kind: 'secret' }))
     ]
   })
   const place = (location?.texture.current ?? []).map((text, i): Fact => ({ id: `place.${i + 1}`, text, owner: 'scene', kind: 'place' }))
-  // Secrets learned in play (milestone 4b): a learner present can say it too, holder here or not. The fact keeps the
-  // holder's id, so it is still introduced the first time and its holder's disclosure gate doesn't apply to the learner.
+  // Secrets someone present knows without keeping them (the pool's knowers, milestone 4b on): they can say it too,
+  // keeper here or not. The fact keeps the keeper's id, so it is still introduced the first time and the keeper's
+  // disclosure gate doesn't apply to them. Said by a knower, it is the entry's text, never the keeper's part.
   const learned = new Map<string, string[]>()
+  const texts = new Map<string, { text: string; owner: string }>()
   for (const who of presentCast(scene))
-    for (const p of learnedSecrets(state, who)) learned.set(p.secret, [...(learned.get(p.secret) ?? []), who])
+    for (const s of knownSecrets(content, state, who)) {
+      const id = `${s.keeper}.${s.id}`
+      learned.set(id, [...(learned.get(id) ?? []), who])
+      texts.set(id, { text: s.entry.text, owner: s.keeper })
+    }
   const absent = [...learned.keys()]
     .filter((id) => !cast.some((f) => f.id === id))
-    .flatMap((id): Fact[] => {
-      const holder = characterById(content, id.slice(0, id.indexOf('.')))
-      const s = holder?.secrets.find((x) => `${holder.id}.${x.id}` === id)
-      return holder && s ? [{ id, text: s.text, owner: holder.id, kind: 'secret' }] : []
-    })
+    .flatMap((id): Fact[] => [{ id, ...texts.get(id)!, kind: 'secret' }])
   return [...cast, ...absent, ...place].map((f) => (learned.has(f.id) ? { ...f, knownBy: learned.get(f.id)! } : f))
 }
 

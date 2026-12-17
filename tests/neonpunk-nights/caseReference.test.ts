@@ -51,7 +51,7 @@ const after = (turn: Turn): GameState => {
   const state = barScene()
   return { ...state, scene: { ...state.scene!, turns: [turn] } }
 }
-const TELL = content.characters.find((c) => c.id === 'oria-senn')!.secrets.find((s) => s.id === 'the-case')!.tell
+const TELL = content.characters.find((c) => c.id === 'oria-senn')!.keeping.find((k) => k.entry === 'the-case')!.tell
 
 describe('asking what is in the case Oria just named', () => {
   it('keeps the director’s reading: her secret, deflected, with its tell, and her moment whole', () => {

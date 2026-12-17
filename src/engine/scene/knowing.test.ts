@@ -1,7 +1,7 @@
 import { describe, expect, it } from 'vitest'
-import { BookkeepingSchema, MemorySchema, type GameState, type Turn } from '@engine/state'
+import { BookkeepingSchema, type GameState, type Turn } from '@engine/state'
 import { buildMemoryPrompt } from '@engine/relationships'
-import { fixture, yardScene } from '@tests/fixture'
+import { fixture, knowing, yardScene } from '@tests/fixture'
 import { scenePlan } from '@tests/scenePlan'
 import { type TurnPlan } from './planShape'
 import { buildSceneDirectorPrompt } from './sceneDirector'
@@ -57,10 +57,8 @@ describe('who knows what, for the writer', () => {
   })
 
   it('says nothing once everyone here knows it, or it was said on screen', () => {
-    const learned: GameState = {
-      ...yardScene(),
-      memories: [MemorySchema.parse({ id: 'mara.m1', owner: 'mara', text: 'x', level: 'normal', at: 0, fadeFrom: 0, secret: TOBIN })]
-    }
+    // Mara learned it before: the pool counts her a knower.
+    const learned: GameState = knowing(yardScene(), 'mara', 'after-closing')
     expect(knowledgeLines(fixture, learned, keeping)).toEqual([])
     const told: GameState = { ...yardScene(), scene: { ...yardScene().scene!, told: [TOBIN] } }
     expect(knowledgeLines(fixture, told, keeping)).toEqual([])

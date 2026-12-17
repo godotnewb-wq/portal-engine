@@ -6,7 +6,7 @@ import {
   CharacterSchema,
   PlayerSchema,
   type Character,
-  type CharacterFile,
+  type Keeping,
   type Meters,
   type Player
 } from '@engine/characters'
@@ -17,8 +17,6 @@ import {
   canonNames,
   codexProblems,
   codexWarnings,
-  entryById,
-  mayHold,
   type CodexEntry,
   type CodexFile,
   type Knower
@@ -141,7 +139,7 @@ export function buildPack(files: PackFiles): BuiltPack {
     vocabulary,
     codex: codex.entries,
     knowledge,
-    characters: characters.map((c) => withSecretTexts(c, codex.entries, knowledge)),
+    characters,
     locations,
     player
   }
@@ -155,46 +153,49 @@ export function buildPack(files: PackFiles): BuiltPack {
           cardShapeProblems(
             c,
             worldNames(pack),
-            knowledge.filter((e) => !e.topic && e.audience.people.includes(c.id))
+            knowledge.filter((e) => !e.topic && e.audience.people.includes(c.id)),
+            authoredSecrets(pack, c).map((s) => s.entry.text)
           ).map((p) => `characters: ${p}`)
         )
       }
 }
 
-/**
- * A linked secret's text, resolved from the codex so every system that reads secrets sees the fact with the holder's
- * part and feelings: one fact, one home (lore injection.md §7.1). A broken pointer is reported by `packProblems`.
- */
 /** Ends a piece of text as a sentence, so pieces joined into one prompt line stay readable. */
 const sentence = (t: string) => {
   const s = t.trim()
   return /[.!?]["'’”)]?$/.test(s) ? s : `${s}.`
 }
 
-export function withSecretTexts(c: CharacterFile, codex: CodexEntry[], knowledge: readonly Entry[] = []): Character {
-  // Keep the existing secret consumers on a derived view until the full keeper integration.
-  const held = (c.keeping ?? []).map((k) => {
-    const e = knowledge.find((x) => x.id === k.entry)
-    const who = firstName(c.name)
-    const text =
-      e && k.role && k.angle
-        ? `${who}'s part: ${sentence(k.role)} ${sentence(e.text)} How ${who} feels about it: ${sentence(k.angle)}`
-        : (e?.text ?? '')
-    return { ...k, id: k.id ?? k.entry, text, summary: e?.short, keywords: e?.keywords, topic: e?.topic }
-  })
-  return {
-    ...c,
-    secrets: [
-      ...held,
-      ...c.secrets.map((s) => {
-        if (!s.codex) return { ...s, text: s.text! }
-        const fact = entryById(codex, s.codex)?.full ?? `(missing codex secret "${s.codex}")`
-        const who = firstName(c.name)
-        return { ...s, text: `${who}'s part: ${sentence(s.role!)} ${sentence(fact)} How ${who} feels about it: ${sentence(s.angle!)}` }
-      })
-    ]
-  }
+/**
+ * A secret as its keeper holds it (knowledge pool design §10.1): one kind of secret, a pool entry and the keeper's
+ * record. The entry is whichever version the caller's pool has now, so a revised fact is kept as revised.
+ */
+export interface Kept extends Omit<Keeping, 'id' | 'entry'> {
+  /** The record's id; plans, turns and the bookkeeper call it `<keeper>.<id>`. */
+  id: string
+  keeper: string
+  entry: Entry
+  /** What the director sees in full: the keeper's part when they have one, the entry's text, how they feel about it. */
+  text: string
 }
+
+/** The secrets someone keeps, resolved against a pool; a record whose entry is gone (retired) keeps nothing. */
+export function keptSecrets(c: Character, find: (entry: string) => Entry | undefined): Kept[] {
+  const who = firstName(c.name)
+  return c.keeping.flatMap(({ id, entry: ref, ...k }) => {
+    const entry = find(ref)
+    if (!entry) return []
+    const text =
+      k.role && k.angle
+        ? `${who}'s part: ${sentence(k.role)} ${sentence(entry.text)} How ${who} feels about it: ${sentence(k.angle)}`
+        : entry.text
+    return [{ ...k, id: id ?? ref, keeper: c.id, entry, text }]
+  })
+}
+
+/** The pack's own starting secrets for a character, from its authored entries (for pack checks and tools). */
+export const authoredSecrets = (pack: Pick<Pack, 'knowledge'>, c: Character): Kept[] =>
+  keptSecrets(c, (id) => pack.knowledge?.find((e) => e.id === id))
 
 /** A character as the knowledge filter sees them. */
 export const knowerOf = (c: Character): Knower => ({
@@ -203,8 +204,7 @@ export const knowerOf = (c: Character): Knower => ({
   species: c.species,
   ...(c.faction && { faction: c.faction }),
   ...(c.level && { level: c.level }),
-  ...(c.occupation && { occupation: c.occupation }),
-  holds: c.secrets.flatMap((s) => (s.codex ? [s.codex] : []))
+  ...(c.occupation && { occupation: c.occupation })
 })
 
 function meterProblems(r: Ruleset, what: string, meters: Meters): string[] {
@@ -248,8 +248,8 @@ export function packWarnings(pack: Pack): string[] {
   return [
     ...codexWarnings(pack.codex, pack.vocabulary),
     ...pack.characters
-      .filter((c) => c.secrets.length > most)
-      .map((c) => `${c.id} starts with ${c.secrets.length} secrets; more than ${most} crowds the director's sheet`)
+      .filter((c) => c.keeping.length > most)
+      .map((c) => `${c.id} starts with ${c.keeping.length} secrets; more than ${most} crowds the director's sheet`)
   ]
 }
 
@@ -280,13 +280,6 @@ export function packProblems(pack: Pack): string[] {
     if (c.faction && !factionById(s, c.faction)) problems.push(`${c.id} belongs to unknown faction "${c.faction}"`)
     if (c.level && !c.faction) problems.push(`${c.id} has a faction level but no faction`)
     if (c.rank && !c.level) problems.push(`${c.id} has a rank title but no faction level`)
-    for (const sec of c.secrets) {
-      if (!sec.codex) continue
-      const e = entryById(pack.codex, sec.codex)
-      if (!e) problems.push(`${c.id}'s secret "${sec.id}" points to unknown codex entry "${sec.codex}"`)
-      else if (e.knowledge !== 'secret') problems.push(`${c.id}'s secret "${sec.id}" points to "${sec.codex}", which isn't a secret entry`)
-      else if (!mayHold(s, e, knowerOf(c))) problems.push(`${c.id} can't hold "${sec.codex}": not among who may know it`)
-    }
     problems.push(...meterProblems(r, c.id, c.meters))
     problems.push(...cardProblems(r, pack.codex, c))
     problems.push(...cardFormProblems(r, c))
@@ -310,11 +303,6 @@ export function packProblems(pack: Pack): string[] {
   for (const st of s.stances)
     if (!stanceWords.includes(st.stance))
       problems.push(`setting/setting.json: the stance from "${st.from}" toward "${st.toward}" is "${st.stance}", which isn't a stance word`)
-  for (const e of pack.codex.filter((e) => e.cap !== undefined)) {
-    const holders = pack.characters.filter((c) => c.secrets.some((x) => x.codex === e.id))
-    if (holders.length > e.cap!)
-      problems.push(`codex/${e.file}: ${holders.length} characters hold it (${holders.map((c) => c.id).join(', ')}); the cap is ${e.cap}`)
-  }
   problems.push(
     ...codexProblems(pack.codex, {
       setting: s,

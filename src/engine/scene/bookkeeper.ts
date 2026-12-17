@@ -2,7 +2,7 @@ import { isSuccess } from '@engine/rules'
 import { firstName, namesCharacter, traced, type CallTrace, type LlmReply, type Prompt } from '@engine/core'
 import { readFeeling, shadeList } from '@engine/characters'
 import { characterById, placeNamed, placeOfLocation, type Pack } from '@engine/pack'
-import { knowersOf, learnedSecrets } from '@engine/memory'
+import { holdsSecret, knownSecrets, secretById as keptById, secretKnowers, secretsOf } from '@engine/state'
 import type { Beat, Bookkeeping, GameState, Term, TermChange } from '@engine/state'
 import { NEW_FACT_WORDS } from './plan'
 import { canSay, sceneFacts } from './facts'
@@ -40,15 +40,14 @@ export const CHECK_SHOWN = ['happens', 'at a cost', "doesn't happen", 'unclear']
 export const SECRET_HOW = ['stated', 'partial', 'guess', 'around', 'evidence', 'unclear'] as const
 export type SecretHow = (typeof SECRET_HOW)[number]
 
-/** A secret the bookkeeper is told to watch for: one held or learned by someone present, or one the player knows. */
+/** A secret the bookkeeper is told to watch for: one kept or known by someone present, or one the player knows. */
 export interface Candidate {
   id: string
   holder: string
   text: string
   /**
-   * What is hidden, in a few words: a linked secret's codex title ("What the sealed case holds"), a personal one's
-   * summary or first sentence. Only this coming out counts (bench run of 2026-11-19: with the full text alone, the
-   * bookkeeper took talk about the job around a secret for the secret).
+   * What is hidden, in a few words: the entry's short form. Only this coming out counts (bench run of 2026-11-19: with
+   * the full text alone, the bookkeeper took talk about the job around a secret for the secret).
    */
   hidden: string
 }
@@ -123,39 +122,32 @@ function heard(records: Bookkeeping, id: string, text: string, by: string, words
   if (!records.said.some((x) => x.fact === id)) records.said.push({ fact: id, text, by, words, ...(unowned && { unowned }) })
 }
 
-/** A character's secret by its fact id (`<holder>.<secret>`). */
-function secretById(content: Pack, id: string): Candidate | undefined {
-  const dot = id.indexOf('.')
-  const c = dot > 0 ? characterById(content, id.slice(0, dot)) : undefined
-  const s = c?.secrets.find((x) => `${c.id}.${x.id}` === id)
-  if (!c || !s) return undefined
-  const title = s.codex ? content.codex.find((e) => e.id === s.codex)?.title : undefined
-  // A codex title reads as a phrase ("What the sealed case holds"), so it goes in lower case after "secret:"; a
-  // summary or sentence keeps its case, since it may start with a name.
+/** A kept secret by its id (`<keeper>.<record>`), as the bookkeeper is shown it. */
+function secretById(content: Pack, state: GameState, id: string): Candidate | undefined {
+  const s = keptById(content, state, id)
+  if (!s) return undefined
+  // A short form keeps its case, since it may start with a name.
   const trim = (t: string) => t.replace(/[.\s]+$/, '')
-  const hidden = title
-    ? trim(title).charAt(0).toLowerCase() + trim(title).slice(1)
-    : trim(s.summary ?? s.text.split(/(?<=[.!?])\s/)[0] ?? s.text)
-  return { id, holder: c.id, text: s.text, hidden }
+  return { id, holder: s.keeper, text: s.text, hidden: trim(s.entry.short || (s.entry.text.split(/(?<=[.!?])\s/)[0] ?? s.entry.text)) }
 }
 
 /**
  * The secrets the bookkeeper watches for, every turn whatever was said (so a paraphrase or a bare "yes" can be
- * recognized): those held by anyone present, those anyone present learned (holder here or not), and those the player
- * knows: found out before, or said on screen this scene.
+ * recognized): those kept by anyone present, those anyone present knows (keeper here or not), and those the player
+ * knows: in the pool from before, or said on screen this scene.
  */
 export function secretCandidates(content: Pack, state: GameState): Candidate[] {
   const scene = state.scene!
   const ids: string[] = []
   for (const who of presentCast(scene)) {
     const c = characterById(content, who)
-    for (const s of c?.secrets ?? []) ids.push(`${who}.${s.id}`)
-    for (const p of learnedSecrets(state, who)) ids.push(p.secret)
+    for (const s of c ? secretsOf(content, state, c) : []) ids.push(`${who}.${s.id}`)
+    for (const s of knownSecrets(content, state, who)) ids.push(`${s.keeper}.${s.id}`)
   }
-  for (const [holder, texts] of Object.entries(state.facts))
-    for (const s of characterById(content, holder)?.secrets ?? []) if (texts.includes(s.text)) ids.push(`${holder}.${s.id}`)
+  for (const c of content.characters)
+    for (const s of secretsOf(content, state, c)) if (holdsSecret(content, state, 'player', s)) ids.push(`${c.id}.${s.id}`)
   ids.push(...scene.told)
-  return [...new Set(ids)].flatMap((id) => secretById(content, id) ?? [])
+  return [...new Set(ids)].flatMap((id) => secretById(content, state, id) ?? [])
 }
 
 const numbered = (content: Pack, beats: Beat[]): string =>
@@ -392,7 +384,12 @@ export function checkBookkeeping(content: Pack, before: GameState, written: Turn
     refused
   }
   const candidates = new Map(secretCandidates(content, before).map((c) => [c.id, c]))
-  const knows = new Map([...candidates.values()].map((c) => [c.id, new Set([c.holder, ...knowersOf(before, c.id, c.text)])]))
+  const knows = new Map(
+    [...candidates.values()].map((c) => {
+      const s = keptById(content, before, c.id)
+      return [c.id, new Set([c.holder, ...(s ? secretKnowers(content, before, s) : [])])]
+    })
+  )
   const kept = new Set(written.plan.speakers.flatMap((s) => s.kept ?? []))
   const lineOf = (at: 'player' | number) => (at === 'player' ? written.input : written.beats[at - 1]!.text)
   const byOf = (at: 'player' | number) => {

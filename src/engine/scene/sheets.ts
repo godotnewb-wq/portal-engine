@@ -1,6 +1,6 @@
 import { firstName } from '@engine/core'
 import type { Character } from '@engine/characters'
-import type { GameState } from '@engine/state'
+import { personalKnowledge, secretsOf, type GameState } from '@engine/state'
 import { characterById, type Pack } from '@engine/pack'
 import { recall } from '@engine/memory'
 import { tokensOf } from '@engine/codex'
@@ -47,12 +47,12 @@ export function buildBriefs(content: Pack, state: GameState, input: string, lore
 export function sheet(content: Pack, state: GameState, c: Character, secrets: SecretShown[], details: BriefDetail[]): string {
   return [
     ...recurringLines(content, state, c, TIER_WORDS[c.tier]),
-    ...c.secrets.flatMap((s) => {
+    ...secretsOf(content, state, c).flatMap((s) => {
       const id = `${c.id}.${s.id}`
       const shown = secrets.find((x) => x.id === id)
       // Dormant, or known to everyone here: off the sheet (milestone 4b).
       if (shown?.form === 'off') return []
-      const base = shown?.form === 'cue' ? cueSecretLine(content, c, s, id) : fullSecretLine(c, s, id)
+      const base = shown?.form === 'cue' ? cueSecretLine(c, s, id) : fullSecretLine(c, s, id)
       // Kept only from those here who don't know it.
       const line = shown?.knownBy
         ? `${base} Already known to ${shown.knownBy.map((k) => (k === 'player' ? 'the player' : firstName(characterById(content, k)?.name ?? k))).join(' and ')}.`
@@ -65,11 +65,25 @@ export function sheet(content: Pack, state: GameState, c: Character, secrets: Se
     }),
     `Lying tell: ${c.voice.shifts.lying}`,
     rememberedLine(content, state, c),
-    (state.facts[c.id] ?? []).length > 0 && `The player already knows: ${state.facts[c.id]!.join(' ')}`,
+    playerKnows(content, state, c),
     details.length > 0 && `Relevant now:\n${details.map((d) => `- ${d.text}`).join('\n')}`
   ]
     .filter(Boolean)
     .join('\n')
+}
+
+/**
+ * What the player already knows of the secrets this character keeps: the player's own view of the pool (knowledge
+ * pool design §10.1), all of one or the part that reached them, in place of the separate record of learned secrets.
+ */
+function playerKnows(content: Pack, state: GameState, c: Character): string {
+  const kept = new Set(secretsOf(content, state, c).map((s) => s.entry.id))
+  const known = personalKnowledge(content, state, 'player')
+    .filter((k) => kept.has(k.entry.id) && k.account.degree !== 'mention')
+    .map((k) => k.account.meaning)
+  return known.length > 0
+    ? `The player already knows: ${known.map((t) => (/[.!?]["'’”)]?$/.test(t.trim()) ? t.trim() : `${t.trim()}.`)).join(' ')}`
+    : ''
 }
 
 /** The memories a character recalls for the scene, as the sheet shows them (memory §6). */

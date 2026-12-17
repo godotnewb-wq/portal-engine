@@ -20,6 +20,8 @@ export type ProblemKind =
   | 'invented-name'
   /** A speaker saying what only someone else knows (`scene` pipeline, Milestone 5 task 3). */
   | 'unowned-fact'
+  /** A keeper's line or the narration giving away a secret the keeper is deflecting (Milestone 6.6 task 3). */
+  | 'kept-secret'
 /** A speaker saying a fact or note in the brief's own words (`scene` pipeline, 2026-11-25). */
 
 export interface Problem {

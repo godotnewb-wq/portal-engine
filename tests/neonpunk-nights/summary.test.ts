@@ -131,7 +131,12 @@ describe('applySummaries', () => {
     ])
     expect(next.scene).toBeNull()
     expect(next.meters['oria-senn']).toEqual({ approval: -9, trust: -16, interest: 16 })
-    expect(next.facts['oria-senn']).toEqual([content.characters.find((c) => c.id === 'oria-senn')!.secrets[0]!.text])
+    // The player is a knower of the entry she keeps, as her report (knowledge pool design §10.1).
+    const client = content.knowledge!.find((e) => e.id === 'client-is-grid-corporation')!
+    expect(next.knowledge.accounts).toEqual([
+      expect.objectContaining({ entry: client.id, person: 'player', meaning: client.text, source: 'oria-senn', basis: 'report' })
+    ])
+    expect(reports.find((r) => r.id === 'oria-senn')!.learned).toEqual([client.text])
     expect(next.memories.map((m) => m.owner)).toEqual(['oria-senn', 'brask'])
     expect(next.memories[0]!.about).toEqual(expect.arrayContaining(['player', 'vex', 'brask']))
     // Oria → Vex moves; the authored note stays (relationship notes change only through story developments, 4b).

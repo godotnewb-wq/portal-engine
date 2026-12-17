@@ -6,7 +6,7 @@ import { canonNames, codexFactionId, directorStage, loreLayers, stanceLines, tri
 const budget = { sceneTokens: fixture.ruleset.codex.sceneTokens, triggeredTokens: fixture.ruleset.codex.triggeredTokens }
 const yard: LoreScene = {
   location: { id: 'the-yard', parent: 'location.lower.east-gate' },
-  present: [{ id: 'mara', name: 'Mara Quill', species: 'person', faction: 'guild', level: 'trusted', occupation: 'clerk', holds: [] }],
+  present: [{ id: 'mara', name: 'Mara Quill', species: 'person', faction: 'guild', level: 'trusted', occupation: 'clerk' }],
   texts: [],
   ignore: ['Mara Quill', 'Mara', 'Tobin']
 }
@@ -141,7 +141,7 @@ describe('the scene-scoped layer', () => {
     const { scene } = loreLayers(
       fixture.codex,
       fixture.setting,
-      { ...yard, present: [{ id: 'x', name: 'Cog', species: 'automaton', faction: 'night-shift', holds: [] }] },
+      { ...yard, present: [{ id: 'x', name: 'Cog', species: 'automaton', faction: 'night-shift' }] },
       budget
     )
     expect(ids(scene.entries)).toEqual(expect.arrayContaining(['faction.guild', 'faction.guild.night-shift', 'species.automaton']))
@@ -159,7 +159,7 @@ describe('the scene-scoped layer', () => {
     const outsider = loreLayers(
       fixture.codex,
       fixture.setting,
-      { ...yard, present: [{ id: 'pell', name: 'Pell', species: 'person', holds: [] }], texts },
+      { ...yard, present: [{ id: 'pell', name: 'Pell', species: 'person' }], texts },
       budget
     )
     expect(
@@ -171,7 +171,7 @@ describe('the scene-scoped layer', () => {
     const porter = loreLayers(
       fixture.codex,
       fixture.setting,
-      { ...yard, present: [{ id: 'tobin', name: 'Tobin', species: 'person', occupation: 'porter', holds: [] }] },
+      { ...yard, present: [{ id: 'tobin', name: 'Tobin', species: 'person', occupation: 'porter' }] },
       budget
     )
     expect(porter.scene.text).toContain('How the tallies work [faction.guild.tallies] (insider knowledge: only Tobin here knows this)')

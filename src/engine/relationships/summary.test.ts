@@ -108,7 +108,19 @@ describe('summaries in the pack’s meters and words', () => {
     ])
     expect(next.scene).toBeNull()
     expect(next.meters['tobin']).toEqual({ warmth: -5, bond: -2 })
-    expect(next.facts['tobin']).toEqual(['Tobin let someone into the yard after closing.'])
+    // The player is a knower of the entry Tobin keeps, as his report (knowledge pool design §10.1).
+    expect(next.knowledge.accounts).toEqual([
+      {
+        entry: 'after-closing',
+        version: 1,
+        person: 'player',
+        degree: 'said',
+        meaning: 'Tobin let someone into the yard after closing.',
+        source: 'tobin',
+        basis: 'report'
+      }
+    ])
+    expect(reports[0]!.learned).toEqual(['Tobin let someone into the yard after closing.'])
     // Tobin had no relation to Mara: it starts at the ruleset's 8 / 5 and moves from there.
     expect(next.relations.find((r) => r.from === 'tobin' && r.to === 'mara')).toEqual({
       from: 'tobin',

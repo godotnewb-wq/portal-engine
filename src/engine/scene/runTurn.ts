@@ -19,6 +19,7 @@ import { gatherScene } from './gather'
 import { buildSceneDirectorPrompt } from './sceneDirector'
 import { liveRecords, parseScenePlan, sceneFallback, sceneView, validateScenePlan } from './scenePlan'
 import { buildSceneWriterPrompt, ownedProblems } from './sceneWriter'
+import { deflectionProblems } from './deflection'
 import { buildBriefs } from './sheets'
 import { presentCast } from './sceneText'
 
@@ -94,7 +95,8 @@ export function writerChecks(content: Pack, state: GameState, plan: TurnPlan, in
     ...checkReply(reply, plan, speakers, input, content.phrases, { alsoSpeaking: presentCast(scene) }),
     ...repeatProblems(content, reply, recent, SCENE_REPEAT_REWRITE),
     ...loreProblems(content, state, reply),
-    ...ownedProblems(content, state, reply)
+    ...ownedProblems(content, state, reply),
+    ...deflectionProblems(content, state, plan, input, reply)
   ]
 }
 

@@ -5,8 +5,8 @@ import { caresAbout, feelingWords, nature, tagWord, type Character, type TieTag 
 import { shown } from './feelings'
 import { characterById, locationById, placeIdOf, type Pack } from '@engine/pack'
 import { meterWords, type Ruleset } from '@engine/rules'
-import { absenceWords, carrying, knownByName, seenAs, type GameState, type Relation } from '@engine/state'
-import { learnedSecrets, recall } from '@engine/memory'
+import { absenceWords, carrying, knownByName, knownSecrets, seenAs, type GameState, type Relation } from '@engine/state'
+import { recall } from '@engine/memory'
 import { presentCast } from './sceneText'
 import { hasOwnTopic } from './addressed'
 
@@ -252,18 +252,19 @@ function candidates(content: Pack, state: GameState): Candidate[] {
       ...c.motives.map((m, i) =>
         of(c.id, `${c.id}.motive${i + 1}`, 'motive', `Bound to the player (${m.type}, ${m.strength}): ${m.reason}`)
       ),
-      // Secrets they learned in play (milestone 4b): by the secret's fact id, so a move can use it when it comes up.
-      ...learnedSecrets(state, c.id).flatMap(({ secret }) => {
-        const holder = characterById(content, secret.slice(0, secret.indexOf('.')))
-        const s = holder?.secrets.find((x) => `${holder.id}.${x.id}` === secret)
-        return holder && s
+      // Other people's secrets they know, learned in play (milestone 4b) or from the start: by the secret's id, so a
+      // move can use it when it comes up. The entry's text only: the keeper's part and feelings are the keeper's.
+      ...knownSecrets(content, state, c.id).flatMap((s) => {
+        const holder = characterById(content, s.keeper)
+        const secret = `${s.keeper}.${s.id}`
+        return holder
           ? [
               of(
                 c.id,
                 `${c.id}:${secret}`,
                 'knows',
-                `[${secret}] Learned ${firstName(holder.name)}'s secret: ${s.text}`,
-                `${s.text} ${(s.keywords ?? []).join(' ')}`
+                `[${secret}] Knows ${firstName(holder.name)}'s secret: ${s.entry.text}`,
+                `${s.entry.text} ${s.entry.keywords.join(' ')}`
               )
             ]
           : []

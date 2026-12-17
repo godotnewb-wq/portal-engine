@@ -1,8 +1,8 @@
 import { describe, expect, it } from 'vitest'
-import { BookkeepingSchema, GameStateSchema, MemorySchema, TurnSchema, type Beat, type GameState } from '@engine/state'
+import { BookkeepingSchema, GameStateSchema, TurnSchema, type Beat, type GameState } from '@engine/state'
 import { applyRecords } from './turn'
 import { termLines } from './terms'
-import { fixture, yardScene } from '@tests/fixture'
+import { fixture, knowing, yardScene } from '@tests/fixture'
 import {
   bookkeep,
   buildBookkeeperPrompt,
@@ -48,22 +48,9 @@ const check = (
   over: Parameters<typeof turn>[1] = {},
   more: Partial<WrittenBookkeeping> = {}
 ) => checkBookkeeping(fixture, state, turn(beats, over), reply(secrets, more))
-/** Mara remembers learning Tobin's secret in an earlier scene. */
-const maraLearned = (state: GameState): GameState => ({
-  ...state,
-  memories: [
-    MemorySchema.parse({
-      id: 'mara.m1',
-      owner: 'mara',
-      text: 'Tobin let someone in after closing.',
-      level: 'normal',
-      at: 0,
-      fadeFrom: 0,
-      secret: TOBIN
-    })
-  ]
-})
-const tobinText = fixture.characters.find((c) => c.id === 'tobin')!.secrets[0]!.text
+/** Mara learned Tobin's secret in an earlier scene: she is a knower in the pool. */
+const maraLearned = (state: GameState): GameState => knowing(state, 'mara', 'after-closing')
+const tobinText = fixture.knowledge!.find((e) => e.id === 'after-closing')!.text
 
 describe('what the bookkeeper is shown', () => {
   it('watches every secret held here, learned here, or known to the player, whatever was said', () => {
@@ -74,7 +61,7 @@ describe('what the bookkeeper is shown', () => {
     ).toEqual(['mara.two-books', TOBIN])
     // Tobin gone: the player still knows his secret, so it is still watched.
     const gone = yardScene()
-    const away: GameState = { ...gone, facts: { tobin: [tobinText] }, scene: { ...gone.scene!, departed: ['tobin'] } }
+    const away: GameState = { ...knowing(gone, 'player', 'after-closing'), scene: { ...gone.scene!, departed: ['tobin'] } }
     expect(secretCandidates(fixture, away).map((c) => c.id)).toContain(TOBIN)
   })
 
@@ -184,10 +171,8 @@ describe('when a secret comes out (J, K)', () => {
 
   it('the player tells what they know; said by a player who doesn’t know it, it is a guess', () => {
     const input = 'Tobin let someone in after closing.'
-    const knowing = { ...yardScene(), facts: { tobin: [tobinText] } }
-    expect(check(knowing, [], [{ at: 'player', words: input }], { input }).out).toMatchObject([
-      { by: 'player', at: 'player', to: ['mara'] }
-    ])
+    const known = knowing(yardScene(), 'player', 'after-closing')
+    expect(check(known, [], [{ at: 'player', words: input }], { input }).out).toMatchObject([{ by: 'player', at: 'player', to: ['mara'] }])
     const guessing = check(yardScene(), [], [{ at: 'player', words: input }], { input })
     expect(guessing.out).toEqual([])
     expect(guessing.leaks).toEqual([])
@@ -244,8 +229,8 @@ describe('when a secret comes out (J, K)', () => {
 
   it('takes words from the one line they are in, and leaves out an answer that isn’t before it, keeping the observation', () => {
     const input = 'Did you let her in? Tobin let someone in after closing.'
-    const knowing = { ...yardScene(), facts: { tobin: [tobinText] } }
-    const moved = check(knowing, [say('mara', 'Well?')], [{ at: 1, words: 'Tobin let someone in after closing', answers: 'player' }], {
+    const known = knowing(yardScene(), 'player', 'after-closing')
+    const moved = check(known, [say('mara', 'Well?')], [{ at: 1, words: 'Tobin let someone in after closing', answers: 'player' }], {
       input
     })
     expect(moved.out).toMatchObject([{ by: 'player', at: 'player' }])

@@ -13,7 +13,7 @@ describe('the Neonpunk Nights pack', () => {
     expect(content.manifest.start.party).toEqual(['vex', 'brask'])
     const oria = characterById(content, 'oria-senn')!
     expect(oria.tier).toBe('major')
-    expect(oria.secrets.map((s) => s.id)).toContain('client-is-grid-corporation')
+    expect(oria.keeping.map((k) => k.entry)).toContain('client-is-grid-corporation')
     expect(oria.voice.shifts.lying).toMatch(/darling/)
     const bar = locationById(content, 'sump-lantern')!
     expect(bar.tier).toBe('low-turns')

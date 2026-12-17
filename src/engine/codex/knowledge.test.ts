@@ -1,11 +1,11 @@
 import { describe, expect, it } from 'vitest'
 import { fixture } from '@tests/legacyCodex'
 import { entryById } from './load'
-import { fits, knows, mayHold, standings, type Knower } from './knowledge'
+import { fits, knows, standings, type Knower } from './knowledge'
 import { parseSelector, type Selector } from './schema'
 
 const sel = (t: string) => parseSelector(t) as Selector
-const who = (k: Partial<Knower>): Knower => ({ id: 'x', name: 'X', species: 'person', holds: [], ...k })
+const who = (k: Partial<Knower>): Knower => ({ id: 'x', name: 'X', species: 'person', ...k })
 const entry = (id: string) => entryById(fixture.codex, id)!
 
 describe('the knowledge filter (lore injection.md §7)', () => {
@@ -33,15 +33,12 @@ describe('the knowledge filter (lore injection.md §7)', () => {
     expect(fits(fixture.setting, sel('character mara'), who({ id: 'mara' }))).toBe(true)
   })
 
-  it('lets everyone know common entries, insiders know circles entries, and only holders know secrets', () => {
+  it('lets everyone know common entries and insiders know circles entries; secrets are no codex entries', () => {
     const mara = who({ id: 'mara', faction: 'guild', level: 'trusted' })
     expect(knows(fixture.setting, entry('faction.guild'), who({}))).toBe(true)
     expect(knows(fixture.setting, entry('faction.guild.tallies'), mara)).toBe(true)
     expect(knows(fixture.setting, entry('faction.guild.tallies'), who({ occupation: 'porter' }))).toBe(true)
     expect(knows(fixture.setting, entry('faction.guild.tallies'), who({ occupation: 'clerk' }))).toBe(false)
-    expect(knows(fixture.setting, entry('faction.guild.second-ledger'), mara)).toBe(false)
-    expect(knows(fixture.setting, entry('faction.guild.second-ledger'), { ...mara, holds: ['faction.guild.second-ledger'] })).toBe(true)
-    expect(mayHold(fixture.setting, entry('faction.guild.second-ledger'), mara)).toBe(true)
-    expect(mayHold(fixture.setting, entry('faction.guild.second-ledger'), who({ faction: 'guild', level: 'member' }))).toBe(false)
+    expect(entryById(fixture.codex, 'faction.guild.second-ledger')).toBeUndefined()
   })
 })

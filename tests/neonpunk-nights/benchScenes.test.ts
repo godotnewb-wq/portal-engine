@@ -3,7 +3,7 @@ import { tmpdir } from 'node:os'
 import { join } from 'node:path'
 import { describe, expect, it } from 'vitest'
 import { readSession } from '@platform/logs'
-import { tagsToward } from '@engine/state'
+import { holdsSecret, secretById, tagsToward, type GameState } from '@engine/state'
 import { content, PACK_DIR } from './support'
 import { renderReport } from '../../tools/bench/report'
 import { callsOf, mockLlm, readRun, runBench, runScenario, writeRun, type BenchLlm } from '../../tools/bench/run'
@@ -70,7 +70,17 @@ describe('run-only starting state', () => {
           }
         ],
         memories: [{ owner: 'brask', text: 'Rook vouched for him to Pim.', level: 'core', focus: ['player'], daysAgo: 45 }],
-        secrets: { brask: [{ id: 'cant-swim', text: "He can't swim.", tell: 'Stays above the waterline' }] },
+        secrets: {
+          brask: [
+            {
+              id: 'cant-swim',
+              text: "He can't swim.",
+              short: "Can't swim.",
+              topic: 'something about himself',
+              tell: 'Stays above the waterline'
+            }
+          ]
+        },
         lastSeen: { kesh: 10 }
       }
     })
@@ -103,13 +113,16 @@ describe('run-only starting state', () => {
       })
     ])
     expect(state.lastSeen).toEqual({ kesh: state.time - 10 * DAY })
-    // The secret is the run's alone: the pack's card is untouched.
-    expect(
-      scenarioContent(content, s)
-        .characters.find((c) => c.id === 'brask')!
-        .secrets.map((x) => x.id)
-    ).toEqual(['landlord-offer', 'cant-swim'])
-    expect(content.characters.find((c) => c.id === 'brask')!.secrets.map((x) => x.id)).toEqual(['landlord-offer'])
+    // The secret is the run's alone: a pool entry and a keeping record; the pack's card and pool are untouched.
+    const played = scenarioContent(content, s)
+    expect(played.characters.find((c) => c.id === 'brask')!.keeping.map((k) => k.id ?? k.entry)).toEqual(['landlord-offer', 'cant-swim'])
+    expect(played.knowledge!.find((e) => e.id === 'brask-cant-swim')).toMatchObject({
+      text: "He can't swim.",
+      topic: 'something about himself',
+      audience: { people: ['brask'] }
+    })
+    expect(content.characters.find((c) => c.id === 'brask')!.keeping.map((k) => k.id ?? k.entry)).toEqual(['landlord-offer'])
+    expect(content.knowledge!.some((e) => e.id === 'brask-cant-swim')).toBe(false)
     // The feeling toward Rook sets Vex's opening mood.
     expect(scenarioState(content, s).scene!.moods['vex']).toMatchObject({ shade: 'resentment', intensity: 3 })
   })
@@ -119,7 +132,7 @@ describe('run-only starting state', () => {
       start: {
         ties: [{ from: 'vex', to: 'ghost', tags: [{ tag: 'soulmate' }] }],
         aftermath: [{ owner: 'vex', shade: 'ennui', intensity: 2, reason: 'nothing' }],
-        secrets: { brask: [{ id: 'landlord-offer', text: 'Again.', tell: 'x' }] }
+        secrets: { brask: [{ id: 'landlord-offer', text: 'Again.', short: 'Again.', topic: 'a private matter', tell: 'x' }] }
       },
       later: [{ days: 1, location: 'nowhere', cast: ['vex'], walkOns: ['the-mayor'], turns: ['Hi'] }]
     })
@@ -291,8 +304,10 @@ describe('the 4b scenarios, as the game sets them up', () => {
 
   it('learned secret: the player, who knows it, says it, and it comes out in front of Brask (acceptance 8, the game’s half)', async () => {
     const s = named('secret-learned')
-    expect(seededState(content, s).facts['oria-senn']).toEqual([
-      content.characters.find((c) => c.id === 'oria-senn')!.secrets.find((x) => x.id === 'the-case')!.text
+    // The player knows it from before: an account in the pool, the entry's text as Oria's report.
+    const theCase = content.knowledge!.find((e) => e.id === 'the-case')!
+    expect(seededState(content, s).knowledge.accounts).toEqual([
+      { entry: 'the-case', version: 1, person: 'player', degree: 'said', meaning: theCase.text, source: 'oria-senn', basis: 'report' }
     ])
     // Since milestone 4c the bookkeeper reads that the player said it as known; the game knows the player knew it.
     const words = "That's a Grid control core"
@@ -309,9 +324,10 @@ describe('the 4b scenarios, as the game sets them up', () => {
       }
     }
     const run = await runScenario(content, s, llm)
-    expect(run.state!.memories.some((m) => m.owner === 'brask' && m.secret === 'oria-senn.the-case')).toBe(true)
+    const brask = (state: GameState) => holdsSecret(content, state, 'brask', secretById(content, state, 'oria-senn.the-case')!)
+    expect(brask(run.state!)).toBe(true)
     // The mock bookkeeper records nothing, so nobody learns it.
-    expect((await runScenario(content, s, mockLlm())).state!.memories.some((m) => m.secret === 'oria-senn.the-case')).toBe(false)
+    expect(brask((await runScenario(content, s, mockLlm())).state!)).toBe(false)
     // Brask's memory call is asked for his memory of learning it; Oria's, its holder's, isn't.
     const asked = (id: string) => callsOf(run).find((c) => c.role === 'memory' && c.id.endsWith(`:memory:${id}`))!.prompt
     expect(asked('brask').system).toContain('- heard:')

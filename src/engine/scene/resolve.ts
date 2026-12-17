@@ -1,6 +1,6 @@
 import { assistBonus, averageStats, describeCheck, rankOf, rollCheck, type Edge, type Ruleset, type StatBlock } from '@engine/rules'
 import { gateMet, wordsMet, type Character, type Meters } from '@engine/characters'
-import { type GameState } from '@engine/state'
+import { secretsOf, type GameState } from '@engine/state'
 import { characterById, type Pack } from '@engine/pack'
 import { dice, type Dice } from '@engine/core'
 import { type TurnPlan } from './planShape'
@@ -21,13 +21,14 @@ export function feelingsToward(r: Ruleset, state: GameState, from: string, to: s
 }
 
 /**
- * Voluntary disclosure (npc design §6): whether a holder would choose to share one of their secrets with a listener,
- * by the secret's own minimums against the holder's feelings toward them. A secret with no minimums asks nothing (its
- * `revealWhen` prose still guides the director). Discovery, and hearing it from someone else, never go through this.
+ * Voluntary disclosure (npc design §6): whether a keeper would choose to share one of their secrets with a listener,
+ * by their keeping record's minimums against their feelings toward them. A record with no minimums asks nothing (its
+ * `revealWhen` prose still guides the director). Discovery, and hearing it from someone else, never go through this:
+ * someone who learned it has no record (knowledge pool design §10.1).
  */
 export function wouldDisclose(content: Pack, state: GameState, holder: string, secretId: string, listener: string): boolean {
   const c = characterById(content, holder)
-  const secret = c?.secrets.find((s) => s.id === secretId)
+  const secret = c && secretsOf(content, state, c).find((s) => s.id === secretId)
   if (!secret?.disclose) return true
   return wordsMet(content.ruleset, secret.disclose, feelingsToward(content.ruleset, state, holder, listener))
 }

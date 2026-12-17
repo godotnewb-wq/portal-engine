@@ -9,8 +9,6 @@ export interface Knower {
   faction?: string
   level?: FactionLevel
   occupation?: string
-  /** Codex secrets their own secrets point to. */
-  holds: string[]
 }
 
 /**
@@ -47,12 +45,8 @@ export function fits(setting: Setting, s: Selector, k: Knower): boolean {
   }
 }
 
-/** Whether someone knows an entry: everyone knows common ones; circles by `circle` or `also`; secrets only by holding them. */
+/** Whether someone knows an entry: everyone knows common ones; circles by `circle` or `also`. */
 export function knows(setting: Setting, e: CodexEntry, k: Knower): boolean {
   if (e.knowledge === 'common') return true
-  if (e.knowledge === 'secret') return k.holds.includes(e.id)
   return [...(e.circle ? [e.circle] : []), ...e.also].some((s) => fits(setting, s, k))
 }
-
-/** Whether someone may hold a secret (its `known-by`), whether or not they do. */
-export const mayHold = (setting: Setting, e: CodexEntry, k: Knower) => e.knownBy.some((s) => fits(setting, s, k))

@@ -1,9 +1,36 @@
-import { accountFor, audit, disclosure, outcome, PassageSchema, pool, type Passage, type Proposal, type Reader } from '@engine/knowledge'
-import { characterById, knowerOf, type Pack } from '@engine/pack'
+import {
+  accountFor,
+  audit,
+  disclosure,
+  learned,
+  outcome,
+  PassageSchema,
+  pool,
+  type Passage,
+  type Proposal,
+  type Reader
+} from '@engine/knowledge'
+import type { Character } from '@engine/characters'
+import { characterById, keptSecrets, knowerOf, type Kept, type Pack } from '@engine/pack'
 import type { GameState } from './schema'
 import type { Scene } from './scene'
 
-export const knowledgePool = (content: Pack, state: GameState) => pool(content.knowledge ?? [], state.knowledge)
+const NONE: readonly never[] = []
+const pools = new WeakMap<object, WeakMap<object, ReturnType<typeof pool>>>()
+/**
+ * The merged view of the pack's entries and the save's changes. Kept per pair, since both are replaced rather than
+ * changed: secrets are resolved through it many times a turn (Milestone 6.6 task 3).
+ */
+export function knowledgePool(content: Pack, state: GameState) {
+  const authored = content.knowledge ?? NONE
+  const bySave = pools.get(authored) ?? new WeakMap<object, ReturnType<typeof pool>>()
+  pools.set(authored, bySave)
+  const hit = bySave.get(state.knowledge)
+  if (hit) return hit
+  const made = pool(authored, state.knowledge)
+  bySave.set(state.knowledge, made)
+  return made
+}
 
 export function knowledgeProblems(content: Pack, state: GameState): string[] {
   const problems: string[] = []
@@ -35,7 +62,7 @@ export function knowledgeProblems(content: Pack, state: GameState): string[] {
 
 function reader(content: Pack, state: GameState, id: string): Reader | undefined {
   const scene = state.scene
-  if (id === 'player') return { id, name: state.player.name, species: state.player.species, holds: [], haunts: [], here: scene?.locationId }
+  if (id === 'player') return { id, name: state.player.name, species: state.player.species, haunts: [], here: scene?.locationId }
   const c = characterById(content, id)
   if (!c) return undefined
   return {
@@ -43,6 +70,96 @@ function reader(content: Pack, state: GameState, id: string): Reader | undefined
     haunts: c.haunts.map((h) => h.location),
     here: scene?.cast.includes(id) && !scene.departed.includes(id) ? scene.locationId : undefined
   }
+}
+
+/**
+ * The secrets someone keeps now (knowledge pool design §10.1): their keeping records, each with the current version of
+ * the pool entry it keeps. One kind of secret: there is no personal or linked secret any more.
+ */
+export const secretsOf = (content: Pack, state: GameState, c: Character): Kept[] => {
+  const current = knowledgePool(content, state).current
+  return keptSecrets(c, (id) => current.get(id))
+}
+
+/** A kept secret by the id plans and turns use, `<keeper>.<record id>`. */
+export function secretById(content: Pack, state: GameState, id: string): Kept | undefined {
+  const dot = id.indexOf('.')
+  const c = dot > 0 ? characterById(content, id.slice(0, dot)) : undefined
+  return c ? secretsOf(content, state, c).find((s) => `${c.id}.${s.id}` === id) : undefined
+}
+
+/** Every keeper's id for the entry a secret keeps: the same content, however many people keep it. */
+const sameEntry = (content: Pack, state: GameState, s: Kept): string[] =>
+  content.characters.flatMap((c) =>
+    secretsOf(content, state, c)
+      .filter((x) => x.entry.id === s.entry.id)
+      .map((x) => `${c.id}.${x.id}`)
+  )
+
+/** Whether the pool says someone holds all of a secret's current version (what they knew before this scene). */
+export function holdsSecret(content: Pack, state: GameState, id: string, s: Kept): boolean {
+  const who = reader(content, state, id)
+  const a = who && accountFor(content.setting, who, s.entry, state.knowledge)
+  return !!a && a.version === s.entry.version && a.degree === 'said' && a.meaning === s.entry.text
+}
+
+/**
+ * The secrets someone knows without keeping them: other people's, whose current version the pool says they hold,
+ * learned in play or known from the start. They can repeat it; no keeping record binds them (§10.1).
+ */
+export function knownSecrets(content: Pack, state: GameState, who: string): Kept[] {
+  const own = new Set(characterById(content, who)?.keeping.map((k) => k.entry) ?? [])
+  return content.characters
+    .filter((c) => c.id !== who)
+    .flatMap((c) => secretsOf(content, state, c).filter((s) => !own.has(s.entry.id) && holdsSecret(content, state, who, s)))
+}
+
+/**
+ * Who knows a kept secret besides its keeper (knowledge pool design §10.1): whoever holds all of its current version in
+ * the pool, the player included, and whoever it came out in front of this scene, before the scene's end records them.
+ * A partial or attributed-only account doesn't count: they still don't know what is kept.
+ */
+export function secretKnowers(content: Pack, state: GameState, s: Kept): string[] {
+  const ids = sameEntry(content, state, s)
+  const scene = state.scene
+  const now = (scene?.turns ?? []).flatMap((t) => (t.exposed ?? []).filter((e) => ids.includes(e.secret)).flatMap((e) => e.to))
+  const inPool = ['player', ...content.characters.map((c) => c.id)].filter((id) => holdsSecret(content, state, id, s))
+  const told = !!scene && ids.some((id) => scene.told.includes(id))
+  return [...new Set([...inPool, ...now, ...(told ? ['player'] : [])])].filter((x) => x !== s.keeper)
+}
+
+/**
+ * The scene's end (knowledge pool design §10.1): whoever a secret came out in front of becomes a knower of the entry it
+ * keeps (the turns' `exposed`, from the bookkeeper's `out` records), and the player when it came out on screen (the
+ * scene's `told`, milestone 4c), each as a report from whoever said it. Until the knowledge audit (task 6) confirms what
+ * each listener took in, these records are the evidence. Recording them twice changes nothing.
+ */
+export function learnSecrets(content: Pack, state: GameState): GameState {
+  const scene = state.scene
+  if (!scene) return state
+  const outs = scene.turns.flatMap((t) => t.records?.out ?? [])
+  const exposed = scene.turns.flatMap((t) => t.exposed ?? [])
+  let save = state.knowledge
+  for (const id of new Set([...exposed.map((e) => e.secret), ...scene.told])) {
+    const s = secretById(content, state, id)
+    if (!s) continue
+    const o = outs.find((x) => x.secret === id)
+    // Shown on screen (evidence, or the narration) is seen firsthand; said by someone is their report.
+    const by = o?.by ?? s.keeper
+    const seen = o?.how === 'discovered' || by === 'narration' || by === 'player'
+    const learners = [...exposed.filter((e) => e.secret === id).flatMap((e) => e.to), ...(scene.told.includes(id) ? ['player'] : [])]
+    for (const person of new Set(learners.filter((x) => x !== s.keeper)))
+      save = learned(save, {
+        entry: s.entry.id,
+        version: s.entry.version,
+        person,
+        degree: 'said',
+        meaning: s.entry.text,
+        source: by,
+        basis: seen ? 'firsthand' : 'report'
+      })
+  }
+  return save === state.knowledge ? state : { ...state, knowledge: save }
 }
 
 export function personalKnowledge(content: Pack, state: GameState, id: string) {

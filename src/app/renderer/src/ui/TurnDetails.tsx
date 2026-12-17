@@ -586,7 +586,7 @@ function SecretsTab({
             <ul>
               {t.lore.secrets.map((s) => (
                 <li key={s.id} title={s.id}>
-                  <code>{s.id}</code> <span className="muted">· {s.kind}</span>
+                  <code>{s.id}</code>
                   <span className="muted">
                     {' '}
                     ·{' '}

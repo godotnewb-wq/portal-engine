@@ -78,7 +78,9 @@ const clip = (t: string) => (t.length > 80 ? `${t.slice(0, 77)}…` : t)
 export function cardShapeProblems(
   c: Character,
   names: readonly string[] = [],
-  entries: readonly { id: string; text: string }[] = []
+  entries: readonly { id: string; text: string }[] = [],
+  /** The texts of the pool entries their keeping records keep, in the records' order. */
+  secrets: readonly string[] = []
 ): string[] {
   const problems: string[] = []
   for (const [field, text] of [['the role', c.role]] as const) {
@@ -123,7 +125,7 @@ export function cardShapeProblems(
     field(
       'tells',
       'A tell is in the body or the voice.',
-      [...c.tells, ...c.secrets.flatMap((s) => (s.tell ? [s.tell] : []))].map((t, i) => [`tell ${i + 1}`, t] as [string, string]),
+      [...c.tells, ...c.keeping.map((k) => k.tell)].map((t, i) => [`tell ${i + 1}`, t] as [string, string]),
       TRADE_LIMITS.tells
     )
     field(
@@ -158,7 +160,7 @@ export function cardShapeProblems(
   const facts: [string, string][] = [
     ...entries.map((e): [string, string] => ['fact ' + e.id, e.text]),
     ...c.knowledge.map((t, i): [string, string] => [`knowledge ${i + 1}`, t]),
-    ...c.secrets.flatMap((s, i): [string, string][] => (s.text ? [[`secret ${i + 1}`, s.text]] : [])),
+    ...secrets.map((t, i): [string, string] => [`secret ${i + 1}`, t]),
     ...c.relations.flatMap((r): [string, string][] => (r.note ? [[`the note on ${r.to}`, r.note]] : [])),
     ...(c.playerTie?.note ? [['the note on the player', c.playerTie.note] as [string, string]] : [])
   ]
@@ -179,7 +181,7 @@ export function cardShapeProblems(
     if (why.length > 0) problems.push(`${c.id}: example line ${i + 1} "${clip(line)}" ${why.join(', ')}. ${fix}`)
   })
   // A tell said in the everyday voice hides the lie it should show.
-  const lying = [...c.tells, ...c.secrets.flatMap((s) => (s.tell ? [s.tell] : [])), c.voice.shifts.lying]
+  const lying = [...c.tells, ...c.keeping.map((k) => k.tell), c.voice.shifts.lying]
   const quoted = [...new Set(lying.flatMap((t) => [...t.matchAll(QUOTED)].map((m) => m[1]!.trim().toLowerCase())))]
   for (const q of quoted) {
     const w = ` ${wordsOf(q).join(' ')} `
@@ -189,8 +191,8 @@ export function cardShapeProblems(
         `${c.id}: example line ${line + 1} "${clip(c.voice.sampleLines[line]!)}" says "${q}", which a tell or the way they lie quotes: said every day, it no longer shows a lie. Keep it out of the example lines, or give the tell something else`
       )
   }
-  c.secrets.forEach((s, i) => {
-    const m = s.text?.match(SECRET_CONDUCT)
+  secrets.forEach((text, i) => {
+    const m = text.match(SECRET_CONDUCT)
     if (m)
       problems.push(
         `${c.id}: secret ${i + 1} says how they behave about it ("${m[0]}"): a secret's text says what is hidden and what it would cost. How they keep it is the director's; when they'd tell it, revealWhen and disclose; a trait like never lying, the portrait`

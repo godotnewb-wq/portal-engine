@@ -3,7 +3,7 @@ import { candidates, mentions } from '@engine/codex'
 import type { Feeling } from '@engine/characters'
 import { firstName } from '@engine/core'
 import { characterById, type Pack } from '@engine/pack'
-import { personalKnowledge, type GameState } from '@engine/state'
+import { personalKnowledge, secretById, type GameState } from '@engine/state'
 import type { Ruleset } from '@engine/rules'
 import { justSaid, referencedSecret, type Gathered, type LiveRecord, type TieOption } from './gather'
 import { feltNow, NEW_FACT_WORDS, playerChecks, RawFeelsSchema, validateChecks, validateLeaves, validateWalkOns } from './plan'
@@ -258,7 +258,8 @@ export function validateScenePlan(
     const kind = p.kind.trim().toLowerCase()
     const ref = p.secret.trim()
     if (pressures.some((live) => live.kind === kind && live.who === id && live.ref === ref)) continue
-    const material = kind === 'secret' ? characterById(content, id)?.secrets.find((s) => `${id}.${s.id}` === ref)?.text : undefined
+    const kept = kind === 'secret' ? secretById(content, state, ref) : undefined
+    const material = kept?.keeper === id ? kept.text : undefined
     if (!material) continue
     // Backstory can name someone with no character card. The codex already identifies names in prose.
     const names = candidates(material)

@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest'
 import { cardShapeProblems, type Character } from '@engine/characters'
-import { worldNames } from '@engine/pack'
+import { authoredSecrets, worldNames } from '@engine/pack'
 import { createInitialState, startScene } from '@engine/state'
 import { runTurn, type TurnLlm } from '@engine/scene'
 import { content } from './support'
@@ -110,9 +110,10 @@ describe('a character card keeps its trade to one strand (issue 4)', () => {
   // straight out, the writer read that as leave to tell it.
   it('sends back a secret that says how its holder behaves about it', () => {
     const c = card('kesh')
-    expect(cardShapeProblems(c, worldNames(content))).toEqual([])
-    c.secrets = c.secrets.map((s) => ({ ...s, text: `${s.text} She won't volunteer it, but she won't lie about it either.` }))
-    expect(cardShapeProblems(c, worldNames(content))).toEqual([
+    const kept = authoredSecrets(content, c).map((s) => s.entry.text)
+    expect(cardShapeProblems(c, worldNames(content), [], kept)).toEqual([])
+    const behaves = kept.map((t) => `${t} She won't volunteer it, but she won't lie about it either.`)
+    expect(cardShapeProblems(c, worldNames(content), [], behaves)).toEqual([
       expect.stringMatching(/^kesh: secret 1 says how they behave about it \("won't volunteer"\)/)
     ])
   })

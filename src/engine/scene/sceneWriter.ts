@@ -1,9 +1,9 @@
 import { visibleTurns } from '@engine/state'
-import { entryById, knows, writerStage } from '@engine/codex'
+import { knows, writerStage } from '@engine/codex'
 import { textureAt } from '@engine/world'
 import { firstName, type Prompt } from '@engine/core'
 import { characterById, knowerOf, locationById, type Pack } from '@engine/pack'
-import { intensityOn, knownByName, seenAs, type GameState, type Scene } from '@engine/state'
+import { intensityOn, knownByName, secretById, secretKnowers, seenAs, type GameState, type Scene } from '@engine/state'
 import { dayOf } from '@engine/time'
 import { type ParsedReply } from './beats'
 import { type Problem } from './checks'
@@ -14,12 +14,12 @@ import { feelingsNow, feltWords, shown, shownWords } from './feelings'
 import { tellApplies } from './gather'
 import { failedLie } from './plan'
 import { childGuard } from './guard'
-import { knowersOf } from '@engine/memory'
 import { type Approach, type LivePressure, type PlannedCheck, type TurnPlan } from './planShape'
 import { RECENT_USE_TURNS, recentlyUsed } from './repeats'
 import { FUNCTION_WORDS, OWNED_PHRASE_WORDS, plainWords, runs, wholeWords } from './phrases'
 import { OVERUSED_PHRASES, SCENE_LENGTH } from './style'
 import { knowledgeLines, speakerTies, voiceCard } from './writerParts'
+import { deflections, keptAbout, scrubbed } from './deflection'
 import { RECENT_TURNS, presentCast, turnText } from './sceneText'
 import { arrivalText, nowText, premiseOf, whyHereLines } from './when'
 import { outsideNow, settingOffText } from './travel'
@@ -218,29 +218,13 @@ const KEEPING: Record<Approach, (self: string) => string> = {
   lie: (s) => `${s} lies about it if it comes up, and never says the truth of it`
 }
 
-/**
- * What a deflected linked secret is about, for the writer: its codex entry's title ("What the sealed case holds"), never
- * what the entry says (Milestone 6.5 revision, phase 2, decided with the user 2026-12-11). Given the whole entry while
- * told to deflect, a fixer asked what was in the case named its contents in 1 of 3 drafts; someone who only steers away
- * needs to know what they're steering away from, not what it holds. The holder's part and angle can name another
- * secret of theirs ("fetching it for her creditor"), so they stay out too. A lie or a partial truth is built around the
- * content and keeps it. A personal secret has no subject apart from its text: undefined, and it keeps its text.
- */
-export function keptAbout(content: Pack, p: LivePressure): string | undefined {
-  if (p.kind !== 'secret' || (p.approach ?? 'deflect') !== 'deflect') return undefined
-  const secret = characterById(content, p.who)?.secrets.find((s) => `${p.who}.${s.id}` === p.ref)
-  if (secret?.topic) return secret.topic
-  const title = secret?.codex ? entryById(content.codex, secret.codex)?.title.trim() : undefined
-  if (!title) return undefined
-  // "What the sealed case holds" reads mid-sentence in lower case; a name ("House Ada") keeps its capital.
-  return clip(/^(the|a|an|what|who|where|when|why|how|which)\b/i.test(title) ? title.charAt(0).toLowerCase() + title.slice(1) : title)
-}
+export { keptAbout } from './deflection'
 
 /** A live pressure as undercurrent, in words for the writer (redesign §5: at most one each). */
-function undercurrent(content: Pack, who: string, p: LivePressure, tell?: string): string {
+function undercurrent(content: Pack, state: GameState, who: string, p: LivePressure, tell?: string): string {
   const name = (id: string) => (id === 'player' ? 'you' : firstName(characterById(content, id)?.name ?? id))
   const self = name(who)
-  const about = keptAbout(content, p)
+  const about = keptAbout(content, state, p)
   if (p.kind === 'secret')
     return ` Underneath, ${self} is keeping something${about ? ` about ${about}, and knows what it is` : `: ${clip(p.text)}`}. ${KEEPING[p.approach ?? 'deflect'](self)}.${tell ? ` It shows only as: ${clip(tell)}. Show it; nobody remarks on it unless their check to read ${self} succeeded.` : " It doesn't show."}`
   return ` Underneath, what ${name(p.ref)} ${p.ref === 'player' ? 'are' : 'is'} to ${self} matters here: ${clip(p.text)}.`
@@ -358,7 +342,13 @@ export function buildSceneWriterPrompt(content: Pack, state: GameState, plan: Tu
     return [
       `- ${nameOf(who)}:${lands ? ` ${clip(lands)}.` : ''}${plan.addressed?.includes(who) ? ` You spoke to ${nameOf(who)}, so ${nameOf(who)} answers you first.` : ''}${m?.wants ? ` Right now ${nameOf(who)} wants ${clip(m.wants)}.` : ''}${feltLine(who)}${before.length > 0 ? ` On ${nameOf(who)}'s mind from before this scene: ${before.join('; ')}.` : ''}`,
       pressure
-        ? undercurrent(content, who, pressure, tells.has(who) && tellApplies(content, state, pressure, input) ? tells.get(who) : undefined)
+        ? undercurrent(
+            content,
+            state,
+            who,
+            pressure,
+            tells.has(who) && tellApplies(content, state, pressure, input) ? tells.get(who) : undefined
+          )
         : '',
       pool.length > 0 ? ` May draw on, if a line needs it: ${pool.map((f) => clip(f.text)).join('; ')}.` : ''
     ].join('')
@@ -400,6 +390,10 @@ export function buildSceneWriterPrompt(content: Pack, state: GameState, plan: Tu
     scene.turns.length >= RECENT_USE_TURNS && details.length === [...texture.sights, ...texture.sounds, ...texture.smells].length
   const listed = (names: string[]) => (names.length <= 1 ? (names[0] ?? '') : `${names.slice(0, -1).join(', ')} and ${names.at(-1)}`)
 
+  // What the writer is given besides what was said on screen, with anything that gives a deflected secret away taken out
+  // (Milestone 6.6 task 3): the safe topic alone says what is kept, so a want, a fact on hand or a note can't say it.
+  const deflected = deflections(content, state, plan, input)
+  const brief = (text: string | false | undefined | null) => (text ? scrubbed(text, deflected).text : text)
   const why = whyHereLines(content, state, 'you')
   const room = inRoomLines(content, state, false)
   const arrived = scheduleLines(content, state).arrived
@@ -407,9 +401,9 @@ export function buildSceneWriterPrompt(content: Pack, state: GameState, plan: Tu
   const user = [
     `# Where you are\n${location.name}. ${location.description}`,
     `# Now\n${[nowText(content, state), arrivalText(content, state, 'you')].filter(Boolean).join('\n')}`,
-    premiseOf(state) && `# The situation\n${premiseOf(state)}`,
+    brief(premiseOf(state) && `# The situation\n${premiseOf(state)}`),
     outsideNow(content, state) && `# Outside\n${outsideNow(content, state)}`,
-    why.length > 0 && `# Why each person is here\n${why.join('\n')}`,
+    brief(why.length > 0 && `# Why each person is here\n${why.join('\n')}`),
     details.length > 0 &&
       `# The place's details (one when it changes what someone hears, notices or does${placeQuiet ? '; the last turns showed none, so work one small one in this turn' : ''})\n${details.map((d) => `- ${d}`).join('\n')}`,
     told.length > 0
@@ -421,36 +415,46 @@ export function buildSceneWriterPrompt(content: Pack, state: GameState, plan: Tu
     claims.length > 0 && `# Claimed but never confirmed (claims, not facts: anyone may doubt or deny them)\n${claims.join('\n')}`,
     // Material by person, labelled as material: laid out person by person and called "this moment", it was written as
     // each one's part rather than one exchange (2026-11-24 play: a fact and a want joined into a line that answered nothing).
-    plan.focus.length > 0 &&
-      `# What each person brings to this exchange (one conversation, not a turn each; draw on it when the conversation reaches it)\n${plan.focus.map(momentLine).join('\n')}`,
-    around.length > 0 &&
-      `# Also here (not in this conversation: they take part only for a reason the scene shows, by joining what the group with you is doing, reacting to what they could see or hear, answering when spoken to or about, cutting in when it concerns them, or carrying on with their own business; otherwise left out; a feeling that shows is in how they react)\n${around.map((id) => `- ${nameOf(id)}.${feltLine(id, false)}`).join('\n')}`,
-    arrived.length > 0 && `# Just arrived (show them coming in)\n${arrived.join('\n')}`,
-    room.length > 0 &&
-      `# In the room (not part of the scene yet: a look or a gesture at most, only when someone speaks to them, and no lines until they join)\n${room.join('\n')}`,
-    logged.length > 0 && `# Walk-ons seen here before (the same people; keep them as they were)\n${logged.join('\n')}`,
-    ties.length > 0 &&
-      `# How people here stand with each other (background, never said as written; each line is what the first person knows of the second, and theirs alone)\n${ties.join('\n')}`,
-    known.length > 0 &&
-      `# What they know, if it comes up (background: most turns use none of it; a fact is said only when the conversation asks for it)\n${known.join('\n')}`,
+    brief(
+      plan.focus.length > 0 &&
+        `# What each person brings to this exchange (one conversation, not a turn each; draw on it when the conversation reaches it)\n${plan.focus.map(momentLine).join('\n')}`
+    ),
+    brief(
+      around.length > 0 &&
+        `# Also here (not in this conversation: they take part only for a reason the scene shows, by joining what the group with you is doing, reacting to what they could see or hear, answering when spoken to or about, cutting in when it concerns them, or carrying on with their own business; otherwise left out; a feeling that shows is in how they react)\n${around.map((id) => `- ${nameOf(id)}.${feltLine(id, false)}`).join('\n')}`
+    ),
+    brief(arrived.length > 0 && `# Just arrived (show them coming in)\n${arrived.join('\n')}`),
+    brief(
+      room.length > 0 &&
+        `# In the room (not part of the scene yet: a look or a gesture at most, only when someone speaks to them, and no lines until they join)\n${room.join('\n')}`
+    ),
+    brief(logged.length > 0 && `# Walk-ons seen here before (the same people; keep them as they were)\n${logged.join('\n')}`),
+    brief(
+      ties.length > 0 &&
+        `# How people here stand with each other (background, never said as written; each line is what the first person knows of the second, and theirs alone)\n${ties.join('\n')}`
+    ),
+    brief(
+      known.length > 0 &&
+        `# What they know, if it comes up (background: most turns use none of it; a fact is said only when the conversation asks for it)\n${known.join('\n')}`
+    ),
     knowledge.length > 0 && `# Who knows what\n${knowledge.join('\n')}`,
     // A kept secret is never what the turn turns on (2026-12-09 scored run: told the rule, the director still made the
     // stakes "whether Ada gives a real reason" in all three plays, and she told it in one). Said by code beside them.
     plan.stakes &&
-      `# What's at stake\n${plan.stakes}${plan.pressures
+      `# What's at stake\n${brief(plan.stakes)}${plan.pressures
         .filter((p) => p.kind === 'secret' && plan.focus.includes(p.who))
         .map((p) => `\n${nameOf(p.who)} keeps the secret underneath, whatever this turns on.`)
         .join('')}`,
     plan.leaves.length > 0 &&
       `# Leaving this turn\n${listed(plan.leaves.map(nameOf))} ${plan.leaves.length === 1 ? 'leaves' : 'leave'}. Show them going.`,
     plan.move && `# Setting off\n${settingOffText(content, state, plan.move)}`,
-    plan.walk_ons.length > 0 && `# Walk-ons\n${plan.walk_ons.map((w) => `- ${nameOf(w.id)}: ${w.line}`).join('\n')}`,
+    brief(plan.walk_ons.length > 0 && `# Walk-ons\n${plan.walk_ons.map((w) => `- ${nameOf(w.id)}: ${w.line}`).join('\n')}`),
     // A natural close is a pause, not an ending (Milestone 6 task 9, finding A4): the player may play on.
     plan.end_scene &&
       '# The moment is winding down\nLet it settle on a natural pause, with everyone still where they are. No one leaves unless the brief says so.',
     recent.length > 0 &&
       `# Used already: slang in the last turns, gestures this scene (don't repeat these, or bring back the things in them)\n${recent.join('\n')}`,
-    plan.avoid.length > 0 && `# Avoid\n${plan.avoid.join('; ')}`,
+    brief(plan.avoid.length > 0 && `# Avoid\n${plan.avoid.join('; ')}`),
     // The thread last, nearest the writing, in the order it happened: how the scene opened, the turns since, where that
     // left things, the last turns as written, what the player just did, and what the dice made of it.
     scene.opening && scene.opening.length > 0 && `# How the scene opened\n${scene.opening.map((b) => b.text).join('\n')}`,
@@ -534,7 +538,8 @@ export function ownedProblems(content: Pack, state: GameState, parsed: ParsedRep
     if (b.kind !== 'dialogue') return
     const said = ` ${plainWords(b.text).join(' ')} `
     for (const f of facts) {
-      const knows = canSay(scene, f, b.speaker) || (f.kind === 'secret' && knowersOf(state, f.id, f.text).includes(b.speaker))
+      const kept = f.kind === 'secret' ? secretById(content, state, f.id) : undefined
+      const knows = canSay(scene, f, b.speaker) || (!!kept && secretKnowers(content, state, kept).includes(b.speaker))
       if (knows) continue
       const hit = runs(f.text, OWNED_PHRASE_WORDS).find(
         (r) => said.includes(` ${r} `) && !ownWords(b.speaker).includes(` ${r} `) && !askedAbout(b.text, r)

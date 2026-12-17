@@ -70,6 +70,16 @@ function remember(accounts: Account[], next: Account) {
   }
 }
 
+/**
+ * Records that someone learned a version of an entry, keeping whichever account is stronger: a newer version, more of
+ * it, or firsthand over a report. Recording the same account twice changes nothing.
+ */
+export function learned(save: Knowledge, next: Account): Knowledge {
+  const accounts = [...save.accounts]
+  remember(accounts, next)
+  return { ...save, accounts }
+}
+
 /** A speaker never receives the private outcome or the full text behind a partial account. */
 export function accountFor(setting: Setting, who: Reader, e: Entry, save: Knowledge, notes?: Notes): Account | undefined {
   const accounts = save.accounts.filter((a) => a.person === who.id && a.entry === e.id)

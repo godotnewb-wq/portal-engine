@@ -1,9 +1,9 @@
 import { describe, expect, it } from 'vitest'
 import { rulesetProblems, RulesetSchema } from '@engine/rules'
-import { fixture as legacy } from '@tests/legacyCodex'
 import { readPackFiles } from '@platform/packs'
 import { fixture, FIXTURE_DIR } from '@tests/fixture'
-import { buildPack, characterById, packProblems, type PackFiles } from './content'
+import { authoredSecrets, buildPack, characterById, keptSecrets, packProblems, type PackFiles } from './content'
+import { CharacterSchema } from '@engine/characters'
 import { ENGINE_VERSION, satisfies } from './manifest'
 
 /** The fixture pack's files again, as plain data, to break one thing at a time. */
@@ -170,31 +170,42 @@ describe('buildPack', () => {
     )
   })
 
-  it('resolves a linked secret’s text from the codex, with the holder’s part and feelings', () => {
+  it('resolves a keeper’s secret from its pool entry, with their part and feelings (knowledge pool design §10.1)', () => {
     const mara = characterById(fixture, 'mara')!
-    expect(mara.secrets[0]!.text).toBe(
+    const [kept] = authoredSecrets(fixture, mara)
+    expect(kept).toMatchObject({ id: 'two-books', keeper: 'mara', tell: 'Gives exact numbers', entry: { id: 'two-books', version: 1 } })
+    expect(kept!.text).toBe(
       "Mara's part: she keeps the second ledger. A second ledger records what the yard really takes in. It is kept in the tally office, under the floor. How Mara feels about it: would rather lose her post than see it found."
+    )
+    // A secret is whatever version the pool has now; a retired entry keeps nothing.
+    const revised = { ...kept!.entry, version: 2, text: 'The second ledger moved to the gatehouse.' }
+    expect(keptSecrets(mara, (id) => (id === 'two-books' ? revised : undefined))[0]!.text).toContain(
+      'The second ledger moved to the gatehouse.'
+    )
+    expect(keptSecrets(mara, () => undefined)).toEqual([])
+    // A keeper with no part keeps the entry's text alone.
+    expect(authoredSecrets(fixture, characterById(fixture, 'tobin')!)[0]!.text).toBe(
+      fixture.knowledge!.find((e) => e.id === 'after-closing')!.text
     )
   })
 
-  it('checks secret pointers: the entry exists and is a secret, the holder may know it, and the cap holds', () => {
-    const fixture = legacy
+  it('checks keeping records: the entry exists, the keeper knows it, one record per entry, a part with its feelings', () => {
     const mara = characterById(fixture, 'mara')!
     const tobin = characterById(fixture, 'tobin')!
-    const point = (codex: string) => ({ id: 'p', codex, role: 'knows of it', angle: 'uneasy', tell: 'hums', text: 'x' })
+    const keep = (entry: string) => ({ entry, tell: 'hums' })
     const characters = [
-      { ...mara, secrets: [...mara.secrets, point('faction.guild.nothing'), point('faction.guild.tallies')] },
-      { ...tobin, secrets: [point('faction.guild.second-ledger')] },
-      { ...mara, id: 'mara-2', secrets: [point('faction.guild.second-ledger')] },
-      { ...mara, id: 'mara-3', secrets: [point('faction.guild.second-ledger')] }
+      { ...mara, keeping: [...mara.keeping, keep('nothing'), keep('two-books')] },
+      { ...tobin, keeping: [...tobin.keeping, keep('two-books')] },
+      ...fixture.characters.filter((c) => c.id !== 'mara' && c.id !== 'tobin')
     ]
     expect(packProblems({ ...fixture, characters })).toEqual(
       expect.arrayContaining([
-        'mara\'s secret "p" points to unknown codex entry "faction.guild.nothing"',
-        'mara\'s secret "p" points to "faction.guild.tallies", which isn\'t a secret entry',
-        'tobin can\'t hold "faction.guild.second-ledger": not among who may know it',
-        'codex/factions/guild/second-ledger.md: 4 characters hold it (mara, tobin, mara-2, mara-3); the cap is 2'
+        'mara duplicate secret id',
+        'mara unknown or duplicate keeping reference nothing',
+        'mara unknown or duplicate keeping reference two-books',
+        'facts/two-books: keeper lacks access: tobin'
       ])
     )
+    expect(CharacterSchema.shape.keeping.safeParse([{ entry: 'two-books', tell: 'hums', role: 'keeps it' }]).success).toBe(false)
   })
 })
