@@ -60,6 +60,42 @@ describe('what would give a deflected secret away', () => {
   })
 })
 
+describe('what doesn’t give it away (2026-12-17 writer replay)', () => {
+  const content = withKept(fixture, 'mara', [
+    {
+      id: 'gate-night',
+      text: "Mara once broke procedure at the Ward Watch's gate and a porter got hurt. That's why she won't open it after dark.",
+      short: 'Mara broke procedure once.',
+      keywords: ['procedure'],
+      topic: 'a hard memory'
+    }
+  ])
+  // What the player says is on screen: "open" gives nothing away once they've said it.
+  const input = 'Why won’t you open the gate after closing? It’s only procedure, Mara.'
+  const plan = scenePlan(content, yardScene(), input, {
+    player_action: { doing: 'presses Mara', uncertain: false },
+    focus: ['mara'],
+    moments: [{ who: 'mara', lands: 'an old wound', wants: 'to drop it' }],
+    pressures: [{ who: 'mara', kind: 'secret', secret: 'mara.gate-night', touched: 'procedure', approach: 'deflect' }]
+  }).plan
+  const [d] = deflections(content, yardScene(), plan, input)
+
+  it('is an everyday word or a contraction, which a sentence can share with the secret and still say nothing', () => {
+    expect(givesAway(d!, "That's why she won't open it.")).toBeUndefined()
+    expect(givesAway(d!, 'Feels dread: the last time, a porter got hurt.')).toBe('porter, hurt')
+  })
+
+  it('is one word of a longer name; the whole name, or another name the codex gives the same thing, still is', () => {
+    expect(givesAway(d!, 'A ward bell rings somewhere.')).toBeUndefined()
+    expect(givesAway(d!, 'She would rather the Ward Watch stayed out of it.')).toBe('ward watch')
+  })
+
+  it('takes one clause of a list out, never the list', () => {
+    const { text } = scrubbed('# Avoid\nnaming the Ward Watch; naming the second ledger', [d!])
+    expect(text).toBe('# Avoid\nnaming the second ledger')
+  })
+})
+
 describe('the writer’s brief', () => {
   it('loses a sentence that gives it away, keeping the rest of the line and its label', () => {
     const [d] = deflections(fixture, yardScene(), deflecting(yardScene()), ASK)

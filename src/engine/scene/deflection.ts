@@ -1,4 +1,4 @@
-import { candidates } from '@engine/codex'
+import { candidates, type CodexEntry } from '@engine/codex'
 import { firstName } from '@engine/core'
 import { characterById, type Kept, type Pack } from '@engine/pack'
 import { secretById, type GameState } from '@engine/state'
@@ -16,6 +16,17 @@ import { presentCast } from './sceneText'
  * writing, a line that gives it away goes back through the one rewrite. Only what is kept this turn is checked, and only
  * against what hasn't been said on screen: once the scene has said it, saying it again gives nothing away.
  */
+
+/**
+ * Words too common to give anything away, past `FUNCTION_WORDS` (2026-12-17 writer replay: "that's why", from a
+ * conductor's secret, took out the line saying why she wouldn't open the doors). Words under four letters and
+ * contractions never count either.
+ */
+const COMMON = new Set(
+  'once ever never still again also even much more most such only very just like want wants know knows said says tell told make made take took come came goes went gone back would could should will been being have here there then than that this them they their what when where which while with into onto from over your yours hers because about after before other another every both either neither nothing something someone anyone everyone thing things time times last first next same well good long little many none keep kept knew'.split(
+    ' '
+  )
+)
 
 /** Clips text for a prompt line. */
 const clip = (t: string, n = 160) => (t.length <= n ? t.trim() : `${t.slice(0, n).trimEnd()}…`)
@@ -43,9 +54,14 @@ export interface Deflected {
   topic: string
   /** Content words of the entry that aren't in its topic, aren't the names of people here and haven't been said on screen. */
   words: Set<string>
-  /** The entry's own names (a group, a place, someone absent) among those words: one alone gives it away. */
-  names: Set<string>
-  /** Runs of the entry's words in a row, as the ownership check reads them. */
+  /**
+   * The entry's own names nobody has said (a group, a place, someone absent), each whole and with the codex's other
+   * names for the same thing ("the Mill" for "Ada Mill Holdings"), as plain words: one alone gives it away. A single word of
+   * a longer name is an ordinary word (2026-12-17 replay: the first word of a corporation's name was also the name of the
+   * world's magic, and took out place details).
+   */
+  names: string[]
+  /** Runs of the entry's words in a row, as the ownership check reads them, each with at least one of `words`. */
   runs: string[]
 }
 
@@ -79,39 +95,68 @@ export function deflections(content: Pack, state: GameState, plan: Pick<TurnPlan
       plainWords(id === 'player' ? state.player.name : (characterById(content, id)?.name ?? id))
     )
   )
+  // A name the scene has said, every word of it, gives nothing away said again.
+  const spoken = (phrase: string) => phrase.split(' ').every((w) => said.has(w))
   return kept.map(({ s, topic }: { s: Kept; topic: string }) => {
     const own = new Set(plainWords(topic))
-    const open = (w: string) => FUNCTION_WORDS.has(w) || w.length < 3 || own.has(w) || said.has(w) || here.has(w)
+    const open = (w: string) =>
+      FUNCTION_WORDS.has(w) || COMMON.has(w) || w.length < 4 || w.includes("'") || own.has(w) || said.has(w) || here.has(w)
     const text = `${s.entry.short} ${s.entry.text}`
     const words = new Set(plainWords(text).filter((w) => !open(w)))
-    const names = new Set(
-      candidates(s.entry.text)
-        .filter((c) => !c.sentenceStart)
-        .flatMap((c) => plainWords(c.name))
-        .filter((w) => words.has(w))
-    )
-    return { id: `${s.keeper}.${s.id}`, keeper: s.keeper, topic, words, names, runs: runs(s.entry.text, OWNED_PHRASE_WORDS) }
+    const named = candidates(s.entry.text)
+      .filter((c) => !c.sentenceStart)
+      .map((c) => c.name)
+      .filter((n) => !plainWords(n).every((w) => here.has(w)))
+    const names = [
+      ...new Set(
+        [...named, ...named.flatMap((n) => othersOf(content.codex, n))]
+          .map((n) => plainWords(n.replace(/^the\s+/i, '')).join(' '))
+          .filter((n) => n && !spoken(n))
+      )
+    ]
+    return {
+      id: `${s.keeper}.${s.id}`,
+      keeper: s.keeper,
+      topic,
+      words,
+      names,
+      // A run counts only with a word of its own: "that's why she won't open" is how anyone talks.
+      runs: runs(s.entry.text, OWNED_PHRASE_WORDS).filter((r) => r.split(' ').some((w) => words.has(w)))
+    }
+  })
+}
+
+/** The codex's other names for whatever a name names: its label and aliases. */
+function othersOf(codex: readonly CodexEntry[], name: string): string[] {
+  const key = (n: string) => plainWords(n.replace(/^the\s+/i, '')).join(' ')
+  const k = key(name)
+  return codex.flatMap((e) => {
+    const all = [...(e.label ? [e.label] : []), ...e.aliases]
+    return all.some((n) => key(n) === k) ? all : []
   })
 }
 
 /**
  * What in a piece of text gives a deflected secret away, or undefined: a run of the entry's own words, one of its names
- * nobody has said, or two of its other words nobody has said. A pronoun or a word the scene already used gives nothing.
+ * nobody has said, or two of its other words nobody has said. A pronoun, an everyday word or a word the scene already
+ * used gives nothing.
  */
 export function givesAway(d: Deflected, text: string): string | undefined {
   const plain = plainWords(text)
   const line = ` ${plain.join(' ')} `
   const run = d.runs.find((r) => line.includes(` ${r} `))
   if (run) return run
-  const hits = [...new Set(plain.filter((w) => d.words.has(w)))]
-  const name = hits.find((w) => d.names.has(w))
+  const name = d.names.find((n) => line.includes(` ${n} `))
   if (name) return name
+  const hits = [...new Set(plain.filter((w) => d.words.has(w)))]
   return hits.length >= 2 ? hits.join(', ') : undefined
 }
 
 /**
- * The writer's brief with every sentence that gives a deflected secret away taken out, and what was taken (for the
- * trace). A bullet keeps its label ("- Ada:") when only some of it goes, and goes whole when nothing is left of it.
+ * The writer's brief with every sentence or clause that gives a deflected secret away taken out, and what was taken
+ * (for the trace). Clauses split at a semicolon too, so one item of a list goes alone (2026-12-17 replay: "naming the
+ * corporation; naming the sealed case" lost both). A bullet keeps its label ("- Ada:") when only some of it goes, and
+ * goes whole when nothing is left of it.
  */
 export function scrubbed(text: string, deflected: Deflected[]): { text: string; removed: string[] } {
   if (deflected.length === 0) return { text, removed: [] }
@@ -119,7 +164,7 @@ export function scrubbed(text: string, deflected: Deflected[]): { text: string; 
   const lines = text.split('\n').flatMap((line) => {
     const label = line.match(/^(\s*-\s*[^:]{1,40}:\s*)/)?.[1] ?? line.match(/^\s*-\s*/)?.[0] ?? ''
     const body = line.slice(label.length)
-    const sentences = body.split(/(?<=[.!?]["'’”)]?)\s+/)
+    const sentences = body.split(/(?<=[.!?;]["'’”)]?)\s+/)
     const kept = sentences.filter((s) => {
       const hit = deflected.some((d) => givesAway(d, s))
       if (hit) removed.push(s.trim())
