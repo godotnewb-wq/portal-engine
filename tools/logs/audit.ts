@@ -132,7 +132,12 @@ function outcomeLines(o: AuditOutcome, refused: string[]): string[] {
   if (o.failed) return [`Failed: ${o.failed}`, '']
   const lines = [
     ...o.marks.map(markLine),
-    ...o.settled.map((s) => `- settled \`${s.entry}\` ${s.result === 'confirmed' ? 'true' : 'false'} at ${s.passage}`),
+    ...o.settled.map(
+      (s) => `- settled \`${s.entry}\` ${s.result === 'confirmed' ? 'true' : 'false'} at ${s.passage}${s.answer ? `: ${s.answer}` : ''}`
+    ),
+    ...(o.proofs ?? []).map(
+      (x) => `- proof of \`${x.ref ?? x.entry}\` (${x.result === 'confirmed' ? 'true' : 'false'}) at ${x.passages.join(', ')}: ${x.answer}`
+    ),
     ...(o.admissions ?? []).map((a) => `- new (${a.how}) at ${a.passage}: ${a.text}`),
     ...(o.history ?? []).map((h) => `- history at ${h.passage} (${[h.by, ...h.participants].join(', ')}): ${h.event}`),
     ...(o.splits ?? []).map((x) => `- split \`${x.entry}\` at ${x.passage}: out “${x.part}”, kept “${x.rest}”`),

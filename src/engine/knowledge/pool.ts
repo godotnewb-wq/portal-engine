@@ -56,15 +56,23 @@ function initial(e: Entry, person: string): Account {
 }
 
 const strength = { mention: 0, part: 1, said: 2 }
+/**
+ * Keeps the stronger of two accounts of an entry: a newer version; at the same version, the answer to a settled rumor
+ * over its report (later hearsay never displaces proof, §5.3), then more of it, then firsthand over a report.
+ */
 function remember(accounts: Account[], next: Account) {
   const i = accounts.findIndex((a) => a.entry === next.entry && a.person === next.person)
   if (i < 0) accounts.push(next)
   else {
     const old = accounts[i]
+    const answer = (a: Account) => (a.holds === 'answer' ? 1 : 0)
     if (
       old.version > next.version ||
       (old.version === next.version &&
-        (strength[old.degree] > strength[next.degree] || (old.degree === next.degree && old.basis !== 'report' && next.basis === 'report')))
+        (answer(old) > answer(next) ||
+          (answer(old) === answer(next) &&
+            (strength[old.degree] > strength[next.degree] ||
+              (old.degree === next.degree && old.basis !== 'report' && next.basis === 'report')))))
     )
       return
     accounts[i] = next
@@ -146,6 +154,9 @@ export interface Settled {
  * place that no one knows by audience; settled false, it never entered the pool. Who saw enough to learn the answer is
  * the knowledge audit's (task 6). A settlement of a rumor already settled, changed or gone is refused, by its reference.
  */
+/** The stable id of the record a rumor first heard in a scene gets when it is settled (`said.<turn>.<n>`). */
+export const sceneRecordId = (scene: string, ref: string) => scene + '-' + ref.replace(/[^\w-]+/g, '-')
+
 export function applySettlements(
   authored: readonly Entry[],
   before: Knowledge,
@@ -160,12 +171,14 @@ export function applySettlements(
   for (const s of settled) {
     const settlement = { result: s.result, scope: place, reason: s.reason }
     if (s.entry === undefined) {
-      if (s.result === 'disproved') continue
-      const id = scene + '-' + s.ref.replace(/[^\w-]+/g, '-')
+      // A rumor first heard in the scene keeps a stable record either way (§5.3, task 9a): settled true it is a fact of
+      // this place; settled false, a rumor marked disproved, so the claim can't reopen and those who saw the proof have
+      // something to hold. Nobody knows it by audience.
+      const id = sceneRecordId(scene, s.ref)
       const parsed = EntrySchema.safeParse({
         id,
         version: 1,
-        kind: 'fact',
+        kind: s.result === 'confirmed' ? 'fact' : 'rumor',
         short: s.text.split(/\s+/).slice(0, 8).join(' '),
         text: s.text,
         ties: { places: [place] },

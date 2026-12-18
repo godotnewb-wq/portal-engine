@@ -54,7 +54,19 @@ export const EntrySchema = z
       )
       .optional(),
     hint: key.optional(),
-    settlement: z.object({ result: z.enum(['confirmed', 'disproved']), scope: key, reason: key }).optional(),
+    /**
+     * How a rumor was settled (§5.3): the result, where, and the director's or the audit's private reason. `answer` is what
+     * proof on screen established, stored once on the settled version (Milestone 6.6 task 9a): a scoped observation and a
+     * short form, the only wording anyone who saw the proof (or heard of it) holds. Never the reason.
+     */
+    settlement: z
+      .object({
+        result: z.enum(['confirmed', 'disproved']),
+        scope: key,
+        reason: key,
+        answer: z.object({ text: key, short: key }).strict().optional()
+      })
+      .optional(),
     expires: z.object({ at: z.number().int().nonnegative().optional(), business: key.optional() }).optional(),
     // An optional daily condition, using the same clock as schedules.
     window: z.object({ from: hour, to: hour }).optional()
@@ -70,7 +82,11 @@ const receipt = z.object({
   source: key,
   basis: z.enum(['firsthand', 'report', 'training'])
 })
-const account = receipt.extend({ entry: key, version })
+/**
+ * Someone's account of a version. `holds: 'answer'` binds it to the settled version's answer (what proof showed) rather
+ * than the entry's own text, which for a settled rumor is the original report (§5.3; Milestone 6.6 task 9a).
+ */
+const account = receipt.extend({ entry: key, version, holds: z.literal('answer').optional() })
 export type Account = z.infer<typeof account>
 export const KnowledgeSchema = z.object({
   changes: z.array(EntrySchema),

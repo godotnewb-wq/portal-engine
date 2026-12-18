@@ -242,7 +242,7 @@ describe("a settlement at the scene's close", () => {
     expect(personalKnowledge(pack, confirmed, 'player').find((k) => k.entry.id === 'loose-board')).toBeUndefined()
   })
 
-  it('adds a rumor first heard here and settled true as a fact of this place that no one knows yet; settled false, nothing', () => {
+  it('keeps a stable record of a rumor first heard here, a fact when true and a disproved rumor when false, that no one knows yet', () => {
     const heard = (result: Settlement['result']) =>
       turnPlan({ settle: [{ ref: 'said.1.1', text: 'The night watchman sleeps in the shed.', result, reason: 'snoring' }] })
     const yes = applySummaries(pack, played(yard(), heard('confirmed')), []).state
@@ -255,6 +255,11 @@ describe("a settlement at the scene's close", () => {
       })
     ])
     expect(personalKnowledge(pack, yes, 'mara').map((k) => k.entry.id)).not.toContain('night-said-1-1')
-    expect(applySummaries(pack, played(yard(), heard('disproved')), []).state.knowledge.changes).toEqual([])
+    // Settled false, it keeps a record too (§5.3, task 9a): the claim can't reopen, and proof of it has a target.
+    const no = applySummaries(pack, played(yard(), heard('disproved')), []).state
+    expect(no.knowledge.changes).toEqual([
+      expect.objectContaining({ id: 'night-said-1-1', kind: 'rumor', settlement: expect.objectContaining({ result: 'disproved' }) })
+    ])
+    expect(personalKnowledge(pack, no, 'mara').map((k) => k.entry.id)).not.toContain('night-said-1-1')
   })
 })

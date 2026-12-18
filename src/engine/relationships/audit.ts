@@ -9,11 +9,12 @@ import {
   type Account,
   type Entry,
   type Knowledge,
-  type Settled
+  type Settled,
+  sceneRecordId
 } from '@engine/knowledge'
 import { characterById, locationById, placeIdOf, type Pack } from '@engine/pack'
 import { factionChain } from '@engine/world'
-import { contentWords, repeats, sharedWords } from '@engine/scene'
+import { contentWords, sharedWords } from '@engine/scene'
 import {
   hearersOf,
   personalKnowledge,
@@ -24,6 +25,7 @@ import {
   type GameState,
   keepWhatTheyHeld
 } from '@engine/state'
+import { repeatsAtPlace, secretOverlap } from './placeContext'
 
 /**
  * The scene-end knowledge audit (knowledge pool design §§5.3, 7, 8; scene end calls §3, the 6.6 close sequence; Milestone
@@ -69,11 +71,30 @@ export interface AuditMark {
   from: 'proposed' | 'missed'
 }
 
-/** A rumor the narration settled in passing. */
+/**
+ * A rumor the narration settled in passing, and what that passage shows (§5.3; task 9a): one plain observation and a
+ * short form, the wording those who saw it hold. Absent in logs from before task 9a.
+ */
 export interface InPassing {
   entry: string
   passage: string
   result: 'confirmed' | 'disproved'
+  answer?: string
+  short?: string
+}
+
+/**
+ * Proof on screen of an answer already decided (§5.3; task 9a): the narration passages that together show it, and what
+ * they show. `ref` names a director's decision this scene (`Turn.settled`); `entry` a rumor settled before this scene,
+ * seen proved now. Those who took in every passage learn the answer; nobody learns it from a decision alone.
+ */
+export interface Proof {
+  ref?: string
+  entry?: string
+  result: 'confirmed' | 'disproved'
+  passages: string[]
+  answer: string
+  short: string
 }
 
 /**
@@ -134,6 +155,8 @@ export interface HistoryCheck {
 export interface AuditOutcome {
   marks: AuditMark[]
   settled: InPassing[]
+  /** Proof of answers already decided (task 9a); absent before it or without an audit. */
+  proofs?: Proof[]
   /** New entries to admit (6b); absent before 6b's reading or without an audit. */
   admissions?: Admission[]
   /** Shared events to keep (6b). */
@@ -169,13 +192,14 @@ export interface AuditTrace {
  * What kind of refusal a message from `applyAudit` is (task 8), for the bench: the per-scene or per-secret limit
  * (`limit`), someone said what they couldn't know (`unauthorized`), a claim or contradiction that stays the speaker's
  * (`claim`), something that would say a secret or the director's details (`secret`), something already in the pool or
- * already settled (`duplicate`), or anything else. Read from the messages this file writes, so they stay together.
+ * already settled (`duplicate`), held back as an ambiguous overlap with a secret (`held`), or anything else. Read from the messages this file writes, so they stay together.
  */
-export function refusalKind(message: string): 'limit' | 'unauthorized' | 'claim' | 'secret' | 'duplicate' | 'other' {
+export function refusalKind(message: string): 'limit' | 'unauthorized' | 'claim' | 'secret' | 'held' | 'duplicate' | 'other' {
   if (/over the limit of \d+ new entries|at the limit of \d+ pieces/.test(message)) return 'limit'
   if (/couldn't know it/.test(message)) return 'unauthorized'
   if (/a claim|contradicts|contrary assertion/.test(message)) return 'claim'
   if (/says a secret|only the director holds|doesn't stand alone/.test(message)) return 'secret'
+  if (/held back: /.test(message)) return 'held'
   if (/already in the pool|already settled/.test(message)) return 'duplicate'
   return 'other'
 }
@@ -323,15 +347,27 @@ const name = (content: Pack, state: GameState, id: string) =>
 const AUDIT_TASK = `You check what one scene of a visual-novel RPG taught the people in it. You judge meaning only: the game decides who heard each passage, who could know it and who learns it.
 
 Reply with only a JSON object:
-{"marks": [{"id": "m1", "degree": "said", "words": ""}], "missed": [{"entry": "...", "at": "t2.3", "degree": "said", "words": ""}], "settled": [{"entry": "...", "at": "t3.1", "true": true}], "new": [{"at": "t2.3", "text": "...", "short": "...", "how": "shown", "support": [], "ties": {"people": [], "places": [], "groups": []}, "keywords": [], "compared": [], "conflicts": []}], "history": [{"id": "h1", "keep": false, "participants": [], "event": "..."}], "split": [{"entry": "...", "at": "t2.3", "part": "...", "part_topic": "...", "rest": "...", "rest_topic": "..."}], "changed": [{"entry": "...", "at": "t2.3", "how": "shown", "text": "...", "short": "..."}]}
+{"marks": [{"id": "m1", "degree": "said", "words": ""}], "missed": [{"entry": "...", "at": "t2.3", "degree": "said", "words": ""}], "settled": [{"entry": "...", "at": "t3.1", "true": true, "answer": "...", "short": "..."}], "proof": [{"id": "s1", "at": ["t3.1"], "answer": "...", "short": "..."}], "new": [{"at": "t2.3", "text": "...", "short": "...", "how": "shown", "support": [], "ties": {"people": [], "places": [], "groups": []}, "keywords": [], "compared": [], "conflicts": []}], "history": [{"id": "h1", "keep": false, "participants": [], "event": "..."}], "split": [{"entry": "...", "at": "t2.3", "part": "...", "part_topic": "...", "rest": "...", "rest_topic": "..."}], "changed": [{"entry": "...", "at": "t2.3", "how": "shown", "text": "...", "short": "..."}]}
 
 - marks: one for each proposed mark, by its id. degree is "said" when someone who had never heard the entry would learn all of it from that passage (with what was said before it in the scene), in any words; "part" when only some of it came through, with words: the part that came through, copied exactly from the passage; "mention" when the passage only names it or refers to it; "none" when it doesn't say the entry, or says its opposite, denies it, asks about it, guesses at it or hints.
 - missed: a passage that said an entry from the list as true, or the narration showed it, with no proposed mark: entry, at (the passage's id), degree and words as above. Most scenes have none: [].
-- settled: a rumor from the list, not marked settled, that the narration showed true or false in passing: entry, at (the narration passage), true or false. Most scenes have none: [].
+- settled: a rumor from the list that the narration showed true or false in passing: entry, at (the narration passage), true or false; answer: one plain sentence of only what that passage shows, as something seen ("The board came up and there was nothing under it."), never why, never who said the rumor; short: a few words of it. A rumor already settled counts only when the passage shows the same answer. Most scenes have none: [].
+- proof: one for each decision under "Settled by the director", by its id: at: the narration passages that together show the answer to someone watching (the cache seen under the board; the hiding place seen empty), or [] when none does. A failed attempt, a check that worked, a denial or someone's word is not proof. answer and short as for settled.
 - new: something a passage established that later play will need and no entry on the list holds: a place, person or group with a continuing role, a change to the world, or history with consequences. A passing remark, a habit, a mood or small talk is none; something an entry already says is a mark, not new. at: the passage; text: one plain sentence of what it established, only as much as the passage says; short: a few words; how: "shown" (the narration shows it), "firsthand" (the speaker says it from their own knowledge or experience) or "hearsay" (passed on: "word is", "they say", or beyond what the speaker could know); support: for "firsthand", the ids of the entries the speaker's knowledge rests on, or "experience" when they lived through it; ties: people, places and groups from the lists below that it is about; keywords: a few words from the text it would come up by; compared: the ids of every entry on the list about the same people, places or groups and the same subject, which you checked it against; conflicts: those of them it contradicts. Never a secret, a guess, a lie, a dodge, someone describing themselves, or a step-by-step procedure nobody wrote down (an order of valves, a code) made up in talk. A line that says the opposite of an entry is none: it stays that speaker's claim. Most scenes have none: [].
 - history: one for each told event below, by its id: keep is true only when it answers a direct question about the past, explains a relationship that goes on, or gives a concrete lead; participants: the ids of those the passage shows took part in it (the teller among them; naming someone is not their taking part); event: what anyone there would have seen happen, in one sentence, from the words said, without why or how anyone felt.
 - split: when a mark on a secret is "part" and the part that came out stands alone as a whole statement later play needs: entry; at; part: that statement, only as much as came out; rest: what the secret still keeps, as a whole statement; part_topic and rest_topic: a harmless description of each, sharing no word with it ("something about her money"). Anything less than a part that stands alone is none: it teaches nothing. Most scenes have none: [].
 - changed: when a passage showed that a fact on the list no longer holds as written because the world changed (the tithe moved, the stall was torn down): entry; at; how: "shown" (the narration shows it) or "firsthand" (someone who knew the fact says how it changed); text: the fact as it now stands, one sentence; short: a few words. Someone saying it was never so, or saying otherwise, is none: that stays their claim. Never a secret or a rumor. Most scenes have none: [].`
+
+/**
+ * The director's decisions this scene (`Turn.settled`), in order, each with an id for the audit (`s1`…), the turn it was
+ * made on (a proof comes from that turn or later) and, for a rumor first heard here, its record's id (task 9a).
+ */
+export function decisionsOf(state: GameState) {
+  const scene = state.scene!
+  return scene.turns
+    .flatMap((t, turn) => (t.settled ?? []).map((s) => ({ ...s, turn })))
+    .map((s, i) => ({ ...s, id: `s${i + 1}`, target: s.entry ?? sceneRecordId(scene.id, s.ref) }))
+}
 
 /** The audit's prompt: the entries, the proposed marks, and the scene's passages with who took each in. */
 export function buildAuditPrompt(content: Pack, state: GameState, extra: readonly string[] = []): Prompt {
@@ -342,6 +378,7 @@ export function buildAuditPrompt(content: Pack, state: GameState, extra: readonl
   const told = proposedHistory(state)
   const ties = tieOptions(content, state)
   const settled = sceneSettlements(scene)
+  const decisions = decisionsOf(state)
   const entryLine = (e: Entry) => {
     const s = settled.find((x) => x.entry === e.id)
     const state_ =
@@ -349,7 +386,7 @@ export function buildAuditPrompt(content: Pack, state: GameState, extra: readonl
         ? s
           ? ` (settled: ${s.result === 'confirmed' ? 'true' : 'false'})`
           : e.settlement
-            ? ' (settled)'
+            ? ` (settled: ${e.settlement.result === 'confirmed' ? 'true' : 'false'})`
             : ' (unsettled)'
         : ''
     const kept = content.characters.some((c) => c.keeping.some((k) => e.id === k.entry || e.id.startsWith(k.entry + '~')))
@@ -362,6 +399,15 @@ export function buildAuditPrompt(content: Pack, state: GameState, extra: readonl
       `Place: ${locationById(content, scene.locationId)?.name ?? scene.locationId}.`,
       `Entries:\n${candidates.length > 0 ? candidates.map(entryLine).join('\n') : '(none)'}`,
       `Proposed marks:\n${proposed.length > 0 ? proposed.map((p) => `- [${p.id}] ${p.passage}: ${p.entry}`).join('\n') : '(none)'}`,
+      `Settled by the director (decided privately; say whether the narration showed the answer):\n${
+        decisions.length > 0
+          ? decisions
+              .map(
+                (d) => `- [${d.id}] t${d.turn + 1}: ${d.entry ?? `words said: "${d.text}"`}: ${d.result === 'confirmed' ? 'true' : 'false'}`
+              )
+              .join('\n')
+          : '(none)'
+      }`,
       `Told events:\n${told.length > 0 ? told.map((h) => `- [${h.id}] ${h.passage}: ${name(content, state, h.by)}${h.with.length > 0 ? `, saying ${h.with.map((x) => name(content, state, x)).join(', ')} took part` : ''}: "${h.words}"`).join('\n') : '(none)'}`,
       `For ties: people ${ties.people.map((id) => `${id} (${name(content, state, id)})`).join(', ')}; places ${ties.places.join(', ')}; groups ${ties.groups.length > 0 ? ties.groups.join(', ') : '(none)'}.`,
       `The scene (each passage: who said it, and who heard it):\n${passages
@@ -406,7 +452,6 @@ export function readAudit(
   const passages = auditPassages(content, state)
   const proposed = proposedMarks(content, state)
   const candidates = auditCandidates(content, state, passages, proposed, extra)
-  const settledHere = new Set(sceneSettlements(state.scene!).flatMap((s) => (s.entry ? [s.entry] : [])))
   const problems: string[] = []
   const marks: AuditMark[] = []
   const degreeOf = (x: unknown, what: string): Degree | 'none' | undefined => {
@@ -448,6 +493,18 @@ export function readAudit(
       marks.push({ entry, passage: at, degree, ...(degree === 'part' && { words }), from: 'missed' })
   }
   const settled: InPassing[] = []
+  const proofs: Proof[] = []
+  // What a passage shows of an answer (task 9a): a sentence whose words the passages carry, and a short form within it.
+  const answerOf = (o: Record<string, unknown>, shownIn: AuditPassage[], what: string) => {
+    const answer = str(o['answer'])
+    const short = str(o['short'])
+    if (!answer || !short) problems.push(`${what}: needs answer and short`)
+    else if (!delivered(answer, shownIn.map((p) => p.text).join(' '))) problems.push(`${what}: the answer isn't what the narration shows`)
+    else if (covers(answer, short) < 1) problems.push(`${what}: the short form says more than the answer`)
+    else return { answer, short }
+    return undefined
+  }
+  const decisions = decisionsOf(state)
   for (const o of objects(r['settled'])) {
     const entry = str(o['entry']).replace(/^\[|\]$/g, '')
     const at = str(o['at']).replace(/^\[|\]$/g, '')
@@ -455,11 +512,46 @@ export function readAudit(
     const e = candidates.find((x) => x.id === entry)
     const p = passages.find((x) => x.id === at)
     const truth = typeof o['true'] === 'boolean' ? o['true'] : undefined
-    if (!e || e.kind !== 'rumor' || e.settlement || settledHere.has(entry)) problems.push(`${what}: not an unsettled rumor on the list`)
+    if (!e || (e.kind === 'fact' && !e.settlement)) problems.push(`${what}: not a rumor on the list`)
     else if (!p || p.speaker !== 'narration') problems.push(`${what}: ${at} isn't a narration passage`)
     else if (truth === undefined) problems.push(`${what}: no true or false`)
-    else if (!settled.some((s) => s.entry === entry)) settled.push({ entry, passage: at, result: truth ? 'confirmed' : 'disproved' })
+    else {
+      const shown = answerOf(o, [p], what)
+      if (!shown) continue
+      const result = truth ? ('confirmed' as const) : ('disproved' as const)
+      // Already decided (before this scene, or by the director here): proof of that answer, never a second settlement.
+      const decided = decisions.find((d) => d.entry === entry)
+      if (e.settlement || decided) {
+        if (!proofs.some((x) => (x.entry ?? x.ref) === entry && x.passages.includes(at)))
+          proofs.push({ ...(decided ? { ref: decided.ref } : { entry }), result, passages: [at], ...shown })
+      } else if (!settled.some((s) => s.entry === entry)) settled.push({ entry, passage: at, result, ...shown })
+    }
   }
+  // Proof of each director's decision: the narration passages that show it, from its turn on, or none (task 9a).
+  const proved = new Set<string>()
+  for (const o of objects(r['proof'])) {
+    const id = str(o['id']).replace(/^\[|\]$/g, '')
+    const d = decisions.find((x) => x.id === id)
+    if (!d) {
+      problems.push(`proof ${id || '(no id)'}: not a decision`)
+      continue
+    }
+    proved.add(id)
+    const at = (Array.isArray(o['at']) ? o['at'] : o['at'] ? [o['at']] : []).map((x) => str(x).replace(/^\[|\]$/g, '')).filter(Boolean)
+    if (at.length === 0) continue
+    const shownIn = at.map((x) => passages.find((p) => p.id === x))
+    const bad = at.filter((_, i) => {
+      const p = shownIn[i]
+      return !p || p.speaker !== 'narration' || p.turn < d.turn
+    })
+    if (bad.length > 0) {
+      problems.push(`proof ${id}: ${bad.join(', ')} isn't narration from turn ${d.turn + 1} on`)
+      continue
+    }
+    const shown = answerOf(o, shownIn as AuditPassage[], `proof ${id}`)
+    if (shown && !proofs.some((x) => x.ref === d.ref)) proofs.push({ ref: d.ref, result: d.result, passages: at, ...shown })
+  }
+  for (const d of decisions) if (!proved.has(d.id)) problems.push(`proof ${d.id}: no answer`)
   // New entries (6b): a real passage, a sentence and how it came up, ties from the lists, and every relevant entry
   // compared. A relevant entry the audit was never shown is missing: it goes into the correction attempt.
   const ties = tieOptions(content, state)
@@ -553,7 +645,7 @@ export function readAudit(
       changes.push({ entry, passage: at, how, text, short: str(o['short']) || text.split(/\s+/).slice(0, 8).join(' ') })
   }
   return {
-    outcome: { marks, settled, problems, admissions, history, splits, changes },
+    outcome: { marks, settled, proofs, problems, admissions, history, splits, changes },
     problems,
     missing: [...missing],
     uncovered
@@ -710,7 +802,6 @@ export function applyAudit(
   let save = settledResult.save
   if (outcome.failed || save.applied.includes('audit:' + scene.id)) return { knowledge: save, refused, learned: learnedNow }
   save = { ...save, applied: [...save.applied, 'audit:' + scene.id] }
-  const view = pool(authored, save)
   const passages = auditPassages(content, state)
   const order = new Map(passages.map((p, i) => [p.id, i]))
   const people = new Set(['player', ...content.characters.map((c) => c.id)])
@@ -719,8 +810,68 @@ export function applyAudit(
     content.characters.filter((c) => c.keeping.some((k) => k.entry === entry.split('~')[0])).map((c) => c.id)
   const knewGoingIn = (who: string, entry: string) =>
     keepers(entry).includes(who) || personalKnowledge(content, state, who).some((k) => k.entry.id === entry && k.account.degree === 'said')
+  // Proof of an answer (§5.3; task 9a): those who took in every passage that shows it learn the answer, stored once on
+  // the settled version. A decision with no proof, or proof of another answer, teaches nobody anything.
+  const proofs = provenAnswers(state, outcome, shown, passages, refused)
+  let view = pool(authored, save)
+  const lessons = proofs.flatMap((x) => {
+    const e = view.current.get(x.target)
+    if (!e?.settlement || e.settlement.result !== x.result || (e.kind === 'fact') !== (x.result === 'confirmed')) {
+      refused.push(`proof of ${x.target}: the world's answer is not what it shows; grants nothing`)
+      return []
+    }
+    const answer = e.settlement.answer ?? { text: x.answer, short: x.short }
+    if (!e.settlement.answer) {
+      // Stored once on the settled version; a later proof reuses it.
+      const withAnswer = { ...e, settlement: { ...e.settlement, answer } }
+      const parsed = EntrySchema.safeParse(withAnswer)
+      if (!parsed.success) {
+        refused.push(`proof of ${x.target}: ${parsed.error.issues[0]?.message ?? 'not a valid answer'}`)
+        return []
+      }
+      save = { ...save, changes: [...save.changes.filter((c) => !(c.id === e.id && c.version === e.version)), parsed.data] }
+      view = pool(authored, save)
+    }
+    return [{ ...x, version: e.version, answer }]
+  })
+  // What each person holds as the scene is read in order: what they knew going in, then what they learned in it.
+  const holding = new Map<string, Account>()
+  const heldBy = (who: string, entry: string): Account | undefined =>
+    holding.get(`${who}|${entry}`) ?? personalKnowledge(content, state, who).find((k) => k.entry.id === entry)?.account
+  const teach = (account: Account) => {
+    save = learned(save, account)
+    learnedNow.push(account)
+    const key = `${account.person}|${account.entry}`
+    const now = save.accounts.find((a) => a.person === account.person && a.entry === account.entry)
+    if (now) holding.set(key, now)
+  }
   const heardSoFar = new Map<string, Set<string>>()
-  for (const m of [...outcome.marks].sort((a, b) => (order.get(a.passage) ?? 0) - (order.get(b.passage) ?? 0))) {
+  type Step = { at: number; mark?: AuditOutcome['marks'][number]; lesson?: (typeof lessons)[number] }
+  const steps = (
+    [
+      ...outcome.marks.map((m) => ({ at: order.get(m.passage) ?? 0, mark: m })),
+      ...lessons.map((l) => ({ at: Math.max(...l.passages.map((p) => order.get(p) ?? 0)), lesson: l }))
+    ] as Step[]
+  ).sort((a, b) => a.at - b.at || Number(!!a.mark) - Number(!!b.mark))
+  for (const step of steps) {
+    if (step.lesson) {
+      const l = step.lesson
+      const heard = l.passages.map((id) => passages.find((p) => p.id === id)?.hearers ?? [])
+      const learners = heard[0]!.filter((id) => people.has(id) && heard.every((h) => h.includes(id)))
+      for (const person of learners)
+        teach({
+          entry: l.target,
+          version: l.version,
+          person,
+          degree: 'said',
+          meaning: l.answer.text,
+          source: 'narration',
+          basis: 'firsthand',
+          holds: 'answer'
+        })
+      continue
+    }
+    const m = step.mark!
     const what = `${m.entry} at ${m.passage}`
     const p = passages.find((x) => x.id === m.passage)
     const e = view.current.get(m.entry)
@@ -729,6 +880,8 @@ export function applyAudit(
       continue
     }
     if (m.degree === 'mention') continue
+    // The narration that proves an answer teaches the answer, not the entry's words again.
+    if (p.speaker === 'narration' && lessons.some((l) => l.target === e.id && l.passages.includes(p.id))) continue
     const secret = keepers(e.id).length > 0
     if (secret && m.degree === 'part') {
       // A part that stands alone is split off below (6c); anything less teaches nothing.
@@ -742,24 +895,26 @@ export function applyAudit(
       continue
     }
     const firsthand = p.speaker === 'narration'
+    // A speaker passes on what they hold at that point (§7; task 9a): the version and meaning they knew going in or
+    // learned earlier in the scene, the report or the answer, attributed to them. Never the world's newer version.
+    const theirs = firsthand ? undefined : heldBy(p.speaker, e.id)
     const before = settledHere.get(e.id)
-    const version = before !== undefined && !firsthand ? before : e.version
+    const version = theirs?.version ?? (before !== undefined && !firsthand ? before : e.version)
     const base = view.at(e.id, version) ?? e
-    const meaning = m.degree === 'part' ? m.words! : base.text
+    const meaning = m.degree === 'part' ? m.words! : (theirs?.meaning ?? base.text)
+    const degree = m.degree === 'said' && theirs?.degree === 'part' ? 'part' : m.degree
     const learners = p.hearers.filter((id) => people.has(id) && id !== p.speaker && !keepers(e.id).includes(id))
-    for (const person of learners) {
-      const account: Account = {
+    for (const person of learners)
+      teach({
         entry: e.id,
         version,
         person,
-        degree: m.degree,
+        degree,
         meaning,
         source: firsthand ? 'narration' : p.speaker,
-        basis: firsthand ? 'firsthand' : 'report'
-      }
-      save = learned(save, account)
-      learnedNow.push(account)
-    }
+        basis: firsthand ? 'firsthand' : 'report',
+        ...(theirs?.holds && m.degree !== 'part' && { holds: theirs.holds })
+      })
     if (m.degree === 'said') heardSoFar.set(e.id, new Set([...(heardSoFar.get(e.id) ?? []), ...learners]))
   }
   const could = (speaker: string, entry: string) =>
@@ -768,6 +923,56 @@ export function applyAudit(
   save = revise(content, state, outcome, save, passages, knewGoingIn, refused, learnedNow)
   const admitted = admit(content, state, outcome, save, passages, refused, learnedNow)
   return { knowledge: admitted, refused, learned: learnedNow }
+}
+
+/**
+ * The answers proof on screen established this scene (§5.3; task 9a), checked in code: each director's decision the
+ * audit found proved (from its turn on), each rumor the narration settled in passing, and proof now of a rumor settled
+ * before. Every passage must be narration; a settlement in passing that the director's decision overrides counts as
+ * proof of the director's answer when it shows the same one, and grants nothing when it shows another.
+ */
+function provenAnswers(
+  state: GameState,
+  outcome: AuditOutcome,
+  shown: readonly Settled[],
+  passages: AuditPassage[],
+  refused: string[]
+): { target: string; result: 'confirmed' | 'disproved'; passages: string[]; answer: string; short: string }[] {
+  const decisions = decisionsOf(state)
+  const narration = (ids: string[], from = -1) =>
+    ids.length > 0 && ids.every((id) => passages.some((p) => p.id === id && p.speaker === 'narration' && p.turn >= from))
+  const out: ReturnType<typeof provenAnswers> = []
+  const add = (x: (typeof out)[number]) => {
+    if (!out.some((y) => y.target === x.target)) out.push(x)
+  }
+  for (const x of outcome.proofs ?? []) {
+    const d = x.ref !== undefined ? decisions.find((y) => y.ref === x.ref) : undefined
+    if (x.ref !== undefined && !d) {
+      refused.push(`proof of ${x.ref}: no such decision`)
+      continue
+    }
+    if (!narration(x.passages, d?.turn ?? -1)) {
+      refused.push(`proof of ${d?.target ?? x.entry}: not narration from the decision on`)
+      continue
+    }
+    if (d && d.result !== x.result) {
+      refused.push(`proof of ${d.target}: shows another answer than the director's; grants nothing`)
+      continue
+    }
+    add({ target: d?.target ?? x.entry!, result: x.result, passages: x.passages, answer: x.answer, short: x.short })
+  }
+  for (const s of outcome.settled) {
+    if (!s.answer || !s.short) continue
+    const d = decisions.find((y) => y.entry === s.entry)
+    if (d && d.result !== s.result) {
+      refused.push(`proof of ${s.entry}: shows another answer than the director's; grants nothing`)
+      continue
+    }
+    if (!d && !shown.some((y) => y.entry === s.entry)) continue
+    if (!narration([s.passage], d?.turn ?? -1)) continue
+    add({ target: s.entry, result: s.result, passages: [s.passage], answer: s.answer, short: s.short })
+  }
+  return out
 }
 
 /**
@@ -796,9 +1001,10 @@ function admit(
   const authored = content.knowledge ?? []
   const order = new Map(passages.map((p, i) => [p.id, i]))
   const people = new Set(['player', ...content.characters.map((c) => c.id)])
-  const secrets = [...pool(authored, save).current.values()].filter((e) =>
-    content.characters.some((c) => c.keeping.some((k) => k.entry === e.id.split('~')[0]))
-  )
+  const isKept = (e: Entry) => content.characters.some((c) => c.keeping.some((k) => k.entry === e.id.split('~')[0]))
+  const secrets = [...pool(authored, save).current.values()].filter(isKept)
+  // What is known openly about a place, as it stood before this close: nothing this audit adds excuses an overlap.
+  const publicFacts = [...pool(authored, state.knowledge).current.values()]
   const items = [
     ...(outcome.admissions ?? []).map((a) => ({ kind: 'new' as const, a, passage: a.passage })),
     ...(outcome.history ?? []).map((h) => ({ kind: 'history' as const, h, passage: h.passage }))
@@ -834,8 +1040,15 @@ function admit(
       refused.push(`${what}: no such passage`)
       continue
     }
-    if (secrets.some((e) => sharedWords(text, e.text) >= SECRET_WORDS)) {
+    // Against every kept secret and split piece, the text and the short form (§§8, 10; task 9a, issue 2).
+    const forms = item.kind === 'new' ? [item.a.text, item.a.short] : [text]
+    const overlaps = secrets.map((e) => secretOverlap(content, publicFacts, isKept, forms, e))
+    if (overlaps.includes('secret')) {
       refused.push(`${what}: it says a secret`)
+      continue
+    }
+    if (overlaps.includes('held')) {
+      refused.push(`${what}: held back: it shares a word with a kept entry that nothing known about the place explains`)
       continue
     }
     const rec = recordAt(p.id)
@@ -852,7 +1065,27 @@ function admit(
       refused.push(`${what}: contradicts ${item.a.conflicts.join(', ')}; it stays the speaker's claim`)
       continue
     }
-    const known = [...pool(authored, save).current.values()].find((e) => repeats(text, e.text))
+    // A place both name, and what is known openly of it, don't make two facts one (§8; task 9a, issue 2).
+    const known = [...pool(authored, save).current.values()].find((e) => repeatsAtPlace(content, publicFacts, isKept, text, e.text))
+    // A rumor first heard here and settled at this close has its record already (§5.3; task 9a): the words heard go
+    // into it, as the report they were, and nothing new is admitted.
+    if (known && item.kind === 'new' && known.origin === 'scene:' + scene.id && known.settlement && known.version === 1) {
+      const listeners = p.hearers.filter((id) => people.has(id) && id !== p.speaker)
+      for (const person of [...(people.has(p.speaker) ? [p.speaker] : []), ...listeners]) {
+        const account: Account = {
+          entry: known.id,
+          version: 1,
+          person,
+          degree: 'said',
+          meaning: known.text,
+          source: person === p.speaker ? 'hearsay' : p.speaker,
+          basis: 'report'
+        }
+        save = learned(save, account)
+        learnedNow.push(account)
+      }
+      continue
+    }
     if (known) {
       refused.push(`${what}: already in the pool as ${known.id}`)
       continue
@@ -1160,6 +1393,3 @@ function revise(
   }
   return save
 }
-
-/** A new entry sharing this many content words with a secret's text says the secret (*tune*, as the director's details). */
-export const SECRET_WORDS = 3

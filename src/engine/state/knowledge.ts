@@ -46,7 +46,12 @@ export function knowledgeProblems(content: Pack, state: GameState): string[] {
       if (records.has(key)) problems.push('Duplicate account: ' + key)
       records.add(key)
       const version = view.at(a.entry, a.version)
-      if (
+      // An answer is held only as the settled version's stored answer, all of it or a part of it (task 9a).
+      const answer = version?.settlement?.answer
+      if (a.holds === 'answer') {
+        if (!answer || (a.degree === 'said' ? a.meaning !== answer.text : !answer.text.includes(a.meaning) || a.meaning === answer.text))
+          problems.push('Unsupported account: ' + key)
+      } else if (
         version &&
         !version.learned?.some((r) => r.person === a.person && r.degree === a.degree && r.meaning === a.meaning) &&
         (a.degree === 'said' ? a.meaning !== version.text : !version.text.includes(a.meaning) || a.meaning === version.text)

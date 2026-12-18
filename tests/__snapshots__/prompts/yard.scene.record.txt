@@ -984,6 +984,7 @@
     "outcome": {
       "marks": [],
       "settled": [],
+      "proofs": [],
       "problems": [],
       "admissions": [],
       "history": [],

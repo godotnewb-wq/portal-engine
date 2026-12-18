@@ -45,6 +45,9 @@ export interface KnowledgeStats {
   added: Record<string, number>
   history: number
   settled: { director: number; passing: number }
+  /** Answers proved on screen and taught (task 9a), and the director's decisions nothing on screen showed. */
+  proved: number
+  unproved: number
   splits: number
   changes: number
   /** Refusals by `refusalKind`: `limit` is the cap overflow, `unauthorized` a gain nobody could have had. */
@@ -76,6 +79,8 @@ function knowledgeStats(ends: MeasuredEnd[]): KnowledgeStats | undefined {
     added: tally(ks.flatMap((k) => (k.pool?.added ?? []).map((a) => a.kind))),
     history: sum((k) => (k.outcome.history ?? []).length),
     settled: { director: sum((k) => k.director?.length ?? 0), passing: sum((k) => k.outcome.settled.length) },
+    proved: sum((k) => (k.outcome.proofs ?? []).length + k.outcome.settled.filter((s) => s.answer).length),
+    unproved: sum((k) => Math.max(0, (k.director?.length ?? 0) - (k.outcome.proofs ?? []).filter((x) => x.ref).length)),
     splits: sum((k) => (k.outcome.splits ?? []).length),
     changes: sum((k) => (k.outcome.changes ?? []).length),
     refused: tally(ks.flatMap((k) => k.refused.map(refusalKind))),
@@ -180,6 +185,7 @@ function knowledgeRows(k: KnowledgeStats): string[] {
     `| added to the pool | ${tallied(k.added)} |`,
     `| shared history kept a scene | ${per(k.history)} |`,
     `| rumors settled by the director / in passing | ${k.settled.director} / ${k.settled.passing} |`,
+    `| answers proved on screen / director's decisions shown nowhere | ${k.proved} / ${k.unproved} |`,
     `| secrets split / facts revised | ${k.splits} / ${k.changes} |`,
     `| put to the audit a scene | ${per(k.candidates.shown)} entries; ${k.candidates.over} left out by the cap in all |`,
     `| comparisons missing from a first reply | ${k.missing} |`,

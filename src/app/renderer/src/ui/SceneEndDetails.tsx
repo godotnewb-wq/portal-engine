@@ -286,13 +286,19 @@ export function sceneEndTabs(content: Pack, details: Details): DetailsTab[] {
               )}
               {k.unconfirmed.length > 0 && <p className="muted">Left unconfirmed: {k.unconfirmed.join(', ')}</p>}
             </section>
-            {(k.director ?? []).length + k.outcome.settled.length > 0 && (
+            {(k.director ?? []).length + k.outcome.settled.length + (k.outcome.proofs ?? []).length > 0 && (
               <section>
                 <h3>Rumors settled</h3>
                 <ul>
                   {(k.director ?? []).map((x) => (
                     <li key={x.entry}>
                       <code>{x.entry}</code> {x.result === 'confirmed' ? 'true' : 'false'}, by the director
+                    </li>
+                  ))}
+                  {(k.outcome.proofs ?? []).map((x, i) => (
+                    <li key={`p${i}`}>
+                      Proof of <code>{x.ref ?? x.entry}</code> ({x.result === 'confirmed' ? 'true' : 'false'}) at {x.passages.join(', ')}:{' '}
+                      {x.answer}
                     </li>
                   ))}
                   {k.outcome.settled.map((x, i) => (

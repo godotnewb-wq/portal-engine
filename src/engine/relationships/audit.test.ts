@@ -104,7 +104,7 @@ describe("reading the audit's reply", () => {
       JSON.stringify({
         marks: [{ id: 'm1', degree: 'part', words: 'Tobin was in the yard' }],
         missed: [{ entry: 'loose-board', at: 't1.2', degree: 'mention' }],
-        settled: [{ entry: 'loose-board', at: 't1.2', true: false }]
+        settled: [{ entry: 'loose-board', at: 't1.2', true: false, answer: 'Under the board there is only dust.', short: 'Only dust' }]
       })
     )
     expect(problems).toEqual([])
@@ -112,7 +112,9 @@ describe("reading the audit's reply", () => {
       { entry: 'after-hours', passage: 't1.1', degree: 'part', words: 'Tobin was in the yard', from: 'proposed' },
       { entry: 'loose-board', passage: 't1.2', degree: 'mention', from: 'missed' }
     ])
-    expect(outcome!.settled).toEqual([{ entry: 'loose-board', passage: 't1.2', result: 'disproved' }])
+    expect(outcome!.settled).toEqual([
+      { entry: 'loose-board', passage: 't1.2', result: 'disproved', answer: 'Under the board there is only dust.', short: 'Only dust' }
+    ])
   })
 
   it('says what was wrong: an unanswered mark, words not in the passage, an entry off the list, a settlement not shown', () => {
