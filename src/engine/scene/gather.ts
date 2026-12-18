@@ -1,4 +1,4 @@
-import { personalKnowledge, secretById } from '@engine/state'
+import { secretById } from '@engine/state'
 import { knows, mentions, triggeredEntries, type CodexEntry } from '@engine/codex'
 import { firstName } from '@engine/core'
 import { tagWord, type Character } from '@engine/characters'
@@ -12,6 +12,7 @@ import { knowerIn, turnLore, type TurnLore } from './lore'
 import { statsOf } from './resolve'
 import { secretDisplay, touchOf, type SecretScan } from './secrets'
 import { hasOwnTopic } from './addressed'
+import { retrieve } from './retrieval'
 import { buildBriefs } from './sheets'
 import { presentCast } from './sceneText'
 import type { LivePressure, PoolFact, SecretTouch, TieReach } from './planShape'
@@ -306,34 +307,14 @@ function poolOf(content: Pack, state: GameState, c: Character, briefs: Briefs, b
     if (!pool.some((x) => x.id === f.id)) pool.push(f)
   }
   // A large public catalog must not displace every personal fact. Filter before the existing cap.
-  const recent = justSaid(state, input)
   const answers = new Set(briefs.details.filter((d) => d.owner === c.id && d.rank === 'answer').map((d) => d.id))
+  // What they know from the pool, by the design's ranking (knowledge pool design §9; `retrieve`). Never a secret, even
+  // for someone who knows it without keeping it: a secret reaches the writer only as a pressure (§10).
   const direct = new Set<string>()
-  const relevant = personalKnowledge(content, state, c.id)
-    .flatMap(({ account, say, entry: e }) => {
-      // Never a secret, even for someone who knows it without keeping it: a secret reaches the writer only as a
-      // pressure, guarded by the bookkeeper and the who-knows-what notes (knowledge pool design §10).
-      if (!say || e.topic) return []
-      const local = e.ties.places.includes(scene.locationId)
-      const id = 'knowledge.' + account.entry + '.' + account.version
-      if (e.keywords.some((k) => mentions(input, k))) direct.add(id)
-      const asked = answers.has(id) || direct.has(id)
-      const recentHit = e.keywords.some((k) => [...recent.texts, ...recent.written].some((t) => mentions(t, k)))
-      const personal = e.audience.people.includes(c.id) || e.learned?.some((r) => r.person === c.id) || account.version !== e.version
-      if (!local && !recentHit && !asked && !personal) return []
-      return [{ account, say, asked, local, recentHit, personal }]
-    })
-    .sort(
-      (a, b) =>
-        Number(b.asked) - Number(a.asked) ||
-        Number(b.recentHit) - Number(a.recentHit) ||
-        Number(b.personal) - Number(a.personal) ||
-        Number(b.local) - Number(a.local)
-    )
-  for (const { account, say } of relevant) {
-    if (!say) continue
-    const id = 'knowledge.' + account.entry + '.' + account.version
-    if (!scene.told.includes(id)) add({ id, text: say, source: 'knowledge', unheard: true })
+  const relevant = retrieve(content, state, c.id, input, { answers, brought: new Set(brought.map((e) => e.id)) })
+  for (const r of relevant) {
+    if (r.asked) direct.add(r.id)
+    if (!scene.told.includes(r.id)) add({ id: r.id, text: r.say, source: 'knowledge', unheard: true, ...(r.stale && { stale: true }) })
   }
   const told = (id: string) => scene.told.includes(id)
   // What only the running summary brought in stays background in the director's brief, never something to say (task 9,

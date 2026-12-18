@@ -39,6 +39,8 @@ const reply = (secrets: Partial<WrittenSecret>[], more: Partial<WrittenBookkeepi
   checks: [],
   places: [],
   haunts: [],
+  private: [],
+  history: [],
   ...more
 })
 const check = (
@@ -338,13 +340,13 @@ describe('facts the scene writer was offered (Milestone 5 task 4, Q12)', () => {
       { id: TALLY.id, at: 3, words: 'rounded up' }
     ]
     const records = check(yardScene(), beats, [], offeredTo('mara'), { facts })
-    expect(records.said).toEqual([{ fact: TALLY.id, text: TALLY.text, by: 'mara', words: 'Every tally at the gate' }])
+    expect(records.said).toEqual([{ fact: TALLY.id, text: TALLY.text, by: 'mara', words: 'Every tally at the gate', at: 1 }])
     expect(records.refused).toEqual(['fact lore.nothing: not on the list', 'fact lore.guild.tallies: "rounded up" isn\'t in line 3'])
     // Said aloud by someone it wasn't offered to, who doesn't know it: still heard, marked as not theirs to know.
     const tobin = check(yardScene(), [say('tobin', 'Every tally at the gate gets rounded up.')], [], offeredTo('mara'), {
       facts: [{ id: TALLY.id, at: 1, words: 'Every tally' }]
     })
-    expect(tobin.said).toEqual([{ fact: TALLY.id, text: TALLY.text, by: 'tobin', words: 'Every tally', unowned: true }])
+    expect(tobin.said).toEqual([{ fact: TALLY.id, text: TALLY.text, by: 'tobin', words: 'Every tally', unowned: true, at: 1 }])
     expect(tobin.refused).toEqual([])
   })
 
@@ -375,7 +377,7 @@ describe('facts the scene writer was offered (Milestone 5 task 4, Q12)', () => {
       yardScene(),
       turn([say('mara', 'Every tally at the gate is rounded up, Kit.')], offeredTo('mara'))
     )
-    expect(said.said).toEqual([{ fact: TALLY.id, text: TALLY.text, by: 'mara', words: '' }])
+    expect(said.said).toEqual([{ fact: TALLY.id, text: TALLY.text, by: 'mara', words: '', at: 1 }])
     expect(planBookkeeping(fixture, yardScene(), turn([say('mara', 'The tallies are fine.')], offeredTo('mara'))).said).toEqual([])
   })
 })
@@ -701,7 +703,8 @@ describe('keeping the record true (task 6)', () => {
         fact: 'knowledge.after-hours.1',
         text: 'Tobin was in the yard after closing.',
         by: 'mara',
-        words: 'Tobin was in the yard after closing'
+        words: 'Tobin was in the yard after closing',
+        at: 1
       }
     ])
     const tobin = check(yardScene(), [say('tobin', 'Tobin was in the yard after closing.'), say('mara', 'Was he.')], [], {}, said)

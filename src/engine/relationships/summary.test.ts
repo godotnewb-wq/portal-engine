@@ -298,7 +298,9 @@ describe('what a witness took in', () => {
 
   it('asks both calls to judge from what the witness could see and hear, never from who they are', () => {
     for (const { system } of [buildMemoryPrompt(fixture, opened(), 'mara'), buildRelationshipPrompt(fixture, opened(), 'mara')]) {
-      expect(system).toContain('- What Mara took in: the scene below is everything said and done, not what Mara saw and heard.')
+      expect(system).toContain(
+        "- What Mara took in: the scene below leaves out words said privately that Mara didn't hear, but is otherwise everything said and done, not what Mara saw and heard."
+      )
       expect(system).toContain('never a quiet conversation elsewhere')
       expect(system).toContain('then it is remembered as told, and by whom')
       expect(system).toContain('are not events. A visit, a greeting or a conversation counts only if the scene shows it.')

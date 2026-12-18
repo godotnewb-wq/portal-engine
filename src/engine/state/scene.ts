@@ -69,6 +69,8 @@ export const TermSchema = z.object({
   what: z.string(),
   turn: z.string(),
   answers: z.string().optional(),
+  /** Who heard it made, when it was made in a private line (Milestone 6.6 task 4b); absent when everyone present did. */
+  heard: z.array(z.string()).optional(),
   status: z.enum(['open', 'accepted', 'declined', 'withdrawn', 'countered']),
   closedBy: z.string().optional(),
   closedTurn: z.string().optional()
@@ -99,8 +101,34 @@ export const BookkeepingSchema = z.object({
    * or memory fact's words, which no sheet in the scene holds.
    */
   said: z
-    .array(z.object({ fact: z.string(), text: z.string(), by: z.string(), words: z.string().default(''), unowned: z.boolean().optional() }))
+    .array(
+      z.object({
+        fact: z.string(),
+        text: z.string(),
+        by: z.string(),
+        words: z.string().default(''),
+        unowned: z.boolean().optional(),
+        /** The line it was said in (Milestone 6.6 task 4b): who heard it is who heard that line. Absent: everyone present that turn. */
+        at: z.number().int().positive().optional()
+      })
+    )
     .default([]),
+  /**
+   * Passages only some of those present could take in (knowledge pool design §7, Milestone 6.6 task 4b): a line said
+   * low or aside, the player's own words to one person, or narration only the player (or someone it names) notices.
+   * `to` is who heard or saw it besides whoever said it, already limited to those present on the turn; the player,
+   * whose view the page is, always takes it in. Empty when it was clearly private but not clear to whom: then no one
+   * else did. A line not listed was heard by everyone present.
+   */
+  private: z.array(z.object({ at: AtSchema, to: z.array(z.string()), words: z.string().default('') })).default([]),
+  /**
+   * Past events told on screen as the teller's own experience (knowledge pool design §7, shared history; Milestone 6.6
+   * task 4c): the line, the teller (`by`, from the line), who else the teller says was there (`with`: characters by id,
+   * or the player), what anyone there would have seen happen (`event`, the bookkeeper's sentence, a label only), and the
+   * delivered `words`, which alone support later recall. Who heard it is who heard the line. The scene-end audit (task 6)
+   * decides what lasts; nothing here teaches anyone.
+   */
+  history: z.array(z.object({ at: AtSchema, by: z.string(), with: z.array(z.string()), event: z.string(), words: z.string() })).default([]),
   /**
    * What the turn did to the terms on the table (Milestone 6.5 task 6; facts design §8): an offer or demand made, a
    * counteroffer, an acceptance, a refusal or a withdrawal, each with who did it (from the line, never the reply) and

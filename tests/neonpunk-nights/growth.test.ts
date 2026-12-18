@@ -191,6 +191,8 @@ describe('prompt growth over a long scene (task 9)', () => {
         checks: [],
         places: [],
         haunts: [],
+        private: [],
+        history: [],
         ...step.books
       }
       const records = checkBookkeeping(content, before, { input: step.input, beats: out.beats, plan: out.plan }, raw)

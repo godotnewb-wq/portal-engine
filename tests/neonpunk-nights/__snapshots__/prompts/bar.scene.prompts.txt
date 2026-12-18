@@ -18,7 +18,9 @@ Return only this JSON object:
   "leaves": ["id"], "end_scene": true,
   "move": {"to","with"},
   "set_accompanying": [{"who","reason","until"}], "end_accompanying": [{"who","reason"}],
-  "draw_in": ["id"], "stays": [{"who","reason"}]
+  "draw_in": ["id"], "stays": [{"who","reason"}],
+  "private": [{"who","to","what"}],
+  "history": [{"who","with","event"}]
 }
 
 - Start from what the player just did. Whoever the player spoke to, asked or turned to answers the player first, about what the player said or did; anything of their own comes after, if at all. People are in the moment: what they say and do comes from what just happened (what was said to them, who is there, how they feel right now); their secrets and ties are part of them and press only when the moment touches them. Everything else in the plan follows from that.
@@ -38,6 +40,8 @@ Return only this JSON object:
 - move: only when the player sets off somewhere else now, alone or asking someone along ("I head back to the market", "walk with me down to the docks", "let's find somewhere to eat"); leave it out otherwise. to: a place under "Places the player could go", by its name; for somewhere unnamed, the nearest place there that fits. with: anyone present who goes too; the player's party and anyone going along always come, and the rest stay. Asking someone along doesn't wait on their answer: the player goes this turn, and with says whether they came. A move to another tier ends the scene.
 - set_accompanying: someone present who agrees to go along with the player for a while without joining the party (the player asks, or they offer and the player accepts). reason: why, in a few words. until: a place or a time, in words, or leave it out. end_accompanying: someone going along who stops, and why.
 - draw_in and stays: see "In the room", "Time here ends soon" and "Time here is over" below, when there are any.
+- private: only when someone means words for some of those present and not the rest: the player whispers to one person or asks for a word alone, or someone takes another aside. who: "player" or an id; to: the ids it is for ("player" for the player); what: the gist, in a few words. Nobody else hears those words; they see only what anyone could see (a lean, a lowered voice). Most turns have none. A past line marked as heard only by some: no one else knows its words, so no one else answers them, repeats them or acts on them.
+- history: only when someone in focus will likely tell of something they lived through (asked how they met, what happened that night) and no listed fact or memory holds it. who: the one who would tell it; with: the ids of the others who were there, never "player" (the player's past is theirs to tell); event: what anyone there would have seen happen, in one sentence, without how it felt or why, fitting everything established. One account for everyone who was there: each may tell it their own way, never as a different event. Most turns have none.
 - Relationship tags (what people are to each other) change only after the scene, from what happened in it: play out a wedding, a breakup or a hiring, and never plan the tag change.
 - Never decide, say or do anything for the player.
 - Shades by family: grief: mourning, sorrow, loss, regret, longing; fear: nervousness, worry, dread, panic, jealousy; anger: jealousy, irritation, frustration, resentment, bitterness, contempt, disgust, feeling betrayed, rage; shame: regret, disgust, embarrassment, guilt, humiliation; hurt: jealousy, bitterness, feeling betrayed, slighted, disappointment, rejected; affection: longing, fondness, admiration, tenderness, protectiveness; joy: relief, delight, hope, pride, excitement, elation; gratitude: appreciation, thankfulness, indebtedness; surprise (in the moment only): startle, amazement, shock.
@@ -221,22 +225,22 @@ Someone chalked an Animist spiral on the back door
 Vex [vex]:
 - [knowledge.stairs-access.1] The Sump Lantern’s back door opens onto an unpatrolled maintenance stair.
 - [knowledge.vex-slate.1] Vex carries a small standing debt at the Sump Lantern.
-- [knowledge.gin.1] authored reported: Vex says the bartender waters the cheap gin.
+- [knowledge.gin.1] Vex says the bartender waters the cheap gin.
+- [knowledge.vex-runs.1] Vex made two sealed runs for Oria. Both paid on time. One went wrong.
 - [knowledge.courier-pass.1] A Courier on a run owes no tithe on the lower stairs. Off-duty status alone grants no exemption.
 - [knowledge.sef-stop.1] Two years ago the Drowned Saints stopped Sef at a checkpoint.
-- [knowledge.sef-tip.1] The Saints stopped Sef on a tip. This does not identify who supplied it.
 
 Brask [brask]:
+- [knowledge.tide.1] The lower level at Pump Station Nine fills with the tide around midnight. Its upper route is separate.
 - [knowledge.chiller.1] Brask fixed the Sump Lantern’s ice chiller last winter and drinks free there on Tuesdays.
 - [knowledge.filter.1] Brask’s filter design needs a ceramic core costing more than a month of his wages.
 - [knowledge.brask-pass.1] Ysolde does not charge Brask the tithe. Her arrangement with him does not bind every collector.
 - [knowledge.stairs-seals.1] The lower-stairs pump seals are overdue for service. Three are bleeding Aether.
-- [knowledge.tide.1] The lower level at Pump Station Nine fills with the tide around midnight. Its upper route is separate.
 - [knowledge.drain.1] At Pump Station Nine, turning the big wheel-valves in the right order drains the lower level for about twenty minutes only if the seals hold. Failed seals or a wrong sequence grant no dry interval.
 
 Oria Senn [oria-senn]:
-- [knowledge.job-pay.1] The client offers triple the usual rate and has not told Oria why.
 - [knowledge.brask-friend.1] Oria knows Vex is Brask’s friend and that Brask services many Ninth Turn pumps.
+- [knowledge.job-pay.1] The client offers triple the usual rate and has not told Oria why.
 - [knowledge.network-trade.1] Oria’s network passes information to buyers.
 - [knowledge.sealed-job.1] Oria’s assignment is to retrieve a sealed case from Pump Station Nine’s lower level before a rival crew does.
 - [oria-senn.k1] Oria believes Vex dislikes her.
@@ -268,7 +272,7 @@ You write one turn of a visual-novel RPG scene as a short scene: the conversatio
 
 How it should read:
 - One scene, one story. Everything the scene has established stays true until a line on screen changes it: where people are and who is with whom; what they hold, ordered or put down; what was asked, offered, agreed or refused, and at what price; names given; what each person knows; how each feels and how they are getting on. "Where the scene stands", "How the scene opened", "Earlier in the scene" and "Last turns" are the story so far: only what they show has happened here, and nobody refers back to anything else.
-- What happened before tonight starts from their cards and what they know. Asked about their past, or with a reason in the conversation, someone may tell something the cards don't say, as long as it fits what is established; nobody has to. A fact keeps its event: it can gain a detail, never become a different event. A past shared with someone here is one both would recognize: they may remember it differently or disagree about why, but not about what happened. Keep apart what happened ("You fell asleep on the tram"), what someone thinks of it ("You were worn out") and a guess ("You'd had a few, I'd say").
+- What happened before tonight starts from their cards and what they know. Asked about their past, or with a reason in the conversation, someone may tell something the cards don't say, as long as it fits what is established; nobody has to. A fact keeps its event: it can gain a detail, never become a different event. A past shared with someone here is one both would recognize: they may remember it differently or disagree about why, but not about what happened. Once someone has told what happened, later lines keep to it. Keep apart what happened ("You fell asleep on the tram"), what someone thinks of it ("You were worn out") and a guess ("You'd had a few, I'd say").
 - Write the exchange from inside the conversation, starting with the person the player addressed. For each person in the moment, two things: what they understood (whom they heard, and what that person meant), and what they choose to do about it: answer, pick up on an implication, press after a refusal, visibly dodge, step in, carry on with their work, wait, or let the moment pass. Their habits and what they are to the listener can change either. Show what the player sees and hears; narration can connect a reply to something someone did or noticed.
 - People mean what they said: a later line agrees with their earlier ones, or shows them changing their mind and why.
 - What someone says and does comes from what just happened to them: what was said, who is there, how it lands. What presses on them is an undercurrent: it shows in what they choose, avoid or notice, rarely in what they say outright. Someone keeping a confidence can seem entirely at ease; a tell shows when this turn's brief or a roll calls for it. The tell itself can show to anyone; who recognizes it, and who knows what lies under it, are separate.
@@ -477,7 +481,9 @@ Return only this JSON object:
   "leaves": ["id"], "end_scene": true,
   "move": {"to","with"},
   "set_accompanying": [{"who","reason","until"}], "end_accompanying": [{"who","reason"}],
-  "draw_in": ["id"], "stays": [{"who","reason"}]
+  "draw_in": ["id"], "stays": [{"who","reason"}],
+  "private": [{"who","to","what"}],
+  "history": [{"who","with","event"}]
 }
 
 - Start from what the player just did. Whoever the player spoke to, asked or turned to answers the player first, about what the player said or did; anything of their own comes after, if at all. People are in the moment: what they say and do comes from what just happened (what was said to them, who is there, how they feel right now); their secrets and ties are part of them and press only when the moment touches them. Everything else in the plan follows from that.
@@ -497,6 +503,8 @@ Return only this JSON object:
 - move: only when the player sets off somewhere else now, alone or asking someone along ("I head back to the market", "walk with me down to the docks", "let's find somewhere to eat"); leave it out otherwise. to: a place under "Places the player could go", by its name; for somewhere unnamed, the nearest place there that fits. with: anyone present who goes too; the player's party and anyone going along always come, and the rest stay. Asking someone along doesn't wait on their answer: the player goes this turn, and with says whether they came. A move to another tier ends the scene.
 - set_accompanying: someone present who agrees to go along with the player for a while without joining the party (the player asks, or they offer and the player accepts). reason: why, in a few words. until: a place or a time, in words, or leave it out. end_accompanying: someone going along who stops, and why.
 - draw_in and stays: see "In the room", "Time here ends soon" and "Time here is over" below, when there are any.
+- private: only when someone means words for some of those present and not the rest: the player whispers to one person or asks for a word alone, or someone takes another aside. who: "player" or an id; to: the ids it is for ("player" for the player); what: the gist, in a few words. Nobody else hears those words; they see only what anyone could see (a lean, a lowered voice). Most turns have none. A past line marked as heard only by some: no one else knows its words, so no one else answers them, repeats them or acts on them.
+- history: only when someone in focus will likely tell of something they lived through (asked how they met, what happened that night) and no listed fact or memory holds it. who: the one who would tell it; with: the ids of the others who were there, never "player" (the player's past is theirs to tell); event: what anyone there would have seen happen, in one sentence, without how it felt or why, fitting everything established. One account for everyone who was there: each may tell it their own way, never as a different event. Most turns have none.
 - Relationship tags (what people are to each other) change only after the scene, from what happened in it: play out a wedding, a breakup or a hiring, and never plan the tag change.
 - Never decide, say or do anything for the player.
 - Shades by family: grief: mourning, sorrow, loss, regret, longing; fear: nervousness, worry, dread, panic, jealousy; anger: jealousy, irritation, frustration, resentment, bitterness, contempt, disgust, feeling betrayed, rage; shame: regret, disgust, embarrassment, guilt, humiliation; hurt: jealousy, bitterness, feeling betrayed, slighted, disappointment, rejected; affection: longing, fondness, admiration, tenderness, protectiveness; joy: relief, delight, hope, pride, excitement, elation; gratitude: appreciation, thankfulness, indebtedness; surprise (in the moment only): startle, amazement, shock.
@@ -688,33 +696,33 @@ Vex [vex]:
 - [knowledge.vex-runs.1] Vex made two sealed runs for Oria. Both paid on time. One went wrong.
 - [knowledge.crew-packets.1] The Grid’s load-shedding schedule reaches its crews in sealed Courier packets.
 - [knowledge.lantern.1] Dunmar keeps the debt slate at the Sump Lantern. A lantern-pour is the cheapest drink. The cracked conduit is still beyond the bar’s repair budget.
-- [knowledge.gate-spiral.1] A Garden Guard spiral keeps reappearing after people scrub it from the substation gate.
 - [knowledge.stairs-access.1] The Sump Lantern’s back door opens onto an unpatrolled maintenance stair.
 - [knowledge.vex-slate.1] Vex carries a small standing debt at the Sump Lantern.
+- [knowledge.gin.1] Vex says the bartender waters the cheap gin.
 
 Brask [brask]:
 - [knowledge.stairs-seals.1] The lower-stairs pump seals are overdue for service. Three are bleeding Aether.
 - [knowledge.drain.1] At Pump Station Nine, turning the big wheel-valves in the right order drains the lower level for about twenty minutes only if the seals hold. Failed seals or a wrong sequence grant no dry interval.
 - [knowledge.lantern.1] Dunmar keeps the debt slate at the Sump Lantern. A lantern-pour is the cheapest drink. The cracked conduit is still beyond the bar’s repair budget.
-- [knowledge.gate-spiral.1] A Garden Guard spiral keeps reappearing after people scrub it from the substation gate.
+- [knowledge.tide.1] The lower level at Pump Station Nine fills with the tide around midnight. Its upper route is separate.
 - [knowledge.chiller.1] Brask fixed the Sump Lantern’s ice chiller last winter and drinks free there on Tuesdays.
 - [knowledge.filter.1] Brask’s filter design needs a ceramic core costing more than a month of his wages.
 
 Oria Senn [oria-senn]:
 - [knowledge.job-pay.1] The client offers triple the usual rate and has not told Oria why.
 - [knowledge.sealed-job.1] Oria’s assignment is to retrieve a sealed case from Pump Station Nine’s lower level before a rival crew does.
-- [knowledge.crew.1] A rival crew has been asking about Pump Station Nine.
 - [knowledge.vex-runs.1] Vex made two sealed runs for Oria. Both paid on time. One went wrong.
+- [knowledge.crew.1] A rival crew has been asking about Pump Station Nine.
 - [knowledge.lantern.1] Dunmar keeps the debt slate at the Sump Lantern. A lantern-pour is the cheapest drink. The cracked conduit is still beyond the bar’s repair budget.
-- [knowledge.gate-spiral.1] A Garden Guard spiral keeps reappearing after people scrub it from the substation gate.
+- [knowledge.brask-friend.1] Oria knows Vex is Brask’s friend and that Brask services many Ninth Turn pumps.
 
 Kesh [kesh]:
 - [knowledge.kesh-grip.1] Kesh’s replacement right hand loses grip in cold conditions.
 - [knowledge.lantern.1] Dunmar keeps the debt slate at the Sump Lantern. A lantern-pour is the cheapest drink. The cracked conduit is still beyond the bar’s repair budget.
-- [knowledge.gate-spiral.1] A Garden Guard spiral keeps reappearing after people scrub it from the substation gate.
 - [knowledge.conductor.1] Kesh has conducted car 14 for eleven years.
 - [knowledge.car-parts.1] Car 14 has been rewired three times. Its heating fails before its lights.
 - [knowledge.crew-eta.1] Dispatch’s last message reported a crew on the way with no arrival time.
+- [knowledge.hatch.1] The roof hatch of car 14 is unlocked.
 
 # Places the player could go (for move: how long it takes; another tier ends the scene)
 - The Lower Stairs (The Ninth Turn, The Low Turns): 10 min. The lower stairs switch back from the old pumphouse to the water, lined with workshops, noodle counters and lift shafts.
@@ -734,7 +742,7 @@ You write one turn of a visual-novel RPG scene as a short scene: the conversatio
 
 How it should read:
 - One scene, one story. Everything the scene has established stays true until a line on screen changes it: where people are and who is with whom; what they hold, ordered or put down; what was asked, offered, agreed or refused, and at what price; names given; what each person knows; how each feels and how they are getting on. "Where the scene stands", "How the scene opened", "Earlier in the scene" and "Last turns" are the story so far: only what they show has happened here, and nobody refers back to anything else.
-- What happened before tonight starts from their cards and what they know. Asked about their past, or with a reason in the conversation, someone may tell something the cards don't say, as long as it fits what is established; nobody has to. A fact keeps its event: it can gain a detail, never become a different event. A past shared with someone here is one both would recognize: they may remember it differently or disagree about why, but not about what happened. Keep apart what happened ("You fell asleep on the tram"), what someone thinks of it ("You were worn out") and a guess ("You'd had a few, I'd say").
+- What happened before tonight starts from their cards and what they know. Asked about their past, or with a reason in the conversation, someone may tell something the cards don't say, as long as it fits what is established; nobody has to. A fact keeps its event: it can gain a detail, never become a different event. A past shared with someone here is one both would recognize: they may remember it differently or disagree about why, but not about what happened. Once someone has told what happened, later lines keep to it. Keep apart what happened ("You fell asleep on the tram"), what someone thinks of it ("You were worn out") and a guess ("You'd had a few, I'd say").
 - Write the exchange from inside the conversation, starting with the person the player addressed. For each person in the moment, two things: what they understood (whom they heard, and what that person meant), and what they choose to do about it: answer, pick up on an implication, press after a refusal, visibly dodge, step in, carry on with their work, wait, or let the moment pass. Their habits and what they are to the listener can change either. Show what the player sees and hears; narration can connect a reply to something someone did or noticed.
 - People mean what they said: a later line agrees with their earlier ones, or shows them changing their mind and why.
 - What someone says and does comes from what just happened to them: what was said, who is there, how it lands. What presses on them is an undercurrent: it shows in what they choose, avoid or notice, rarely in what they say outright. Someone keeping a confidence can seem entirely at ease; a tell shows when this turn's brief or a roll calls for it. The tell itself can show to anyone; who recognizes it, and who knows what lies under it, are separate.
@@ -944,7 +952,9 @@ Return only this JSON object:
   "leaves": ["id"], "end_scene": true,
   "move": {"to","with"},
   "set_accompanying": [{"who","reason","until"}], "end_accompanying": [{"who","reason"}],
-  "draw_in": ["id"], "stays": [{"who","reason"}]
+  "draw_in": ["id"], "stays": [{"who","reason"}],
+  "private": [{"who","to","what"}],
+  "history": [{"who","with","event"}]
 }
 
 - Start from what the player just did. Whoever the player spoke to, asked or turned to answers the player first, about what the player said or did; anything of their own comes after, if at all. People are in the moment: what they say and do comes from what just happened (what was said to them, who is there, how they feel right now); their secrets and ties are part of them and press only when the moment touches them. Everything else in the plan follows from that.
@@ -964,6 +974,8 @@ Return only this JSON object:
 - move: only when the player sets off somewhere else now, alone or asking someone along ("I head back to the market", "walk with me down to the docks", "let's find somewhere to eat"); leave it out otherwise. to: a place under "Places the player could go", by its name; for somewhere unnamed, the nearest place there that fits. with: anyone present who goes too; the player's party and anyone going along always come, and the rest stay. Asking someone along doesn't wait on their answer: the player goes this turn, and with says whether they came. A move to another tier ends the scene.
 - set_accompanying: someone present who agrees to go along with the player for a while without joining the party (the player asks, or they offer and the player accepts). reason: why, in a few words. until: a place or a time, in words, or leave it out. end_accompanying: someone going along who stops, and why.
 - draw_in and stays: see "In the room", "Time here ends soon" and "Time here is over" below, when there are any.
+- private: only when someone means words for some of those present and not the rest: the player whispers to one person or asks for a word alone, or someone takes another aside. who: "player" or an id; to: the ids it is for ("player" for the player); what: the gist, in a few words. Nobody else hears those words; they see only what anyone could see (a lean, a lowered voice). Most turns have none. A past line marked as heard only by some: no one else knows its words, so no one else answers them, repeats them or acts on them.
+- history: only when someone in focus will likely tell of something they lived through (asked how they met, what happened that night) and no listed fact or memory holds it. who: the one who would tell it; with: the ids of the others who were there, never "player" (the player's past is theirs to tell); event: what anyone there would have seen happen, in one sentence, without how it felt or why, fitting everything established. One account for everyone who was there: each may tell it their own way, never as a different event. Most turns have none.
 - Relationship tags (what people are to each other) change only after the scene, from what happened in it: play out a wedding, a breakup or a hiring, and never plan the tag change.
 - Never decide, say or do anything for the player.
 - Shades by family: grief: mourning, sorrow, loss, regret, longing; fear: nervousness, worry, dread, panic, jealousy; anger: jealousy, irritation, frustration, resentment, bitterness, contempt, disgust, feeling betrayed, rage; shame: regret, disgust, embarrassment, guilt, humiliation; hurt: jealousy, bitterness, feeling betrayed, slighted, disappointment, rejected; affection: longing, fondness, admiration, tenderness, protectiveness; joy: relief, delight, hope, pride, excitement, elation; gratitude: appreciation, thankfulness, indebtedness; surprise (in the moment only): startle, amazement, shock.
@@ -1121,7 +1133,7 @@ Oria: "Something old from the pump station, retrieved before a rival crew gets t
 Vex: "And whose business is the client?"
 Brask turns his glass in a slow circle. Kesh checks the time.
 
-# Already said on screen (anyone present can use these)
+# Already said on screen (anyone who heard it can use these)
 - [knowledge.sealed-job.1] Oria’s assignment is to retrieve a sealed case from Pump Station Nine’s lower level before a rival crew does.
 
 # Turns since each last spoke
@@ -1154,35 +1166,35 @@ Someone chalked an Animist spiral on the back door
 # Facts they could draw on (ids for draws_on)
 Vex [vex]:
 - [knowledge.vex-runs.1] Vex made two sealed runs for Oria. Both paid on time. One went wrong.
-- [knowledge.night-fee.1] A Courier earns about forty cinders for a night run across the Low Turns.
-- [knowledge.crew-packets.1] The Grid’s load-shedding schedule reaches its crews in sealed Courier packets.
-- [knowledge.workshop.1] Brask’s workshop is two stairs below the Sump Lantern beside the noodle counter.
-- [knowledge.tide.1] The lower level at Pump Station Nine fills with the tide around midnight. Its upper route is separate.
-- [knowledge.mapping.1] Grid surveyors have mapped every gallery of Pump Station Nine.
+- [knowledge.stairs-access.1] The Sump Lantern’s back door opens onto an unpatrolled maintenance stair.
+- [knowledge.vex-slate.1] Vex carries a small standing debt at the Sump Lantern.
+- [knowledge.gin.1] Vex says the bartender waters the cheap gin.
+- [knowledge.courier-pass.1] A Courier on a run owes no tithe on the lower stairs. Off-duty status alone grants no exemption.
+- [knowledge.sef-stop.1] Two years ago the Drowned Saints stopped Sef at a checkpoint.
 
 Brask [brask]:
+- [knowledge.tide.1] The lower level at Pump Station Nine fills with the tide around midnight. Its upper route is separate.
 - [knowledge.chiller.1] Brask fixed the Sump Lantern’s ice chiller last winter and drinks free there on Tuesdays.
 - [knowledge.brask-pass.1] Ysolde does not charge Brask the tithe. Her arrangement with him does not bind every collector.
-- [knowledge.tide.1] The lower level at Pump Station Nine fills with the tide around midnight. Its upper route is separate.
 - [knowledge.sequence.1] Brask knows how to operate the station valves in order.
 - [knowledge.service.1] Brask services the Saints’ skim pump in the upper gallery at Station Nine. Ysolde knows he understands the valves.
-- [knowledge.night-fee.1] A Courier earns about forty cinders for a night run across the Low Turns.
+- [knowledge.filter.1] Brask’s filter design needs a ceramic core costing more than a month of his wages.
 
 Oria Senn [oria-senn]:
 - [knowledge.job-pay.1] The client offers triple the usual rate and has not told Oria why.
 - [knowledge.brask-friend.1] Oria knows Vex is Brask’s friend and that Brask services many Ninth Turn pumps.
 - [knowledge.tide.1] The lower level at Pump Station Nine fills with the tide around midnight. Its upper route is separate.
-- [knowledge.crew.1] A rival crew has been asking about Pump Station Nine.
 - [knowledge.vex-runs.1] Vex made two sealed runs for Oria. Both paid on time. One went wrong.
-- [knowledge.night-fee.1] A Courier earns about forty cinders for a night run across the Low Turns.
+- [knowledge.crew.1] A rival crew has been asking about Pump Station Nine.
+- [knowledge.network-trade.1] Oria’s network passes information to buyers.
 
 Kesh [kesh]:
 - [knowledge.crew-eta.1] Dispatch’s last message reported a crew on the way with no arrival time.
 - [knowledge.kesh-grip.1] Kesh’s replacement right hand loses grip in cold conditions.
-- [knowledge.night-fee.1] A Courier earns about forty cinders for a night run across the Low Turns.
-- [knowledge.workshop.1] Brask’s workshop is two stairs below the Sump Lantern beside the noodle counter.
-- [knowledge.tide.1] The lower level at Pump Station Nine fills with the tide around midnight. Its upper route is separate.
-- [knowledge.mapping.1] Grid surveyors have mapped every gallery of Pump Station Nine.
+- [knowledge.conductor.1] Kesh has conducted car 14 for eleven years.
+- [knowledge.car-parts.1] Car 14 has been rewired three times. Its heating fails before its lights.
+- [knowledge.hatch.1] The roof hatch of car 14 is unlocked.
+- [knowledge.hatch-law.1] Procedure forbids using the roof hatch on an unpowered span.
 
 # Places the player could go (for move: how long it takes; another tier ends the scene)
 - The Lower Stairs (The Ninth Turn, The Low Turns): 10 min. The lower stairs switch back from the old pumphouse to the water, lined with workshops, noodle counters and lift shafts.
@@ -1202,7 +1214,7 @@ You write one turn of a visual-novel RPG scene as a short scene: the conversatio
 
 How it should read:
 - One scene, one story. Everything the scene has established stays true until a line on screen changes it: where people are and who is with whom; what they hold, ordered or put down; what was asked, offered, agreed or refused, and at what price; names given; what each person knows; how each feels and how they are getting on. "Where the scene stands", "How the scene opened", "Earlier in the scene" and "Last turns" are the story so far: only what they show has happened here, and nobody refers back to anything else.
-- What happened before tonight starts from their cards and what they know. Asked about their past, or with a reason in the conversation, someone may tell something the cards don't say, as long as it fits what is established; nobody has to. A fact keeps its event: it can gain a detail, never become a different event. A past shared with someone here is one both would recognize: they may remember it differently or disagree about why, but not about what happened. Keep apart what happened ("You fell asleep on the tram"), what someone thinks of it ("You were worn out") and a guess ("You'd had a few, I'd say").
+- What happened before tonight starts from their cards and what they know. Asked about their past, or with a reason in the conversation, someone may tell something the cards don't say, as long as it fits what is established; nobody has to. A fact keeps its event: it can gain a detail, never become a different event. A past shared with someone here is one both would recognize: they may remember it differently or disagree about why, but not about what happened. Once someone has told what happened, later lines keep to it. Keep apart what happened ("You fell asleep on the tram"), what someone thinks of it ("You were worn out") and a guess ("You'd had a few, I'd say").
 - Write the exchange from inside the conversation, starting with the person the player addressed. For each person in the moment, two things: what they understood (whom they heard, and what that person meant), and what they choose to do about it: answer, pick up on an implication, press after a refusal, visibly dodge, step in, carry on with their work, wait, or let the moment pass. Their habits and what they are to the listener can change either. Show what the player sees and hears; narration can connect a reply to something someone did or noticed.
 - People mean what they said: a later line agrees with their earlier ones, or shows them changing their mind and why.
 - What someone says and does comes from what just happened to them: what was said, who is there, how it lands. What presses on them is an undercurrent: it shows in what they choose, avoid or notice, rarely in what they say outright. Someone keeping a confidence can seem entirely at ease; a tell shows when this turn's brief or a roll calls for it. The tell itself can show to anyone; who recognizes it, and who knows what lies under it, are separate.
@@ -1406,7 +1418,7 @@ Reply with only a JSON object:
 
 - approval, trust, interest: how each CHANGED toward Rook because of this scene, each one of: "much less", "less", "a little less", "unchanged", "a little more", "more", "much more". Meters move slowly; nothing is owed for turning up. Toward someone, approval is whether they approve of who the other is and what they do; trust is whether they can rely on the other and be honest with them; interest is how strongly they are drawn to the other: attention, curiosity, wanting to be around them. It isn't approval: someone can be fascinated by a person they disapprove of and distrust, and low interest is aversion, not disapproval.
 - Judge as Vex: by Vex's values, agenda and how things stood before. Values Vex likes, shown by Rook, raise regard; values Vex dislikes lower it.
-- What Vex took in: the scene below is everything said and done, not what Vex saw and heard. Judge it from where people were (how the scene opened, and who moved where): from across a room Vex sees who went where and what people did, and hears what is said loudly or to Vex, never a quiet conversation elsewhere. What Vex didn't see or hear isn't Vex's to remember, unless someone told Vex about it in the scene: then it is remembered as told, and by whom.
+- What Vex took in: the scene below leaves out words said privately that Vex didn't hear, but is otherwise everything said and done, not what Vex saw and heard. Judge it from where people were (how the scene opened, and who moved where): from across a room Vex sees who went where and what people did, and hears what is said loudly or to Vex, never a quiet conversation elsewhere. What Vex didn't see or hear isn't Vex's to remember, unless someone told Vex about it in the scene: then it is remembered as told, and by whom.
 - Who Vex is shapes how Vex took the scene, never what happened: the lines about Vex (how Vex tends to be, what Vex wants and values, what Vex remembers) are not events. A visit, a greeting or a conversation counts only if the scene shows it. Judge only from what Vex took in.
 - reason: one short sentence on what moved Vex, and which way.
 - others: how Vex's feelings toward Brask [brask], Oria [oria-senn], Kesh [kesh] changed in this scene, same words; leave someone out if nothing changed.
@@ -1464,7 +1476,7 @@ Reply with only a JSON object:
 
 - approval, trust, interest: how each CHANGED toward Rook because of this scene, each one of: "much less", "less", "a little less", "unchanged", "a little more", "more", "much more". Meters move slowly; nothing is owed for turning up. Toward someone, approval is whether they approve of who the other is and what they do; trust is whether they can rely on the other and be honest with them; interest is how strongly they are drawn to the other: attention, curiosity, wanting to be around them. It isn't approval: someone can be fascinated by a person they disapprove of and distrust, and low interest is aversion, not disapproval.
 - Judge as Brask: by Brask's values, agenda and how things stood before. Values Brask likes, shown by Rook, raise regard; values Brask dislikes lower it.
-- What Brask took in: the scene below is everything said and done, not what Brask saw and heard. Judge it from where people were (how the scene opened, and who moved where): from across a room Brask sees who went where and what people did, and hears what is said loudly or to Brask, never a quiet conversation elsewhere. What Brask didn't see or hear isn't Brask's to remember, unless someone told Brask about it in the scene: then it is remembered as told, and by whom.
+- What Brask took in: the scene below leaves out words said privately that Brask didn't hear, but is otherwise everything said and done, not what Brask saw and heard. Judge it from where people were (how the scene opened, and who moved where): from across a room Brask sees who went where and what people did, and hears what is said loudly or to Brask, never a quiet conversation elsewhere. What Brask didn't see or hear isn't Brask's to remember, unless someone told Brask about it in the scene: then it is remembered as told, and by whom.
 - Who Brask is shapes how Brask took the scene, never what happened: the lines about Brask (how Brask tends to be, what Brask wants and values, what Brask remembers) are not events. A visit, a greeting or a conversation counts only if the scene shows it. Judge only from what Brask took in.
 - reason: one short sentence on what moved Brask, and which way.
 - others: how Brask's feelings toward Vex [vex], Oria [oria-senn], Kesh [kesh] changed in this scene, same words; leave someone out if nothing changed.
@@ -1521,7 +1533,7 @@ Reply with only a JSON object:
 
 - approval, trust, interest: how each CHANGED toward Rook because of this scene, each one of: "much less", "less", "a little less", "unchanged", "a little more", "more", "much more". Meters move slowly; nothing is owed for turning up. Toward someone, approval is whether they approve of who the other is and what they do; trust is whether they can rely on the other and be honest with them; interest is how strongly they are drawn to the other: attention, curiosity, wanting to be around them. It isn't approval: someone can be fascinated by a person they disapprove of and distrust, and low interest is aversion, not disapproval.
 - Judge as Oria: by Oria's values, agenda and how things stood before. Values Oria likes, shown by Rook, raise regard; values Oria dislikes lower it.
-- What Oria took in: the scene below is everything said and done, not what Oria saw and heard. Judge it from where people were (how the scene opened, and who moved where): from across a room Oria sees who went where and what people did, and hears what is said loudly or to Oria, never a quiet conversation elsewhere. What Oria didn't see or hear isn't Oria's to remember, unless someone told Oria about it in the scene: then it is remembered as told, and by whom.
+- What Oria took in: the scene below leaves out words said privately that Oria didn't hear, but is otherwise everything said and done, not what Oria saw and heard. Judge it from where people were (how the scene opened, and who moved where): from across a room Oria sees who went where and what people did, and hears what is said loudly or to Oria, never a quiet conversation elsewhere. What Oria didn't see or hear isn't Oria's to remember, unless someone told Oria about it in the scene: then it is remembered as told, and by whom.
 - Who Oria is shapes how Oria took the scene, never what happened: the lines about Oria (how Oria tends to be, what Oria wants and values, what Oria remembers) are not events. A visit, a greeting or a conversation counts only if the scene shows it. Judge only from what Oria took in.
 - reason: one short sentence on what moved Oria, and which way.
 - others: how Oria's feelings toward Vex [vex], Brask [brask], Kesh [kesh] changed in this scene, same words; leave someone out if nothing changed.
@@ -1579,7 +1591,7 @@ Reply with only a JSON object:
 
 - approval, trust, interest: how each CHANGED toward Rook because of this scene, each one of: "much less", "less", "a little less", "unchanged", "a little more", "more", "much more". Meters move slowly; nothing is owed for turning up. Toward someone, approval is whether they approve of who the other is and what they do; trust is whether they can rely on the other and be honest with them; interest is how strongly they are drawn to the other: attention, curiosity, wanting to be around them. It isn't approval: someone can be fascinated by a person they disapprove of and distrust, and low interest is aversion, not disapproval.
 - Judge as Kesh: by Kesh's values, agenda and how things stood before. Values Kesh likes, shown by Rook, raise regard; values Kesh dislikes lower it.
-- What Kesh took in: the scene below is everything said and done, not what Kesh saw and heard. Judge it from where people were (how the scene opened, and who moved where): from across a room Kesh sees who went where and what people did, and hears what is said loudly or to Kesh, never a quiet conversation elsewhere. What Kesh didn't see or hear isn't Kesh's to remember, unless someone told Kesh about it in the scene: then it is remembered as told, and by whom.
+- What Kesh took in: the scene below leaves out words said privately that Kesh didn't hear, but is otherwise everything said and done, not what Kesh saw and heard. Judge it from where people were (how the scene opened, and who moved where): from across a room Kesh sees who went where and what people did, and hears what is said loudly or to Kesh, never a quiet conversation elsewhere. What Kesh didn't see or hear isn't Kesh's to remember, unless someone told Kesh about it in the scene: then it is remembered as told, and by whom.
 - Who Kesh is shapes how Kesh took the scene, never what happened: the lines about Kesh (how Kesh tends to be, what Kesh wants and values, what Kesh remembers) are not events. A visit, a greeting or a conversation counts only if the scene shows it. Judge only from what Kesh took in.
 - reason: one short sentence on what moved Kesh, and which way.
 - others: how Kesh's feelings toward Vex [vex], Brask [brask], Oria [oria-senn] changed in this scene, same words; leave someone out if nothing changed.
@@ -1638,7 +1650,7 @@ Reply with only a JSON object:
 - revisited: the ids of memories under "Remembers" that this scene came back to (a debt raised again, a promise kept); [] if none.
 - What is listed about Vex as having changed between people, come out or been felt in this scene is settled: the memories fit it, and never say that something listed didn't happen or that something else did.
 - A guess, a suspicion or a claim nobody confirmed stays one in the memory ("Ben claimed…", "Vex wondered whether…"), never a fact Vex learned.
-- What Vex took in: the scene below is everything said and done, not what Vex saw and heard. Judge it from where people were (how the scene opened, and who moved where): from across a room Vex sees who went where and what people did, and hears what is said loudly or to Vex, never a quiet conversation elsewhere. What Vex didn't see or hear isn't Vex's to remember, unless someone told Vex about it in the scene: then it is remembered as told, and by whom.
+- What Vex took in: the scene below leaves out words said privately that Vex didn't hear, but is otherwise everything said and done, not what Vex saw and heard. Judge it from where people were (how the scene opened, and who moved where): from across a room Vex sees who went where and what people did, and hears what is said loudly or to Vex, never a quiet conversation elsewhere. What Vex didn't see or hear isn't Vex's to remember, unless someone told Vex about it in the scene: then it is remembered as told, and by whom.
 - Who Vex is shapes how Vex took the scene, never what happened: the lines about Vex (how Vex tends to be, what Vex wants and values, what Vex remembers) are not events. A visit, a greeting or a conversation counts only if the scene shows it.
 - Keep apart what happened, what Vex already knew, how Vex felt about it and what Vex made of it: a conclusion is Vex's own and can be wrong, and says so ("Vex took it to mean…").
 ----- user -----
@@ -1689,7 +1701,7 @@ Reply with only a JSON object:
 - revisited: the ids of memories under "Remembers" that this scene came back to (a debt raised again, a promise kept); [] if none.
 - What is listed about Brask as having changed between people, come out or been felt in this scene is settled: the memories fit it, and never say that something listed didn't happen or that something else did.
 - A guess, a suspicion or a claim nobody confirmed stays one in the memory ("Ben claimed…", "Brask wondered whether…"), never a fact Brask learned.
-- What Brask took in: the scene below is everything said and done, not what Brask saw and heard. Judge it from where people were (how the scene opened, and who moved where): from across a room Brask sees who went where and what people did, and hears what is said loudly or to Brask, never a quiet conversation elsewhere. What Brask didn't see or hear isn't Brask's to remember, unless someone told Brask about it in the scene: then it is remembered as told, and by whom.
+- What Brask took in: the scene below leaves out words said privately that Brask didn't hear, but is otherwise everything said and done, not what Brask saw and heard. Judge it from where people were (how the scene opened, and who moved where): from across a room Brask sees who went where and what people did, and hears what is said loudly or to Brask, never a quiet conversation elsewhere. What Brask didn't see or hear isn't Brask's to remember, unless someone told Brask about it in the scene: then it is remembered as told, and by whom.
 - Who Brask is shapes how Brask took the scene, never what happened: the lines about Brask (how Brask tends to be, what Brask wants and values, what Brask remembers) are not events. A visit, a greeting or a conversation counts only if the scene shows it.
 - Keep apart what happened, what Brask already knew, how Brask felt about it and what Brask made of it: a conclusion is Brask's own and can be wrong, and says so ("Brask took it to mean…").
 ----- user -----
@@ -1739,7 +1751,7 @@ Reply with only a JSON object:
 - revisited: the ids of memories under "Remembers" that this scene came back to (a debt raised again, a promise kept); [] if none.
 - What is listed about Oria as having changed between people, come out or been felt in this scene is settled: the memories fit it, and never say that something listed didn't happen or that something else did.
 - A guess, a suspicion or a claim nobody confirmed stays one in the memory ("Ben claimed…", "Oria wondered whether…"), never a fact Oria learned.
-- What Oria took in: the scene below is everything said and done, not what Oria saw and heard. Judge it from where people were (how the scene opened, and who moved where): from across a room Oria sees who went where and what people did, and hears what is said loudly or to Oria, never a quiet conversation elsewhere. What Oria didn't see or hear isn't Oria's to remember, unless someone told Oria about it in the scene: then it is remembered as told, and by whom.
+- What Oria took in: the scene below leaves out words said privately that Oria didn't hear, but is otherwise everything said and done, not what Oria saw and heard. Judge it from where people were (how the scene opened, and who moved where): from across a room Oria sees who went where and what people did, and hears what is said loudly or to Oria, never a quiet conversation elsewhere. What Oria didn't see or hear isn't Oria's to remember, unless someone told Oria about it in the scene: then it is remembered as told, and by whom.
 - Who Oria is shapes how Oria took the scene, never what happened: the lines about Oria (how Oria tends to be, what Oria wants and values, what Oria remembers) are not events. A visit, a greeting or a conversation counts only if the scene shows it.
 - Keep apart what happened, what Oria already knew, how Oria felt about it and what Oria made of it: a conclusion is Oria's own and can be wrong, and says so ("Oria took it to mean…").
 ----- user -----
@@ -1790,7 +1802,7 @@ Reply with only a JSON object:
 - revisited: the ids of memories under "Remembers" that this scene came back to (a debt raised again, a promise kept); [] if none.
 - What is listed about Kesh as having changed between people, come out or been felt in this scene is settled: the memories fit it, and never say that something listed didn't happen or that something else did.
 - A guess, a suspicion or a claim nobody confirmed stays one in the memory ("Ben claimed…", "Kesh wondered whether…"), never a fact Kesh learned.
-- What Kesh took in: the scene below is everything said and done, not what Kesh saw and heard. Judge it from where people were (how the scene opened, and who moved where): from across a room Kesh sees who went where and what people did, and hears what is said loudly or to Kesh, never a quiet conversation elsewhere. What Kesh didn't see or hear isn't Kesh's to remember, unless someone told Kesh about it in the scene: then it is remembered as told, and by whom.
+- What Kesh took in: the scene below leaves out words said privately that Kesh didn't hear, but is otherwise everything said and done, not what Kesh saw and heard. Judge it from where people were (how the scene opened, and who moved where): from across a room Kesh sees who went where and what people did, and hears what is said loudly or to Kesh, never a quiet conversation elsewhere. What Kesh didn't see or hear isn't Kesh's to remember, unless someone told Kesh about it in the scene: then it is remembered as told, and by whom.
 - Who Kesh is shapes how Kesh took the scene, never what happened: the lines about Kesh (how Kesh tends to be, what Kesh wants and values, what Kesh remembers) are not events. A visit, a greeting or a conversation counts only if the scene shows it.
 - Keep apart what happened, what Kesh already knew, how Kesh felt about it and what Kesh made of it: a conclusion is Kesh's own and can be wrong, and says so ("Kesh took it to mean…").
 ----- user -----

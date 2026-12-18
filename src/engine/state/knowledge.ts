@@ -163,6 +163,14 @@ export function learnSecrets(content: Pack, state: GameState): GameState {
 }
 
 export function personalKnowledge(content: Pack, state: GameState, id: string) {
+  // A report is attributed by the reporter's name: the player's own, a character's first name, or the source as recorded.
+  // A pack's own entry has no reporter (`authored`); its text says who reports it.
+  const sourceName = (source: string) =>
+    source === 'authored'
+      ? undefined
+      : source === 'player'
+        ? state.player.name
+        : (characterById(content, source)?.name.split(/\s+/)[0] ?? source)
   const who = reader(content, state, id)
   if (!who) return []
   const keeping = characterById(content, id)?.keeping
@@ -171,7 +179,7 @@ export function personalKnowledge(content: Pack, state: GameState, id: string) {
   return [...knowledgePool(content, state).current.values()].flatMap((e) => {
     if (e.expires?.at !== undefined && e.expires.at <= state.time) return []
     const a = accountFor(content.setting, who, e, state.knowledge, notes ?? undefined)
-    return a ? [{ account: a, say: disclosure(a, keeping), entry: e }] : []
+    return a ? [{ account: a, say: disclosure(a, keeping, sourceName), entry: e }] : []
   })
 }
 

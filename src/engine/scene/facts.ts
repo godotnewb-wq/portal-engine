@@ -1,4 +1,4 @@
-import { knownSecrets, personalKnowledge, secretsOf, type GameState, type Scene } from '@engine/state'
+import { knownSecrets, personalKnowledge, secretsOf, toldTo, type GameState, type Scene } from '@engine/state'
 import type { Pack } from '@engine/pack'
 import { characterById, locationById } from '@engine/pack'
 import { presentCast } from './sceneText'
@@ -72,9 +72,15 @@ export function sceneFacts(content: Pack, state: GameState): Fact[] {
   return [...cast, ...absent, ...place].map((f) => (learned.has(f.id) ? { ...f, knownBy: learned.get(f.id)! } : f))
 }
 
-/** Whether `who` can say this fact: their own, the place's, a secret they learned, or anything already said in front of them. */
+/**
+ * Whether `who` can say this fact: their own, the place's, a secret they learned, or anything already said where they
+ * heard it (Milestone 6.6 task 4b: not a private line meant for someone else, nor anything said before they came).
+ */
 export const canSay = (scene: Scene, fact: Fact, who: string): boolean =>
-  fact.owner === who || fact.owner === 'scene' || !!fact.knownBy?.includes(who) || scene.told.includes(fact.id)
+  fact.owner === who ||
+  fact.owner === 'scene' ||
+  !!fact.knownBy?.includes(who) ||
+  (scene.told.includes(fact.id) && toldTo(scene, fact.id).includes(who))
 
 /** Whether the player has heard this fact on screen this scene; a fact they haven't is introduced when it comes up. */
 export const toldPlayer = (scene: Scene, fact: Fact): boolean => scene.told.includes(fact.id)

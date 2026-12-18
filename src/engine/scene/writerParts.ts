@@ -1,7 +1,7 @@
 import type { Prompt } from '@engine/core'
 import { firstName } from '@engine/core'
 import { tagWord, type VoiceCard } from '@engine/characters'
-import { secretById, secretKnowers, type GameState } from '@engine/state'
+import { secretById, secretKnowers, toldTo, type GameState } from '@engine/state'
 import { characterById, locationById, type Pack } from '@engine/pack'
 import { type Speaker } from './beats'
 import { secretCandidates } from './bookkeeper'
@@ -42,9 +42,10 @@ export function knowledgeLines(content: Pack, state: GameState, plan: TurnPlan):
   return secretCandidates(content, state).flatMap((secret) => {
     if (!given.has(secret.id)) return []
     const kept = secretById(content, state, secret.id)
-    const knows = new Set([secret.holder, ...(kept ? secretKnowers(content, state, kept) : [])])
+    // Said on screen, it is known to whoever heard it (Milestone 6.6 task 4b), not to everyone here.
+    const knows = new Set([secret.holder, ...(kept ? secretKnowers(content, state, kept) : []), ...toldTo(scene, secret.id)])
     const unaware = present.filter((id) => !knows.has(id))
-    if (unaware.length === 0 || scene.told.includes(secret.id)) return []
+    if (unaware.length === 0) return []
     const knowing = present.filter((id) => knows.has(id))
     const them = unaware.length === 1 ? name(unaware[0]!) : 'they'
     const who = `${knowing.length === 0 ? 'Nobody here knows it.' : knowing.length === 1 ? `Only ${name(knowing[0]!)} knows it here.` : `${listed(knowing.map(name))} know it.`} ${listed(unaware.map(name))} ${unaware.length === 1 ? "doesn't" : "don't"}, so ${them} may ask about it, guess or deny it, but never say it as something known.`

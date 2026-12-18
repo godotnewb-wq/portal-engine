@@ -1,13 +1,14 @@
 import { z } from 'zod'
 import { candidates, mentions } from '@engine/codex'
 import type { Feeling } from '@engine/characters'
-import { firstName } from '@engine/core'
+import { firstName, namesCharacter } from '@engine/core'
 import { characterById, type Pack } from '@engine/pack'
 import { personalKnowledge, secretById, type GameState } from '@engine/state'
 import type { Ruleset } from '@engine/rules'
 import { justSaid, referencedSecret, type Gathered, type LiveRecord, type TieOption } from './gather'
 import { feltNow, NEW_FACT_WORDS, playerChecks, RawFeelsSchema, validateChecks, validateLeaves, validateWalkOns } from './plan'
 import { sceneFacts } from './facts'
+import { recovered } from './retrieval'
 import { validateAccompanying, validateMove, validateUnaccompanying } from './travel'
 import { timeUp, validateDrawIn, validateStays } from './room'
 import { sharedBeyond, sharedWords } from './phrases'
@@ -26,6 +27,8 @@ import {
   type Moment,
   type PoolFact,
   type ScenePlan,
+  type History,
+  type Private,
   type TurnPlan,
   type TurnTime
 } from './planShape'
@@ -67,7 +70,11 @@ export const RawScenePlanSchema = z.object({
   stays: list(z.object({ who: z.string(), reason: text })),
   /** People In the room brought into the scene (Milestone 6 task 6). */
   draw_in: oneOrList(z.string()),
-  end_accompanying: list(z.object({ who: z.string(), reason: text }))
+  end_accompanying: list(z.object({ who: z.string(), reason: text })),
+  /** Words meant for some of those present and not the rest (Milestone 6.6 task 4b): who says them, to whom, what. */
+  private: list(z.object({ who: z.string(), to: oneOrList(z.string()), what: text })),
+  /** A past event someone in focus may tell, with who else was there (Milestone 6.6 task 4c). */
+  history: list(z.object({ who: z.string(), with: oneOrList(z.string()), event: text }))
 })
 export type RawScenePlan = z.infer<typeof RawScenePlanSchema>
 
@@ -289,6 +296,16 @@ export function validateScenePlan(
   const secretTexts = sceneFacts(content, state)
     .filter((f) => f.kind === 'secret')
     .map((f) => f.text)
+  const saysSecret = (text: string, id: string) =>
+    secretTexts.some(
+      (t) =>
+        sharedWords(text, t) >= DETAIL_SECRET_WORDS &&
+        sharedBeyond(
+          text,
+          t,
+          [...(characterById(content, id)?.knowledge ?? []), ...personalKnowledge(content, state, id).map((x) => x.say ?? '')].join(' ')
+        ) >= DETAIL_SECRET_BEYOND
+    )
   for (const d of raw.details) {
     const id = who(d.who)
     const text = d.text.trim()
@@ -298,20 +315,42 @@ export function validateScenePlan(
     if (!text) continue
     if (!id || !focus.includes(id)) fix(`dropped the detail for "${d.who}": not in focus`)
     else if (text.split(/\s+/).length > NEW_FACT_WORDS) fix(`dropped ${id}'s detail "${text}": over ${NEW_FACT_WORDS} words`)
-    else if (
-      secretTexts.some(
-        (t) =>
-          sharedWords(text, t) >= DETAIL_SECRET_WORDS &&
-          sharedBeyond(
-            text,
-            t,
-            [...(characterById(content, id)?.knowledge ?? []), ...personalKnowledge(content, state, id).map((x) => x.say ?? '')].join(' ')
-          ) >= DETAIL_SECRET_BEYOND
-      )
-    )
-      fix(`dropped ${id}'s detail "${text}": it says a secret`)
+    else if (saysSecret(text, id)) fix(`dropped ${id}'s detail "${text}": it says a secret`)
     else if (n >= r.scene.details) fix(`dropped ${id}'s detail "${text}": over the limit of ${r.scene.details}`)
     else (pools[id] ??= []).push({ id: `detail.${scene.turns.length + 1}.${n + 1}`, text, source: 'plan', unheard: true })
+  }
+  // Past events someone in focus may tell (Milestone 6.6 task 4c; director writer, bounded improvisation): one each, by
+  // someone in focus, with the others there named as people of the pack, never the player (their past is theirs to
+  // tell), and never a secret. One account, for everyone who was there.
+  const history: History[] = []
+  for (const h of raw.history) {
+    const id = who(h.who)
+    const event = h.event.trim()
+    if (!event) continue
+    if (!id || !focus.includes(id)) {
+      fix(`dropped the past event for "${h.who}": not in focus`)
+      continue
+    }
+    if (history.some((x) => x.who === id)) {
+      fix(`dropped ${id}'s second past event: one each`)
+      continue
+    }
+    if (saysSecret(event, id)) {
+      fix(`dropped ${id}'s past event "${event}": it says a secret`)
+      continue
+    }
+    const others = [
+      ...new Set(
+        h.with.flatMap((w) => {
+          const t = w.trim().toLowerCase()
+          if (t === 'player' || t === 'you' || t === state.player.name.toLowerCase())
+            return (fix(`${id}'s past event: the player's past is theirs to tell; left them out`), [])
+          const c = content.characters.find((x) => x.id === t || namesCharacter(w, x))
+          return c ? [c.id] : (fix(`${id}'s past event: "${w}" is no one known; left out`), [])
+        })
+      )
+    ].filter((x) => x !== id)
+    history.push({ who: id, with: others, event: situationLine(event, `${id}'s past event`, MOMENT_WORDS, fix) })
   }
   const asked = askedAbout(content, state, input, addressed)
   /** What a fact is for, as the clause after "If" the writer gets (task 5): no leading "if", no closing stop. */
@@ -333,8 +372,23 @@ export function validateScenePlan(
     for (const given of d.facts) {
       const f = (typeof given === 'string' ? given : given.id).trim().replace(/^\[|\]$/g, '')
       const why = forClause(typeof given === 'string' ? '' : given.for)
-      const fact = offered.find((x) => x.id === f)
-      if (!fact) fix(`${id} can't draw on "${f}": not in their pool`)
+      // A miss gets the one bounded lookup (knowledge pool design §9): something they hold, referred to on screen, with a
+      // free slot among what they draw on this turn. Otherwise it stays off.
+      const found = offered.find((x) => x.id === f)
+      const lookup = found ? undefined : recovered(content, state, id, f, input)
+      const room = (pools[id] ?? []).filter((x) => x.source !== 'plan').length < r.scene.factPool
+      const fact: PoolFact | undefined =
+        found ??
+        (lookup && room
+          ? {
+              id: lookup.id,
+              text: lookup.say,
+              source: 'knowledge',
+              unheard: !scene.told.includes(lookup.id),
+              ...(lookup.stale && { stale: true })
+            }
+          : undefined)
+      if (!fact) fix(`${id} can't draw on "${f}": ${lookup ? 'no room left in what they draw on' : 'not in their pool'}`)
       // A fact handed over gets said (W5: a flood fact nobody asked about became a line), so one that shares nothing
       // with what the turn asks about stays off (task 4, *tune*). A detail the director adds for stated terms stays.
       else if (asked.size > 0 && !askedOf(id) && !answersAsked(fact.text, asked))
@@ -417,6 +471,7 @@ export function validateScenePlan(
     accompany.map((a) => a.who),
     fix
   )
+  const asides = validatePrivate(content, state, raw.private, fix)
 
   return {
     plan: {
@@ -440,10 +495,34 @@ export function validateScenePlan(
       ...(draw_in.length > 0 && { draw_in }),
       ...(stays.length > 0 && { stays }),
       ...(accompany.length > 0 && { accompany }),
-      ...(unaccompany.length > 0 && { unaccompany })
+      ...(unaccompany.length > 0 && { unaccompany }),
+      ...(asides.length > 0 && { private: asides }),
+      ...(history.length > 0 && { history })
     },
     corrections
   }
+}
+
+/**
+ * Words planned for some of those present and not the rest (knowledge pool design §7, Milestone 6.6 task 4b): the
+ * player whispering to one person, or someone taking another aside. Who says them is the player or someone present;
+ * those it is for are people present or the player, never the one saying it. One for no one is dropped.
+ */
+export function validatePrivate(content: Pack, state: GameState, raw: RawScenePlan['private'], fix: (why: string) => void): Private[] {
+  const scene = state.scene!
+  const person = (w: string) => {
+    const t = w.trim().toLowerCase()
+    return t === 'player' || t === 'you' || t === state.player.name.toLowerCase() ? 'player' : presentId(content, scene, w)
+  }
+  return raw.flatMap((p) => {
+    const who = person(p.who)
+    if (!who) return (fix(`dropped private words by "${p.who}": not present`), [])
+    const to = [...new Set(p.to.flatMap((x) => person(x) ?? (fix(`private words by ${who}: dropped "${x}", not present`), [])))].filter(
+      (x) => x !== who
+    )
+    if (to.length === 0) return (fix(`dropped private words by ${who}: meant for no one present`), [])
+    return [{ who, to, what: situationLine(p.what, `${who}'s private words`, MOMENT_WORDS, fix) }]
+  })
 }
 
 /**

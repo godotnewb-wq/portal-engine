@@ -1,4 +1,4 @@
-import type { Scene, Turn } from '@engine/state'
+import { privateAt, type Scene, type Turn } from '@engine/state'
 import { characterById, type Pack } from '@engine/pack'
 
 /** The plain helpers every part of the turn shares: who is here, who said what, and past turns as text. */
@@ -33,8 +33,22 @@ export function speakerName(content: Pack, id: string): string {
  * A turn the player cut in on (Milestone 5 task 8c) ends where they cut in, and says so.
  */
 export function turnText(content: Pack, playerName: string, turn: Turn): string {
-  const beats = turn.beats.map((b) => (b.kind === 'narration' ? b.text : `${speakerName(content, b.speaker)}: "${b.text}"`))
-  return [`${playerName}: ${turn.player}`, ...beats, ...(turn.interrupted ? [`(${playerName} cuts in here.)`] : [])].join('\n')
+  const name = (id: string) => (id === 'player' ? playerName : speakerName(content, id))
+  // A private passage says who took it in (Milestone 6.6 task 4b), so no one else answers it or acts on it.
+  const only = (at: 'player' | number) => {
+    const p = privateAt(turn, at)
+    if (!p) return ''
+    const to = p.to.filter((id) => id !== 'player').map(name)
+    return at !== 'player' && turn.beats[at - 1]?.kind === 'narration'
+      ? `(Only ${listed([playerName, ...to])} noticed this.) `
+      : ` (to ${to.length > 0 ? listed(to) : playerName} only; no one else heard)`
+  }
+  const beats = turn.beats.map((b, i) =>
+    b.kind === 'narration' ? `${only(i + 1)}${b.text}` : `${speakerName(content, b.speaker)}${only(i + 1)}: "${b.text}"`
+  )
+  return [`${playerName}${only('player')}: ${turn.player}`, ...beats, ...(turn.interrupted ? [`(${playerName} cuts in here.)`] : [])].join(
+    '\n'
+  )
 }
 
 /** "Ada", "Ada and Ben", "Ada, Ben and Cy". */

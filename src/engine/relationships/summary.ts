@@ -1,4 +1,4 @@
-import { holdsSecret, learnSecrets, secretById, secretsOf, visibleTurns } from '@engine/state'
+import { heardBy, holdsSecret, learnSecrets, privateAt, secretById, secretsOf, toldTo, visibleTurns, type Turn } from '@engine/state'
 import { caresAbout, feelingWords, tagWord, type Character, type Meters } from '@engine/characters'
 import { meterWords, type Ruleset } from '@engine/rules'
 import {
@@ -48,9 +48,18 @@ function reads(
 function claims(content: Pack, state: GameState, id: string): string[] {
   const scene = state.scene!
   const name = (who: string) => firstName(characterById(content, who)?.name ?? who)
-  return scene.turns.flatMap((t) =>
+  // Only claims made where the witness heard them (Milestone 6.6 task 4b).
+  return scene.turns.flatMap((t, i) =>
     (t.records?.leaks ?? [])
-      .filter((l) => l.by !== id && l.by !== 'narration' && l.by !== 'player' && !scene.told.includes(l.secret))
+      .filter(
+        (l) =>
+          l.by !== id &&
+          l.by !== 'narration' &&
+          l.by !== 'player' &&
+          !scene.told.includes(l.secret) &&
+          sawTurn(scene, id, i) &&
+          heardBy(scene, i, l.at, id)
+      )
       .map((l) => `${name(l.by)} said, as if they knew it, "${l.words}"`)
   )
 }
@@ -64,11 +73,12 @@ export function witnesses(state: GameState): string[] {
 /**
  * What a witness took in, for the witness calls (memory §3, decided 2026-12-11; Milestone 6.5 revision 3C). The 2026-12-11
  * play: a fixer in a booth at the back remembered hearing a story told at the bar, and remembered the player coming to her
- * booth, which never happened: her portrait ("gracious with strangers") written as an event. The game doesn't track who
- * can hear whom; the transcript carries where people were, and the call judges from it.
+ * booth, which never happened: her portrait ("gracious with strangers") written as an event. Since Milestone 6.6 task
+ * 4b the transcript leaves out private words the witness didn't hear; beyond that it carries where people were, and the
+ * call judges from it.
  */
 export function perceptionRules(me: string): string {
-  return `- What ${me} took in: the scene below is everything said and done, not what ${me} saw and heard. Judge it from where people were (how the scene opened, and who moved where): from across a room ${me} sees who went where and what people did, and hears what is said loudly or to ${me}, never a quiet conversation elsewhere. What ${me} didn't see or hear isn't ${me}'s to remember, unless someone told ${me} about it in the scene: then it is remembered as told, and by whom.
+  return `- What ${me} took in: the scene below leaves out words said privately that ${me} didn't hear, but is otherwise everything said and done, not what ${me} saw and heard. Judge it from where people were (how the scene opened, and who moved where): from across a room ${me} sees who went where and what people did, and hears what is said loudly or to ${me}, never a quiet conversation elsewhere. What ${me} didn't see or hear isn't ${me}'s to remember, unless someone told ${me} about it in the scene: then it is remembered as told, and by whom.
 - Who ${me} is shapes how ${me} took the scene, never what happened: the lines about ${me} (how ${me} tends to be, what ${me} wants and values, what ${me} remembers) are not events. A visit, a greeting or a conversation counts only if the scene shows it.`
 }
 
@@ -95,13 +105,27 @@ export function transcript(content: Pack, state: GameState, witness?: string): s
     scene.opening && scene.opening.length > 0 && (witness === undefined || sawTurn(scene, witness, 0))
       ? [`(How the scene opened.)\n${scene.opening.map((b) => b.text).join('\n')}`]
       : []
+  // Words said privately that the witness didn't hear (Milestone 6.6 task 4b): only what anyone could see, that
+  // something was said to someone; narration only someone else noticed is left out.
+  const heard = (i: number, at: 'player' | number) => witness === undefined || heardBy(scene, i, at, witness)
+  const listed = (xs: string[]) => (xs.length <= 1 ? (xs[0] ?? '') : `${xs.slice(0, -1).join(', ')} and ${xs.at(-1)}`)
+  const unheard = (t: Turn, at: 'player' | number, by: string) => {
+    const to = (privateAt(t, at)?.to ?? []).filter((x) => x !== witness).map((x) => (x === 'player' ? state.player.name : name(x)))
+    return `(${by} says something to ${to.length > 0 ? listed(to) : 'someone'} that ${name(witness!)} doesn't hear.)`
+  }
   const turns = (witness === undefined ? scene.turns : visibleTurns(scene, [witness]))
     .flatMap((t, i) => (witness === undefined || sawTurn(scene, witness, i) ? [{ t, i }] : []))
     .map(({ t, i }) =>
       [
-        `${state.player.name}: ${t.player}`,
+        heard(i, 'player') ? `${state.player.name}: ${t.player}` : unheard(t, 'player', state.player.name),
         ...t.checks.map((c) => `(${c.line})`),
-        ...t.beats.map((b) => (b.kind === 'narration' ? b.text : `${name(b.speaker)}: ${b.text}`)),
+        ...t.beats.flatMap((b, j) =>
+          heard(i, j + 1)
+            ? [b.kind === 'narration' ? b.text : `${name(b.speaker)}: ${b.text}`]
+            : b.kind === 'narration'
+              ? []
+              : [unheard(t, j + 1, name(b.speaker))]
+        ),
         ...moved(i)
       ].join('\n')
     )
@@ -141,7 +165,7 @@ export function meterTask(r: Ruleset): { fields: string; names: string; meaning:
 function task(content: Pack, state: GameState, c: Character, others: Character[]): string {
   const r = content.ruleset
   const heard = exposedTo(content, state, c).length > 0
-  const topics = sceneTopics(content, state).length > 0
+  const topics = sceneTopics(content, state, c.id).length > 0
   const perScene = r.memory.perScene[c.tier]
   const core = r.memory.core[c.tier]
   const player = state.player.name
@@ -198,7 +222,7 @@ function tieLines(content: Pack, state: GameState, c: Character): string[] {
 
 /** Their own secrets said on screen this scene (memory §4: one of their secrets revealed forces a Core memory). */
 const revealedSecrets = (content: Pack, state: GameState, c: Character) =>
-  secretsOf(content, state, c).filter((s) => state.scene!.told.includes(`${c.id}.${s.id}`))
+  secretsOf(content, state, c).filter((s) => toldTo(state.scene!, `${c.id}.${s.id}`).includes(c.id))
 
 /**
  * The memories a witness brings to their summary, with ids so it can name what the scene revisited: what they recalled
@@ -226,10 +250,28 @@ function exposedTo(content: Pack, state: GameState, c: Character): { id: string;
 
 /**
  * What the scene's memories can be tagged with (memory §7; decided 2026-11-13): the codex entries the conversation
- * brought up and the secrets that came out, by id, with a title for each. The summary picks from these only.
+ * brought up and the secrets that came out, by id, with a title for each. The summary picks from these only. For a
+ * witness (Milestone 6.6 task 4b), only the turns they were there for, and a secret only when it came out where they
+ * heard it or is their own.
  */
-export function sceneTopics(content: Pack, state: GameState): { id: string; title: string }[] {
-  const ids = [...new Set(state.scene!.turns.flatMap((t) => t.topics ?? []))]
+export function sceneTopics(content: Pack, state: GameState, witness?: string): { id: string; title: string }[] {
+  const scene = state.scene!
+  const ids = [
+    ...new Set(
+      scene.turns.flatMap((t, i) =>
+        witness === undefined
+          ? (t.topics ?? [])
+          : sawTurn(scene, witness, i)
+            ? (t.topics ?? []).filter(
+                (id) =>
+                  !secretById(content, state, id) ||
+                  id.startsWith(`${witness}.`) ||
+                  (t.exposed ?? []).some((e) => e.secret === id && e.to.includes(witness))
+              )
+            : []
+      )
+    )
+  ]
   return ids.flatMap((id) => {
     const entry = entryById(content.codex, id)
     if (entry) return [{ id, title: entry.title }]
@@ -283,7 +325,7 @@ export function about(content: Pack, state: GameState, c: Character, others: Cha
       (s) => `- ${me}'s secret [${s.id}] came out on screen this scene${memory ? ` (a Core memory for ${me})` : ''}.`
     ),
     ...(() => {
-      const topics = memory ? sceneTopics(content, state) : []
+      const topics = memory ? sceneTopics(content, state, c.id) : []
       return topics.length > 0 ? [`- Topics that came up this scene: ${topics.map((t) => `[${t.id}] ${t.title}`).join('; ')}.`] : []
     })(),
     ...(() => {
@@ -563,7 +605,7 @@ function makeMemories(
   })
   let memories = [...all]
   const place = scene.locationId
-  const allowed = new Set(sceneTopics(content, state).map((t) => t.id))
+  const allowed = new Set(sceneTopics(content, state, c.id).map((t) => t.id))
   const dropped = [...new Set(graded.flatMap((m) => (m.topics ?? []).filter((t) => !allowed.has(t))))]
   if (dropped.length > 0) notes.push(`dropped topics that didn't come up: ${dropped.join(', ')}`)
   const about = ['player', ...witnesses(state).filter((x) => x !== c.id)]

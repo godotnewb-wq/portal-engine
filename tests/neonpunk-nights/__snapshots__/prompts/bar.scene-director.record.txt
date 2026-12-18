@@ -124,20 +124,26 @@
     "pools": {
       "vex": [
         {
-          "id": "knowledge.stairs-access.1",
-          "text": "The Sump Lantern’s back door opens onto an unpatrolled maintenance stair.",
-          "source": "knowledge",
-          "unheard": true
-        },
-        {
           "id": "knowledge.vex-slate.1",
           "text": "Vex carries a small standing debt at the Sump Lantern.",
           "source": "knowledge",
           "unheard": true
         },
         {
+          "id": "knowledge.stairs-access.1",
+          "text": "The Sump Lantern’s back door opens onto an unpatrolled maintenance stair.",
+          "source": "knowledge",
+          "unheard": true
+        },
+        {
           "id": "knowledge.gin.1",
-          "text": "authored reported: Vex says the bartender waters the cheap gin.",
+          "text": "Vex says the bartender waters the cheap gin.",
+          "source": "knowledge",
+          "unheard": true
+        },
+        {
+          "id": "knowledge.vex-runs.1",
+          "text": "Vex made two sealed runs for Oria. Both paid on time. One went wrong.",
           "source": "knowledge",
           "unheard": true
         },
@@ -152,18 +158,18 @@
           "text": "Two years ago the Drowned Saints stopped Sef at a checkpoint.",
           "source": "knowledge",
           "unheard": true
-        },
-        {
-          "id": "knowledge.sef-tip.1",
-          "text": "The Saints stopped Sef on a tip. This does not identify who supplied it.",
-          "source": "knowledge",
-          "unheard": true
         }
       ],
       "brask": [
         {
           "id": "knowledge.chiller.1",
           "text": "Brask fixed the Sump Lantern’s ice chiller last winter and drinks free there on Tuesdays.",
+          "source": "knowledge",
+          "unheard": true
+        },
+        {
+          "id": "knowledge.tide.1",
+          "text": "The lower level at Pump Station Nine fills with the tide around midnight. Its upper route is separate.",
           "source": "knowledge",
           "unheard": true
         },
@@ -186,12 +192,6 @@
           "unheard": true
         },
         {
-          "id": "knowledge.tide.1",
-          "text": "The lower level at Pump Station Nine fills with the tide around midnight. Its upper route is separate.",
-          "source": "knowledge",
-          "unheard": true
-        },
-        {
           "id": "knowledge.drain.1",
           "text": "At Pump Station Nine, turning the big wheel-valves in the right order drains the lower level for about twenty minutes only if the seals hold. Failed seals or a wrong sequence grant no dry interval.",
           "source": "knowledge",
@@ -200,14 +200,14 @@
       ],
       "oria-senn": [
         {
-          "id": "knowledge.job-pay.1",
-          "text": "The client offers triple the usual rate and has not told Oria why.",
+          "id": "knowledge.brask-friend.1",
+          "text": "Oria knows Vex is Brask’s friend and that Brask services many Ninth Turn pumps.",
           "source": "knowledge",
           "unheard": true
         },
         {
-          "id": "knowledge.brask-friend.1",
-          "text": "Oria knows Vex is Brask’s friend and that Brask services many Ninth Turn pumps.",
+          "id": "knowledge.job-pay.1",
+          "text": "The client offers triple the usual rate and has not told Oria why.",
           "source": "knowledge",
           "unheard": true
         },
@@ -250,14 +250,14 @@
           "unheard": true
         },
         {
-          "id": "knowledge.bar-inquiry.1",
-          "text": "A Grid agent has asked Dunmar who drinks together. Dunmar has not answered.",
+          "id": "knowledge.vex-slate.1",
+          "text": "Vex’s bar slate has stood near forty cinders for three years.",
           "source": "knowledge",
           "unheard": true
         },
         {
-          "id": "knowledge.vex-slate.1",
-          "text": "Vex’s bar slate has stood near forty cinders for three years.",
+          "id": "knowledge.bar-inquiry.1",
+          "text": "A Grid agent has asked Dunmar who drinks together. Dunmar has not answered.",
           "source": "knowledge",
           "unheard": true
         },

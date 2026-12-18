@@ -128,6 +128,11 @@ export interface PoolFact {
   /** The player hasn't been told it on screen this scene. */
   unheard: boolean
   /**
+   * Knowledge they hold in an older version than the world's current one (knowledge pool design §§8–9): what they would
+   * say, marked for the director only. The writer gets their account as it is.
+   */
+  stale?: boolean
+  /**
    * What it is for, from the director's `draws_on` (Milestone 6.5 task 5, decided 2026-12-08 after the wording test):
    * the question it answers or the terms it states, as the clause after "If" ("someone asks when the boat leaves"). The
    * writer gets the fact only on that condition. Left out by a director that didn't give it, and on older logs.
@@ -208,6 +213,31 @@ export interface ScenePlan {
   accompany?: { who: string; reason: string; until?: string }[]
   /** Who stops going along this turn, and why. */
   unaccompany?: { who: string; reason: string }[]
+  /** Words meant for some of those present and not the rest, as planned (Milestone 6.6 task 4b). */
+  private?: Private[]
+  /** Past events someone in focus may tell, one account for everyone who was there (Milestone 6.6 task 4c). */
+  history?: History[]
+}
+
+/**
+ * A past event planned for a turn (knowledge pool design §7, shared history; director writer, bounded improvisation):
+ * `who` (in focus) lived through it, `with` the others who were there (characters by id; never the player, whose past is
+ * theirs to tell), and `event` is what anyone there would have seen happen: one account, which each may tell their own way.
+ */
+export interface History {
+  who: string
+  with: string[]
+  event: string
+}
+
+/**
+ * Private words planned for a turn (knowledge pool design §7): `who` (the player or someone present) says them to `to`
+ * (people present, or the player) and no one else. `what` is the gist, for the writer and the bookkeeper.
+ */
+export interface Private {
+  who: string
+  to: string[]
+  what: string
 }
 
 /** A turn's length in the story: the duration word and its minutes from the ruleset. */

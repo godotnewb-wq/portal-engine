@@ -7,7 +7,7 @@ import { intensityOn, knownByName, secretById, secretKnowers, seenAs, type GameS
 import { dayOf } from '@engine/time'
 import { type ParsedReply } from './beats'
 import { type Problem } from './checks'
-import { claimLines, cutIn, whereSceneStands } from './context'
+import { claimLines, cutIn, historyLines, whereSceneStands } from './context'
 import { canSay, sceneFacts } from './facts'
 import { termLines } from './terms'
 import { feelingsNow, feltWords, shown, shownWords } from './feelings'
@@ -20,7 +20,7 @@ import { FUNCTION_WORDS, OWNED_PHRASE_WORDS, plainWords, runs, wholeWords } from
 import { OVERUSED_PHRASES, SCENE_LENGTH } from './style'
 import { knowledgeLines, speakerTies, voiceCard } from './writerParts'
 import { deflections, keptAbout, scrubbed } from './deflection'
-import { RECENT_TURNS, presentCast, turnText } from './sceneText'
+import { RECENT_TURNS, listed, presentCast, turnText } from './sceneText'
 import { arrivalText, nowText, premiseOf, whyHereLines } from './when'
 import { outsideNow, settingOffText } from './travel'
 import { inRoomLines, loggedLines, scheduleLines } from './room'
@@ -50,7 +50,7 @@ import { inRoomLines, loggedLines, scheduleLines } from './room'
  */
 export const SCENE_STYLE = `How it should read:
 - One scene, one story. Everything the scene has established stays true until a line on screen changes it: where people are and who is with whom; what they hold, ordered or put down; what was asked, offered, agreed or refused, and at what price; names given; what each person knows; how each feels and how they are getting on. "Where the scene stands", "How the scene opened", "Earlier in the scene" and "Last turns" are the story so far: only what they show has happened here, and nobody refers back to anything else.
-- What happened before tonight starts from their cards and what they know. Asked about their past, or with a reason in the conversation, someone may tell something the cards don't say, as long as it fits what is established; nobody has to. A fact keeps its event: it can gain a detail, never become a different event. A past shared with someone here is one both would recognize: they may remember it differently or disagree about why, but not about what happened. Keep apart what happened ("You fell asleep on the tram"), what someone thinks of it ("You were worn out") and a guess ("You'd had a few, I'd say").
+- What happened before tonight starts from their cards and what they know. Asked about their past, or with a reason in the conversation, someone may tell something the cards don't say, as long as it fits what is established; nobody has to. A fact keeps its event: it can gain a detail, never become a different event. A past shared with someone here is one both would recognize: they may remember it differently or disagree about why, but not about what happened. Once someone has told what happened, later lines keep to it. Keep apart what happened ("You fell asleep on the tram"), what someone thinks of it ("You were worn out") and a guess ("You'd had a few, I'd say").
 - Write the exchange from inside the conversation, starting with the person the player addressed. For each person in the moment, two things: what they understood (whom they heard, and what that person meant), and what they choose to do about it: answer, pick up on an implication, press after a refusal, visibly dodge, step in, carry on with their work, wait, or let the moment pass. Their habits and what they are to the listener can change either. Show what the player sees and hears; narration can connect a reply to something someone did or noticed.
 - People mean what they said: a later line agrees with their earlier ones, or shows them changing their mind and why.
 - What someone says and does comes from what just happened to them: what was said, who is there, how it lands. What presses on them is an undercurrent: it shows in what they choose, avoid or notice, rarely in what they say outright. Someone keeping a confidence can seem entirely at ease; a tell shows when this turn's brief or a roll calls for it. The tell itself can show to anyone; who recognizes it, and who knows what lies under it, are separate.
@@ -230,6 +230,24 @@ function undercurrent(content: Pack, state: GameState, who: string, p: LivePress
   return ` Underneath, what ${name(p.ref)} ${p.ref === 'player' ? 'are' : 'is'} to ${self} matters here: ${clip(p.text)}.`
 }
 
+/**
+ * Words planned for some of those present and not the rest (knowledge pool design §7, Milestone 6.6 task 4b): who says
+ * them to whom, the gist, and how to write them so no one else takes them in: the words as the speaker's own line, what
+ * anyone could see as narration of its own (keeping visible gestures apart from private words). Empty when none.
+ */
+export function privateText(plan: TurnPlan, nameOf: (id: string) => string): string {
+  const asides = plan.private ?? []
+  if (asides.length === 0) return ''
+  const name = (id: string) => (id === 'player' ? 'you' : nameOf(id))
+  const lines = asides.map((p) => {
+    const to = listed(p.to.map(name))
+    if (p.who === 'player') return `- You, to ${to} only: ${p.what}. The others see you lean in, not what you say.`
+    const overheard = p.to.includes('player') ? '' : " You aren't close enough to hear it: show only what you can see."
+    return `- ${nameOf(p.who)}, to ${to} only: ${p.what}.${overheard}`
+  })
+  return `${lines.join('\n')}\nPrivate words go in the speaker's own line; what the others could see (a lean, a lowered voice) goes in narration of its own. No one else hears them: nobody else answers them, repeats them or acts on them, only on what they saw.`
+}
+
 /** The writer's brief from the turn's plan (redesign §6.2). */
 export function buildSceneWriterPrompt(content: Pack, state: GameState, plan: TurnPlan, input: string): Prompt {
   const original = state.scene!
@@ -377,6 +395,7 @@ export function buildSceneWriterPrompt(content: Pack, state: GameState, plan: Tu
       )
   )
   const claims = claimLines(content, state)
+  const historyTold = historyLines(content, state)
   const recent = Object.entries(used).map(
     ([id, u]) => `- ${nameOf(id)}: ${[...u.slang.map((t) => `"${t}"`), ...u.gestures.map(wholeWords)].join('; ')}`
   )
@@ -388,7 +407,6 @@ export function buildSceneWriterPrompt(content: Pack, state: GameState, plan: Tu
   // the last turns used none, the writer is asked for one small one.
   const placeQuiet =
     scene.turns.length >= RECENT_USE_TURNS && details.length === [...texture.sights, ...texture.sounds, ...texture.smells].length
-  const listed = (names: string[]) => (names.length <= 1 ? (names[0] ?? '') : `${names.slice(0, -1).join(', ')} and ${names.at(-1)}`)
 
   // What the writer is given besides what was said on screen, with anything that gives a deflected secret away taken out
   // (Milestone 6.6 task 3): the safe topic alone says what is kept, so a want, a fact on hand or a note can't say it.
@@ -413,6 +431,9 @@ export function buildSceneWriterPrompt(content: Pack, state: GameState, plan: Tu
     terms.length > 0 &&
       `# Terms on the table this scene (keep to them: nothing is agreed until someone accepts on screen)\n${terms.join('\n')}`,
     claims.length > 0 && `# Claimed but never confirmed (claims, not facts: anyone may doubt or deny them)\n${claims.join('\n')}`,
+    // Past events told this scene (Milestone 6.6 task 4c), in the words delivered: what happened stays as told.
+    historyTold.length > 0 &&
+      `# Past events told this scene (what happened stays as told; anyone else who was there may remember it differently, never as a different event)\n${historyTold.join('\n')}`,
     // Material by person, labelled as material: laid out person by person and called "this moment", it was written as
     // each one's part rather than one exchange (2026-11-24 play: a fact and a want joined into a line that answered nothing).
     brief(
@@ -447,6 +468,14 @@ export function buildSceneWriterPrompt(content: Pack, state: GameState, plan: Tu
         .join('')}`,
     plan.leaves.length > 0 &&
       `# Leaving this turn\n${listed(plan.leaves.map(nameOf))} ${plan.leaves.length === 1 ? 'leaves' : 'leave'}. Show them going.`,
+    privateText(plan, nameOf) && `# Said privately this turn\n${privateText(plan, nameOf)}`,
+    // A past event the director planned (task 4c): one account for everyone who was there.
+    brief(
+      (plan.history ?? []).length > 0 &&
+        `# Their past, if it comes up (one account for everyone who was there: each may tell it their own way or disagree about why, never as a different event; told only when the conversation asks for it)\n${plan
+          .history!.map((h) => `- ${nameOf(h.who)}${h.with.length > 0 ? `, with ${listed(h.with.map(nameOf))}` : ''}: ${h.event}`)
+          .join('\n')}`
+    ),
     plan.move && `# Setting off\n${settingOffText(content, state, plan.move)}`,
     brief(plan.walk_ons.length > 0 && `# Walk-ons\n${plan.walk_ons.map((w) => `- ${nameOf(w.id)}: ${w.line}`).join('\n')}`),
     // A natural close is a pause, not an ending (Milestone 6 task 9, finding A4): the player may play on.

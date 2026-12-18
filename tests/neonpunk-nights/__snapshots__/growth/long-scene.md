@@ -2,11 +2,11 @@
 
 Scripted turns at the Sump Lantern, no model call. Tokens are characters ÷ 4. System prompts are measured as totals; user messages by section.
 
-Director system: 6448, 6633, 6755, 6687, 6696, 6769. Writer system: 4547, 4442, 4339, 4339, 4330, 4314.
+Director system: 6736, 6917, 7044, 6976, 6980, 7058. Writer system: 4562, 4457, 4355, 4355, 4345, 4330.
 
 | director user | turn 1 | turn 5 | turn 10 | turn 15 | turn 20 | turn 25 |
 |---|---:|---:|---:|---:|---:|---:|
-| **total** | 1385 | 1771 | 2019 | 2025 | 2145 | 2404 |
+| **total** | 1385 | 1672 | 2018 | 2046 | 2151 | 2393 |
 | (top) | 0 | 0 | 0 | 0 | 0 | 0 |
 | # Now | 8 | 8 | 8 | 8 | 8 | 8 |
 | # The situation | 34 | 34 | 34 | 34 | 34 | 34 |
@@ -18,7 +18,7 @@ Director system: 6448, 6633, 6755, 6687, 6696, 6769. Writer system: 4547, 4442, 
 | # Current constraints for resolving actions only. Never grant speakers knowledge from these. | 221 | 221 | 221 | 221 | 221 | 221 |
 | # Official stances between the factions here | 14 | 14 | 14 | 14 | 14 | 14 |
 | # What could press on each person this turn | 70 | 70 | 70 | 70 | 70 | 70 |
-| # Facts they could draw on | 644 | 715 | 628 | 623 | 634 | 665 |
+| # Facts they could draw on | 643 | 615 | 625 | 643 | 638 | 653 |
 | # Places the player could go | 174 | 174 | 174 | 174 | 174 | 174 |
 | # The player says or does | 9 | 12 | 15 | 13 | 13 | 11 |
 | # Earlier in the scene |  | 20 | 160 | 303 | 415 | 501 |
@@ -136,19 +136,19 @@ Oria: "Only that the client is patient and I am not."
 # Facts they could draw on (ids for draws_on)
 Vex [vex]:
 - [knowledge.sef-tip.1] The Saints stopped Sef on a tip. This does not identify who supplied it.
-- [knowledge.checkpoint.1] Bulk checkpoints changed hands twice this year. Present control is uncertain.
 - [knowledge.stairs-control.1] The Drowned Saints control the lower stairs and the flooded pump stations beneath them. The Ward Office has nominal authority.
 - [knowledge.tithe.1] The Drowned Saints collect the tithe from people using the lower stairs at the landing halfway down.
 - [knowledge.skim.1] The Drowned Saints skim raw Aether from the water at Pump Station Nine.
 - [knowledge.vex-slate.1] Vex carries a small standing debt at the Sump Lantern.
+- [knowledge.gin.1] Vex says the bartender waters the cheap gin.
 
 Brask [brask]:
 - [knowledge.service.1] Brask services the Saints’ skim pump in the upper gallery at Station Nine. Ysolde knows he understands the valves.
-- [knowledge.checkpoint.1] Bulk checkpoints changed hands twice this year. Present control is uncertain.
 - [knowledge.stairs-control.1] The Drowned Saints control the lower stairs and the flooded pump stations beneath them. The Ward Office has nominal authority.
 - [knowledge.tithe.1] The Drowned Saints collect the tithe from people using the lower stairs at the landing halfway down.
 - [knowledge.skim.1] The Drowned Saints skim raw Aether from the water at Pump Station Nine.
 - [knowledge.chiller.1] Brask fixed the Sump Lantern’s ice chiller last winter and drinks free there on Tuesdays.
+- [knowledge.filter.1] Brask’s filter design needs a ceramic core costing more than a month of his wages.
 
 Oria Senn [oria-senn]:
 - [knowledge.brask-friend.1] Oria knows Vex is Brask’s friend and that Brask services many Ninth Turn pumps.
@@ -159,10 +159,10 @@ Oria Senn [oria-senn]:
 - [oria-senn.k2] Oria has heard good things about Brask’s work.
 
 Kesh [kesh]:
-- [knowledge.checkpoint.1] Bulk checkpoints changed hands twice this year. Present control is uncertain.
 - [knowledge.stairs-control.1] The Drowned Saints control the lower stairs and the flooded pump stations beneath them. The Ward Office has nominal authority.
 - [knowledge.tithe.1] The Drowned Saints collect the tithe from people using the lower stairs at the landing halfway down.
 - [knowledge.skim.1] The Drowned Saints skim raw Aether from the water at Pump Station Nine.
 - [knowledge.conductor.1] Kesh has conducted car 14 for eleven years.
 - [knowledge.car-parts.1] Car 14 has been rewired three times. Its heating fails before its lights.
+- [knowledge.crew-eta.1] Dispatch’s last message reported a crew on the way with no arrival time.
 

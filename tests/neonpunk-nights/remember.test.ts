@@ -37,7 +37,7 @@ describe('memory replay', () => {
     expect(replays[0]!.samples[0]!.memories).toEqual(['(normal) Saw the deal go sour.'])
     // The current prompt, with every turn of the scene, the last one included.
     const lastInput = log.turns.filter((t) => t.sceneId === sceneId).at(-1)!.input
-    expect(seen[0]!.system).toContain('took in: the scene below is everything said and done')
+    expect(seen[0]!.system).toContain('took in: the scene below leaves out words said privately')
     expect(seen[0]!.user).toContain(lastInput)
     expect(renderMemoryReplays(content, replays, { model: 'mock' })).toContain('### Sample 2')
   })

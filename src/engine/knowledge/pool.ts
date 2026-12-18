@@ -95,9 +95,19 @@ export function accountFor(setting: Setting, who: Reader, e: Entry, save: Knowle
   return accounts[0]
 }
 
-export function disclosure(account: Account | undefined, keeping: readonly { entry: string }[] = []) {
+/**
+ * What someone may repeat of their account, attributed when it was a report: "Ada reported: …" by the name `nameOf`
+ * gives the source, never an id. A source `nameOf` gives no name (a pack's own rumor, whose text already says who
+ * reports it) adds nothing: a pack rumor came out as "authored reported: …".
+ */
+export function disclosure(
+  account: Account | undefined,
+  keeping: readonly { entry: string }[] = [],
+  nameOf: (source: string) => string | undefined = () => undefined
+) {
   if (!account || account.degree === 'mention' || keeping.some((k) => k.entry === account.entry)) return undefined
-  return account.basis === 'report' ? account.source + ' reported: ' + account.meaning : account.meaning
+  const source = account.basis === 'report' ? nameOf(account.source) : undefined
+  return source ? source + ' reported: ' + account.meaning : account.meaning
 }
 
 // The initial slice only accepts literal delivery. Paraphrases need the later semantic audit.

@@ -19,7 +19,18 @@ export function termsOf(turns: Pick<Turn, 'id' | 'records'>[]): Term[] {
           const answered = terms.find((x) => x.id === c.answers)
           if (answered?.status === 'open') Object.assign(answered, { status: 'countered', closedBy: c.by, closedTurn: t.id })
         }
-        terms.push({ id: c.term, by: c.by, what: c.what, turn: t.id, ...(c.answers && { answers: c.answers }), status: 'open' })
+        // Made in private words (Milestone 6.6 task 4b), it stands between those who heard it.
+        const aside = t.records?.private.find((p) => p.at === c.at)
+        const heard = aside && [...new Set(['player', c.by, ...aside.to])]
+        terms.push({
+          id: c.term,
+          by: c.by,
+          what: c.what,
+          turn: t.id,
+          ...(c.answers && { answers: c.answers }),
+          ...(heard && { heard }),
+          status: 'open'
+        })
       } else if (found?.status === 'open') {
         const status = c.kind === 'accept' ? 'accepted' : c.kind === 'decline' ? 'declined' : 'withdrawn'
         Object.assign(found, { status, closedBy: c.by, closedTurn: t.id })
@@ -46,6 +57,7 @@ export function termLines(content: Pack, state: GameState): string[] {
               ? 'Withdrawn.'
               : // A counteroffer changes the points it names (facts design §8, decided 2026-12-11); the rest still stands.
                 `Countered by ${who(t.closedBy ?? '')} on the points the counteroffer changes; the rest stands.`
-    return `- [${t.id}] ${kind}: ${t.what}. ${now}`
+    const only = t.heard ? ` Made privately: only ${t.heard.map(who).join(', ')} heard it.` : ''
+    return `- [${t.id}] ${kind}: ${t.what}. ${now}${only}`
   })
 }

@@ -1,4 +1,5 @@
 export * from './knowledge'
+export * from './hearing'
 export * from './saveFormat'
 export * from './scene'
 export * from './schema'

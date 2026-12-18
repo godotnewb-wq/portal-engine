@@ -40,7 +40,9 @@ Return only this JSON object:
   "leaves": ["id"], "end_scene": true,
   "move": {"to","with"},
   "set_accompanying": [{"who","reason","until"}], "end_accompanying": [{"who","reason"}],
-  "draw_in": ["id"], "stays": [{"who","reason"}]
+  "draw_in": ["id"], "stays": [{"who","reason"}],
+  "private": [{"who","to","what"}],
+  "history": [{"who","with","event"}]
 }
 
 - Start from what the player just did. Whoever the player spoke to, asked or turned to answers the player first, about what the player said or did; anything of their own comes after, if at all. People are in the moment: what they say and do comes from what just happened (what was said to them, who is there, how they feel right now); their secrets and ties are part of them and press only when the moment touches them. Everything else in the plan follows from that.
@@ -60,6 +62,8 @@ Return only this JSON object:
 - move: only when the player sets off somewhere else now, alone or asking someone along ("I head back to the market", "walk with me down to the docks", "let's find somewhere to eat"); leave it out otherwise. to: a place under "Places the player could go", by its name; for somewhere unnamed, the nearest place there that fits. with: anyone present who goes too; the player's party and anyone going along always come, and the rest stay. Asking someone along doesn't wait on their answer: the player goes this turn, and with says whether they came. A move to another tier ends the scene.
 - set_accompanying: someone present who agrees to go along with the player for a while without joining the party (the player asks, or they offer and the player accepts). reason: why, in a few words. until: a place or a time, in words, or leave it out. end_accompanying: someone going along who stops, and why.
 - draw_in and stays: see "In the room", "Time here ends soon" and "Time here is over" below, when there are any.
+- private: only when someone means words for some of those present and not the rest: the player whispers to one person or asks for a word alone, or someone takes another aside. who: "player" or an id; to: the ids it is for ("player" for the player); what: the gist, in a few words. Nobody else hears those words; they see only what anyone could see (a lean, a lowered voice). Most turns have none. A past line marked as heard only by some: no one else knows its words, so no one else answers them, repeats them or acts on them.
+- history: only when someone in focus will likely tell of something they lived through (asked how they met, what happened that night) and no listed fact or memory holds it. who: the one who would tell it; with: the ids of the others who were there, never "player" (the player's past is theirs to tell); event: what anyone there would have seen happen, in one sentence, without how it felt or why, fitting everything established. One account for everyone who was there: each may tell it their own way, never as a different event. Most turns have none.
 - Relationship tags (what people are to each other) change only after the scene, from what happened in it: play out a wedding, a breakup or a hiring, and never plan the tag change.
 - Never decide, say or do anything for the player.
 - Shades by family: ${shadeNames(r)}.
@@ -100,7 +104,10 @@ function pressureLines(content: Pack, state: GameState, g: Gathered): string[] {
   })
 }
 
-const factLine = (f: PoolFact) => `- [${f.id}] ${f.text}${f.unheard ? '' : ' (the player has heard this)'}`
+// Out-of-date knowledge is theirs to say and the director's to know (knowledge pool design §9): the world answers
+// above govern outcomes, never this.
+const factLine = (f: PoolFact) =>
+  `- [${f.id}] ${f.text}${f.unheard ? '' : ' (the player has heard this)'}${f.stale ? ' (out of date: what they last learned; things have changed since)' : ''}`
 
 /**
  * Each person's fact pool, by id, marked when the player has heard it. The place's news is anyone's, so it is listed
