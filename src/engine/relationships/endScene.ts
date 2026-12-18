@@ -1,9 +1,10 @@
-import type { GameState, TieChange } from '@engine/state'
+import { sceneSettlements, type GameState, type TieChange } from '@engine/state'
 import { characterById, type Pack } from '@engine/pack'
 import { firstName } from '@engine/core'
 import { whoIs } from './aftermath'
 import { traced, TracedError, type CallTrace, type LlmReply, type Prompt } from '@engine/core'
 import { applyAudit, auditKnowledge, type AuditTrace } from './audit'
+import { pool } from '@engine/knowledge'
 import {
   applySummaries,
   buildMemoryPrompt,
@@ -32,8 +33,41 @@ export interface SceneEndTrace {
   timing?: SceneEndTiming
   /** The scene end's measures (Milestone 6 task 11; scene end calls, Measures): counted, nothing changes by them. */
   measures?: SceneEndMeasures
-  /** The knowledge audit (Milestone 6.6 task 6): its calls, what it concluded and what applying it turned down. */
-  knowledge?: Omit<AuditTrace, 'calls'> & { refused: string[] }
+  /**
+   * The knowledge audit (Milestone 6.6 tasks 6 and 8): what it concluded, what applying it turned down, and what the
+   * close did to the pool: accounts made or changed, entries and versions added (with their kind), entries expired, and
+   * the pool's size after. Its calls are with the others.
+   */
+  knowledge?: Omit<AuditTrace, 'calls'> & { refused: string[]; director: DirectorSettled[]; pool: PoolChange }
+}
+
+/** A rumor the director settled during the scene (task 5), as the close applied it. */
+export interface DirectorSettled {
+  entry: string
+  result: 'confirmed' | 'disproved'
+}
+
+/** What a scene's close did to the knowledge pool (task 8), for the logs and the bench. */
+export interface PoolChange {
+  /** Accounts made or changed: someone learned something, or kept what they held at a change. */
+  learned: number
+  /** Entries and versions added, by id and version, with their kind: a new entry is version 1. */
+  added: { id: string; version: number; kind: 'fact' | 'rumor' }[]
+  expired: string[]
+  /** After the close: entries in force, versions the save keeps, accounts. */
+  size: { entries: number; changes: number; accounts: number }
+}
+
+/** How the pool changed from one save's knowledge to the next. */
+export function poolChange(content: Pack, before: GameState['knowledge'], after: GameState['knowledge']): PoolChange {
+  const had = new Set(before.changes.map((e) => `${e.id}@${e.version}`))
+  const old = new Map(before.accounts.map((a) => [`${a.entry}|${a.person}`, JSON.stringify(a)]))
+  return {
+    learned: after.accounts.filter((a) => old.get(`${a.entry}|${a.person}`) !== JSON.stringify(a)).length,
+    added: after.changes.filter((e) => !had.has(`${e.id}@${e.version}`)).map((e) => ({ id: e.id, version: e.version, kind: e.kind })),
+    expired: after.retired.filter((id) => !before.retired.includes(id)),
+    size: { entries: pool(content.knowledge ?? [], after).current.size, changes: after.changes.length, accounts: after.accounts.length }
+  }
 }
 
 /**
@@ -47,6 +81,8 @@ export interface SceneEndMeasures {
   witnesses: string[]
   quiet: string[]
   disagree: { id: string; toward: string }[]
+  /** UTF-8 bytes of the game state's JSON after the close, without the save file's wrapper (Milestone 6.6 task 8). */
+  saveBytes?: number
 }
 
 /**
@@ -223,7 +259,8 @@ export function closeScene(
   const measures: SceneEndMeasures = {
     witnesses: witnesses(state),
     quiet: quietWitnesses(content, state),
-    disagree: disagreements(content, state, summaries)
+    disagree: disagreements(content, state, summaries),
+    saveBytes: new TextEncoder().encode(JSON.stringify(next)).length
   }
   const trace: SceneEndTrace = {
     measures,
@@ -242,7 +279,19 @@ export function closeScene(
     ...(scene.answered.length > 0 && { answered: scene.answered.map(({ accepted, ...change }) => ({ change, accepted })) }),
     // Parallel calls finish in any order, and a re-run follows the first: the log reads better in witness order.
     calls: [...witnesses(state).flatMap((id) => calls.filter((c) => c.id === memoryCallId(scene.id, id))), ...(audit?.calls ?? [])],
-    ...(audit && { knowledge: { sceneId: audit.sceneId, at: audit.at, outcome: audit.outcome, unconfirmed: audit.unconfirmed, refused } })
+    ...(audit && {
+      knowledge: {
+        sceneId: audit.sceneId,
+        at: audit.at,
+        outcome: audit.outcome,
+        unconfirmed: audit.unconfirmed,
+        ...(audit.candidates && { candidates: audit.candidates }),
+        ...(audit.missing && { missing: audit.missing }),
+        refused,
+        director: sceneSettlements(state.scene!).flatMap((s) => (s.entry ? [{ entry: s.entry, result: s.result }] : [])),
+        pool: poolChange(content, state.knowledge, next.knowledge)
+      }
+    })
   }
   return { state: next, reports, trace }
 }

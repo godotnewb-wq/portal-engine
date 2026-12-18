@@ -1,4 +1,4 @@
-import { heardBy, holdsSecret, privateAt, secretById, secretsOf, toldTo, visibleTurns, type Turn } from '@engine/state'
+import { closeKnowledge, heardBy, holdsSecret, privateAt, secretById, secretsOf, toldTo, visibleTurns, type Turn } from '@engine/state'
 import { caresAbout, feelingWords, tagWord, type Character, type Meters } from '@engine/characters'
 import { meterWords, type Ruleset } from '@engine/rules'
 import {
@@ -766,7 +766,8 @@ export function applySummaries(
   let meters = { ...state.meters }
   let relations: Relation[] = [...state.relations]
   // What the scene taught, as the knowledge audit confirmed it, and the rumors settled (Milestone 6.6 tasks 5 and 6).
-  const { knowledge } = applyAudit(content, state, audit)
+  // Then the pool's upkeep on the closing snapshot (task 7): expiry, and versions nobody holds.
+  const { knowledge } = closeKnowledge(content, { ...state, knowledge: applyAudit(content, state, audit).knowledge })
   const memories: Memory[] = [...state.memories]
   const reports: WitnessReport[] = []
   const r = content.ruleset

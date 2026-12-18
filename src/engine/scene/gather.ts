@@ -13,7 +13,7 @@ import { statsOf } from './resolve'
 import { secretDisplay, touchOf, type SecretScan } from './secrets'
 import { hasOwnTopic } from './addressed'
 import { retrieve } from './retrieval'
-import { outcomeLookup, type OutcomeItem } from './outcomes'
+import { outcomeCandidates, type OutcomeItem } from './outcomes'
 import { buildBriefs } from './sheets'
 import { presentCast } from './sceneText'
 import type { LivePressure, PoolFact, SecretTouch, TieReach } from './planShape'
@@ -86,6 +86,11 @@ export interface Gathered {
   readers: Record<string, Reader[]>
   /** What governs outcomes here and the rumors tied to the moment, for the director only (Milestone 6.6 task 5). */
   outcomes: OutcomeItem[]
+  /**
+   * For the logs (Milestone 6.6 task 8): each pool's candidates by source before `scene.factPool` cut them, and how many
+   * the cut left out; and how many outcome facts tied to the moment `scene.outcomeFacts` left out.
+   */
+  considered?: { pools: Record<string, { bySource: Record<string, number>; over: number }>; outcomesOver: number }
 }
 
 /** The player's words and the last turn: where something must be said to touch a secret or name a person (Q5). */
@@ -339,9 +344,8 @@ function poolOf(content: Pack, state: GameState, c: Character, briefs: Briefs, b
   for (const m of recall(content.ruleset, state, c)) if (!told(m.id)) add({ id: m.id, text: m.text, source: 'memory', unheard: true })
   for (const f of facts.values())
     if (f.kind === 'place' && !told(f.id)) add({ id: f.id, text: f.text, source: 'place', unheard: !toldPlayer(scene, f) })
-  return pool
-    .sort((a, b) => Number(direct.has(b.id)) - Number(direct.has(a.id)) || Number(answers.has(b.id)) - Number(answers.has(a.id)))
-    .slice(0, content.ruleset.scene.factPool)
+  // Best first; the caller keeps `scene.factPool` of them and logs the rest.
+  return pool.sort((a, b) => Number(direct.has(b.id)) - Number(direct.has(a.id)) || Number(answers.has(b.id)) - Number(answers.has(a.id)))
 }
 
 /** Everything the `scene` pipeline's director chooses from this turn, for everyone present. */
@@ -357,17 +361,30 @@ export function gatherScene(
   const brought = triggeredEntries(content.codex, texts, peopleNames(content, state), written)
   const options: Gathered['options'] = {}
   const pools: Gathered['pools'] = {}
+  const considered: Record<string, { bySource: Record<string, number>; over: number }> = {}
   for (const id of presentCast(state.scene!)) {
     const c = characterById(content, id)
     if (!c) continue
     options[id] = { secrets: secrets[id] ?? [], ties: tieOptions(content, state, c, input) }
-    pools[id] = poolOf(content, state, c, briefs, brought, input)
+    const all = poolOf(content, state, c, briefs, brought, input)
+    pools[id] = all.slice(0, content.ruleset.scene.factPool)
+    considered[id] = {
+      bySource: all.reduce<Record<string, number>>((t, f) => ({ ...t, [f.source]: (t[f.source] ?? 0) + 1 }), {}),
+      over: all.length - pools[id].length
+    }
   }
   const readers = Object.fromEntries(
     Object.keys(secrets)
       .map((holder) => [holder, readersOf(content, state, holder)])
       .filter(([, r]) => r!.length > 0)
   )
-  const outcomes = outcomeLookup(content, state, input, new Set(brought.map((e) => e.id)))
-  return { options, recent: recentlyLive(content, state), pools, readers, outcomes }
+  const lookup = outcomeCandidates(content, state, input, new Set(brought.map((e) => e.id)))
+  return {
+    options,
+    recent: recentlyLive(content, state),
+    pools,
+    readers,
+    outcomes: lookup.items,
+    considered: { pools: considered, outcomesOver: lookup.over }
+  }
 }

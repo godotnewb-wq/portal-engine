@@ -2204,7 +2204,48 @@
       "deferred": []
     },
     "unconfirmed": [],
-    "refused": []
+    "candidates": {
+      "shown": [
+        "job-pay",
+        "sealed-job",
+        "brask-friend",
+        "crew-eta",
+        "night-fee",
+        "saints-grid",
+        "brask-key",
+        "saw-the-flood",
+        "canteen-kesh",
+        "kesh-grip",
+        "network",
+        "crew-packets",
+        "gate-spiral",
+        "harl-check",
+        "brask-pass",
+        "patrol",
+        "stairs-seals",
+        "brask-lease",
+        "workshop",
+        "visit-count",
+        "news-5-1",
+        "news-5-2",
+        "news-6-2",
+        "client-is-grid-corporation"
+      ],
+      "over": 15
+    },
+    "missing": [],
+    "refused": [],
+    "director": [],
+    "pool": {
+      "learned": 8,
+      "added": [],
+      "expired": [],
+      "size": {
+        "entries": 233,
+        "changes": 0,
+        "accounts": 8
+      }
+    }
   },
   "learned": [
     {

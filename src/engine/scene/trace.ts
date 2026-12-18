@@ -18,6 +18,22 @@ import { presentCast } from './sceneText'
  * Everything one turn did, for the logs (milestone 2, A1): the engine builds it, the platform writes it. Calls are
  * kept whole here; the log writer splits their prompts into sections stored once.
  */
+/**
+ * A turn's knowledge for the logs (Milestone 6.6 task 8). `pools`: for each person present, the ids offered to the
+ * director as theirs to draw on (a pool entry's id is `knowledge.<entry>.<version they hold>`, the evidence the
+ * bookkeeper's heard marks and the audit point back to), how many candidates each source gave before `scene.factPool`
+ * cut them, and how many the cut left out. `outcomesOver`: tied facts `scene.outcomeFacts` left out of the director's
+ * resolution. `restricted`: the scene's passages that only some of those present heard, as the director was told.
+ * `gatherMs` is set by `runTurn` only.
+ */
+export interface KnowledgeTurnTrace {
+  /** Milliseconds to gather the director's material (lore, briefs, pools, the lookup), as task 0's baseline timed it. */
+  gatherMs?: number
+  pools: Record<string, { offered: string[]; bySource: Record<string, number>; over: number }>
+  outcomesOver: number
+  restricted: { passage: string; audience: string[] }[]
+}
+
 export interface TurnTrace {
   turnId: string
   sceneId: string
@@ -43,6 +59,14 @@ export interface TurnTrace {
   lore?: LoreTrace
   /** What the director's briefs carried: always-on cost per character, optional detail chosen and why, and cuts (milestone 4a); older logs have none. */
   brief?: BriefTrace
+  /**
+   * The director's outcome lookup this turn (Milestone 6.6 tasks 5 and 8): the facts it could resolve actions by and the
+   * rumors tied to the moment, each line as the director read it. Its settlements are the plan's `settle`. Older logs
+   * have none.
+   */
+  outcomes?: { facts: string[]; rumors: string[] }
+  /** What reached the director's knowledge lists and what the caps left out (Milestone 6.6 task 8); older logs have none. */
+  knowledge?: KnowledgeTurnTrace
   /**
    * How much each feeling showed this turn and why (npc design §7; milestone 4d, for Turn details' People tab): each
    * character present with a feeling, its masking for that family, the audience and why, the visibility number and its

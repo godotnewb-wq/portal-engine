@@ -565,6 +565,98 @@ function SecretsTab({
         )}
       </section>
       <section>
+        <h3>
+          Heard marks <small>(proposals the scene-end audit confirms; Milestone 6.6)</small>
+        </h3>
+        {!records ? (
+          missing
+        ) : (records.said ?? []).length + records.out.length + (records.private ?? []).length + (records.history ?? []).length === 0 ? (
+          <p className="muted">None this turn.</p>
+        ) : (
+          <ul>
+            {(records.said ?? []).map((f, i) => (
+              <li key={`s${i}`}>
+                <code>{f.fact}</code> said by {who(f.by)}
+                {f.at ? `, beat ${f.at}` : ''}
+                {f.unowned && <span className="warn"> (not theirs to know)</span>}
+                {f.words && <span className="muted">: “{f.words}”</span>}
+              </li>
+            ))}
+            {records.out.map((o, i) => (
+              <li key={`o${i}`}>
+                <code>{o.secret}</code> came out, {at(o)}
+              </li>
+            ))}
+            {(records.private ?? []).map((p, i) => (
+              <li key={`p${i}`}>
+                Private, {at(p)}: only {[...p.to.map(who), 'the player'].join(', ')} took it in
+                {p.words && <span className="muted">: “{p.words}”</span>}
+              </li>
+            ))}
+            {(records.history ?? []).map((h, i) => (
+              <li key={`h${i}`}>
+                A past event told by {who(h.by)}, {at(h)}
+                {h.with.length > 0 ? ` (with ${h.with.map(who).join(', ')})` : ''}: {h.event}
+              </li>
+            ))}
+          </ul>
+        )}
+      </section>
+      <section>
+        <h3>
+          The director's resolution <small>(what governs outcomes here, known or not; Milestone 6.6)</small>
+        </h3>
+        {!t.outcomes ? (
+          <NotRecorded what="Not recorded (a log from before Milestone 6.6 task 8)." />
+        ) : t.outcomes.facts.length + t.outcomes.rumors.length === 0 ? (
+          <p className="muted">Nothing tied to this moment.</p>
+        ) : (
+          <ul>
+            {[...t.outcomes.facts, ...t.outcomes.rumors].map((l) => (
+              <li key={l}>{l.replace(/^- /, '')}</li>
+            ))}
+          </ul>
+        )}
+        {(asLogged(t.director.plan).scene?.settle ?? []).length > 0 && (
+          <>
+            <div className="muted layer">Settled this turn</div>
+            <ul>
+              {asLogged(t.director.plan).scene!.settle!.map((x) => (
+                <li key={x.ref}>
+                  <code>{x.ref}</code> {x.result === 'confirmed' ? 'true' : 'false'}: {x.reason}
+                  {x.check && <span className="muted"> (rests on {x.check})</span>}
+                </li>
+              ))}
+            </ul>
+          </>
+        )}
+      </section>
+      {t.knowledge && (
+        <section>
+          <h3>
+            The lists' caps <small>(what each person's facts held before the cut; Milestone 6.6)</small>
+          </h3>
+          <ul>
+            {Object.entries(t.knowledge.pools).map(([id, p]) => (
+              <li key={id}>
+                {who(id)}: offered {p.offered.length} (
+                {Object.entries(p.bySource)
+                  .map(([source, n]) => `${source} ${n}`)
+                  .join(', ') || 'no candidates'}
+                ){p.over > 0 && <span className="warn"> · {p.over} left out by the cap</span>}
+              </li>
+            ))}
+            {t.knowledge.outcomesOver > 0 && <li className="warn">The resolution's cap left out {t.knowledge.outcomesOver} tied facts.</li>}
+            {t.knowledge.restricted.map((r) => (
+              <li key={r.passage}>
+                <code>{r.passage}</code>:{' '}
+                {r.audience.length > 0 ? `only ${r.audience.map(who).join(', ')} heard it` : 'no listener may react'}
+              </li>
+            ))}
+          </ul>
+        </section>
+      )}
+      <section>
         <h3>Facts the plan drew on</h3>
         {facts.length > 0 ? (
           <ul>

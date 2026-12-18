@@ -55,9 +55,7 @@ export const EntrySchema = z
       .optional(),
     hint: key.optional(),
     settlement: z.object({ result: z.enum(['confirmed', 'disproved']), scope: key, reason: key }).optional(),
-    expires: z
-      .object({ at: z.number().int().nonnegative().optional(), business: key.optional(), untied: z.boolean().optional() })
-      .optional(),
+    expires: z.object({ at: z.number().int().nonnegative().optional(), business: key.optional() }).optional(),
     // An optional daily condition, using the same clock as schedules.
     window: z.object({ from: hour, to: hour }).optional()
   })

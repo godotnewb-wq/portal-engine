@@ -11,7 +11,7 @@ describe('the scene-end measures', () => {
       [
         end({
           endedBy: 'player',
-          measures: { witnesses: ['a', 'b', 'c', 'd'], quiet: ['d'], disagree: [{ id: 'a', toward: 'player' }] },
+          measures: { witnesses: ['a', 'b', 'c', 'd'], quiet: ['d'], disagree: [{ id: 'a', toward: 'player' }], saveBytes: 3000 },
           timing: { waitedMs: 3000, jobs: [], reruns: [{ id: 'a', why: 'a tie change touched them' }] }
         }),
         end({
@@ -29,5 +29,83 @@ describe('the scene-end measures', () => {
     expect(stats.waitMs).toEqual({ mean: 2000, max: 3000 })
     expect(stats.settling).toEqual({ shown: 2, meanMs: 1000, maxMs: 1200 })
     expect(renderSceneEnds(stats)).toContain('| memories and meters disagree (moves past the smallest step) | 17% |')
+    expect(stats.saveBytes).toEqual({ mean: 3000, max: 3000 })
+  })
+
+  it('report calls per scene end and, over the audited ends, what the audit concluded, refused and added', () => {
+    const outcome = {
+      marks: [
+        { entry: 'a', passage: 't1.1', degree: 'said' as const, from: 'proposed' as const },
+        { entry: 'b', passage: 't1.2', degree: 'said' as const, from: 'missed' as const }
+      ],
+      settled: [{ entry: 'r', passage: 't2.1', result: 'disproved' as const }],
+      admissions: [
+        {
+          passage: 't1.3',
+          text: 'The pump runs on the hour.',
+          short: 'pump hourly',
+          how: 'shown' as const,
+          support: [],
+          ties: { people: [], places: [], groups: [] },
+          keywords: [],
+          compared: [],
+          conflicts: []
+        }
+      ],
+      deferred: ['t2.2: a new entry'],
+      problems: []
+    }
+    const knowledge = {
+      sceneId: 's',
+      at: '',
+      outcome,
+      unconfirmed: ['m2'],
+      candidates: { shown: ['a', 'b', 'r'], over: 2 },
+      missing: ['c'],
+      refused: ['new entry "x": over the limit of 3 new entries a scene', "mark m3: Kit couldn't know it; a claim"],
+      director: [{ entry: 'q', result: 'confirmed' as const }],
+      pool: {
+        learned: 3,
+        added: [
+          { id: 'n1', version: 1, kind: 'fact' as const },
+          { id: 'q', version: 2, kind: 'fact' as const }
+        ],
+        expired: ['old'],
+        size: { entries: 12, changes: 2, accounts: 5 }
+      }
+    }
+    const call = (id: string, role: 'knowledge' | 'memory') => ({ id, role })
+    const stats = sceneEndStats([
+      end({ calls: [] }),
+      {
+        ...end({}),
+        calls: [call('s:knowledge', 'knowledge'), call('s:knowledge:2', 'knowledge'), call('s:memory:a', 'memory')],
+        knowledge
+      }
+    ])
+    expect(stats.calls).toEqual({ knowledge: 1, memory: 0.5 })
+    expect(stats.knowledge).toMatchObject({
+      audits: 1,
+      failed: 0,
+      corrected: 1,
+      proposed: 2,
+      confirmed: 1,
+      found: 1,
+      admitted: { shown: 1 },
+      added: { fact: 2 },
+      settled: { director: 1, passing: 1 },
+      refused: { limit: 1, unauthorized: 1 },
+      deferred: 1,
+      candidates: { shown: 3, over: 2 },
+      missing: 1,
+      learned: 3,
+      expired: 1,
+      pool: { first: 12, last: 12, max: 12, accounts: 5 }
+    })
+    const text = renderSceneEnds(stats)
+    expect(text).toContain('| heard marks | 1 of 2 proposed confirmed, 1 found missed |')
+    expect(text).toContain('| refused | limit 1, unauthorized 1; held back 1 |')
+    expect(text).toContain('| put to the audit a scene | 3.0 entries; 2 left out by the cap in all |')
+    expect(renderSceneEnds(sceneEndStats([end({})]))).toContain('| knowledge audit | never ran |')
   })
 })

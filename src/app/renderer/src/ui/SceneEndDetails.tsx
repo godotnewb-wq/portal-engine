@@ -26,6 +26,7 @@ export function sceneEndTabs(content: Pack, details: Details): DetailsTab[] {
   // Each witness's two calls, named for the Calls tab: the traces pair every witness with their call's id.
   const about = new Map([...(ties?.witnesses ?? []), ...(end?.witnesses ?? [])].map((w) => [w.callId, name(w.id)]))
   const failed = [...(ties?.witnesses ?? []), ...(end?.witnesses ?? [])].filter((w) => w.error).length
+  const k = end?.knowledge
   const tabs: DetailsTab[] = [
     {
       id: 'people',
@@ -249,6 +250,142 @@ export function sceneEndTabs(content: Pack, details: Details): DetailsTab[] {
               )
             })}
           </div>
+        )
+    },
+    {
+      id: 'knowledge',
+      label: 'Knowledge',
+      count: k
+        ? k.outcome.marks.length + (k.outcome.admissions?.length ?? 0) + (k.outcome.splits?.length ?? 0) + (k.outcome.changes?.length ?? 0)
+        : 0,
+      warn: !!k?.outcome.failed || (k?.refused.length ?? 0) > 0,
+      render: () =>
+        !k ? (
+          <NotRecorded what="No knowledge audit for this scene (it hasn't run, or the log is from before Milestone 6.6)." />
+        ) : (
+          <>
+            {k.outcome.failed && (
+              <p className="warn">The audit failed ({k.outcome.failed}): only the director's settlements were applied.</p>
+            )}
+            <section>
+              <h3>
+                Heard <small>(marks the audit confirmed or found)</small>
+              </h3>
+              {k.outcome.marks.length === 0 ? (
+                <p className="muted">None.</p>
+              ) : (
+                <ul>
+                  {k.outcome.marks.map((m, i) => (
+                    <li key={i}>
+                      <code>{m.entry}</code> at {m.passage}, {m.degree}
+                      {m.from === 'missed' && ' (missed by the bookkeeper)'}
+                      {m.words && <span className="muted">: “{m.words}”</span>}
+                    </li>
+                  ))}
+                </ul>
+              )}
+              {k.unconfirmed.length > 0 && <p className="muted">Left unconfirmed: {k.unconfirmed.join(', ')}</p>}
+            </section>
+            {(k.director ?? []).length + k.outcome.settled.length > 0 && (
+              <section>
+                <h3>Rumors settled</h3>
+                <ul>
+                  {(k.director ?? []).map((x) => (
+                    <li key={x.entry}>
+                      <code>{x.entry}</code> {x.result === 'confirmed' ? 'true' : 'false'}, by the director
+                    </li>
+                  ))}
+                  {k.outcome.settled.map((x, i) => (
+                    <li key={i}>
+                      <code>{x.entry}</code> {x.result === 'confirmed' ? 'true' : 'false'}, shown at {x.passage}
+                    </li>
+                  ))}
+                </ul>
+              </section>
+            )}
+            {(k.outcome.admissions ?? []).length + (k.outcome.splits ?? []).length + (k.outcome.changes ?? []).length > 0 && (
+              <section>
+                <h3>New in the pool</h3>
+                <ul>
+                  {(k.outcome.admissions ?? []).map((a, i) => (
+                    <li key={`a${i}`}>
+                      {a.how} at {a.passage}: {a.text}
+                      {a.support.length > 0 && <span className="muted"> (rests on {a.support.join(', ')})</span>}
+                    </li>
+                  ))}
+                  {(k.outcome.splits ?? []).map((x, i) => (
+                    <li key={`s${i}`}>
+                      Split <code>{x.entry}</code> at {x.passage}: out “{x.part}”, still kept “{x.rest}”
+                    </li>
+                  ))}
+                  {(k.outcome.changes ?? []).map((x, i) => (
+                    <li key={`c${i}`}>
+                      Revised <code>{x.entry}</code> ({x.how}) at {x.passage}: {x.text}
+                    </li>
+                  ))}
+                </ul>
+              </section>
+            )}
+            {(k.outcome.history ?? []).length > 0 && (
+              <section>
+                <h3>Shared history kept</h3>
+                <ul>
+                  {k.outcome.history!.map((h, i) => (
+                    <li key={i}>
+                      {name(h.by)} at {h.passage}, with {h.participants.map(name).join(', ') || 'no one else'}: {h.event}
+                    </li>
+                  ))}
+                </ul>
+              </section>
+            )}
+            {(k.refused.length > 0 || (k.outcome.deferred ?? []).length > 0 || k.outcome.problems.length > 0) && (
+              <section>
+                <h3>Turned down</h3>
+                <ul>
+                  {k.refused.map((r, i) => (
+                    <li key={`r${i}`} className="warn">
+                      Refused: {r}
+                    </li>
+                  ))}
+                  {(k.outcome.deferred ?? []).map((d, i) => (
+                    <li key={`d${i}`}>Held back (a relevant entry was never compared): {d}</li>
+                  ))}
+                  {k.outcome.problems.map((p, i) => (
+                    <li key={`p${i}`} className="muted">
+                      Reply problem: {p}
+                    </li>
+                  ))}
+                </ul>
+              </section>
+            )}
+            {k.candidates && (
+              <section>
+                <h3>Put to the audit</h3>
+                <p>
+                  {k.candidates.shown.length} entries
+                  {k.candidates.over > 0 && <span className="warn"> ({k.candidates.over} more left out by the cap)</span>}
+                  {(k.missing ?? []).length > 0 && `; the first reply's new entries skipped ${k.missing!.join(', ')}`}
+                </p>
+                <p className="muted">{k.candidates.shown.join(', ')}</p>
+              </section>
+            )}
+            {k.pool && (
+              <section>
+                <h3>The pool</h3>
+                <p>
+                  {k.pool.learned} account{k.pool.learned === 1 ? '' : 's'} made or changed ·{' '}
+                  {k.pool.added.length > 0
+                    ? `added ${k.pool.added.map((e) => `${e.id}@${e.version} (${e.kind})`).join(', ')}`
+                    : 'nothing added'}
+                  {k.pool.expired.length > 0 && ` · expired ${k.pool.expired.join(', ')}`}
+                </p>
+                <p className="muted">
+                  After the close: {k.pool.size.entries} entries in force, {k.pool.size.accounts} accounts; changed versions in the save:{' '}
+                  {k.pool.size.changes}.
+                </p>
+              </section>
+            )}
+          </>
         )
     },
     {

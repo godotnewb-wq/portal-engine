@@ -17,6 +17,7 @@ import { callsOf, metricInputOf, nameIn, turnsOf, type BenchRun, type SceneRun, 
 import { comparability } from './inputs'
 import { bookkeepingOf, RECORD_HEADS, recordLines, recordRow, renderTokens } from './records'
 import { renderSceneEnds, sceneEndStats } from './sceneEnds'
+import { renderTurnKnowledge, turnKnowledgeStats } from './knowledge'
 import { compareMetrics, metrics, renderMetrics } from '../logs/metrics'
 
 /** How a run names people: as recorded when it ran, else from the pack loaded now (runs from before names were recorded). */
@@ -425,6 +426,10 @@ export function renderReport(content: Pack, bench: BenchRun): string {
         )
       )
     ),
+    '',
+    '## Knowledge in turns',
+    '',
+    renderTurnKnowledge(turnKnowledgeStats(bench.scenarios.flatMap((run) => run.turns))),
     '',
     '## Tokens by role',
     '',

@@ -14,7 +14,16 @@ import {
 import { characterById, locationById, placeIdOf, type Pack } from '@engine/pack'
 import { factionChain } from '@engine/world'
 import { contentWords, repeats, sharedWords } from '@engine/scene'
-import { hearersOf, personalKnowledge, presentOn, sceneSettlements, secretById, speakerAt, type GameState } from '@engine/state'
+import {
+  hearersOf,
+  personalKnowledge,
+  presentOn,
+  sceneSettlements,
+  secretById,
+  speakerAt,
+  type GameState,
+  keepWhatTheyHeld
+} from '@engine/state'
 
 /**
  * The scene-end knowledge audit (knowledge pool design §§5.3, 7, 8; scene end calls §3, the 6.6 close sequence; Milestone
@@ -140,7 +149,11 @@ export interface AuditOutcome {
   failed?: string
 }
 
-/** The audit for the logs: its calls, what it concluded, and what code turned down when applying it. */
+/**
+ * The audit for the logs: its calls, what it concluded, and what code turned down when applying it. Since task 8 also
+ * the entries put to it and how many the cap left out, and the relevant entries the first reply's new entries weren't
+ * compared with (the correction attempt is shown them); older logs have neither.
+ */
 export interface AuditTrace {
   sceneId: string
   at: string
@@ -148,6 +161,23 @@ export interface AuditTrace {
   outcome: AuditOutcome
   /** Proposed marks the audit left unconfirmed. */
   unconfirmed: string[]
+  candidates?: { shown: string[]; over: number }
+  missing?: string[]
+}
+
+/**
+ * What kind of refusal a message from `applyAudit` is (task 8), for the bench: the per-scene or per-secret limit
+ * (`limit`), someone said what they couldn't know (`unauthorized`), a claim or contradiction that stays the speaker's
+ * (`claim`), something that would say a secret or the director's details (`secret`), something already in the pool or
+ * already settled (`duplicate`), or anything else. Read from the messages this file writes, so they stay together.
+ */
+export function refusalKind(message: string): 'limit' | 'unauthorized' | 'claim' | 'secret' | 'duplicate' | 'other' {
+  if (/over the limit of \d+ new entries|at the limit of \d+ pieces/.test(message)) return 'limit'
+  if (/couldn't know it/.test(message)) return 'unauthorized'
+  if (/a claim|contradicts|contrary assertion/.test(message)) return 'claim'
+  if (/says a secret|only the director holds|doesn't stand alone/.test(message)) return 'secret'
+  if (/already in the pool|already settled/.test(message)) return 'duplicate'
+  return 'other'
 }
 
 /** Every passage of the closing scene, in order, with who took each in. */
@@ -263,7 +293,10 @@ export function relevantTo(content: Pack, state: GameState, a: Pick<Admission, '
 }
 
 /** The audit's candidates: the proposed entries, the rumors settled this scene, and entries whose keywords a passage says. */
-export function auditCandidates(
+export const auditCandidates = (...args: Parameters<typeof relevantEntries>): Entry[] => relevantEntries(...args).slice(0, AUDIT_CANDIDATES)
+
+/** Every entry relevant to the audit, before the cap: `auditCandidates` keeps the first `AUDIT_CANDIDATES`. */
+export function relevantEntries(
   content: Pack,
   state: GameState,
   passages: AuditPassage[],
@@ -278,7 +311,7 @@ export function auditCandidates(
   ])
   const all = [...view.current.values()]
   const said = all.filter((e) => !first.has(e.id) && e.keywords.some((k) => passages.some((p) => mentions(p.text, k))))
-  return [...all.filter((e) => first.has(e.id)), ...said].slice(0, AUDIT_CANDIDATES)
+  return [...all.filter((e) => first.has(e.id)), ...said]
 }
 
 /** At most this many entries go to the audit (*tune*): the proposed ones and settlements come first in the pack's order. */
@@ -578,7 +611,13 @@ export async function auditKnowledge(
       return { problems: [`the call failed: ${(error as Error).message}`], missing: [], uncovered: [] }
     }
   }
+  const relevant = relevantEntries(content, state, auditPassages(content, state), proposedMarks(content, state))
+  const candidates = {
+    shown: relevant.slice(0, AUDIT_CANDIDATES).map((e) => e.id),
+    over: Math.max(0, relevant.length - AUDIT_CANDIDATES)
+  }
   let read = await ask(prompt, 1)
+  const missing = read.missing
   if (read.problems.length > 0) {
     const first = read
     // The one correction attempt (§8): told what was wrong, and shown the entries a new one wasn't compared with.
@@ -613,7 +652,9 @@ export async function auditKnowledge(
     outcome,
     unconfirmed: proposedMarks(content, state)
       .filter((p) => !confirmed.has(`${p.entry}@${p.passage}`))
-      .map((p) => p.id)
+      .map((p) => p.id),
+    candidates,
+    missing
   }
 }
 
@@ -654,7 +695,17 @@ export function applyAudit(
         ]
       })
   const settledHere = new Map([...director, ...shown].flatMap((s) => (s.entry && s.version ? [[s.entry, s.version] as const] : [])))
-  const settledResult = applySettlements(authored, state.knowledge, scene.id, scene.locationId, [...director, ...shown])
+  // A rumor settled true becomes a fact nobody holds through its audience (task 7): those who held the rumor keep it.
+  const settling = [...director, ...shown].filter(
+    (s) => s.result === 'confirmed' && s.entry && !state.knowledge.applied.includes('settle:' + scene.id)
+  )
+  const kept = keepWhatTheyHeld(
+    content,
+    state,
+    state.knowledge,
+    settling.map((s) => s.entry!)
+  )
+  const settledResult = applySettlements(authored, kept, scene.id, scene.locationId, [...director, ...shown])
   refused.push(...settledResult.refused.map((r) => `settlement ${r}: already settled or changed`))
   let save = settledResult.save
   if (outcome.failed || save.applied.includes('audit:' + scene.id)) return { knowledge: save, refused, learned: learnedNow }
@@ -1076,12 +1127,21 @@ function revise(
       refused.push(`${what}: ${problem}`)
       continue
     }
-    const next = EntrySchema.safeParse({ ...e!, version: e!.version + 1, text: x.text, short: x.short, origin: 'scene:' + scene.id })
+    // The change is private to those who saw or heard it: the new version has no audience, and whoever held the old
+    // one through its audience keeps it by their own account (task 7), never handed to a later joiner.
+    const next = EntrySchema.safeParse({
+      ...e!,
+      version: e!.version + 1,
+      text: x.text,
+      short: x.short,
+      origin: 'scene:' + scene.id,
+      audience: {}
+    })
     if (!next.success) {
       refused.push(`${what}: ${next.error.issues[0]?.message ?? 'not a valid entry'}`)
       continue
     }
-    save = { ...save, changes: [...save.changes, next.data] }
+    save = { ...keepWhatTheyHeld(content, state, save, [e!.id]), changes: [...save.changes, next.data] }
     const learners = [...new Set([...(shown ? [] : [p!.speaker]), ...p!.hearers])].filter((id) => people.has(id))
     for (const person of learners) {
       const own = person === p!.speaker || shown

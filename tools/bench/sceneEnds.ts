@@ -1,4 +1,8 @@
-import type { SceneEndTrace } from '@engine/relationships'
+import { refusalKind, type SceneEndTrace } from '@engine/relationships'
+import type { CallTrace } from '@engine/core'
+
+/** A scene end as the measures read it: its calls need only their ids and roles, so a play log's records will do. */
+export type MeasuredEnd = Omit<SceneEndTrace, 'calls'> & { calls: Pick<CallTrace, 'id' | 'role'>[] }
 
 /**
  * The scene-end measures (scene end calls, Measures; Milestone 6 task 11), over a bench run or play sessions: the wait
@@ -16,6 +20,77 @@ export interface SceneEndStats {
   waitMs?: { mean: number; max: number }
   settling?: { shown: number; meanMs: number; maxMs: number }
   endedBy: Record<string, number>
+  /** Calls per scene end, by role (Milestone 7 weighs these against quiet witnesses). */
+  calls: Record<string, number>
+  /** The game state's size after a close, over the ends that measured it. */
+  saveBytes?: { mean: number; max: number }
+  knowledge?: KnowledgeStats
+}
+
+/**
+ * The knowledge audit over the scene ends that ran one (Milestone 6.6 task 8): how often it failed or needed its
+ * correction attempt, marks confirmed against those the bookkeeper proposed and those it found, what it admitted by how
+ * it came up, what was settled and revised, what code refused (and how much of that was the per-scene limit), accounts
+ * made, and the pool's size after each close.
+ */
+export interface KnowledgeStats {
+  audits: number
+  failed: number
+  corrected: number
+  proposed: number
+  confirmed: number
+  found: number
+  admitted: Record<string, number>
+  /** Entries and versions added to the pool, by kind (admissions, splits' pieces, revisions, settled rumors). */
+  added: Record<string, number>
+  history: number
+  settled: { director: number; passing: number }
+  splits: number
+  changes: number
+  /** Refusals by `refusalKind`: `limit` is the cap overflow, `unauthorized` a gain nobody could have had. */
+  refused: Record<string, number>
+  deferred: number
+  /** Entries put to the audit, and those its cap left out; relevant entries a first reply's new entries skipped. */
+  candidates: { shown: number; over: number }
+  missing: number
+  learned: number
+  expired: number
+  pool: { first: number; last: number; max: number; accounts: number }
+}
+
+function knowledgeStats(ends: MeasuredEnd[]): KnowledgeStats | undefined {
+  const audited = ends.filter((e) => e.knowledge)
+  if (audited.length === 0) return undefined
+  const ks = audited.map((e) => e.knowledge!)
+  const sum = (f: (k: (typeof ks)[number]) => number) => ks.reduce((n, k) => n + f(k), 0)
+  const tally = (xs: string[]) => xs.reduce<Record<string, number>>((t, x) => ({ ...t, [x]: (t[x] ?? 0) + 1 }), {})
+  const sizes = ks.flatMap((k) => (k.pool ? [k.pool.size] : []))
+  return {
+    audits: audited.length,
+    failed: ks.filter((k) => k.outcome.failed).length,
+    corrected: audited.filter((e) => e.calls.some((c) => c.role === 'knowledge' && c.id.endsWith(':2'))).length,
+    proposed: sum((k) => k.outcome.marks.filter((m) => m.from === 'proposed').length + k.unconfirmed.length),
+    confirmed: sum((k) => k.outcome.marks.filter((m) => m.from === 'proposed').length),
+    found: sum((k) => k.outcome.marks.filter((m) => m.from === 'missed').length),
+    admitted: tally(ks.flatMap((k) => (k.outcome.admissions ?? []).map((a) => a.how))),
+    added: tally(ks.flatMap((k) => (k.pool?.added ?? []).map((a) => a.kind))),
+    history: sum((k) => (k.outcome.history ?? []).length),
+    settled: { director: sum((k) => k.director?.length ?? 0), passing: sum((k) => k.outcome.settled.length) },
+    splits: sum((k) => (k.outcome.splits ?? []).length),
+    changes: sum((k) => (k.outcome.changes ?? []).length),
+    refused: tally(ks.flatMap((k) => k.refused.map(refusalKind))),
+    deferred: sum((k) => (k.outcome.deferred ?? []).length),
+    candidates: { shown: sum((k) => k.candidates?.shown.length ?? 0), over: sum((k) => k.candidates?.over ?? 0) },
+    missing: sum((k) => k.missing?.length ?? 0),
+    learned: sum((k) => k.pool?.learned ?? 0),
+    expired: sum((k) => k.pool?.expired.length ?? 0),
+    pool: {
+      first: sizes[0]?.entries ?? 0,
+      last: sizes.at(-1)?.entries ?? 0,
+      max: Math.max(0, ...sizes.map((s) => s.entries)),
+      accounts: sizes.at(-1)?.accounts ?? 0
+    }
+  }
 }
 
 /**
@@ -26,7 +101,7 @@ export const DISAGREE_THRESHOLD = 0.2
 
 const mean = (xs: number[]) => (xs.length === 0 ? 0 : xs.reduce((a, b) => a + b, 0) / xs.length)
 
-export function sceneEndStats(ends: SceneEndTrace[], settlingMs: number[] = []): SceneEndStats {
+export function sceneEndStats(ends: MeasuredEnd[], settlingMs: number[] = []): SceneEndStats {
   const measured = ends.filter((e) => e.measures)
   const witnesses = measured.reduce((n, e) => n + e.measures!.witnesses.length, 0)
   const quiet = measured.reduce((n, e) => n + e.measures!.quiet.length, 0)
@@ -46,8 +121,20 @@ export function sceneEndStats(ends: SceneEndTrace[], settlingMs: number[] = []):
     disagreeRate: witnesses === 0 ? 0 : disagree / witnesses,
     ...(waits.length > 0 && { waitMs: { mean: mean(waits), max: Math.max(...waits) } }),
     ...(settlingMs.length > 0 && { settling: { shown: settlingMs.length, meanMs: mean(settlingMs), maxMs: Math.max(...settlingMs) } }),
-    endedBy
+    endedBy,
+    calls: perRole(ends),
+    ...((sizes) => (sizes.length > 0 ? { saveBytes: { mean: mean(sizes), max: Math.max(...sizes) } } : {}))(
+      measured.flatMap((e) => (e.measures!.saveBytes === undefined ? [] : [e.measures!.saveBytes]))
+    ),
+    ...((k) => (k ? { knowledge: k } : {}))(knowledgeStats(ends))
   }
+}
+
+/** Mean calls per scene end, by role. */
+function perRole(ends: MeasuredEnd[]): Record<string, number> {
+  const counts: Record<string, number> = {}
+  for (const c of ends.flatMap((e) => e.calls)) counts[c.role] = (counts[c.role] ?? 0) + 1
+  return Object.fromEntries(Object.entries(counts).map(([r, n]) => [r, n / ends.length]))
 }
 
 const pct = (x: number) => `${Math.round(x * 100)}%`
@@ -68,6 +155,37 @@ export function renderSceneEnds(s: SceneEndStats): string {
     ...(s.waitMs ? [`| wait before the summary | mean ${sec(s.waitMs.mean)}, longest ${sec(s.waitMs.max)} |`] : []),
     s.settling
       ? `| "Settling…" shown | ${s.settling.shown} times, mean ${sec(s.settling.meanMs)}, longest ${sec(s.settling.maxMs)} |`
-      : '| "Settling…" shown | never (or not measured: the bench never waits on a screen) |'
+      : '| "Settling…" shown | never (or not measured: the bench never waits on a screen) |',
+    `| calls per scene end | ${
+      Object.entries(s.calls)
+        .map(([r, n]) => `${r} ${n.toFixed(1)}`)
+        .join(', ') || 'none'
+    } |`,
+    ...(s.saveBytes ? [`| game state after a close | mean ${Math.round(s.saveBytes.mean)} bytes, largest ${s.saveBytes.max} |`] : []),
+    ...(s.knowledge ? knowledgeRows(s.knowledge) : ['| knowledge audit | never ran |'])
   ].join('\n')
+}
+
+const tallied = (t: Record<string, number>) =>
+  Object.entries(t)
+    .map(([k, n]) => `${k} ${n}`)
+    .join(', ') || 'none'
+
+function knowledgeRows(k: KnowledgeStats): string[] {
+  const per = (n: number) => (n / k.audits).toFixed(1)
+  return [
+    `| knowledge audits | ${k.audits}: failed ${k.failed}, needed the correction ${k.corrected} |`,
+    `| heard marks | ${k.confirmed} of ${k.proposed} proposed confirmed, ${k.found} found missed |`,
+    `| admitted a scene | ${per(Object.values(k.admitted).reduce((a, b) => a + b, 0))} (${tallied(k.admitted)}) |`,
+    `| added to the pool | ${tallied(k.added)} |`,
+    `| shared history kept a scene | ${per(k.history)} |`,
+    `| rumors settled by the director / in passing | ${k.settled.director} / ${k.settled.passing} |`,
+    `| secrets split / facts revised | ${k.splits} / ${k.changes} |`,
+    `| put to the audit a scene | ${per(k.candidates.shown)} entries; ${k.candidates.over} left out by the cap in all |`,
+    `| comparisons missing from a first reply | ${k.missing} |`,
+    `| refused | ${tallied(k.refused)}; held back ${k.deferred} |`,
+    `| accounts made a scene | ${per(k.learned)} |`,
+    `| expired | ${k.expired} |`,
+    `| pool in force after a close | first ${k.pool.first}, last ${k.pool.last}, largest ${k.pool.max}; ${k.pool.accounts} accounts at the last |`
+  ]
 }

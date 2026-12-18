@@ -39,7 +39,16 @@ const untied = (e: Entry) =>
  * or nothing at all, or when it is tied to a thing the conversation just brought up; asked and closely tied first. No secrets: what a keeper keeps reaches
  * the director through their sheet. A fact outside its window or past its time doesn't govern now.
  */
-export function outcomeLookup(content: Pack, state: GameState, input: string, brought: ReadonlySet<string>): OutcomeItem[] {
+export const outcomeLookup = (content: Pack, state: GameState, input: string, brought: ReadonlySet<string>): OutcomeItem[] =>
+  outcomeCandidates(content, state, input, brought).items
+
+/** The outcome lookup, and how many tied facts `scene.outcomeFacts` left out (task 8, for the logs). */
+export function outcomeCandidates(
+  content: Pack,
+  state: GameState,
+  input: string,
+  brought: ReadonlySet<string>
+): { items: OutcomeItem[]; over: number } {
   const scene = state.scene!
   const notes = sceneSettlements(scene)
   const { here } = placeChain(content, state)
@@ -90,17 +99,15 @@ export function outcomeLookup(content: Pack, state: GameState, input: string, br
   })
   const byRank = (a: (typeof ranked)[number], b: (typeof ranked)[number]) =>
     a.rank - b.rank || Number(!!b.item.conditions) - Number(!!a.item.conditions) || a.order - b.order
+  const others = ranked.filter((x) => !x.own)
   const fromPool = [
     ...ranked.filter((x) => x.own).sort((a, b) => a.order - b.order),
-    ...ranked
-      .filter((x) => !x.own)
-      .sort(byRank)
-      .slice(0, content.ruleset.scene.outcomeFacts)
+    ...others.sort(byRank).slice(0, content.ruleset.scene.outcomeFacts)
   ].map((x) => x.item)
   const heardHere = notes
     .filter((n) => n.entry === undefined)
     .map((n): OutcomeItem => ({ ref: n.ref, kind: 'rumor', text: n.text, settled: { result: n.result, reason: n.reason, when: 'scene' } }))
-  return [...fromPool, ...heardHere]
+  return { items: [...fromPool, ...heardHere], over: Math.max(0, others.length - content.ruleset.scene.outcomeFacts) }
 }
 
 /** The lookup as the director reads it: what governs outcomes, then the rumors, each with its reference. */

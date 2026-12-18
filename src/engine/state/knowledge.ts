@@ -2,10 +2,14 @@ import {
   accountFor,
   audit,
   disclosure,
+  expire,
+  learned,
   outcome,
   PassageSchema,
   pool,
+  prune,
   type Entry,
+  type Gone,
   type Passage,
   type Proposal,
   type Reader
@@ -88,6 +92,54 @@ function piecesOf(current: ReadonlyMap<string, Entry>): Map<string, Entry[]> {
 }
 
 /**
+ * What has gone from the world, for expiry (knowledge pool design §8; Milestone 6.6 task 7). Nothing in the game removes
+ * a person, place or group yet, and no business exists to settle (Milestones 10–11), so nothing is gone; expiry by time
+ * still runs.
+ */
+export function goneFromWorld(_content: Pack, _state: GameState): Gone {
+  return { people: new Set(), places: new Set(), groups: new Set(), business: new Set() }
+}
+
+/**
+ * The pool's upkeep at a scene's close (§8, task 7), on the closing snapshot, even if travel starts after: entries whose
+ * time is up, whose business is settled or whose ties are all gone expire with nothing stale left, and versions nobody
+ * holds any more are removed.
+ */
+export function closeKnowledge(content: Pack, state: GameState): GameState {
+  const authored = content.knowledge ?? NONE
+  const { save } = expire(authored, state.knowledge, state.time, goneFromWorld(content, state))
+  const pruned = prune(authored, save)
+  return pruned === state.knowledge ? state : { ...state, knowledge: pruned }
+}
+
+/**
+ * Before an entry changes in play (a settlement or a revision, §§5.3, 6, 8; task 7): everyone who holds it through its
+ * audience gets the version they hold as their own account, so they keep it when the new version, with an audience of
+ * its own, replaces it. Who held it is judged now, group membership and rank included; a place's temporary access (being
+ * there) is not holding it. An account already theirs stays as it is.
+ */
+export function keepWhatTheyHeld(
+  content: Pack,
+  state: GameState,
+  save: GameState['knowledge'],
+  entries: readonly string[]
+): GameState['knowledge'] {
+  const current = pool(content.knowledge ?? NONE, save).current
+  let out = save
+  for (const id of entries) {
+    const e = current.get(id)
+    if (!e) continue
+    for (const person of ['player', ...content.characters.map((c) => c.id)]) {
+      const who = reader(content, state, person)
+      if (!who || save.accounts.some((a) => a.entry === id && a.person === person)) continue
+      const a = accountFor(content.setting, { ...who, here: undefined }, e, save)
+      if (a) out = learned(out, a)
+    }
+  }
+  return out
+}
+
+/**
  * The secrets someone keeps now (knowledge pool design §10.1): their keeping records, each with the current version of
  * the pool entry it keeps. One kind of secret: there is no personal or linked secret any more.
  */
@@ -166,7 +218,7 @@ export function personalKnowledge(content: Pack, state: GameState, id: string) {
   const view = knowledgePool(content, state)
   return [...view.current.values()].flatMap((e) => {
     if (e.expires?.at !== undefined && e.expires.at <= state.time) return []
-    const a = accountFor(content.setting, who, e, state.knowledge, notes ?? undefined, view.at)
+    const a = accountFor(content.setting, who, e, state.knowledge, notes ?? undefined)
     return a ? [{ account: a, say: disclosure(a, keeping, sourceName), entry: e }] : []
   })
 }

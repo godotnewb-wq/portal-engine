@@ -22,6 +22,9 @@ import { buildSceneWriterPrompt, ownedProblems } from './sceneWriter'
 import { deflectionProblems } from './deflection'
 import { buildBriefs } from './sheets'
 import { presentCast } from './sceneText'
+import { outcomeLines } from './outcomes'
+import type { Gathered } from './gather'
+import type { KnowledgeTurnTrace } from './trace'
 
 /**
  * The LLM calls a turn may make. `write` streams; it is used for the scene writer and its one rewrite. Either may
@@ -141,11 +144,13 @@ export async function runTurn(
     traced(calls, { id: `${turnId}:${role}`, role, turnId, sceneId: scene.id }, prompt, now, run)
 
   try {
-    // Call 1: the director.
+    // Call 1: the director. What it is given is timed apart from the calls, on the clock the task 0 baseline used.
+    const gatherStarted = performance.now()
     const lore = turnLore(content, state, input, options.loreBudgets)
     const briefs = buildBriefs(content, state, input, lore)
     // The scene plan is read through its view (Milestone 5 task 3): everything after the director reads that plan shape.
     const gathered = gatherScene(content, state, input, lore, briefs)
+    const gatherMs = performance.now() - gatherStarted
     const directorPrompt = buildSceneDirectorPrompt(content, state, input, lore, briefs, gathered)
     const raw = parseScenePlan(await call('director', directorPrompt, () => llm.direct(directorPrompt)))
     const checked = raw
@@ -265,6 +270,8 @@ export async function runTurn(
       checks: checkTraces(plan),
       lore: loreTrace(lore),
       brief: briefs.trace,
+      outcomes: outcomeLines(gathered.outcomes),
+      knowledge: { ...knowledgeTrace(state, gathered), gatherMs },
       // Always set, even empty, so a log without it is known to be older than milestone 4d.
       shown: shownTraces(content, state, plan),
       writer: { callId: `${turnId}:writer`, ...(parsed.reshaped.length > 0 && { reshaped: parsed.reshaped }) },
@@ -312,5 +319,25 @@ export async function runTurn(
   } catch (error) {
     if (error instanceof TracedError) throw error
     throw new TracedError((error as Error).message, calls)
+  }
+}
+
+/** What the turn's knowledge lists offered and what their caps left out, for the logs (Milestone 6.6 task 8). */
+function knowledgeTrace(state: GameState, gathered: Gathered): KnowledgeTurnTrace {
+  return {
+    pools: Object.fromEntries(
+      Object.entries(gathered.pools).map(([id, pool]) => [
+        id,
+        {
+          offered: pool.map((f) => f.id),
+          bySource: gathered.considered?.pools[id]?.bySource ?? {},
+          over: gathered.considered?.pools[id]?.over ?? 0
+        }
+      ])
+    ),
+    outcomesOver: gathered.considered?.outcomesOver ?? 0,
+    restricted: state
+      .scene!.evidence.passages.filter((p) => p.provisional || p.audience.length < p.present.length)
+      .map((p) => ({ passage: p.id, audience: p.provisional ? [] : p.audience }))
   }
 }

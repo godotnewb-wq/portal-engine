@@ -37,6 +37,10 @@ const asTurn = (t: TurnRecord, log?: SessionLog): Turn => {
     ...(t.lore?.triggered?.length && { topics: t.lore.triggered.map((e) => e.id) }),
     // What was live, as play kept it: without it, a secret live last turn read as fresh in a replay (2026-12-07).
     ...(plan && { live: liveRecords(plan) }),
+    // The rumors the director settled, as play kept them (Milestone 6.6 tasks 5 and 8): the audit and the close read them.
+    ...((settled) => (settled.length > 0 ? { settled } : {}))(
+      (plan?.settle ?? []).filter((x) => !t.interrupted || (x.check !== undefined && stands(x.check)))
+    ),
     ...records,
     ...(t.interrupted && { interrupted: t.interrupted })
   }

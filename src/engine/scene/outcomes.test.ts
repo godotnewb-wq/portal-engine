@@ -228,7 +228,8 @@ describe("a settlement at the scene's close", () => {
     const board = knowledgePool(pack, disproved).current.get('loose-board')!
     expect(board).toMatchObject({ version: 2, kind: 'rumor', settlement: { result: 'disproved', scope: place } })
     expect(personalKnowledge(pack, disproved, 'mara')).toContainEqual(
-      expect.objectContaining({ say: BOARD, account: expect.objectContaining({ version: 1 }) })
+      // Disproved, it stays talk with its audience (task 7): Mara still repeats it.
+      expect.objectContaining({ say: BOARD, account: expect.objectContaining({ basis: 'report' }) })
     )
     const next = startScene(pack, disproved, place, ['mara', 'tobin'], 'later')
     expect(outcomeLines(outcomeLookup(pack, next, LIFT, new Set())).rumors).toEqual([

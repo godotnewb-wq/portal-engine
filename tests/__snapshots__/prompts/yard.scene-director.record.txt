@@ -82,7 +82,24 @@
           "version": 1
         }
       }
-    ]
+    ],
+    "considered": {
+      "pools": {
+        "mara": {
+          "bySource": {
+            "knowledge": 3
+          },
+          "over": 0
+        },
+        "tobin": {
+          "bySource": {
+            "knowledge": 2
+          },
+          "over": 0
+        }
+      },
+      "outcomesOver": 0
+    }
   },
   "plan": {
     "pipeline": "scene",
@@ -265,7 +282,24 @@
           "version": 1
         }
       }
-    ]
+    ],
+    "considered": {
+      "pools": {
+        "mara": {
+          "bySource": {
+            "knowledge": 6
+          },
+          "over": 0
+        },
+        "tobin": {
+          "bySource": {
+            "knowledge": 5
+          },
+          "over": 0
+        }
+      },
+      "outcomesOver": 0
+    }
   },
   "plan": {
     "pipeline": "scene",

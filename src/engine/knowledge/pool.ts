@@ -13,7 +13,8 @@ export function pool(authored: readonly Entry[], save: Knowledge) {
   const versions = new Map<string, Map<number, Entry>>()
   for (const e of [...authored, ...save.changes]) {
     const history = versions.get(e.id) ?? new Map<number, Entry>()
-    if (e.version !== history.size + 1) throw new Error('Duplicate or missing knowledge version: ' + e.id)
+    // Versions rise; one nobody holds any more may have been removed (`prune`, Milestone 6.6 task 7).
+    if (e.version <= Math.max(0, ...history.keys())) throw new Error('Duplicate or out-of-order knowledge version: ' + e.id)
     history.set(e.version, e)
     versions.set(e.id, history)
     if (!save.retired.includes(e.id)) current.set(e.id, e)
@@ -81,39 +82,18 @@ export function learned(save: Knowledge, next: Account): Knowledge {
 }
 
 /**
- * The version someone holds through the audience alone (knowledge pool design §§5.3, 8; Milestone 6.6 tasks 5 and 6c):
- * a settlement or a revision in play (`origin` `scene:<id>`) changes the world, not what people heard, so they hold the
- * last version from before it: the report they had, the fact as they last knew it. Those who learned the change hold
- * it by their own account. Without the earlier versions, the entry itself.
+ * A speaker never receives the private outcome or the full text behind a partial account. Access through the audience
+ * is evaluated now (knowledge pool design §6): leaving a group, a place or its regulars ends it, while what someone
+ * learned stays theirs by their own account. A version changed in play (a settlement or a revision, Milestone 6.6 tasks
+ * 5, 6c and 7) has an audience of its own, usually none, so those who held the one before keep it by the account made
+ * for them at the change, and a later joiner gets neither.
  */
-function heardVersion(e: Entry, at?: (id: string, version: number) => Entry | undefined): Entry {
-  let base = e
-  while ((base.settlement || base.origin.startsWith('scene:')) && at) {
-    const prior = at(base.id, base.version - 1)
-    if (!prior) break
-    base = prior
-  }
-  return base
-}
-
-/**
- * A speaker never receives the private outcome or the full text behind a partial account. `at` gives an entry's earlier
- * versions, so a settled rumor's audience keeps the report they heard (`heardVersion`).
- */
-export function accountFor(
-  setting: Setting,
-  who: Reader,
-  e: Entry,
-  save: Knowledge,
-  notes?: Notes,
-  at?: (id: string, version: number) => Entry | undefined
-): Account | undefined {
+export function accountFor(setting: Setting, who: Reader, e: Entry, save: Knowledge, notes?: Notes): Account | undefined {
   const accounts = save.accounts.filter((a) => a.person === who.id && a.entry === e.id)
   const personal = e.learned?.find((r) => r.person === who.id)
   if (personal && !accounts.some((a) => a.version >= e.version)) remember(accounts, { ...personal, entry: e.id, version: e.version })
-  const heard = heardVersion(e, at)
-  if (authorized(setting, who, e) && !accounts.some((a) => a.version === heard.version && a.degree === 'said' && a.basis !== 'report'))
-    remember(accounts, initial(heard, who.id))
+  if (authorized(setting, who, e) && !accounts.some((a) => a.version === e.version && a.degree === 'said' && a.basis !== 'report'))
+    remember(accounts, initial(e, who.id))
   for (const p of notes?.passages ?? []) {
     if (p.entry !== e.id || p.version !== e.version || p.provisional || !p.audience.includes(who.id)) continue
     const r = p.receipts.find((r) => r.person === who.id)
@@ -159,9 +139,10 @@ export interface Settled {
 
 /**
  * Applies a closing scene's settlements to the pool, once (`settle:<scene>` in `applied`). A pool rumor settled true
- * becomes a fact in a new version, and settled false stays a rumor that no longer decides anything; either way the new
- * version keeps the rumor's audience, who keep the report they heard (`heardVersion`), and the settlement's scope
- * (where it was settled) and reason. A rumor first heard in the scene and settled true is added as a fact tied to that
+ * becomes a fact in a new version with no audience: a private resolution teaches no one by itself, so those who held the
+ * rumor keep their report by the accounts made for them at the change (`@engine/relationships`, the audit) and a later
+ * joiner learns nothing. Settled false, it stays a rumor that no longer decides anything and keeps its audience: people
+ * still repeat it. Either way the new version has the settlement's scope (where it was settled) and reason. A rumor first heard in the scene and settled true is added as a fact tied to that
  * place that no one knows by audience; settled false, it never entered the pool. Who saw enough to learn the answer is
  * the knowledge audit's (task 6). A settlement of a rumor already settled, changed or gone is refused, by its reference.
  */
@@ -206,11 +187,66 @@ export function applySettlements(
       ...old,
       version: old.version + 1,
       kind: s.result === 'confirmed' ? 'fact' : 'rumor',
-      origin: 'scene:' + scene,
-      settlement
+      // The origin stays the rumor's: those who still repeat it name the same source. The settlement says where and why.
+      settlement,
+      ...(s.result === 'confirmed' && { audience: EntrySchema.shape.audience.parse({}) })
     })
   }
   return { save, refused }
+}
+
+/** What has gone from the world, for expiry: people, places and groups no longer there, and business settled. */
+export interface Gone {
+  people: ReadonlySet<string>
+  places: ReadonlySet<string>
+  groups: ReadonlySet<string>
+  business: ReadonlySet<string>
+}
+
+/**
+ * Ordinary expiry at a scene's close (knowledge pool design §8; Milestone 6.6 task 7), judged on the closing snapshot:
+ * an entry goes when its time is up (`expires.at`), when the business it served is settled (`expires.business`), or when
+ * everything it is tied to is gone. An entry tied to nothing never goes by its ties, and nothing goes by disuse. An
+ * expired entry is retired by id, so a pack entry never returns on reload, and leaves nothing stale: its versions made
+ * in play and everyone's accounts of it are removed.
+ */
+export function expire(authored: readonly Entry[], save: Knowledge, time: number, gone: Gone): { save: Knowledge; expired: string[] } {
+  const expired = [...pool(authored, save).current.values()]
+    .filter((e) => {
+      if (e.expires?.at !== undefined && time >= e.expires.at) return true
+      if (e.expires?.business !== undefined && gone.business.has(e.expires.business)) return true
+      const ties = [
+        ...e.ties.people.map((x) => gone.people.has(x)),
+        ...e.ties.places.map((x) => gone.places.has(x)),
+        ...e.ties.groups.map((x) => gone.groups.has(x)),
+        ...e.ties.business.map((x) => gone.business.has(x))
+      ]
+      return ties.length > 0 && ties.every(Boolean)
+    })
+    .map((e) => e.id)
+  if (expired.length === 0) return { save, expired }
+  const out = new Set(expired)
+  return {
+    save: {
+      ...save,
+      changes: save.changes.filter((e) => !out.has(e.id)),
+      accounts: save.accounts.filter((a) => !out.has(a.entry)),
+      retired: [...save.retired, ...expired.filter((id) => !save.retired.includes(id))]
+    },
+    expired
+  }
+}
+
+/**
+ * Removes the versions made in play that nobody holds any more (§8, task 7): an earlier version no account refers to.
+ * The current version always stays, and so does a pack's own (it lives in the pack); versions then skip a number, which
+ * the pool allows.
+ */
+export function prune(authored: readonly Entry[], save: Knowledge): Knowledge {
+  const current = pool(authored, save).current
+  const held = new Set(save.accounts.map((a) => `${a.entry}@${a.version}`))
+  const changes = save.changes.filter((e) => current.get(e.id)?.version === e.version || held.has(`${e.id}@${e.version}`))
+  return changes.length === save.changes.length ? save : { ...save, changes }
 }
 
 export type Proposal =

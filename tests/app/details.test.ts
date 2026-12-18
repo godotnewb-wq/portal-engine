@@ -193,6 +193,19 @@ describe('Turn details on a recorded turn', () => {
     expect(text(tab(tabsOf(read[2]!), 'secrets'))).toContain(`Left for review: ${MARA} by Mara`)
   })
 
+  it("Secrets and knowledge: the heard marks the audit will confirm, the director's resolution and the lists' caps", () => {
+    const second = text(tab(tabsOf(read[1]!), 'secrets'))
+    expect(second).toMatch(new RegExp(`Heard marks .*${TOBIN} came out, beat \\d`))
+    expect(second).toContain("The director's resolution")
+    const caps = text(tab(tabsOf(read[0]!), 'secrets'))
+    expect(caps).toMatch(/The lists' caps .*Mara: offered \d+ \(/)
+    // An older log has neither.
+    const { outcomes: _o, knowledge: _k, ...older } = read[0]!.turn
+    const old = text(tab(tabsOf({ ...read[0]!, turn: older as TurnDetails['turn'] }), 'secrets'))
+    expect(old).toContain('Not recorded (a log from before Milestone 6.6 task 8).')
+    expect(old).not.toContain("The lists' caps")
+  })
+
   it('Lore: the layers, with their budgets', () => {
     const s = text(tab(tabsOf(read[0]!), 'lore'))
     expect(s).toMatch(/Triggered this turn \(≈\d+ \/ 800 tok\)/)
@@ -305,6 +318,49 @@ describe("The scene's end on a recorded scene", () => {
     const s = text(tab(tabs(), 'calls'))
     expect(s).toContain('relationship · Mara')
     expect(s).toContain('memory · Tobin')
+  })
+
+  it('Knowledge: what the audit concluded and refused, and what the close did to the pool', () => {
+    // The scripted replies answer no audit: the proposed mark stays unconfirmed, and what was put to it shows.
+    const played = text(tab(tabs(), 'knowledge'))
+    expect(played).toContain('Left unconfirmed: m1')
+    expect(played).toMatch(/Put to the audit \d+ entries/)
+    expect(text(tab(sceneEndTabs(fixture, {}), 'knowledge'))).toContain('No knowledge audit for this scene')
+    const knowledge = {
+      sceneId: end.end!.sceneId,
+      at: '',
+      outcome: {
+        marks: [{ entry: 'after-hours', passage: 't2.3', degree: 'part' as const, words: 'after closing', from: 'missed' as const }],
+        settled: [{ entry: 'yard-rumor', passage: 't3.1', result: 'disproved' as const }],
+        admissions: [],
+        history: [],
+        deferred: [],
+        problems: ['first reply: m2 has no degree'],
+        changes: [{ entry: 'gate', passage: 't1.2', how: 'shown' as const, text: 'The gate is chained now.', short: 'gate chained' }]
+      },
+      unconfirmed: ['m1'],
+      candidates: { shown: ['after-hours', 'gate'], over: 3 },
+      missing: [],
+      refused: ['new entry "Kit owns the yard": over the limit of 3 new entries a scene'],
+      director: [{ entry: 'ledger-rumor', result: 'confirmed' as const }],
+      pool: {
+        learned: 2,
+        added: [{ id: 'gate', version: 2, kind: 'fact' as const }],
+        expired: [],
+        size: { entries: 9, changes: 1, accounts: 4 }
+      }
+    }
+    const k = tab(sceneEndTabs(fixture, { ...end, end: { ...end.end!, knowledge } }), 'knowledge')
+    expect(k).toMatchObject({ count: 2, warn: true })
+    const s = text(k)
+    expect(s).toContain('after-hours at t2.3, part (missed by the bookkeeper) : “after closing”')
+    expect(s).toContain('Left unconfirmed: m1')
+    expect(s).toContain('ledger-rumor true, by the director')
+    expect(s).toContain('yard-rumor false, shown at t3.1')
+    expect(s).toContain('Revised gate (shown) at t1.2: The gate is chained now.')
+    expect(s).toContain('Refused: new entry "Kit owns the yard": over the limit of 3 new entries a scene')
+    expect(s).toContain('2 entries (3 more left out by the cap)')
+    expect(s).toContain('2 accounts made or changed · added gate@2 (fact)')
   })
 
   it('a scene with nothing recorded says so', () => {

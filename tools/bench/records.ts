@@ -194,7 +194,26 @@ export function tokenRows(calls: Pick<CallTrace, 'role' | 'meta'>[], turns: numb
 const hitRate = (cached: number, reported: number): string => (reported > 0 ? `${Math.round((100 * cached) / reported)}%` : '—')
 
 export function renderTokens(runs: ScenarioRun[]): string {
-  return renderTokenRows(tokensByRole(runs))
+  return [renderTokenRows(tokensByRole(runs)), '', 'Input size by role:', '', promptSizes(runs.flatMap(callsOf))].join('\n')
+}
+
+/**
+ * Input size by role (Milestone 6.6 task 8, measured as task 0's baseline did): the UTF-8 bytes of each call's system
+ * and user text, without transport formatting, so a mock run measures it too and the knowledge lines' cost shows.
+ */
+export function promptSizes(calls: Pick<CallTrace, 'role' | 'prompt' | 'meta'>[]): string {
+  const roles = [...new Set(calls.map((c) => c.role))]
+  const rows = roles.flatMap((role) => {
+    const mine = calls.filter((c) => c.role === role)
+    const sizes = mine.map((c) => new TextEncoder().encode(c.prompt.system).length + new TextEncoder().encode(c.prompt.user).length)
+    const retried = mine.filter((c) => (c.meta?.retries ?? []).length > 0)
+    return [
+      `| ${role} | ${sizes.length} | ${Math.round(sizes.reduce((a, b) => a + b, 0) / sizes.length)} | ${Math.max(...sizes)} | ${retried.length} (${retried.reduce((n, c) => n + c.meta!.retries!.length, 0)}) |`
+    ]
+  })
+  return rows.length === 0
+    ? ''
+    : ['| Role | Calls | Mean input bytes a call | Largest | Calls retried (retries) |', '|---|---|---|---|---|', ...rows].join('\n')
 }
 
 export function renderTokenRows(rows: TokenRow[]): string {

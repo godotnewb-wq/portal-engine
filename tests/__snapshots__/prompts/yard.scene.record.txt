@@ -992,7 +992,29 @@
       "deferred": []
     },
     "unconfirmed": [],
-    "refused": []
+    "candidates": {
+      "shown": [
+        "gate",
+        "two-books",
+        "back-door",
+        "night",
+        "after-hours"
+      ],
+      "over": 0
+    },
+    "missing": [],
+    "refused": [],
+    "director": [],
+    "pool": {
+      "learned": 0,
+      "added": [],
+      "expired": [],
+      "size": {
+        "entries": 17,
+        "changes": 0,
+        "accounts": 0
+      }
+    }
   },
   "learned": []
 }

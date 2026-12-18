@@ -407,7 +407,37 @@
           "version": 1
         }
       }
-    ]
+    ],
+    "considered": {
+      "pools": {
+        "vex": {
+          "bySource": {
+            "knowledge": 14
+          },
+          "over": 8
+        },
+        "brask": {
+          "bySource": {
+            "knowledge": 12
+          },
+          "over": 6
+        },
+        "oria-senn": {
+          "bySource": {
+            "knowledge": 11,
+            "card": 3
+          },
+          "over": 8
+        },
+        "dunmar": {
+          "bySource": {
+            "knowledge": 12
+          },
+          "over": 6
+        }
+      },
+      "outcomesOver": 0
+    }
   },
   "plan": {
     "pipeline": "scene",
