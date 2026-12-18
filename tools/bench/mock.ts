@@ -4,7 +4,8 @@ import type { BenchLlm } from './run'
  * A stand-in LLM for running the bench without a model: the director's reply is unreadable (so the game plans each
  * turn), and the writer voices whoever is in the moment. Each witness warms a little to the player, states no change
  * in what anyone is to them, and remembers one Normal moment about the player,
- * so a long multi-scene run has something to consolidate, and consolidation merges whatever it is given. Proves the
+ * so a long multi-scene run has something to consolidate, and consolidation merges whatever it is given; the knowledge
+ * audit confirms the bookkeeper's marks as proposed. Proves the
  * harness, not the prose.
  */
 export function mockLlm(): BenchLlm {
@@ -36,6 +37,11 @@ export function mockLlm(): BenchLlm {
           resolved: [],
           ties: []
         })
+      // The knowledge audit (Milestone 6.6 task 6) confirms every proposed mark as said, and finds nothing else.
+      if (prompt.system.startsWith('You check what one scene')) {
+        const ids = [...prompt.user.matchAll(/^- \[(m\d+)\]/gm)].map((m) => m[1]!)
+        return JSON.stringify({ marks: ids.map((id) => ({ id, degree: 'said', words: '' })), missed: [], settled: [] })
+      }
       if (prompt.system.startsWith('You merge')) {
         const who = prompt.user.match(/^(\S+)'s memories/)?.[1] ?? 'Someone'
         return JSON.stringify({ text: `${who} remembers ${prompt.user.split('\n').length - 1} mock scenes as one.` })

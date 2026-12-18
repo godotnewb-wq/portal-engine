@@ -1,4 +1,4 @@
-import { heardBy, holdsSecret, learnSecrets, privateAt, secretById, secretsOf, toldTo, visibleTurns, type Turn } from '@engine/state'
+import { heardBy, holdsSecret, privateAt, secretById, secretsOf, toldTo, visibleTurns, type Turn } from '@engine/state'
 import { caresAbout, feelingWords, tagWord, type Character, type Meters } from '@engine/characters'
 import { meterWords, type Ruleset } from '@engine/rules'
 import {
@@ -13,6 +13,7 @@ import {
   tieWords,
   towardName
 } from '@engine/state'
+import { applyAudit, confirmedAsProposed, type AuditOutcome } from './audit'
 import { applyCarried, fade, whoIs, type CarriedReport, type WrittenFeeling } from './aftermath'
 import { characterById, locationById, type Pack } from '@engine/pack'
 import { entryById } from '@engine/codex'
@@ -682,7 +683,7 @@ function makeMemories(
     revisited.push({ id, level })
   }
   // Secrets they learned (milestone 4b): accepted only from what came out in front of them; each a memory of at least
-  // Normal outside the limits. The memory recounts learning it; the knowledge itself is the pool's (`learnSecrets`).
+  // Normal outside the limits. The memory recounts learning it; the knowledge itself is the pool's (`applyAudit`).
   const heard: string[] = []
   const exposed = exposedTo(content, state, c)
   for (const h of summary.heard ?? []) {
@@ -749,21 +750,23 @@ function makeMemories(
 /**
  * Closes the scene: each witness's memory is stored, their meters toward the player and toward the other witnesses
  * move by the words they chose (kept within the ruleset's range), whoever a secret truly came out in front of, the player
- * included, becomes a knower of it in the pool (`learnSecrets`), and the scene is cleared. Only secrets the character actually has and only witnesses who were there are accepted. What each
+ * included, what the scene taught goes into the pool as the knowledge audit confirmed it, with the rumors settled (`applyAudit`, Milestone 6.6 tasks 5 and 6; without an audit, the bookkeeper's marks as proposed), and the scene is cleared. Only secrets the character actually has and only witnesses who were there are accepted. What each
  * witness carries out of the scene (aftermath, feelings toward a person) is applied after the meters (`applyCarried`),
  * and everyone who was there has now seen the player (`lastSeen`).
  */
 export function applySummaries(
   content: Pack,
   state: GameState,
-  summaries: { id: string; summary: Summary; error?: string }[]
+  summaries: { id: string; summary: Summary; error?: string }[],
+  audit: AuditOutcome = confirmedAsProposed(content, state)
 ): { state: GameState; reports: WitnessReport[] } {
   const scene = state.scene
   if (!scene) throw new Error('No scene in progress')
   const present = witnesses(state)
   let meters = { ...state.meters }
   let relations: Relation[] = [...state.relations]
-  const { knowledge } = learnSecrets(content, state)
+  // What the scene taught, as the knowledge audit confirmed it, and the rumors settled (Milestone 6.6 tasks 5 and 6).
+  const { knowledge } = applyAudit(content, state, audit)
   const memories: Memory[] = [...state.memories]
   const reports: WitnessReport[] = []
   const r = content.ruleset

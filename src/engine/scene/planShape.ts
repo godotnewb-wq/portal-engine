@@ -2,6 +2,7 @@ import { z } from 'zod'
 import type { CheckResult, Difficulty, Ruleset, Skill } from '@engine/rules'
 import { feelingLabel, type Feeling } from '@engine/characters'
 import type { Beat, Bookkeeping, Scene, SceneMove } from '@engine/state'
+import type { Settled } from '@engine/knowledge'
 import { characterById, type Pack } from '@engine/pack'
 import type { Tags } from './beats'
 import { presentCast } from './sceneText'
@@ -217,6 +218,17 @@ export interface ScenePlan {
   private?: Private[]
   /** Past events someone in focus may tell, one account for everyone who was there (Milestone 6.6 task 4c). */
   history?: History[]
+  /** Rumors this turn's outcome rests on, settled by the director (Milestone 6.6 task 5). */
+  settle?: Settlement[]
+}
+
+/**
+ * A rumor the director settled because an outcome rested on it (knowledge pool design §5.3): a pool rumor by entry and
+ * version, or one first heard this scene by its scene reference and the words said; true or false, why, and the check
+ * whose outcome rests on it, if one does.
+ */
+export interface Settlement extends Settled {
+  check?: string
 }
 
 /**

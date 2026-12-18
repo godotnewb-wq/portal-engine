@@ -3,6 +3,7 @@ import { characterById, type Pack } from '@engine/pack'
 import { firstName } from '@engine/core'
 import { whoIs } from './aftermath'
 import { traced, TracedError, type CallTrace, type LlmReply, type Prompt } from '@engine/core'
+import { applyAudit, auditKnowledge, type AuditTrace } from './audit'
 import {
   applySummaries,
   buildMemoryPrompt,
@@ -31,6 +32,8 @@ export interface SceneEndTrace {
   timing?: SceneEndTiming
   /** The scene end's measures (Milestone 6 task 11; scene end calls, Measures): counted, nothing changes by them. */
   measures?: SceneEndMeasures
+  /** The knowledge audit (Milestone 6.6 task 6): its calls, what it concluded and what applying it turned down. */
+  knowledge?: Omit<AuditTrace, 'calls'> & { refused: string[] }
 }
 
 /**
@@ -202,7 +205,8 @@ export function closeScene(
   state: GameState,
   remembered: Remembered[],
   calls: CallTrace[] = [],
-  now: () => number = Date.now
+  now: () => number = Date.now,
+  audit?: AuditTrace
 ): SceneEnd {
   const scene = state.scene
   if (!scene) throw new Error('No scene in progress')
@@ -213,7 +217,9 @@ export function closeScene(
     const error = r.error ?? failed(id)
     return { id, summary: summaryOf(content, state, id, r.memory), ...(error && { error }) }
   })
-  const { state: next, reports } = applySummaries(content, state, summaries)
+  // The knowledge audit's conclusions (task 6); without one (a tool, the preview), the bookkeeper's marks as proposed.
+  const { state: next, reports } = applySummaries(content, state, summaries, audit?.outcome)
+  const refused = audit ? applyAudit(content, state, audit.outcome).refused : []
   const measures: SceneEndMeasures = {
     witnesses: witnesses(state),
     quiet: quietWitnesses(content, state),
@@ -235,7 +241,8 @@ export function closeScene(
     }),
     ...(scene.answered.length > 0 && { answered: scene.answered.map(({ accepted, ...change }) => ({ change, accepted })) }),
     // Parallel calls finish in any order, and a re-run follows the first: the log reads better in witness order.
-    calls: witnesses(state).flatMap((id) => calls.filter((c) => c.id === memoryCallId(scene.id, id)))
+    calls: [...witnesses(state).flatMap((id) => calls.filter((c) => c.id === memoryCallId(scene.id, id))), ...(audit?.calls ?? [])],
+    ...(audit && { knowledge: { sceneId: audit.sceneId, at: audit.at, outcome: audit.outcome, unconfirmed: audit.unconfirmed, refused } })
   }
   return { state: next, reports, trace }
 }
@@ -276,8 +283,11 @@ export async function endScene(content: Pack, state: GameState, summarize: Summa
   if (!scene) throw new Error('No scene in progress')
   const calls: CallTrace[] = []
   try {
-    const remembered = await Promise.all(witnesses(state).map((id) => rememberScene(content, state, id, summarize, calls, now)))
-    return closeScene(content, state, remembered, calls, now)
+    // The knowledge audit runs beside the memory calls (Milestone 6.6 task 6), started after them.
+    const memories = witnesses(state).map((id) => rememberScene(content, state, id, summarize, calls, now))
+    const audit = auditKnowledge(content, state, summarize, [], now)
+    const remembered = await Promise.all(memories)
+    return closeScene(content, state, remembered, calls, now, await audit)
   } catch (error) {
     throw new TracedError((error as Error).message, calls)
   }

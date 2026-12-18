@@ -179,17 +179,28 @@ export interface Kept extends Omit<Keeping, 'id' | 'entry'> {
   text: string
 }
 
-/** The secrets someone keeps, resolved against a pool; a record whose entry is gone (retired) keeps nothing. */
-export function keptSecrets(c: Character, find: (entry: string) => Entry | undefined): Kept[] {
+/**
+ * The secrets someone keeps, resolved against a pool; a record whose entry is gone (retired) keeps nothing. A secret
+ * split in play (knowledge pool design §10.2, Milestone 6.6 task 6c) keeps its id for the remainder; each piece that came
+ * out is `<entry>~<n>` (`pieces`), kept under the same record as `<record>~<n>`: its keepers come from the original, and
+ * the card is never rewritten.
+ */
+export function keptSecrets(
+  c: Character,
+  find: (entry: string) => Entry | undefined,
+  pieces: (entry: string) => Entry[] = () => []
+): Kept[] {
   const who = firstName(c.name)
   return c.keeping.flatMap(({ id, entry: ref, ...k }) => {
+    const kept = (entry: Entry, suffix = ''): Kept => {
+      const text =
+        k.role && k.angle
+          ? `${who}'s part: ${sentence(k.role)} ${sentence(entry.text)} How ${who} feels about it: ${sentence(k.angle)}`
+          : entry.text
+      return { ...k, id: (id ?? ref) + suffix, keeper: c.id, entry, text }
+    }
     const entry = find(ref)
-    if (!entry) return []
-    const text =
-      k.role && k.angle
-        ? `${who}'s part: ${sentence(k.role)} ${sentence(entry.text)} How ${who} feels about it: ${sentence(k.angle)}`
-        : entry.text
-    return [{ ...k, id: id ?? ref, keeper: c.id, entry, text }]
+    return [...(entry ? [kept(entry)] : []), ...pieces(ref).map((p) => kept(p, p.id.slice(ref.length)))]
   })
 }
 

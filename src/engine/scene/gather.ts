@@ -13,6 +13,7 @@ import { statsOf } from './resolve'
 import { secretDisplay, touchOf, type SecretScan } from './secrets'
 import { hasOwnTopic } from './addressed'
 import { retrieve } from './retrieval'
+import { outcomeLookup, type OutcomeItem } from './outcomes'
 import { buildBriefs } from './sheets'
 import { presentCast } from './sceneText'
 import type { LivePressure, PoolFact, SecretTouch, TieReach } from './planShape'
@@ -83,6 +84,8 @@ export interface Gathered {
   pools: Record<string, PoolFact[]>
   /** For each holder of a secret something just touched: who present could see through them, best first. */
   readers: Record<string, Reader[]>
+  /** What governs outcomes here and the rumors tied to the moment, for the director only (Milestone 6.6 task 5). */
+  outcomes: OutcomeItem[]
 }
 
 /** The player's words and the last turn: where something must be said to touch a secret or name a person (Q5). */
@@ -365,5 +368,6 @@ export function gatherScene(
       .map((holder) => [holder, readersOf(content, state, holder)])
       .filter(([, r]) => r!.length > 0)
   )
-  return { options, recent: recentlyLive(content, state), pools, readers }
+  const outcomes = outcomeLookup(content, state, input, new Set(brought.map((e) => e.id)))
+  return { options, recent: recentlyLive(content, state), pools, readers, outcomes }
 }

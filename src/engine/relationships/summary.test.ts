@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest'
 import { GameStateSchema, type GameState } from '@engine/state'
-import { fixture, yardScene } from '@tests/fixture'
+import { fixture, yardScene, cameOut } from '@tests/fixture'
 import { endScene, previewClose, quietWitnesses, touchedByTies } from './endScene'
 import { buildRelationshipPrompt, judgeScene } from './relationship'
 import { addMeters, applySummaries, buildMemoryPrompt, parseSummary, plainSummary, transcript } from './summary'
@@ -94,7 +94,7 @@ describe('summaries in the pack’s meters and words', () => {
   it('applies summaries: memories, meters, real secrets, new relations from the ruleset’s start values', () => {
     // What the player found out is what came out on screen (milestone 4c), not the witness's say.
     const state = played()
-    state.scene!.told.push('tobin.after-closing')
+    cameOut(state, 'tobin.after-closing', 'tobin')
     const { state: next, reports } = applySummaries(fixture, state, [
       {
         id: 'tobin',
@@ -108,8 +108,8 @@ describe('summaries in the pack’s meters and words', () => {
     ])
     expect(next.scene).toBeNull()
     expect(next.meters['tobin']).toEqual({ warmth: -5, bond: -2 })
-    // The player is a knower of the entry Tobin keeps, as his report (knowledge pool design §10.1).
-    expect(next.knowledge.accounts).toEqual([
+    // Everyone who took the line in is a knower of the entry Tobin keeps, as his report (knowledge pool design §10.1; Milestone 6.6 task 6).
+    expect(next.knowledge.accounts.filter((a) => a.person === 'player')).toEqual([
       {
         entry: 'after-closing',
         version: 1,
@@ -201,7 +201,9 @@ describe('the scene-end trace (milestone 2, A1)', () => {
     expect(trace.sceneId).toBe(state.scene!.id)
     expect(trace.calls.map((c) => [c.id, c.role, c.meta?.model ?? c.error])).toEqual([
       [`${state.scene!.id}:memory:mara`, 'memory', 'judge'],
-      [`${state.scene!.id}:memory:tobin`, 'memory', 'timed out']
+      [`${state.scene!.id}:memory:tobin`, 'memory', 'timed out'],
+      // The knowledge audit (Milestone 6.6 task 6) comes after the witnesses' calls.
+      [`${state.scene!.id}:knowledge`, 'knowledge', 'judge']
     ])
     const mara = trace.witnesses.find((w) => w.id === 'mara')!
     expect(mara.summary).toMatchObject({ memories: [{ text: 'Mara saw through him.', level: 'normal' }], delta: { warmth: 3, bond: 0 } })

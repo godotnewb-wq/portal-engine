@@ -27,11 +27,22 @@ export const replyMeta = (reply: LlmReply): CallMeta | undefined => (typeof repl
 
 /**
  * What each LLM call is for. `bookkeeper` records a turn after it is shown (milestone 4c). `scorer` calls are made by the review tools, never during play. `relationship` and `memory`
- * are a witness's two end-of-scene calls (milestone 4c); `summary` and `ties` are the calls they replaced, kept so logs
- * from before can still be read.
+ * are a witness's two end-of-scene calls (milestone 4c), and `knowledge` the scene-end knowledge audit (Milestone 6.6
+ * task 6); `summary` and `ties` are the calls they replaced, kept so logs from before can still be read.
  */
 export type CallRole =
-  'director' | 'writer' | 'rewrite' | 'opening' | 'bookkeeper' | 'relationship' | 'memory' | 'scorer' | 'consolidation' | 'summary' | 'ties'
+  | 'director'
+  | 'writer'
+  | 'rewrite'
+  | 'opening'
+  | 'bookkeeper'
+  | 'relationship'
+  | 'memory'
+  | 'knowledge'
+  | 'scorer'
+  | 'consolidation'
+  | 'summary'
+  | 'ties'
 
 /** One LLM call as the logs keep it: the full prompt, the raw reply, timing, and what the platform reported. */
 export interface CallTrace {

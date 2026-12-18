@@ -197,7 +197,9 @@ describe('a game session', () => {
     const closed = await session.endScene()
     expect(closed.state.scene).toBeNull()
     expect(closed.reports.map((r) => r.id).sort()).toEqual(['mara', 'tobin'])
-    expect(roles()).toEqual(['director', 'writer', 'bookkeeper', 'summary', 'summary', 'summary', 'summary'])
+    // Two relationship calls, two memory calls, and the knowledge audit with its one correction attempt (the stand-in
+    // model's empty reply can't be read; Milestone 6.6 task 6).
+    expect(roles()).toEqual(['director', 'writer', 'bookkeeper', 'summary', 'summary', 'summary', 'summary', 'summary', 'summary'])
   })
 
   it('ends a scene in one wave: the summary waits only for the relationship calls, the memories settle after (task 9)', async () => {
@@ -214,7 +216,7 @@ describe('a game session', () => {
         },
         summarize: async (prompt) => {
           const memory = prompt.system.startsWith('You write what one character remembers')
-          roles.push(memory ? 'memory' : 'relationship')
+          roles.push(memory ? 'memory' : prompt.system.startsWith('You check what one scene') ? 'knowledge' : 'relationship')
           if (memory) {
             await memoriesHeld
             return JSON.stringify({ memories: [{ text: 'Kit asked about the books.', level: 'normal', why: '' }] })
@@ -228,8 +230,8 @@ describe('a game session', () => {
     session.resume(yardScene(13))
     await session.turn('Is there a second ledger, Mara?')
     await session.judge()
-    // Every witness's relationship and memory call started together; the memories are still out.
-    expect(roles.sort()).toEqual(['memory', 'memory', 'relationship', 'relationship'])
+    // Every witness's relationship and memory call started together, with the knowledge audit; the memories are still out.
+    expect(roles.sort()).toEqual(['knowledge', 'memory', 'memory', 'relationship', 'relationship'])
     expect(session.settling).toBe(true)
     const shown = await session.endScene()
     expect(shown.state.scene).toBeNull()
@@ -250,7 +252,7 @@ describe('a game session', () => {
     expect(closes).toEqual([['Kit asked about the books.', 'Kit asked about the books.']])
     expect(session.state!.memories.map((m) => m.owner).sort()).toEqual(['mara', 'tobin'])
     expect(session.state!.meters['mara']!['warmth']).toBeGreaterThan(yardScene(13).meters['mara']!['warmth']!)
-    expect(session.jobRecords.map((j) => j.kind).sort()).toEqual(['close', 'memory', 'memory', 'relationship'])
+    expect(session.jobRecords.map((j) => j.kind).sort()).toEqual(['close', 'knowledge', 'memory', 'memory', 'relationship'])
   })
 
   it('logs why a scene ended, its timings and the re-runs, and what the player did between scenes (task 10)', async () => {
@@ -280,7 +282,7 @@ describe('a game session', () => {
     await session.judge()
     await session.endScene()
     await session.settled()
-    expect(ends).toEqual([{ endedBy: 'player', kinds: ['close', 'memory', 'memory', 'relationship'], reruns: 0 }])
+    expect(ends).toEqual([{ endedBy: 'player', kinds: ['close', 'knowledge', 'memory', 'memory', 'relationship'], reruns: 0 }])
     const start = session.state!
     session.resume({ ...start, discovered: [...start.discovered, 'location.lower.riverside', STEPS] })
     await session.travel(STEPS)

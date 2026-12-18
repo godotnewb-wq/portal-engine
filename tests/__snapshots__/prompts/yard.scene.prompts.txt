@@ -20,7 +20,8 @@ Return only this JSON object:
   "set_accompanying": [{"who","reason","until"}], "end_accompanying": [{"who","reason"}],
   "draw_in": ["id"], "stays": [{"who","reason"}],
   "private": [{"who","to","what"}],
-  "history": [{"who","with","event"}]
+  "history": [{"who","with","event"}],
+  "settle": [{"rumor","true","reason","check","says"}]
 }
 
 - Start from what the player just did. Whoever the player spoke to, asked or turned to answers the player first, about what the player said or did; anything of their own comes after, if at all. People are in the moment: what they say and do comes from what just happened (what was said to them, who is there, how they feel right now); their secrets and ties are part of them and press only when the moment touches them. Everything else in the plan follows from that.
@@ -42,6 +43,7 @@ Return only this JSON object:
 - draw_in and stays: see "In the room", "Time here ends soon" and "Time here is over" below, when there are any.
 - private: only when someone means words for some of those present and not the rest: the player whispers to one person or asks for a word alone, or someone takes another aside. who: "player" or an id; to: the ids it is for ("player" for the player); what: the gist, in a few words. Nobody else hears those words; they see only what anyone could see (a lean, a lowered voice). Most turns have none. A past line marked as heard only by some: no one else knows its words, so no one else answers them, repeats them or acts on them.
 - history: only when someone in focus will likely tell of something they lived through (asked how they met, what happened that night) and no listed fact or memory holds it. who: the one who would tell it; with: the ids of the others who were there, never "player" (the player's past is theirs to tell); event: what anyone there would have seen happen, in one sentence, without how it felt or why, fitting everything established. One account for everyone who was there: each may tell it their own way, never as a different event. Most turns have none.
+- settle: only when what happens this turn rests on a rumor (it decides whether an attempt can work or what someone finds), and only one under "Rumors tied to this" marked unsettled, or something said on screen this scene as talk: rumor: its id, or "new" with says: what was said, in a few words. true: whether it is so; reason: why, in a few words, for you alone (a check, what is there to be seen, a fact above). check: the id of the check whose outcome rests on it, if one does. What it decides shows in what happens; nobody learns the reason by it. A rumor settled before stays settled. Most turns settle none.
 - Relationship tags (what people are to each other) change only after the scene, from what happened in it: play out a wedding, a breakup or a hiring, and never plan the tag change.
 - Never decide, say or do anything for the player.
 - Shades by family: sad: glum, sore; mad: sore, livid; startled (in the moment only): jolted.
@@ -124,9 +126,9 @@ mara: 0, tobin: 0
 # Help with the player's checks (for an assist: who would back the player up)
 Mara would back the player up.
 
-# Current constraints for resolving actions only. Never grant speakers knowledge from these.
-A cart with a broken wheel has stood in the yard since last winter.
-Tobin was in the yard after closing.
+# How things stand here, for resolving actions only (it holds whether or not anyone present knows it; never grant a speaker knowledge from it)
+- [fact.cart] A cart with a broken wheel has stood in the yard since last winter.
+- [fact.after-hours] Tobin was in the yard after closing.
 
 # What could press on each person this turn (at most one each; usually none)
 - Mara Quill [mara]. Ties in play: Tobin [tobin] (rival).
@@ -322,7 +324,8 @@ Return only this JSON object:
   "set_accompanying": [{"who","reason","until"}], "end_accompanying": [{"who","reason"}],
   "draw_in": ["id"], "stays": [{"who","reason"}],
   "private": [{"who","to","what"}],
-  "history": [{"who","with","event"}]
+  "history": [{"who","with","event"}],
+  "settle": [{"rumor","true","reason","check","says"}]
 }
 
 - Start from what the player just did. Whoever the player spoke to, asked or turned to answers the player first, about what the player said or did; anything of their own comes after, if at all. People are in the moment: what they say and do comes from what just happened (what was said to them, who is there, how they feel right now); their secrets and ties are part of them and press only when the moment touches them. Everything else in the plan follows from that.
@@ -344,6 +347,7 @@ Return only this JSON object:
 - draw_in and stays: see "In the room", "Time here ends soon" and "Time here is over" below, when there are any.
 - private: only when someone means words for some of those present and not the rest: the player whispers to one person or asks for a word alone, or someone takes another aside. who: "player" or an id; to: the ids it is for ("player" for the player); what: the gist, in a few words. Nobody else hears those words; they see only what anyone could see (a lean, a lowered voice). Most turns have none. A past line marked as heard only by some: no one else knows its words, so no one else answers them, repeats them or acts on them.
 - history: only when someone in focus will likely tell of something they lived through (asked how they met, what happened that night) and no listed fact or memory holds it. who: the one who would tell it; with: the ids of the others who were there, never "player" (the player's past is theirs to tell); event: what anyone there would have seen happen, in one sentence, without how it felt or why, fitting everything established. One account for everyone who was there: each may tell it their own way, never as a different event. Most turns have none.
+- settle: only when what happens this turn rests on a rumor (it decides whether an attempt can work or what someone finds), and only one under "Rumors tied to this" marked unsettled, or something said on screen this scene as talk: rumor: its id, or "new" with says: what was said, in a few words. true: whether it is so; reason: why, in a few words, for you alone (a check, what is there to be seen, a fact above). check: the id of the check whose outcome rests on it, if one does. What it decides shows in what happens; nobody learns the reason by it. A rumor settled before stays settled. Most turns settle none.
 - Relationship tags (what people are to each other) change only after the scene, from what happened in it: play out a wedding, a breakup or a hiring, and never plan the tag change.
 - Never decide, say or do anything for the player.
 - Shades by family: sad: glum, sore; mad: sore, livid; startled (in the moment only): jolted.
@@ -434,9 +438,9 @@ mara: 0, tobin: 0
 # Help with the player's checks (for an assist: who would back the player up)
 Mara would back the player up.
 
-# Current constraints for resolving actions only. Never grant speakers knowledge from these.
-A cart with a broken wheel has stood in the yard since last winter.
-Tobin was in the yard after closing.
+# How things stand here, for resolving actions only (it holds whether or not anyone present knows it; never grant a speaker knowledge from it)
+- [fact.cart] A cart with a broken wheel has stood in the yard since last winter.
+- [fact.after-hours] Tobin was in the yard after closing.
 
 # What could press on each person this turn (at most one each; usually none)
 - Mara Quill [mara]. Secret [mara.two-books], touched by "second ledger". Ties in play: Tobin [tobin] (rival).
@@ -812,7 +816,8 @@ Return only this JSON object:
   "set_accompanying": [{"who","reason","until"}], "end_accompanying": [{"who","reason"}],
   "draw_in": ["id"], "stays": [{"who","reason"}],
   "private": [{"who","to","what"}],
-  "history": [{"who","with","event"}]
+  "history": [{"who","with","event"}],
+  "settle": [{"rumor","true","reason","check","says"}]
 }
 
 - Start from what the player just did. Whoever the player spoke to, asked or turned to answers the player first, about what the player said or did; anything of their own comes after, if at all. People are in the moment: what they say and do comes from what just happened (what was said to them, who is there, how they feel right now); their secrets and ties are part of them and press only when the moment touches them. Everything else in the plan follows from that.
@@ -834,6 +839,7 @@ Return only this JSON object:
 - draw_in and stays: see "In the room", "Time here ends soon" and "Time here is over" below, when there are any.
 - private: only when someone means words for some of those present and not the rest: the player whispers to one person or asks for a word alone, or someone takes another aside. who: "player" or an id; to: the ids it is for ("player" for the player); what: the gist, in a few words. Nobody else hears those words; they see only what anyone could see (a lean, a lowered voice). Most turns have none. A past line marked as heard only by some: no one else knows its words, so no one else answers them, repeats them or acts on them.
 - history: only when someone in focus will likely tell of something they lived through (asked how they met, what happened that night) and no listed fact or memory holds it. who: the one who would tell it; with: the ids of the others who were there, never "player" (the player's past is theirs to tell); event: what anyone there would have seen happen, in one sentence, without how it felt or why, fitting everything established. One account for everyone who was there: each may tell it their own way, never as a different event. Most turns have none.
+- settle: only when what happens this turn rests on a rumor (it decides whether an attempt can work or what someone finds), and only one under "Rumors tied to this" marked unsettled, or something said on screen this scene as talk: rumor: its id, or "new" with says: what was said, in a few words. true: whether it is so; reason: why, in a few words, for you alone (a check, what is there to be seen, a fact above). check: the id of the check whose outcome rests on it, if one does. What it decides shows in what happens; nobody learns the reason by it. A rumor settled before stays settled. Most turns settle none.
 - Relationship tags (what people are to each other) change only after the scene, from what happened in it: play out a wedding, a breakup or a hiring, and never plan the tag change.
 - Never decide, say or do anything for the player.
 - Shades by family: sad: glum, sore; mad: sore, livid; startled (in the moment only): jolted.
@@ -926,9 +932,9 @@ mara: 0, tobin: 1
 # Help with the player's checks (for an assist: who would back the player up)
 Mara would back the player up.
 
-# Current constraints for resolving actions only. Never grant speakers knowledge from these.
-A cart with a broken wheel has stood in the yard since last winter.
-Tobin was in the yard after closing.
+# How things stand here, for resolving actions only (it holds whether or not anyone present knows it; never grant a speaker knowledge from it)
+- [fact.cart] A cart with a broken wheel has stood in the yard since last winter.
+- [fact.after-hours] Tobin was in the yard after closing.
 
 # What could press on each person this turn (at most one each; usually none)
 - Mara Quill [mara]. Ties in play: Tobin [tobin] (rival). Live lately: secret [mara.two-books].
@@ -1317,3 +1323,51 @@ Tobin: Night, then.
 Tobin shoulders his bag and heads for the gate.
 Mara: Lock it behind you.
 Mara is already turning the lamp down.
+
+===== knowledge audit =====
+----- system -----
+You check what one scene of a visual-novel RPG taught the people in it. You judge meaning only: the game decides who heard each passage, who could know it and who learns it.
+
+Reply with only a JSON object:
+{"marks": [{"id": "m1", "degree": "said", "words": ""}], "missed": [{"entry": "...", "at": "t2.3", "degree": "said", "words": ""}], "settled": [{"entry": "...", "at": "t3.1", "true": true}], "new": [{"at": "t2.3", "text": "...", "short": "...", "how": "shown", "support": [], "ties": {"people": [], "places": [], "groups": []}, "keywords": [], "compared": [], "conflicts": []}], "history": [{"id": "h1", "keep": false, "participants": [], "event": "..."}], "split": [{"entry": "...", "at": "t2.3", "part": "...", "part_topic": "...", "rest": "...", "rest_topic": "..."}], "changed": [{"entry": "...", "at": "t2.3", "how": "shown", "text": "...", "short": "..."}]}
+
+- marks: one for each proposed mark, by its id. degree is "said" when someone who had never heard the entry would learn all of it from that passage (with what was said before it in the scene), in any words; "part" when only some of it came through, with words: the part that came through, copied exactly from the passage; "mention" when the passage only names it or refers to it; "none" when it doesn't say the entry, or says its opposite, denies it, asks about it, guesses at it or hints.
+- missed: a passage that said an entry from the list as true, or the narration showed it, with no proposed mark: entry, at (the passage's id), degree and words as above. Most scenes have none: [].
+- settled: a rumor from the list, not marked settled, that the narration showed true or false in passing: entry, at (the narration passage), true or false. Most scenes have none: [].
+- new: something a passage established that later play will need and no entry on the list holds: a place, person or group with a continuing role, a change to the world, or history with consequences. A passing remark, a habit, a mood or small talk is none; something an entry already says is a mark, not new. at: the passage; text: one plain sentence of what it established, only as much as the passage says; short: a few words; how: "shown" (the narration shows it), "firsthand" (the speaker says it from their own knowledge or experience) or "hearsay" (passed on: "word is", "they say", or beyond what the speaker could know); support: for "firsthand", the ids of the entries the speaker's knowledge rests on, or "experience" when they lived through it; ties: people, places and groups from the lists below that it is about; keywords: a few words from the text it would come up by; compared: the ids of every entry on the list about the same people, places or groups and the same subject, which you checked it against; conflicts: those of them it contradicts. Never a secret, a guess, a lie, a dodge, someone describing themselves, or a step-by-step procedure nobody wrote down (an order of valves, a code) made up in talk. A line that says the opposite of an entry is none: it stays that speaker's claim. Most scenes have none: [].
+- history: one for each told event below, by its id: keep is true only when it answers a direct question about the past, explains a relationship that goes on, or gives a concrete lead; participants: the ids of those the passage shows took part in it (the teller among them; naming someone is not their taking part); event: what anyone there would have seen happen, in one sentence, from the words said, without why or how anyone felt.
+- split: when a mark on a secret is "part" and the part that came out stands alone as a whole statement later play needs: entry; at; part: that statement, only as much as came out; rest: what the secret still keeps, as a whole statement; part_topic and rest_topic: a harmless description of each, sharing no word with it ("something about her money"). Anything less than a part that stands alone is none: it teaches nothing. Most scenes have none: [].
+- changed: when a passage showed that a fact on the list no longer holds as written because the world changed (the tithe moved, the stall was torn down): entry; at; how: "shown" (the narration shows it) or "firsthand" (someone who knew the fact says how it changed); text: the fact as it now stands, one sentence; short: a few words. Someone saying it was never so, or saying otherwise, is none: that stays their claim. Never a secret or a rumor. Most scenes have none: [].
+----- user -----
+Place: The Guild Yard.
+
+Entries:
+- [gate] fact: Carts queue at East Gate from dawn, and the Guild counts every one of them.
+- [two-books] secret: A second ledger records what the yard really takes in. It is kept in the tally office, under the floor.
+- [back-door] fact: There is a back door to the yard that the Night Shift opens for a fee, and the gate clerk never logs it.
+- [night] fact: The Night Shift unloads what comes in after the gate closes. They answer to the Guild, mostly.
+- [after-hours] fact: Tobin was in the yard after closing.
+
+Proposed marks:
+(none)
+
+Told events:
+(none)
+
+For ties: people player (Kit), mara (Mara), tobin (Tobin); places the-yard, location.lower.east-gate.the-yard; groups guild.
+
+The scene (each passage: who said it, and who heard it):
+[t1.p] Kit (heard by Kit, Mara, Tobin, clerk): Evening, both. Busy night?
+[t1.1] Narration (heard by Kit, Mara, Tobin, clerk): Tobin straightens up from the crates.
+[t1.2] Tobin (heard by Kit, Mara, Tobin, clerk): Busy enough. Carts till dark.
+[t1.3] Mara (heard by Kit, Mara, Tobin, clerk): Some of us are still counting them.
+[t1.4] Narration (heard by Kit, Mara, Tobin, clerk): Mara doesn't look up.
+[t2.p] Kit (heard by Kit, Mara, Tobin, clerk): Is there a second ledger, Mara?
+[t2.1] Mara (heard by Kit, Mara, Tobin, clerk): One book, Kit.
+[t2.2] Narration (heard by Kit, Mara, Tobin, clerk): Mara closes it with both hands.
+[t2.3] Narration (heard by Kit, Mara, Tobin, clerk): Tobin finds something to do with a strap.
+[t3.p] Kit (heard by Kit, Mara, Tobin, clerk): Then I’ll leave you to it. Goodnight.
+[t3.1] Tobin (heard by Kit, Mara, Tobin, clerk): Night, then.
+[t3.2] Narration (heard by Kit, Mara, Tobin, clerk): Tobin shoulders his bag and heads for the gate.
+[t3.3] Mara (heard by Kit, Mara, Tobin, clerk): Lock it behind you.
+[t3.4] Narration (heard by Kit, Mara, Tobin, clerk): Mara is already turning the lamp down.

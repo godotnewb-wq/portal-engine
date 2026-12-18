@@ -227,6 +227,25 @@ export const TurnSchema = z.object({
    * fails. `exposed`, `toldSecrets`, the secrets among `topics` and the turn's said facts all follow them.
    */
   records: BookkeepingSchema.optional(),
+  /**
+   * Rumors the director settled this turn because an outcome rested on them (knowledge pool design §5.3, Milestone 6.6
+   * task 5): the scene's notes, which later turns keep to, which survive a reload, and which the pool takes in at the
+   * scene's close. A pool rumor by entry and version; one first heard in the scene by its scene reference and the words
+   * said. On a cut turn only those resting on a check that still stands are kept.
+   */
+  settled: z
+    .array(
+      z.object({
+        ref: z.string(),
+        entry: z.string().optional(),
+        version: z.number().int().positive().optional(),
+        text: z.string(),
+        result: z.enum(['confirmed', 'disproved']),
+        reason: z.string(),
+        check: z.string().optional()
+      })
+    )
+    .optional(),
   /** Secrets this turn's records added to the scene's `told`, so newer records can replace them (milestone 4c). */
   toldSecrets: z.array(z.string()).optional(),
   /** Facts this turn's records added to the scene's `told` (the `scene` pipeline's said facts), likewise. */

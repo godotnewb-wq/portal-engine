@@ -62,7 +62,27 @@
         }
       ]
     },
-    "readers": {}
+    "readers": {},
+    "outcomes": [
+      {
+        "ref": "fact.cart",
+        "kind": "fact",
+        "text": "A cart with a broken wheel has stood in the yard since last winter.",
+        "entry": {
+          "id": "cart",
+          "version": 1
+        }
+      },
+      {
+        "ref": "fact.after-hours",
+        "kind": "fact",
+        "text": "Tobin was in the yard after closing.",
+        "entry": {
+          "id": "after-hours",
+          "version": 1
+        }
+      }
+    ]
   },
   "plan": {
     "pipeline": "scene",
@@ -225,7 +245,27 @@
           "knows": "has worked under her a year"
         }
       ]
-    }
+    },
+    "outcomes": [
+      {
+        "ref": "fact.cart",
+        "kind": "fact",
+        "text": "A cart with a broken wheel has stood in the yard since last winter.",
+        "entry": {
+          "id": "cart",
+          "version": 1
+        }
+      },
+      {
+        "ref": "fact.after-hours",
+        "kind": "fact",
+        "text": "Tobin was in the yard after closing.",
+        "entry": {
+          "id": "after-hours",
+          "version": 1
+        }
+      }
+    ]
   },
   "plan": {
     "pipeline": "scene",

@@ -133,7 +133,7 @@ export function recordLines(name: Name, t: TurnTrace, b: BookkeepingRun | undefi
 
 /** The roles a turn's calls play, those of a scene's end, and the rest (a scene's opening, consolidation), for tokens by role. */
 const TURN_ROLES = ['director', 'writer', 'rewrite', 'bookkeeper'] as const
-const END_ROLES = ['relationship', 'memory', 'summary', 'ties'] as const
+const END_ROLES = ['relationship', 'memory', 'knowledge', 'summary', 'ties'] as const
 const OTHER_ROLES = ['opening', 'consolidation'] as const
 
 /**

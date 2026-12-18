@@ -288,7 +288,126 @@
           "knows": "a name he's heard for years and never met; wary of her on Vex's account"
         }
       ]
-    }
+    },
+    "outcomes": [
+      {
+        "ref": "fact.survey",
+        "kind": "fact",
+        "text": "Grid surveyors have been seen on the Ninth Turn’s lower stairs on their way to the pump stations.",
+        "entry": {
+          "id": "survey",
+          "version": 1
+        }
+      },
+      {
+        "ref": "fact.chiller",
+        "kind": "fact",
+        "text": "Brask fixed the Sump Lantern’s ice chiller last winter and drinks free there on Tuesdays.",
+        "entry": {
+          "id": "chiller",
+          "version": 1
+        }
+      },
+      {
+        "ref": "fact.lantern",
+        "kind": "fact",
+        "text": "Dunmar keeps the debt slate at the Sump Lantern. A lantern-pour is the cheapest drink. The cracked conduit is still beyond the bar’s repair budget.",
+        "entry": {
+          "id": "lantern",
+          "version": 1
+        }
+      },
+      {
+        "ref": "fact.stairs-access",
+        "kind": "fact",
+        "text": "The Sump Lantern’s back door opens onto an unpatrolled maintenance stair.",
+        "entry": {
+          "id": "stairs-access",
+          "version": 1
+        }
+      },
+      {
+        "ref": "fact.bar-inquiry",
+        "kind": "fact",
+        "text": "A Grid agent has asked Dunmar who drinks together. Dunmar has not answered.",
+        "entry": {
+          "id": "bar-inquiry",
+          "version": 1
+        }
+      },
+      {
+        "ref": "fact.oria-tab",
+        "kind": "fact",
+        "text": "Oria Senn pays her booth's tab on the first of every month, never late.",
+        "entry": {
+          "id": "oria-tab",
+          "version": 1
+        }
+      },
+      {
+        "ref": "fact.vex-slate",
+        "kind": "fact",
+        "text": "Vex’s bar slate has stood near forty cinders for three years.",
+        "entry": {
+          "id": "vex-slate",
+          "version": 1
+        }
+      },
+      {
+        "ref": "fact.part",
+        "kind": "fact",
+        "text": "The cracked conduit above the bar needs a part the Grid will not sell to the Low Turns.",
+        "entry": {
+          "id": "part",
+          "version": 1
+        }
+      },
+      {
+        "ref": "rumor.gin",
+        "kind": "rumor",
+        "text": "Vex says the bartender waters the cheap gin.",
+        "entry": {
+          "id": "gin",
+          "version": 1
+        }
+      },
+      {
+        "ref": "fact.recent-survey",
+        "kind": "fact",
+        "text": "Grid surveyors were seen on the lower stairs this week.",
+        "entry": {
+          "id": "recent-survey",
+          "version": 1
+        }
+      },
+      {
+        "ref": "fact.bar-debt",
+        "kind": "fact",
+        "text": "The bar has an outstanding lease debt. Dunmar fears losing control.",
+        "entry": {
+          "id": "bar-debt",
+          "version": 1
+        }
+      },
+      {
+        "ref": "fact.news-10-2",
+        "kind": "fact",
+        "text": "Someone chalked an Animist spiral on the back door",
+        "entry": {
+          "id": "news-10-2",
+          "version": 1
+        }
+      },
+      {
+        "ref": "fact.job-pay",
+        "kind": "fact",
+        "text": "The client offers triple the usual rate and has not told Oria why.",
+        "entry": {
+          "id": "job-pay",
+          "version": 1
+        }
+      }
+    ]
   },
   "plan": {
     "pipeline": "scene",

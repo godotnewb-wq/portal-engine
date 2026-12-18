@@ -46,7 +46,7 @@ export interface Retrieved {
 export const openBusiness = (_state: GameState): string[] => []
 
 /** The codex ids of where the scene is: the place's own and the region and tier above it. */
-function placeChain(content: Pack, state: GameState): { here: Set<string>; around: Set<string> } {
+export function placeChain(content: Pack, state: GameState): { here: Set<string>; around: Set<string> } {
   const location = locationById(content, state.scene!.locationId)
   const codexId = location ? placeIdOf(location) : undefined
   const chain = codexId ? locationChain(content.codex, codexId).map((e) => e.id) : []

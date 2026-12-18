@@ -62,7 +62,8 @@ describe('LogSession (milestone 2, A2)', () => {
       [`${state.scene!.id}-2:director`, `${state.scene!.id}-2:writer`]
     ])
     expect(read.scenes.map((s) => s.type)).toEqual(['start', 'end'])
-    expect(read.calls.size).toBe(4 + 2)
+    // Four turn calls, two memory calls and the knowledge audit (Milestone 6.6 task 6).
+    expect(read.calls.size).toBe(4 + 2 + 1)
     // Every prompt comes back exactly as sent.
     const call = read.calls.get(`${state.scene!.id}-2:writer`)!
     expect(promptOf(read, call)).toEqual(second.trace.calls[1]!.prompt)

@@ -2177,5 +2177,107 @@
         "error": "relationship call: the reply was not a JSON object"
       }
     }
+  ],
+  "knowledge": {
+    "sceneId": "scene-1260",
+    "outcome": {
+      "marks": [
+        {
+          "entry": "sealed-job",
+          "passage": "t2.1",
+          "degree": "said",
+          "from": "proposed"
+        },
+        {
+          "entry": "job-pay",
+          "passage": "t3.1",
+          "degree": "said",
+          "from": "proposed"
+        }
+      ],
+      "settled": [],
+      "problems": [],
+      "admissions": [],
+      "history": [],
+      "splits": [],
+      "changes": [],
+      "deferred": []
+    },
+    "unconfirmed": [],
+    "refused": []
+  },
+  "learned": [
+    {
+      "entry": "sealed-job",
+      "version": 1,
+      "person": "player",
+      "degree": "said",
+      "meaning": "Oria’s assignment is to retrieve a sealed case from Pump Station Nine’s lower level before a rival crew does.",
+      "source": "oria-senn",
+      "basis": "report"
+    },
+    {
+      "entry": "sealed-job",
+      "version": 1,
+      "person": "vex",
+      "degree": "said",
+      "meaning": "Oria’s assignment is to retrieve a sealed case from Pump Station Nine’s lower level before a rival crew does.",
+      "source": "oria-senn",
+      "basis": "report"
+    },
+    {
+      "entry": "sealed-job",
+      "version": 1,
+      "person": "brask",
+      "degree": "said",
+      "meaning": "Oria’s assignment is to retrieve a sealed case from Pump Station Nine’s lower level before a rival crew does.",
+      "source": "oria-senn",
+      "basis": "report"
+    },
+    {
+      "entry": "sealed-job",
+      "version": 1,
+      "person": "kesh",
+      "degree": "said",
+      "meaning": "Oria’s assignment is to retrieve a sealed case from Pump Station Nine’s lower level before a rival crew does.",
+      "source": "oria-senn",
+      "basis": "report"
+    },
+    {
+      "entry": "job-pay",
+      "version": 1,
+      "person": "player",
+      "degree": "said",
+      "meaning": "The client offers triple the usual rate and has not told Oria why.",
+      "source": "oria-senn",
+      "basis": "report"
+    },
+    {
+      "entry": "job-pay",
+      "version": 1,
+      "person": "vex",
+      "degree": "said",
+      "meaning": "The client offers triple the usual rate and has not told Oria why.",
+      "source": "oria-senn",
+      "basis": "report"
+    },
+    {
+      "entry": "job-pay",
+      "version": 1,
+      "person": "brask",
+      "degree": "said",
+      "meaning": "The client offers triple the usual rate and has not told Oria why.",
+      "source": "oria-senn",
+      "basis": "report"
+    },
+    {
+      "entry": "job-pay",
+      "version": 1,
+      "person": "kesh",
+      "degree": "said",
+      "meaning": "The client offers triple the usual rate and has not told Oria why.",
+      "source": "oria-senn",
+      "basis": "report"
+    }
   ]
 }

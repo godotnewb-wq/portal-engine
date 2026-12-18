@@ -20,7 +20,8 @@ Return only this JSON object:
   "set_accompanying": [{"who","reason","until"}], "end_accompanying": [{"who","reason"}],
   "draw_in": ["id"], "stays": [{"who","reason"}],
   "private": [{"who","to","what"}],
-  "history": [{"who","with","event"}]
+  "history": [{"who","with","event"}],
+  "settle": [{"rumor","true","reason","check","says"}]
 }
 
 - Start from what the player just did. Whoever the player spoke to, asked or turned to answers the player first, about what the player said or did; anything of their own comes after, if at all. People are in the moment: what they say and do comes from what just happened (what was said to them, who is there, how they feel right now); their secrets and ties are part of them and press only when the moment touches them. Everything else in the plan follows from that.
@@ -42,6 +43,7 @@ Return only this JSON object:
 - draw_in and stays: see "In the room", "Time here ends soon" and "Time here is over" below, when there are any.
 - private: only when someone means words for some of those present and not the rest: the player whispers to one person or asks for a word alone, or someone takes another aside. who: "player" or an id; to: the ids it is for ("player" for the player); what: the gist, in a few words. Nobody else hears those words; they see only what anyone could see (a lean, a lowered voice). Most turns have none. A past line marked as heard only by some: no one else knows its words, so no one else answers them, repeats them or acts on them.
 - history: only when someone in focus will likely tell of something they lived through (asked how they met, what happened that night) and no listed fact or memory holds it. who: the one who would tell it; with: the ids of the others who were there, never "player" (the player's past is theirs to tell); event: what anyone there would have seen happen, in one sentence, without how it felt or why, fitting everything established. One account for everyone who was there: each may tell it their own way, never as a different event. Most turns have none.
+- settle: only when what happens this turn rests on a rumor (it decides whether an attempt can work or what someone finds), and only one under "Rumors tied to this" marked unsettled, or something said on screen this scene as talk: rumor: its id, or "new" with says: what was said, in a few words. true: whether it is so; reason: why, in a few words, for you alone (a check, what is there to be seen, a fact above). check: the id of the check whose outcome rests on it, if one does. What it decides shows in what happens; nobody learns the reason by it. A rumor settled before stays settled. Most turns settle none.
 - Relationship tags (what people are to each other) change only after the scene, from what happened in it: play out a wedding, a breakup or a hiring, and never plan the tag change.
 - Never decide, say or do anything for the player.
 - Shades by family: grief: mourning, sorrow, loss, regret, longing; fear: nervousness, worry, dread, panic, jealousy; anger: jealousy, irritation, frustration, resentment, bitterness, contempt, disgust, feeling betrayed, rage; shame: regret, disgust, embarrassment, guilt, humiliation; hurt: jealousy, bitterness, feeling betrayed, slighted, disappointment, rejected; affection: longing, fondness, admiration, tenderness, protectiveness; joy: relief, delight, hope, pride, excitement, elation; gratitude: appreciation, thankfulness, indebtedness; surprise (in the moment only): startle, amazement, shock.
@@ -200,18 +202,22 @@ vex: 0, brask: 0, oria-senn: 0, kesh: 0
 # Help with the player's checks (for an assist: who would back the player up)
 Vex would back the player up. Brask would back the player up.
 
-# Current constraints for resolving actions only. Never grant speakers knowledge from these.
-Grid surveyors have been seen on the Ninth Turn’s lower stairs on their way to the pump stations.
-Brask fixed the Sump Lantern’s ice chiller last winter and drinks free there on Tuesdays.
-Dunmar keeps the debt slate at the Sump Lantern. A lantern-pour is the cheapest drink. The cracked conduit is still beyond the bar’s repair budget.
-The Sump Lantern’s back door opens onto an unpatrolled maintenance stair.
-A Grid agent has asked Dunmar who drinks together. Dunmar has not answered.
-Oria Senn pays her booth's tab on the first of every month, never late.
-Vex’s bar slate has stood near forty cinders for three years.
-The cracked conduit above the bar needs a part the Grid will not sell to the Low Turns.
-Grid surveyors were seen on the lower stairs this week.
-The bar has an outstanding lease debt. Dunmar fears losing control.
-Someone chalked an Animist spiral on the back door
+# How things stand here, for resolving actions only (it holds whether or not anyone present knows it; never grant a speaker knowledge from it)
+- [fact.survey] Grid surveyors have been seen on the Ninth Turn’s lower stairs on their way to the pump stations.
+- [fact.chiller] Brask fixed the Sump Lantern’s ice chiller last winter and drinks free there on Tuesdays.
+- [fact.lantern] Dunmar keeps the debt slate at the Sump Lantern. A lantern-pour is the cheapest drink. The cracked conduit is still beyond the bar’s repair budget.
+- [fact.stairs-access] The Sump Lantern’s back door opens onto an unpatrolled maintenance stair.
+- [fact.bar-inquiry] A Grid agent has asked Dunmar who drinks together. Dunmar has not answered.
+- [fact.oria-tab] Oria Senn pays her booth's tab on the first of every month, never late.
+- [fact.vex-slate] Vex’s bar slate has stood near forty cinders for three years.
+- [fact.part] The cracked conduit above the bar needs a part the Grid will not sell to the Low Turns.
+- [fact.recent-survey] Grid surveyors were seen on the lower stairs this week.
+- [fact.bar-debt] The bar has an outstanding lease debt. Dunmar fears losing control.
+- [fact.news-10-2] Someone chalked an Animist spiral on the back door
+- [fact.job-pay] The client offers triple the usual rate and has not told Oria why.
+
+# Rumors tied to this (talk, not facts: an unsettled one never decides an outcome by itself; when one does, settle it; never grant a speaker knowledge from it)
+- [rumor.gin] Vex says the bartender waters the cheap gin. Unsettled.
 
 # Official stances between the factions here (individuals feel as their sheets say)
 - The Spire Council toward The Drowned Saints: enemy
@@ -483,7 +489,8 @@ Return only this JSON object:
   "set_accompanying": [{"who","reason","until"}], "end_accompanying": [{"who","reason"}],
   "draw_in": ["id"], "stays": [{"who","reason"}],
   "private": [{"who","to","what"}],
-  "history": [{"who","with","event"}]
+  "history": [{"who","with","event"}],
+  "settle": [{"rumor","true","reason","check","says"}]
 }
 
 - Start from what the player just did. Whoever the player spoke to, asked or turned to answers the player first, about what the player said or did; anything of their own comes after, if at all. People are in the moment: what they say and do comes from what just happened (what was said to them, who is there, how they feel right now); their secrets and ties are part of them and press only when the moment touches them. Everything else in the plan follows from that.
@@ -505,6 +512,7 @@ Return only this JSON object:
 - draw_in and stays: see "In the room", "Time here ends soon" and "Time here is over" below, when there are any.
 - private: only when someone means words for some of those present and not the rest: the player whispers to one person or asks for a word alone, or someone takes another aside. who: "player" or an id; to: the ids it is for ("player" for the player); what: the gist, in a few words. Nobody else hears those words; they see only what anyone could see (a lean, a lowered voice). Most turns have none. A past line marked as heard only by some: no one else knows its words, so no one else answers them, repeats them or acts on them.
 - history: only when someone in focus will likely tell of something they lived through (asked how they met, what happened that night) and no listed fact or memory holds it. who: the one who would tell it; with: the ids of the others who were there, never "player" (the player's past is theirs to tell); event: what anyone there would have seen happen, in one sentence, without how it felt or why, fitting everything established. One account for everyone who was there: each may tell it their own way, never as a different event. Most turns have none.
+- settle: only when what happens this turn rests on a rumor (it decides whether an attempt can work or what someone finds), and only one under "Rumors tied to this" marked unsettled, or something said on screen this scene as talk: rumor: its id, or "new" with says: what was said, in a few words. true: whether it is so; reason: why, in a few words, for you alone (a check, what is there to be seen, a fact above). check: the id of the check whose outcome rests on it, if one does. What it decides shows in what happens; nobody learns the reason by it. A rumor settled before stays settled. Most turns settle none.
 - Relationship tags (what people are to each other) change only after the scene, from what happened in it: play out a wedding, a breakup or a hiring, and never plan the tag change.
 - Never decide, say or do anything for the player.
 - Shades by family: grief: mourning, sorrow, loss, regret, longing; fear: nervousness, worry, dread, panic, jealousy; anger: jealousy, irritation, frustration, resentment, bitterness, contempt, disgust, feeling betrayed, rage; shame: regret, disgust, embarrassment, guilt, humiliation; hurt: jealousy, bitterness, feeling betrayed, slighted, disappointment, rejected; affection: longing, fondness, admiration, tenderness, protectiveness; joy: relief, delight, hope, pride, excitement, elation; gratitude: appreciation, thankfulness, indebtedness; surprise (in the moment only): startle, amazement, shock.
@@ -670,18 +678,25 @@ vex: 0, brask: 0, oria-senn: 0, kesh: 1
 # Help with the player's checks (for an assist: who would back the player up)
 Vex would back the player up. Brask would back the player up.
 
-# Current constraints for resolving actions only. Never grant speakers knowledge from these.
-Grid surveyors have been seen on the Ninth Turn’s lower stairs on their way to the pump stations.
-Brask fixed the Sump Lantern’s ice chiller last winter and drinks free there on Tuesdays.
-Dunmar keeps the debt slate at the Sump Lantern. A lantern-pour is the cheapest drink. The cracked conduit is still beyond the bar’s repair budget.
-The Sump Lantern’s back door opens onto an unpatrolled maintenance stair.
-A Grid agent has asked Dunmar who drinks together. Dunmar has not answered.
-Oria Senn pays her booth's tab on the first of every month, never late.
-Vex’s bar slate has stood near forty cinders for three years.
-The cracked conduit above the bar needs a part the Grid will not sell to the Low Turns.
-Grid surveyors were seen on the lower stairs this week.
-The bar has an outstanding lease debt. Dunmar fears losing control.
-Someone chalked an Animist spiral on the back door
+# How things stand here, for resolving actions only (it holds whether or not anyone present knows it; never grant a speaker knowledge from it)
+- [fact.survey] Grid surveyors have been seen on the Ninth Turn’s lower stairs on their way to the pump stations.
+- [fact.chiller] Brask fixed the Sump Lantern’s ice chiller last winter and drinks free there on Tuesdays.
+- [fact.lantern] Dunmar keeps the debt slate at the Sump Lantern. A lantern-pour is the cheapest drink. The cracked conduit is still beyond the bar’s repair budget.
+- [fact.stairs-access] The Sump Lantern’s back door opens onto an unpatrolled maintenance stair.
+- [fact.bar-inquiry] A Grid agent has asked Dunmar who drinks together. Dunmar has not answered.
+- [fact.oria-tab] Oria Senn pays her booth's tab on the first of every month, never late.
+- [fact.vex-slate] Vex’s bar slate has stood near forty cinders for three years.
+- [fact.part] The cracked conduit above the bar needs a part the Grid will not sell to the Low Turns.
+- [fact.recent-survey] Grid surveyors were seen on the lower stairs this week.
+- [fact.bar-debt] The bar has an outstanding lease debt. Dunmar fears losing control.
+- [fact.news-10-2] Someone chalked an Animist spiral on the back door
+- [fact.sealed-job] Oria’s assignment is to retrieve a sealed case from Pump Station Nine’s lower level before a rival crew does. Conditions: The Grid commissions the retrieval through fixers, offering far above the going rate to beat competitors. Job holders who know the contents do not thereby know the Grid’s plans.
+- [fact.job-pay] The client offers triple the usual rate and has not told Oria why.
+- [fact.crew] A rival crew has been asking about Pump Station Nine.
+- [fact.vex-runs] Vex made two sealed runs for Oria. Both paid on time. One went wrong.
+
+# Rumors tied to this (talk, not facts: an unsettled one never decides an outcome by itself; when one does, settle it; never grant a speaker knowledge from it)
+- [rumor.gin] Vex says the bartender waters the cheap gin. Unsettled.
 
 # Official stances between the factions here (individuals feel as their sheets say)
 - The Spire Council toward The Drowned Saints: enemy
@@ -954,7 +969,8 @@ Return only this JSON object:
   "set_accompanying": [{"who","reason","until"}], "end_accompanying": [{"who","reason"}],
   "draw_in": ["id"], "stays": [{"who","reason"}],
   "private": [{"who","to","what"}],
-  "history": [{"who","with","event"}]
+  "history": [{"who","with","event"}],
+  "settle": [{"rumor","true","reason","check","says"}]
 }
 
 - Start from what the player just did. Whoever the player spoke to, asked or turned to answers the player first, about what the player said or did; anything of their own comes after, if at all. People are in the moment: what they say and do comes from what just happened (what was said to them, who is there, how they feel right now); their secrets and ties are part of them and press only when the moment touches them. Everything else in the plan follows from that.
@@ -976,6 +992,7 @@ Return only this JSON object:
 - draw_in and stays: see "In the room", "Time here ends soon" and "Time here is over" below, when there are any.
 - private: only when someone means words for some of those present and not the rest: the player whispers to one person or asks for a word alone, or someone takes another aside. who: "player" or an id; to: the ids it is for ("player" for the player); what: the gist, in a few words. Nobody else hears those words; they see only what anyone could see (a lean, a lowered voice). Most turns have none. A past line marked as heard only by some: no one else knows its words, so no one else answers them, repeats them or acts on them.
 - history: only when someone in focus will likely tell of something they lived through (asked how they met, what happened that night) and no listed fact or memory holds it. who: the one who would tell it; with: the ids of the others who were there, never "player" (the player's past is theirs to tell); event: what anyone there would have seen happen, in one sentence, without how it felt or why, fitting everything established. One account for everyone who was there: each may tell it their own way, never as a different event. Most turns have none.
+- settle: only when what happens this turn rests on a rumor (it decides whether an attempt can work or what someone finds), and only one under "Rumors tied to this" marked unsettled, or something said on screen this scene as talk: rumor: its id, or "new" with says: what was said, in a few words. true: whether it is so; reason: why, in a few words, for you alone (a check, what is there to be seen, a fact above). check: the id of the check whose outcome rests on it, if one does. What it decides shows in what happens; nobody learns the reason by it. A rumor settled before stays settled. Most turns settle none.
 - Relationship tags (what people are to each other) change only after the scene, from what happened in it: play out a wedding, a breakup or a hiring, and never plan the tag change.
 - Never decide, say or do anything for the player.
 - Shades by family: grief: mourning, sorrow, loss, regret, longing; fear: nervousness, worry, dread, panic, jealousy; anger: jealousy, irritation, frustration, resentment, bitterness, contempt, disgust, feeling betrayed, rage; shame: regret, disgust, embarrassment, guilt, humiliation; hurt: jealousy, bitterness, feeling betrayed, slighted, disappointment, rejected; affection: longing, fondness, admiration, tenderness, protectiveness; joy: relief, delight, hope, pride, excitement, elation; gratitude: appreciation, thankfulness, indebtedness; surprise (in the moment only): startle, amazement, shock.
@@ -1142,18 +1159,22 @@ vex: 0, brask: 1, oria-senn: 0, kesh: 2
 # Help with the player's checks (for an assist: who would back the player up)
 Vex would back the player up. Brask would back the player up.
 
-# Current constraints for resolving actions only. Never grant speakers knowledge from these.
-Grid surveyors have been seen on the Ninth Turn’s lower stairs on their way to the pump stations.
-Brask fixed the Sump Lantern’s ice chiller last winter and drinks free there on Tuesdays.
-Dunmar keeps the debt slate at the Sump Lantern. A lantern-pour is the cheapest drink. The cracked conduit is still beyond the bar’s repair budget.
-The Sump Lantern’s back door opens onto an unpatrolled maintenance stair.
-A Grid agent has asked Dunmar who drinks together. Dunmar has not answered.
-Oria Senn pays her booth's tab on the first of every month, never late.
-Vex’s bar slate has stood near forty cinders for three years.
-The cracked conduit above the bar needs a part the Grid will not sell to the Low Turns.
-Grid surveyors were seen on the lower stairs this week.
-The bar has an outstanding lease debt. Dunmar fears losing control.
-Someone chalked an Animist spiral on the back door
+# How things stand here, for resolving actions only (it holds whether or not anyone present knows it; never grant a speaker knowledge from it)
+- [fact.survey] Grid surveyors have been seen on the Ninth Turn’s lower stairs on their way to the pump stations.
+- [fact.chiller] Brask fixed the Sump Lantern’s ice chiller last winter and drinks free there on Tuesdays.
+- [fact.lantern] Dunmar keeps the debt slate at the Sump Lantern. A lantern-pour is the cheapest drink. The cracked conduit is still beyond the bar’s repair budget.
+- [fact.stairs-access] The Sump Lantern’s back door opens onto an unpatrolled maintenance stair.
+- [fact.bar-inquiry] A Grid agent has asked Dunmar who drinks together. Dunmar has not answered.
+- [fact.oria-tab] Oria Senn pays her booth's tab on the first of every month, never late.
+- [fact.vex-slate] Vex’s bar slate has stood near forty cinders for three years.
+- [fact.part] The cracked conduit above the bar needs a part the Grid will not sell to the Low Turns.
+- [fact.recent-survey] Grid surveyors were seen on the lower stairs this week.
+- [fact.bar-debt] The bar has an outstanding lease debt. Dunmar fears losing control.
+- [fact.news-10-2] Someone chalked an Animist spiral on the back door
+- [fact.job-pay] The client offers triple the usual rate and has not told Oria why.
+
+# Rumors tied to this (talk, not facts: an unsettled one never decides an outcome by itself; when one does, settle it; never grant a speaker knowledge from it)
+- [rumor.gin] Vex says the bartender waters the cheap gin. Unsettled.
 
 # Official stances between the factions here (individuals feel as their sheets say)
 - The Spire Council toward The Drowned Saints: enemy
@@ -1836,3 +1857,71 @@ Rook: Fine. When do we go, and what does it pay?
 Oria: Before midnight. The lower level floods at high tide. Triple the usual rate.
 Brask: Three of the pumps down there are overdue for seals. If one goes, the water won't wait for midnight.
 Vex counts something on her fingers.
+
+===== knowledge audit =====
+----- system -----
+You check what one scene of a visual-novel RPG taught the people in it. You judge meaning only: the game decides who heard each passage, who could know it and who learns it.
+
+Reply with only a JSON object:
+{"marks": [{"id": "m1", "degree": "said", "words": ""}], "missed": [{"entry": "...", "at": "t2.3", "degree": "said", "words": ""}], "settled": [{"entry": "...", "at": "t3.1", "true": true}], "new": [{"at": "t2.3", "text": "...", "short": "...", "how": "shown", "support": [], "ties": {"people": [], "places": [], "groups": []}, "keywords": [], "compared": [], "conflicts": []}], "history": [{"id": "h1", "keep": false, "participants": [], "event": "..."}], "split": [{"entry": "...", "at": "t2.3", "part": "...", "part_topic": "...", "rest": "...", "rest_topic": "..."}], "changed": [{"entry": "...", "at": "t2.3", "how": "shown", "text": "...", "short": "..."}]}
+
+- marks: one for each proposed mark, by its id. degree is "said" when someone who had never heard the entry would learn all of it from that passage (with what was said before it in the scene), in any words; "part" when only some of it came through, with words: the part that came through, copied exactly from the passage; "mention" when the passage only names it or refers to it; "none" when it doesn't say the entry, or says its opposite, denies it, asks about it, guesses at it or hints.
+- missed: a passage that said an entry from the list as true, or the narration showed it, with no proposed mark: entry, at (the passage's id), degree and words as above. Most scenes have none: [].
+- settled: a rumor from the list, not marked settled, that the narration showed true or false in passing: entry, at (the narration passage), true or false. Most scenes have none: [].
+- new: something a passage established that later play will need and no entry on the list holds: a place, person or group with a continuing role, a change to the world, or history with consequences. A passing remark, a habit, a mood or small talk is none; something an entry already says is a mark, not new. at: the passage; text: one plain sentence of what it established, only as much as the passage says; short: a few words; how: "shown" (the narration shows it), "firsthand" (the speaker says it from their own knowledge or experience) or "hearsay" (passed on: "word is", "they say", or beyond what the speaker could know); support: for "firsthand", the ids of the entries the speaker's knowledge rests on, or "experience" when they lived through it; ties: people, places and groups from the lists below that it is about; keywords: a few words from the text it would come up by; compared: the ids of every entry on the list about the same people, places or groups and the same subject, which you checked it against; conflicts: those of them it contradicts. Never a secret, a guess, a lie, a dodge, someone describing themselves, or a step-by-step procedure nobody wrote down (an order of valves, a code) made up in talk. A line that says the opposite of an entry is none: it stays that speaker's claim. Most scenes have none: [].
+- history: one for each told event below, by its id: keep is true only when it answers a direct question about the past, explains a relationship that goes on, or gives a concrete lead; participants: the ids of those the passage shows took part in it (the teller among them; naming someone is not their taking part); event: what anyone there would have seen happen, in one sentence, from the words said, without why or how anyone felt.
+- split: when a mark on a secret is "part" and the part that came out stands alone as a whole statement later play needs: entry; at; part: that statement, only as much as came out; rest: what the secret still keeps, as a whole statement; part_topic and rest_topic: a harmless description of each, sharing no word with it ("something about her money"). Anything less than a part that stands alone is none: it teaches nothing. Most scenes have none: [].
+- changed: when a passage showed that a fact on the list no longer holds as written because the world changed (the tithe moved, the stall was torn down): entry; at; how: "shown" (the narration shows it) or "firsthand" (someone who knew the fact says how it changed); text: the fact as it now stands, one sentence; short: a few words. Someone saying it was never so, or saying otherwise, is none: that stays their claim. Never a secret or a rumor. Most scenes have none: [].
+----- user -----
+Place: The Sump Lantern.
+
+Entries:
+- [job-pay] fact: The client offers triple the usual rate and has not told Oria why.
+- [sealed-job] fact: Oria’s assignment is to retrieve a sealed case from Pump Station Nine’s lower level before a rival crew does.
+- [brask-friend] fact: Oria knows Vex is Brask’s friend and that Brask services many Ninth Turn pumps.
+- [crew-eta] fact: Dispatch’s last message reported a crew on the way with no arrival time.
+- [night-fee] fact: A Courier earns about forty cinders for a night run across the Low Turns.
+- [saints-grid] fact: The Saints know the Grid has been mapping pump stations. They ask about Station Nine and fear the work will end their business.
+- [brask-key] fact: Dunmar keeps his old Council valve key on a nail behind the taps.
+- [saw-the-flood] secret: He was on shift at Pump Station Nine the night the lower level first flooded, and he's the one who sealed the gallery door with two crewmen still below. He's never told anyone.
+- [canteen-kesh] fact: Mags sees Kesh at the canteen each morning after duty. She never sees her eat.
+- [kesh-grip] fact: Kesh’s replacement right hand loses grip in cold conditions.
+- [network] fact: Sabe’s circle forges papers and moves people wanted by Wardens.
+- [crew-packets] fact: The Grid’s load-shedding schedule reaches its crews in sealed Courier packets.
+- [gate-spiral] fact: A Garden Guard spiral keeps reappearing after people scrub it from the substation gate.
+- [harl-check] fact: Harl signs the Kiln schedule each week.
+- [brask-pass] fact: Ysolde does not charge Brask the tithe. Her arrangement with him does not bind every collector.
+- [patrol] fact: The Ninth Turn’s Wardens keep their patrols off the lower stairs under their arrangement with the Saints.
+- [stairs-seals] fact: The lower-stairs pump seals are overdue for service. Three are bleeding Aether.
+- [brask-lease] fact: Pim Varga controls Brask’s workshop lease. Corvin Hale made her a Grid offer for the building.
+- [workshop] fact: Brask’s workshop is two stairs below the Sump Lantern beside the noodle counter.
+- [visit-count] fact: Corvin notices the deacon counting each of his trips to Station Nine.
+- [news-5-1] fact: Grid surveyors have been measuring the stair seals
+- [news-5-2] fact: Someone keeps stealing the votive tins' coins, and the Saints are asking who
+- [news-6-2] fact: Wardens are checking papers at the stairs this week
+- [client-is-grid-corporation] secret: The 'private client' is the Aether Grid Corporation, and she owes them; this job pays down her debt.
+
+Proposed marks:
+- [m1] t2.1: sealed-job
+- [m2] t3.1: job-pay
+
+Told events:
+(none)
+
+For ties: people player (Rook), vex (Vex), brask (Brask), oria-senn (Oria), kesh (Kesh); places sump-lantern, location.low-turns.ninth-turn.sump-lantern; groups couriers, spire-council.
+
+The scene (each passage: who said it, and who heard it):
+[t1.p] Rook (heard by Rook, Vex, Brask, Oria, Kesh, card-player): So, Oria, who is the client, really?
+[t1.1] Narration (heard by Rook, Vex, Brask, Oria, Kesh, card-player): Water ticks from the cooled pipe onto the table's edge.
+[t1.2] Oria (heard by Rook, Vex, Brask, Oria, Kesh, card-player): A private collector, darling. One who pays triple.
+[t1.3] Vex (heard by Rook, Vex, Brask, Oria, Kesh, card-player): Triple. For a collector.
+[t1.4] Brask (heard by Rook, Vex, Brask, Oria, Kesh, card-player): Mind the pipe. It drips on whoever sits there.
+[t1.5] Narration (heard by Rook, Vex, Brask, Oria, Kesh, card-player): Kesh keeps her eyes on the door.
+[t2.p] Rook (heard by Rook, Vex, Brask, Oria, Kesh, card-player): Forget the client. What's in the sealed case?
+[t2.1] Oria (heard by Rook, Vex, Brask, Oria, Kesh, card-player): Something old from the pump station, retrieved before a rival crew gets to it. The contents are the client's business.
+[t2.2] Vex (heard by Rook, Vex, Brask, Oria, Kesh, card-player): And whose business is the client?
+[t2.3] Narration (heard by Rook, Vex, Brask, Oria, Kesh, card-player): Brask turns his glass in a slow circle. Kesh checks the time.
+[t3.p] Rook (heard by Rook, Vex, Brask, Oria, Kesh, card-player): Fine. When do we go, and what does it pay?
+[t3.1] Oria (heard by Rook, Vex, Brask, Oria, Kesh, card-player): Before midnight. The lower level floods at high tide. Triple the usual rate.
+[t3.2] Brask (heard by Rook, Vex, Brask, Oria, Kesh, card-player): Three of the pumps down there are overdue for seals. If one goes, the water won't wait for midnight.
+[t3.3] Narration (heard by Rook, Vex, Brask, Oria, Kesh, card-player): Vex counts something on her fingers.

@@ -44,7 +44,7 @@ export function stats(run: ScenarioRun) {
   // Turn calls only: summaries and consolidation run between scenes, and the bookkeeper after the turn is shown
   // (milestone 4c), so "Calls" stays the turn's own two or three; its own numbers are in the Bookkeeper section.
   const turnCalls = callsOf(run).filter(
-    (c) => !['relationship', 'memory', 'summary', 'consolidation', 'ties', 'bookkeeper', 'opening'].includes(c.role)
+    (c) => !['relationship', 'memory', 'knowledge', 'summary', 'consolidation', 'ties', 'bookkeeper', 'opening'].includes(c.role)
   )
   return {
     turns: run.turns.length,

@@ -112,7 +112,9 @@ describe('knowledge across a scene boundary', () => {
     expect(transcript(pack, s, 'tobin')).toContain(advice)
     expect(transcript(pack, s, 'odo')).not.toContain('midnight')
     expect(worldAnswers(pack, s)).toEqual([midnight])
-    expect(buildSceneDirectorPrompt(pack, s, 'I cross the bridge.').user).toContain('knowledge from these.\n' + midnight)
+    expect(buildSceneDirectorPrompt(pack, s, 'I cross the bridge.').user).toContain(
+      'never grant a speaker knowledge from it)\n- [fact.hours] ' + midnight
+    )
     const closed = auditScene(pack, s, [
       { kind: 'learn', evidence: 'whisper', person: 'player' },
       { kind: 'learn', evidence: 'whisper', person: 'tobin' },

@@ -978,5 +978,21 @@
         }
       }
     }
-  ]
+  ],
+  "knowledge": {
+    "sceneId": "scene-1200",
+    "outcome": {
+      "marks": [],
+      "settled": [],
+      "problems": [],
+      "admissions": [],
+      "history": [],
+      "splits": [],
+      "changes": [],
+      "deferred": []
+    },
+    "unconfirmed": [],
+    "refused": []
+  },
+  "learned": []
 }

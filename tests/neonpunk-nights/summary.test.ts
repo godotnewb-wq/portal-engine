@@ -12,6 +12,7 @@ import {
   witnesses
 } from '@engine/relationships'
 import { barScene, content } from './support'
+import { cameOut } from '@tests/fixture'
 
 /** The bar scene after the worked example's turn, with Brask having left. */
 function playedScene(): GameState {
@@ -113,7 +114,7 @@ describe('applySummaries', () => {
   it('stores memories, moves meters, records real secrets, updates relations and clears the scene', () => {
     // Her secret was given away on screen: that record, not the witness's say, is what the player found out (milestone 4c).
     const state = playedScene()
-    state.scene!.told.push('oria-senn.client-is-grid-corporation')
+    cameOut(state, 'oria-senn.client-is-grid-corporation', 'oria-senn')
     const { state: next, reports } = applySummaries(content, state, [
       {
         id: 'oria-senn',
@@ -133,7 +134,7 @@ describe('applySummaries', () => {
     expect(next.meters['oria-senn']).toEqual({ approval: -9, trust: -16, interest: 16 })
     // The player is a knower of the entry she keeps, as her report (knowledge pool design §10.1).
     const client = content.knowledge!.find((e) => e.id === 'client-is-grid-corporation')!
-    expect(next.knowledge.accounts).toEqual([
+    expect(next.knowledge.accounts.filter((a) => a.person === 'player')).toEqual([
       expect.objectContaining({ entry: client.id, person: 'player', meaning: client.text, source: 'oria-senn', basis: 'report' })
     ])
     expect(reports.find((r) => r.id === 'oria-senn')!.learned).toEqual([client.text])
@@ -199,7 +200,7 @@ describe('memories in later scenes', () => {
 
   it('reach the director, with the secrets the player already knows', () => {
     const state = playedScene()
-    state.scene!.told.push('oria-senn.client-is-grid-corporation')
+    cameOut(state, 'oria-senn.client-is-grid-corporation', 'oria-senn')
     const { state: after } = applySummaries(content, state, [
       {
         id: 'oria-senn',

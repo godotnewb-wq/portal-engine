@@ -2,11 +2,11 @@
 
 Scripted turns at the Sump Lantern, no model call. Tokens are characters ÷ 4. System prompts are measured as totals; user messages by section.
 
-Director system: 6736, 6917, 7044, 6976, 6980, 7058. Writer system: 4562, 4457, 4355, 4355, 4345, 4330.
+Director system: 6904, 7084, 7212, 7144, 7147, 7225. Writer system: 4562, 4457, 4355, 4355, 4345, 4330.
 
 | director user | turn 1 | turn 5 | turn 10 | turn 15 | turn 20 | turn 25 |
 |---|---:|---:|---:|---:|---:|---:|
-| **total** | 1385 | 1672 | 2018 | 2046 | 2151 | 2393 |
+| **total** | 1506 | 1816 | 2341 | 2341 | 2295 | 2716 |
 | (top) | 0 | 0 | 0 | 0 | 0 | 0 |
 | # Now | 8 | 8 | 8 | 8 | 8 | 8 |
 | # The situation | 34 | 34 | 34 | 34 | 34 | 34 |
@@ -15,7 +15,8 @@ Director system: 6736, 6917, 7044, 6976, 6980, 7058. Writer system: 4562, 4457, 
 | # Nothing has been said on screen yet. | 1 |  |  |  |  |  |
 | # Turns since each last spoke | 11 | 11 | 11 | 11 | 11 | 11 |
 | # Help with the player's checks | 16 | 16 | 16 | 16 | 16 | 16 |
-| # Current constraints for resolving actions only. Never grant speakers knowledge from these. | 221 | 221 | 221 | 221 | 221 | 221 |
+| # How things stand here, for resolving actions only | 273 | 295 | 474 | 446 | 295 | 474 |
+| # Rumors tied to this | 18 | 18 | 18 | 18 | 18 | 18 |
 | # Official stances between the factions here | 14 | 14 | 14 | 14 | 14 | 14 |
 | # What could press on each person this turn | 70 | 70 | 70 | 70 | 70 | 70 |
 | # Facts they could draw on | 643 | 615 | 625 | 643 | 638 | 653 |

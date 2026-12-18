@@ -2,10 +2,10 @@ import {
   accountFor,
   audit,
   disclosure,
-  learned,
   outcome,
   PassageSchema,
   pool,
+  type Entry,
   type Passage,
   type Proposal,
   type Reader
@@ -72,13 +72,32 @@ function reader(content: Pack, state: GameState, id: string): Reader | undefined
   }
 }
 
+/** The pieces split from each secret (`<entry>~<n>`, task 6c), indexed once per pool. */
+const pieceIndex = new WeakMap<ReadonlyMap<string, Entry>, Map<string, Entry[]>>()
+function piecesOf(current: ReadonlyMap<string, Entry>): Map<string, Entry[]> {
+  let index = pieceIndex.get(current)
+  if (!index) {
+    index = new Map()
+    for (const e of current.values()) {
+      const tilde = e.id.indexOf('~')
+      if (tilde > 0) index.set(e.id.slice(0, tilde), [...(index.get(e.id.slice(0, tilde)) ?? []), e])
+    }
+    pieceIndex.set(current, index)
+  }
+  return index
+}
+
 /**
  * The secrets someone keeps now (knowledge pool design §10.1): their keeping records, each with the current version of
  * the pool entry it keeps. One kind of secret: there is no personal or linked secret any more.
  */
 export const secretsOf = (content: Pack, state: GameState, c: Character): Kept[] => {
   const current = knowledgePool(content, state).current
-  return keptSecrets(c, (id) => current.get(id))
+  return keptSecrets(
+    c,
+    (id) => current.get(id),
+    (id) => piecesOf(current).get(id) ?? []
+  )
 }
 
 /** A kept secret by the id plans and turns use, `<keeper>.<record id>`. */
@@ -109,9 +128,11 @@ export function holdsSecret(content: Pack, state: GameState, id: string, s: Kept
  */
 export function knownSecrets(content: Pack, state: GameState, who: string): Kept[] {
   const own = new Set(characterById(content, who)?.keeping.map((k) => k.entry) ?? [])
+  // A piece of a secret (`<entry>~<n>`, task 6c) is theirs when the whole was.
+  const mine = (id: string) => own.has(id.split('~')[0]!)
   return content.characters
     .filter((c) => c.id !== who)
-    .flatMap((c) => secretsOf(content, state, c).filter((s) => !own.has(s.entry.id) && holdsSecret(content, state, who, s)))
+    .flatMap((c) => secretsOf(content, state, c).filter((s) => !mine(s.entry.id) && holdsSecret(content, state, who, s)))
 }
 
 /**
@@ -128,40 +149,6 @@ export function secretKnowers(content: Pack, state: GameState, s: Kept): string[
   return [...new Set([...inPool, ...now, ...(told ? ['player'] : [])])].filter((x) => x !== s.keeper)
 }
 
-/**
- * The scene's end (knowledge pool design §10.1): whoever a secret came out in front of becomes a knower of the entry it
- * keeps (the turns' `exposed`, from the bookkeeper's `out` records), and the player when it came out on screen (the
- * scene's `told`, milestone 4c), each as a report from whoever said it. Until the knowledge audit (task 6) confirms what
- * each listener took in, these records are the evidence. Recording them twice changes nothing.
- */
-export function learnSecrets(content: Pack, state: GameState): GameState {
-  const scene = state.scene
-  if (!scene) return state
-  const outs = scene.turns.flatMap((t) => t.records?.out ?? [])
-  const exposed = scene.turns.flatMap((t) => t.exposed ?? [])
-  let save = state.knowledge
-  for (const id of new Set([...exposed.map((e) => e.secret), ...scene.told])) {
-    const s = secretById(content, state, id)
-    if (!s) continue
-    const o = outs.find((x) => x.secret === id)
-    // Shown on screen (evidence, or the narration) is seen firsthand; said by someone is their report.
-    const by = o?.by ?? s.keeper
-    const seen = o?.how === 'discovered' || by === 'narration' || by === 'player'
-    const learners = [...exposed.filter((e) => e.secret === id).flatMap((e) => e.to), ...(scene.told.includes(id) ? ['player'] : [])]
-    for (const person of new Set(learners.filter((x) => x !== s.keeper)))
-      save = learned(save, {
-        entry: s.entry.id,
-        version: s.entry.version,
-        person,
-        degree: 'said',
-        meaning: s.entry.text,
-        source: by,
-        basis: seen ? 'firsthand' : 'report'
-      })
-  }
-  return save === state.knowledge ? state : { ...state, knowledge: save }
-}
-
 export function personalKnowledge(content: Pack, state: GameState, id: string) {
   // A report is attributed by the reporter's name: the player's own, a character's first name, or the source as recorded.
   // A pack's own entry has no reporter (`authored`); its text says who reports it.
@@ -176,9 +163,10 @@ export function personalKnowledge(content: Pack, state: GameState, id: string) {
   const keeping = characterById(content, id)?.keeping
   const scene = state.scene
   const notes = scene && { ...scene.evidence, passages: scene.evidence.passages.filter((p) => retained(scene, p)) }
-  return [...knowledgePool(content, state).current.values()].flatMap((e) => {
+  const view = knowledgePool(content, state)
+  return [...view.current.values()].flatMap((e) => {
     if (e.expires?.at !== undefined && e.expires.at <= state.time) return []
-    const a = accountFor(content.setting, who, e, state.knowledge, notes ?? undefined)
+    const a = accountFor(content.setting, who, e, state.knowledge, notes ?? undefined, view.at)
     return a ? [{ account: a, say: disclosure(a, keeping, sourceName), entry: e }] : []
   })
 }
@@ -211,21 +199,11 @@ export function worldAnswers(content: Pack, state: GameState) {
   })
 }
 
-/** Unsettled guidance is private to the director. It is never a fact or a speaker account. */
-export function rumorHints(content: Pack, state: GameState) {
-  const scene = state.scene
-  if (!scene) return []
-  return [...knowledgePool(content, state).current.values()].flatMap((e) =>
-    e.kind === 'rumor' &&
-    e.hint &&
-    (!e.ties.places.length || e.ties.places.includes(scene.locationId)) &&
-    (e.expires?.at === undefined || state.time < e.expires.at) &&
-    !e.settlement &&
-    !scene.evidence.settlements.some((r) => r.entry === e.id && r.version === e.version)
-      ? [e.id + ': ' + e.hint]
-      : []
-  )
-}
+/**
+ * The rumors settled in this scene so far, oldest first (Milestone 6.6 task 5): the director's settlements kept on the
+ * turns, which later turns keep to and which survive a reload.
+ */
+export const sceneSettlements = (scene: Scene) => scene.turns.flatMap((t) => t.settled ?? [])
 
 function retained(scene: Scene, p: Passage) {
   const beat = scene.turns.find((t) => t.id === p.turn)?.beats[p.beat]

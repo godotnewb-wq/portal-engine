@@ -1,7 +1,7 @@
 import { join } from 'node:path'
 import type { Pack } from '@engine/pack'
 import { learned } from '@engine/knowledge'
-import { createInitialState, startScene, type GameState } from '@engine/state'
+import { BookkeepingSchema, createInitialState, startScene, type GameState } from '@engine/state'
 import { loadPack, readPackFiles } from '@platform/packs'
 
 /**
@@ -85,4 +85,19 @@ export function withKept(content: Pack, keeper: string, secrets: TestSecret[]): 
         : c
     )
   }
+}
+
+/**
+ * A secret that came out on screen in the last turn's first line, as the bookkeeper records it (`records.out`): the
+ * scene-end audit's proposal (Milestone 6.6 task 6), which teaches whoever took that line in.
+ */
+export function cameOut(state: GameState, secret: string, by: string): GameState {
+  const t = state.scene!.turns.at(-1)!
+  t.records = BookkeepingSchema.parse({
+    source: 'bookkeeper',
+    ...t.records,
+    out: [...(t.records?.out ?? []), { secret, by, at: 1, words: '', how: 'confirmed', to: [] }]
+  })
+  state.scene!.told.push(secret)
+  return state
 }

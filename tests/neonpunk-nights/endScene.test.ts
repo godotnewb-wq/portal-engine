@@ -20,8 +20,8 @@ describe('endScene', () => {
         interest: 'unchanged'
       })
     })
-    // Three witnesses at once, in each half.
-    expect(most).toBe(3)
+    // Three witnesses at once, in each half, and the knowledge audit beside the memory calls (Milestone 6.6 task 6).
+    expect(most).toBe(4)
     expect(state.scene).toBeNull()
     expect(reports.map((r) => r.memory).sort()).toEqual([
       'Brask had a drink with Rook.',

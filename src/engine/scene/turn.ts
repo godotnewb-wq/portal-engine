@@ -260,6 +260,10 @@ export function applyTurn(content: Pack, state: GameState, written: TurnWritten)
   if (written.live && written.live.length > 0) turn.live = written.live
   if (reads.length > 0) turn.reads = reads
   if (written.cut) turn.interrupted = written.cut
+  // Rumors the director settled (Milestone 6.6 task 5): the scene's notes. On a cut turn only a settlement resting on a
+  // check that still stands is kept: what the player never saw never happened, so nothing rested on it.
+  const settled = (written.plan.settle ?? []).filter((x) => !written.cut || (x.check !== undefined && !voided.has(x.check)))
+  if (settled.length > 0) turn.settled = settled
   if (written.memories && written.memories.length > 0) turn.memories = written.memories
   if (written.topics && written.topics.length > 0) turn.topics = [...new Set(written.topics)]
   // What the director says they feel becomes their mood (milestone 4b); anyone it says nothing about keeps theirs.

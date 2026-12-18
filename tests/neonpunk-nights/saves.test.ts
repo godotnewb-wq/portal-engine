@@ -7,6 +7,7 @@ import { createInitialState, stateProblems } from '@engine/state'
 import { barScene, content } from './support'
 import { latestSave } from '@engine/state'
 import { SaveStore } from '@platform/saves'
+import { cameOut } from '@tests/fixture'
 
 /** How these saves are marked: the Neonpunk Nights pack as shipped. */
 const PACK = { id: content.manifest.id, version: content.manifest.version }
@@ -22,7 +23,7 @@ function playedGame() {
     checks: [],
     speakers: []
   })
-  state.scene!.told.push('oria-senn.client-is-grid-corporation')
+  cameOut(state, 'oria-senn.client-is-grid-corporation', 'oria-senn')
   return applySummaries(content, state, [
     {
       id: 'oria-senn',
@@ -51,7 +52,9 @@ describe('SaveStore', () => {
     expect(loaded.meters['oria-senn']).toEqual({ approval: -9, trust: -23, interest: 16 })
     expect(loaded.relations.some((r) => r.from === 'oria-senn' && r.to === 'brask')).toBe(true)
     // What the player learned is their account in the knowledge pool (Milestone 6.6 task 3).
-    expect(loaded.knowledge.accounts).toEqual([expect.objectContaining({ entry: 'client-is-grid-corporation', person: 'player' })])
+    expect(loaded.knowledge.accounts.filter((a) => a.person === 'player')).toEqual([
+      expect.objectContaining({ entry: 'client-is-grid-corporation', person: 'player' })
+    ])
   })
 
   // Milestone 3.6, task 8: the write is flushed before the rename, and a write cut off before its rename leaves nothing behind.

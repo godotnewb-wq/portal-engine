@@ -245,15 +245,20 @@ export const RulesetSchema = z.object({
   /**
    * The `scene` pipeline's gathering (Milestone 5 plan, task 1; *tune*): how many facts one character's pool offers
    * the director in a turn, how many turns back a pressure still counts as recently live, and how many concrete details
-   * (a price, a time) the director may add to the pools in a turn (task 4).
+   * (a price, a time) the director may add to the pools in a turn (task 4), and how many of the pool's facts and rumors
+   * the director's outcome lookup gives in a turn beyond this place's own, which always come (Milestone 6.6 task 5;
+   * conditions always come whole with a fact).
    */
   scene: z
     .object({
       factPool: z.number().int().min(1).default(6),
       recentTurns: z.number().int().min(1).default(2),
-      details: z.number().int().min(0).default(2)
+      details: z.number().int().min(0).default(2),
+      outcomeFacts: z.number().int().min(0).default(6),
+      /** How many new entries one scene's knowledge audit may add to the pool (Milestone 6.6 task 6b; *tune*). */
+      admit: z.number().int().min(0).default(3)
     })
-    .default({ factPool: 6, recentTurns: 2, details: 2 })
+    .default({ factPool: 6, recentTurns: 2, details: 2, outcomeFacts: 6, admit: 3 })
 })
 export type Ruleset = z.infer<typeof RulesetSchema>
 

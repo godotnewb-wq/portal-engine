@@ -80,13 +80,40 @@ export function learned(save: Knowledge, next: Account): Knowledge {
   return { ...save, accounts }
 }
 
-/** A speaker never receives the private outcome or the full text behind a partial account. */
-export function accountFor(setting: Setting, who: Reader, e: Entry, save: Knowledge, notes?: Notes): Account | undefined {
+/**
+ * The version someone holds through the audience alone (knowledge pool design §§5.3, 8; Milestone 6.6 tasks 5 and 6c):
+ * a settlement or a revision in play (`origin` `scene:<id>`) changes the world, not what people heard, so they hold the
+ * last version from before it: the report they had, the fact as they last knew it. Those who learned the change hold
+ * it by their own account. Without the earlier versions, the entry itself.
+ */
+function heardVersion(e: Entry, at?: (id: string, version: number) => Entry | undefined): Entry {
+  let base = e
+  while ((base.settlement || base.origin.startsWith('scene:')) && at) {
+    const prior = at(base.id, base.version - 1)
+    if (!prior) break
+    base = prior
+  }
+  return base
+}
+
+/**
+ * A speaker never receives the private outcome or the full text behind a partial account. `at` gives an entry's earlier
+ * versions, so a settled rumor's audience keeps the report they heard (`heardVersion`).
+ */
+export function accountFor(
+  setting: Setting,
+  who: Reader,
+  e: Entry,
+  save: Knowledge,
+  notes?: Notes,
+  at?: (id: string, version: number) => Entry | undefined
+): Account | undefined {
   const accounts = save.accounts.filter((a) => a.person === who.id && a.entry === e.id)
   const personal = e.learned?.find((r) => r.person === who.id)
   if (personal && !accounts.some((a) => a.version >= e.version)) remember(accounts, { ...personal, entry: e.id, version: e.version })
-  if (authorized(setting, who, e) && !accounts.some((a) => a.version === e.version && a.degree === 'said' && a.basis !== 'report'))
-    remember(accounts, initial(e, who.id))
+  const heard = heardVersion(e, at)
+  if (authorized(setting, who, e) && !accounts.some((a) => a.version === heard.version && a.degree === 'said' && a.basis !== 'report'))
+    remember(accounts, initial(heard, who.id))
   for (const p of notes?.passages ?? []) {
     if (p.entry !== e.id || p.version !== e.version || p.provisional || !p.audience.includes(who.id)) continue
     const r = p.receipts.find((r) => r.person === who.id)
@@ -105,7 +132,8 @@ export function disclosure(
   keeping: readonly { entry: string }[] = [],
   nameOf: (source: string) => string | undefined = () => undefined
 ) {
-  if (!account || account.degree === 'mention' || keeping.some((k) => k.entry === account.entry)) return undefined
+  // A keeper keeps every piece split from what they keep (`<entry>~<n>`, task 6c).
+  if (!account || account.degree === 'mention' || keeping.some((k) => k.entry === account.entry.split('~')[0])) return undefined
   const source = account.basis === 'report' ? nameOf(account.source) : undefined
   return source ? source + ' reported: ' + account.meaning : account.meaning
 }
@@ -113,6 +141,76 @@ export function disclosure(
 // The initial slice only accepts literal delivery. Paraphrases need the later semantic audit.
 function supported(e: Entry, p: Passage, meaning: string, degree: Account['degree']) {
   return p.words === meaning && (degree === 'said' ? meaning === e.text : meaning !== e.text && e.text.includes(meaning))
+}
+
+/**
+ * A settlement the director made in a scene (knowledge pool design §5.3, Milestone 6.6 task 5): a rumor an outcome
+ * rested on, true or false, and why. `entry` and `version` name a pool rumor; without them it is a rumor first heard in
+ * the scene, by its scene reference, with the words said.
+ */
+export interface Settled {
+  ref: string
+  entry?: string
+  version?: number
+  text: string
+  result: 'confirmed' | 'disproved'
+  reason: string
+}
+
+/**
+ * Applies a closing scene's settlements to the pool, once (`settle:<scene>` in `applied`). A pool rumor settled true
+ * becomes a fact in a new version, and settled false stays a rumor that no longer decides anything; either way the new
+ * version keeps the rumor's audience, who keep the report they heard (`heardVersion`), and the settlement's scope
+ * (where it was settled) and reason. A rumor first heard in the scene and settled true is added as a fact tied to that
+ * place that no one knows by audience; settled false, it never entered the pool. Who saw enough to learn the answer is
+ * the knowledge audit's (task 6). A settlement of a rumor already settled, changed or gone is refused, by its reference.
+ */
+export function applySettlements(
+  authored: readonly Entry[],
+  before: Knowledge,
+  scene: string,
+  place: string,
+  settled: readonly Settled[]
+): { save: Knowledge; refused: string[] } {
+  const key = 'settle:' + scene
+  const refused: string[] = []
+  if (before.applied.includes(key) || settled.length === 0) return { save: before, refused }
+  const save: Knowledge = { ...before, changes: [...before.changes], applied: [...before.applied, key] }
+  for (const s of settled) {
+    const settlement = { result: s.result, scope: place, reason: s.reason }
+    if (s.entry === undefined) {
+      if (s.result === 'disproved') continue
+      const id = scene + '-' + s.ref.replace(/[^\w-]+/g, '-')
+      const parsed = EntrySchema.safeParse({
+        id,
+        version: 1,
+        kind: 'fact',
+        short: s.text.split(/\s+/).slice(0, 8).join(' '),
+        text: s.text,
+        ties: { places: [place] },
+        keywords: [],
+        audience: {},
+        origin: 'scene:' + scene,
+        settlement
+      })
+      if (!parsed.success || pool(authored, save).at(id, 1)) refused.push(s.ref)
+      else save.changes.push(parsed.data)
+      continue
+    }
+    const old = pool(authored, save).current.get(s.entry)
+    if (!old || old.version !== s.version || old.kind !== 'rumor' || old.settlement || save.retired.includes(old.id)) {
+      refused.push(s.ref)
+      continue
+    }
+    save.changes.push({
+      ...old,
+      version: old.version + 1,
+      kind: s.result === 'confirmed' ? 'fact' : 'rumor',
+      origin: 'scene:' + scene,
+      settlement
+    })
+  }
+  return { save, refused }
 }
 
 export type Proposal =

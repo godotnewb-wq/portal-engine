@@ -12,6 +12,7 @@ import { recovered } from './retrieval'
 import { validateAccompanying, validateMove, validateUnaccompanying } from './travel'
 import { timeUp, validateDrawIn, validateStays } from './room'
 import { sharedBeyond, sharedWords } from './phrases'
+import { contentWords } from './brief'
 import { addressedIn, answersAsked, askedAbout, toEveryone } from './addressed'
 import {
   list,
@@ -28,6 +29,7 @@ import {
   type PoolFact,
   type ScenePlan,
   type History,
+  type Settlement,
   type Private,
   type TurnPlan,
   type TurnTime
@@ -74,7 +76,17 @@ export const RawScenePlanSchema = z.object({
   /** Words meant for some of those present and not the rest (Milestone 6.6 task 4b): who says them, to whom, what. */
   private: list(z.object({ who: z.string(), to: oneOrList(z.string()), what: text })),
   /** A past event someone in focus may tell, with who else was there (Milestone 6.6 task 4c). */
-  history: list(z.object({ who: z.string(), with: oneOrList(z.string()), event: text }))
+  history: list(z.object({ who: z.string(), with: oneOrList(z.string()), event: text })),
+  /** Rumors this turn's outcome rests on, settled (Milestone 6.6 task 5): `true` read leniently ("true", "yes"). */
+  settle: list(
+    z.object({
+      rumor: z.string(),
+      true: z.union([z.boolean(), z.string()]).optional().catch(undefined),
+      reason: text,
+      check: text,
+      says: text
+    })
+  )
 })
 export type RawScenePlan = z.infer<typeof RawScenePlanSchema>
 
@@ -472,6 +484,15 @@ export function validateScenePlan(
     fix
   )
   const asides = validatePrivate(content, state, raw.private, fix)
+  const settle = validateSettle(
+    content,
+    state,
+    raw.settle,
+    gathered,
+    checks.map((c) => c.id),
+    input,
+    fix
+  )
 
   return {
     plan: {
@@ -497,10 +518,93 @@ export function validateScenePlan(
       ...(accompany.length > 0 && { accompany }),
       ...(unaccompany.length > 0 && { unaccompany }),
       ...(asides.length > 0 && { private: asides }),
-      ...(history.length > 0 && { history })
+      ...(history.length > 0 && { history }),
+      ...(settle.length > 0 && { settle })
     },
     corrections
   }
+}
+
+/** How many rumors one turn may settle (*tune*): an outcome rests on one, rarely two. */
+export const MAX_SETTLE = 2
+
+/**
+ * The rumors this turn's outcome rests on, settled (knowledge pool design §5.3, Milestone 6.6 task 5). A pool rumor
+ * must be one the outcome lookup gave this turn, unsettled; one first heard in the scene ("new") needs the words said,
+ * on screen in this scene or in the player's words, and is no secret. Each is true or false with a reason; a check it
+ * names must be one of this turn's. A rumor already settled stays as it was settled.
+ */
+export function validateSettle(
+  content: Pack,
+  state: GameState,
+  raw: RawScenePlan['settle'],
+  gathered: Gathered,
+  checks: string[],
+  input: string,
+  fix: (why: string) => void
+): Settlement[] {
+  const scene = state.scene!
+  const out: Settlement[] = []
+  const said = contentWords([input, ...scene.turns.flatMap((t) => [t.player, ...t.beats.map((b) => b.text)])].join('\n'))
+  const secrets = sceneFacts(content, state)
+    .filter((f) => f.kind === 'secret')
+    .map((f) => f.text)
+  for (const r of raw) {
+    const name = r.rumor.trim().replace(/^\[|\]$/g, '')
+    const what = `settling "${name || '(none)'}"`
+    const truth =
+      typeof r.true === 'boolean'
+        ? r.true
+        : /^(true|yes)$/i.test(r.true ?? '')
+          ? true
+          : /^(false|no)$/i.test(r.true ?? '')
+            ? false
+            : undefined
+    const reason = r.reason.trim()
+    if (out.length >= MAX_SETTLE) {
+      fix(`${what}: over the limit of ${MAX_SETTLE}`)
+      continue
+    }
+    if (truth === undefined) {
+      fix(`${what}: no true or false given`)
+      continue
+    }
+    if (!reason) {
+      fix(`${what}: no reason given`)
+      continue
+    }
+    const check = r.check.trim()
+    if (check && !checks.includes(check)) fix(`${what}: "${check}" isn't one of this turn's checks; not linked`)
+    const base = {
+      result: truth ? ('confirmed' as const) : ('disproved' as const),
+      reason: situationLine(reason, `${what}'s reason`, MOMENT_WORDS, fix),
+      ...(check && checks.includes(check) && { check })
+    }
+    if (name === 'new' || name === 'said') {
+      const says = r.says.trim()
+      const words = [...contentWords(says)].filter((w) => w.length >= 4)
+      if (!says) fix(`${what}: no words given for it`)
+      else if (says.split(/\s+/).length > NEW_FACT_WORDS) fix(`${what}: over ${NEW_FACT_WORDS} words`)
+      else if (words.filter((w) => said.has(w)).length < Math.min(2, words.length) || words.length === 0)
+        fix(`${what}: "${says}" wasn't said in this scene`)
+      else if (secrets.some((t) => sharedWords(says, t) >= DETAIL_SECRET_WORDS)) fix(`${what}: it says a secret`)
+      else out.push({ ref: `said.${scene.turns.length + 1}.${out.length + 1}`, text: says, ...base })
+      continue
+    }
+    const item = gathered.outcomes.find((o) => o.ref === name || o.ref === `rumor.${name}` || o.entry?.id === name)
+    if (!item) fix(`${what}: not one of the rumors tied to this turn`)
+    else if (item.kind !== 'rumor') fix(`${what}: a fact, not a rumor`)
+    else if (item.settled) fix(`${what}: settled already; it stays as it was`)
+    else if (out.some((x) => x.ref === item.ref)) continue
+    else
+      out.push({
+        ref: item.ref,
+        text: item.text,
+        ...(item.entry && { entry: item.entry.id, version: item.entry.version }),
+        ...base
+      })
+  }
+  return out
 }
 
 /**

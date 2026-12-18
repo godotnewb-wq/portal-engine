@@ -2,8 +2,10 @@ import type { SceneSetup } from '@engine/world'
 import { TracedError, type CallTrace, type LlmReply, type Prompt } from '@engine/core'
 import { placeOfLocation, type Pack } from '@engine/pack'
 import {
+  auditKnowledge,
   closeScene,
   consolidate,
+  failedAudit,
   judgeScene,
   previewClose,
   rememberScene,
@@ -18,6 +20,7 @@ import {
   type ConsolidationTrace,
   type RelationshipTrace,
   type SceneEndTrace,
+  type AuditTrace,
   type Summarize,
   type WitnessReport
 } from '@engine/relationships'
@@ -175,6 +178,8 @@ interface Wave {
   judgedMs?: number
   calls: CallTrace[]
   memories: Map<string, Promise<Remembered>>
+  /** The knowledge audit (Milestone 6.6 task 6), a job beside the memory calls; never rejects. */
+  knowledge?: Promise<AuditTrace>
 }
 
 export class GameSession {
@@ -472,6 +477,7 @@ export class GameSession {
           ])
         )
       }
+      this.wave.knowledge = this.auditJob(state, summarize)
       const judged = await this.jobs.add({
         id: `${scene.id}:relationships`,
         kind: 'relationship',
@@ -530,6 +536,7 @@ export class GameSession {
               run: () => rememberScene(this.pack, state, id, summarize, wave.calls)
             })
           )
+      wave.knowledge ??= this.auditJob(state, summarize)
       const reports = previewClose(this.pack, state)
       // The player waited for the relationship calls and this; not for the time they took to answer.
       const waitedMs = (wave.judgedMs ?? 0) + (this.clock() - endStarted)
@@ -546,9 +553,10 @@ export class GameSession {
         priority: 3,
         run: async () => {
           const remembered = await Promise.all([...wave.memories.values()])
+          const audit = await wave.knowledge!
           let ended: SceneEnd
           try {
-            ended = closeScene(this.pack, state, remembered, wave.calls)
+            ended = closeScene(this.pack, state, remembered, wave.calls, undefined, audit)
           } catch (error) {
             this.failed('scene-end', error, { sceneId: scene.id })
             throw error
@@ -584,6 +592,24 @@ export class GameSession {
       this.changed()
       return { state: this.current, reports }
     })
+  }
+
+  /**
+   * The scene-end knowledge audit as a job due before the next scene (Milestone 6.6 task 6): beside the memory calls,
+   * not waited for by the summary. A job that fails gives a failed audit, which grants nothing but the director's
+   * settlements, so the close still completes and the settling flag can clear.
+   */
+  private auditJob(state: GameState, summarize: Summarize): Promise<AuditTrace> {
+    const sceneId = state.scene!.id
+    return this.jobs
+      .add({
+        id: `${sceneId}:knowledge`,
+        kind: 'knowledge',
+        deadline: 'before-next-scene',
+        priority: 3,
+        run: () => auditKnowledge(this.pack, state, summarize)
+      })
+      .catch((error: unknown) => failedAudit(sceneId, (error as Error).message))
   }
 
   /** The settling flag (scene end calls #2): an end call is still running. */

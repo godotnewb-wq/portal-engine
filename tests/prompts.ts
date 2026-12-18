@@ -122,13 +122,22 @@ export async function playScene(
     content,
     state,
     async (prompt) => {
+      // The knowledge audit (Milestone 6.6 task 6) confirms every proposed mark, as a model reading it right would here.
+      if (prompt.system.startsWith('You check what one scene')) {
+        prompts.push(promptText('knowledge audit', prompt))
+        const ids = [...prompt.user.matchAll(/^- \[(m\d+)\]/gm)].map((m) => m[1]!)
+        return JSON.stringify({ marks: ids.map((id) => ({ id, degree: 'said', words: '' })), missed: [], settled: [] })
+      }
       const id = order[asked++]!
       prompts.push(promptText(`memory: ${id}`, prompt))
       return replyOf(id)
     },
     () => 0
   )
-  record.push(`===== end of scene =====\n${json({ witnesses: ended.trace.witnesses.map(({ callId: _c, ...w }) => w) })}\n`)
+  const { at: _at, ...knowledge } = ended.trace.knowledge ?? { at: '' }
+  record.push(
+    `===== end of scene =====\n${json({ witnesses: ended.trace.witnesses.map(({ callId: _c, ...w }) => w), knowledge, learned: ended.state.knowledge.accounts })}\n`
+  )
   return { prompts: prompts.join('\n'), record: record.join('\n'), state: ended.state }
 }
 

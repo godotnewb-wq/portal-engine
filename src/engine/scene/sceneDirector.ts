@@ -1,4 +1,3 @@
-import { rumorHints, worldAnswers } from '@engine/state'
 import type { Ruleset } from '@engine/rules'
 import { firstName, type Prompt } from '@engine/core'
 import { characterById, type Pack } from '@engine/pack'
@@ -13,6 +12,7 @@ import { buildBriefs } from './sheets'
 import { presentCast } from './sceneText'
 import { placeLines } from './travel'
 import { inRoomLines, loggedLines, scheduleLines } from './room'
+import { outcomeLines } from './outcomes'
 
 /**
  * The `scene` pipeline's director: a game master, not a playwright (scene system redesign §4; Milestone 5 plan, task 2).
@@ -42,7 +42,8 @@ Return only this JSON object:
   "set_accompanying": [{"who","reason","until"}], "end_accompanying": [{"who","reason"}],
   "draw_in": ["id"], "stays": [{"who","reason"}],
   "private": [{"who","to","what"}],
-  "history": [{"who","with","event"}]
+  "history": [{"who","with","event"}],
+  "settle": [{"rumor","true","reason","check","says"}]
 }
 
 - Start from what the player just did. Whoever the player spoke to, asked or turned to answers the player first, about what the player said or did; anything of their own comes after, if at all. People are in the moment: what they say and do comes from what just happened (what was said to them, who is there, how they feel right now); their secrets and ties are part of them and press only when the moment touches them. Everything else in the plan follows from that.
@@ -64,6 +65,7 @@ Return only this JSON object:
 - draw_in and stays: see "In the room", "Time here ends soon" and "Time here is over" below, when there are any.
 - private: only when someone means words for some of those present and not the rest: the player whispers to one person or asks for a word alone, or someone takes another aside. who: "player" or an id; to: the ids it is for ("player" for the player); what: the gist, in a few words. Nobody else hears those words; they see only what anyone could see (a lean, a lowered voice). Most turns have none. A past line marked as heard only by some: no one else knows its words, so no one else answers them, repeats them or acts on them.
 - history: only when someone in focus will likely tell of something they lived through (asked how they met, what happened that night) and no listed fact or memory holds it. who: the one who would tell it; with: the ids of the others who were there, never "player" (the player's past is theirs to tell); event: what anyone there would have seen happen, in one sentence, without how it felt or why, fitting everything established. One account for everyone who was there: each may tell it their own way, never as a different event. Most turns have none.
+- settle: only when what happens this turn rests on a rumor (it decides whether an attempt can work or what someone finds), and only one under "Rumors tied to this" marked unsettled, or something said on screen this scene as talk: rumor: its id, or "new" with says: what was said, in a few words. true: whether it is so; reason: why, in a few words, for you alone (a check, what is there to be seen, a fact above). check: the id of the check whose outcome rests on it, if one does. What it decides shows in what happens; nobody learns the reason by it. A rumor settled before stays settled. Most turns settle none.
 - Relationship tags (what people are to each other) change only after the scene, from what happened in it: play out a wedding, a breakup or a hiring, and never plan the tag change.
 - Never decide, say or do anything for the player.
 - Shades by family: ${shadeNames(r)}.
@@ -156,8 +158,8 @@ export function buildSceneDirectorPrompt(
   const room = inRoomLines(content, state, true)
   const sched = scheduleLines(content, state)
   const logged = loggedLines(content, state)
-  const hints = rumorHints(content, state)
-  const answers = worldAnswers(content, state)
+  // The outcome lookup (Milestone 6.6 task 5): what governs outcomes here, known or not, and the rumors tied to it.
+  const outcomes = outcomeLines(gathered.outcomes)
   const restrictions = state.scene.evidence.passages.flatMap((p) => {
     if (p.provisional || p.audience.length === 0) return [p.turn + ' beat ' + (p.beat + 1) + ': no listener may react to the words.']
     return [p.turn + ' beat ' + (p.beat + 1) + ': only ' + p.audience.join(', ') + ' heard the words.']
@@ -166,10 +168,10 @@ export function buildSceneDirectorPrompt(
     ...so.before,
     restrictions.length > 0 &&
       '# Restricted passages. Never give other listeners reactions or goals based on the words.\n' + restrictions.join('\n'),
-    hints.length > 0 &&
-      '# Director only. Unsettled rumors. Never treat these hints as evidence or character knowledge.\n' + hints.join('\n'),
-    answers.length > 0 &&
-      '# Current constraints for resolving actions only. Never grant speakers knowledge from these.\n' + answers.join('\n'),
+    outcomes.facts.length > 0 &&
+      `# How things stand here, for resolving actions only (it holds whether or not anyone present knows it; never grant a speaker knowledge from it)\n${outcomes.facts.join('\n')}`,
+    outcomes.rumors.length > 0 &&
+      `# Rumors tied to this (talk, not facts: an unsettled one never decides an outcome by itself; when one does, settle it; never grant a speaker knowledge from it)\n${outcomes.rumors.join('\n')}`,
     stands.length > 0 && `# Where the scene stands (all of it stays true unless someone changes it on screen)\n${stands.join('\n')}`,
     ...so.after,
     pressing.length > 0
