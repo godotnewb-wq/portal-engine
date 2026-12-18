@@ -299,7 +299,10 @@ export function recentlyLive(content: Pack, state: GameState): Record<string, Li
  * 2. lore that what was just said names (the player's words or the last turn, as for secrets) and that they know,
  *    whichever layer carries it: talk about a faction someone here belongs to still brings it in. Not the scene's
  *    background as such (the place's chain, the factions and peoples of those present): on a full-sized codex it
- *    filled half of every pool (task 1, checked on the bar scene), and the director has it as context;
+ *    filled half of every pool (task 1, checked on the bar scene), and the director has it as context. Since
+ *    Milestone 6.6 (§9, decided 2026-12-18) it ranks with their knowledge: named in the player's words, after the
+ *    knowledge the player asked about and before what is only tied; named only in the last turn, after the brief's
+ *    details; at most `scene.lorePool` a person;
  * 3. their memories recalled for the scene;
  * 4. the place's current news.
  * A fact the player has already been told comes back only when the player's words or the last turn ask about it
@@ -307,7 +310,15 @@ export function recentlyLive(content: Pack, state: GameState): Record<string, Li
  * record (`said`, task 4). Never a secret: a secret is a pressure, and the bookkeeper and the who-knows-what notes
  * guard it.
  */
-function poolOf(content: Pack, state: GameState, c: Character, briefs: Briefs, brought: CodexEntry[], input: string): PoolFact[] {
+function poolOf(
+  content: Pack,
+  state: GameState,
+  c: Character,
+  briefs: Briefs,
+  brought: CodexEntry[],
+  named: ReadonlySet<string>,
+  input: string
+): PoolFact[] {
   const scene = state.scene!
   const facts = new Map(sceneFacts(content, state).map((f) => [f.id, f]))
   const pool: PoolFact[] = []
@@ -320,11 +331,23 @@ function poolOf(content: Pack, state: GameState, c: Character, briefs: Briefs, b
   // for someone who knows it without keeping it: a secret reaches the writer only as a pressure (§10).
   const direct = new Set<string>()
   const relevant = retrieve(content, state, c.id, input, { answers, brought: new Set(brought.map((e) => e.id)) })
-  for (const r of relevant) {
-    if (r.asked) direct.add(r.id)
-    if (!scene.told.includes(r.id)) add({ id: r.id, text: r.say, source: 'knowledge', unheard: true, ...(r.stale && { stale: true }) })
-  }
   const told = (id: string) => scene.told.includes(id)
+  const knowledge = (from: number, to: number) => {
+    for (const r of relevant.filter((x) => x.rank >= from && x.rank <= to)) {
+      if (r.asked) direct.add(r.id)
+      if (!told(r.id)) add({ id: r.id, text: r.say, source: 'knowledge', unheard: true, ...(r.stale && { stale: true }) })
+    }
+  }
+  // Lore they know that the conversation brought up ranks with their knowledge (§9, decided 2026-12-18): named in the
+  // player's words, with what the player asked about; named only in the last turn, with what the last turn said. At
+  // most `scene.lorePool` of it, the player's first.
+  const knowsLore = brought.filter((e) => knows(content.setting, e, knowerIn(state, c)) && !told(`lore.${e.id}`))
+  const lore = [...knowsLore.filter((e) => named.has(e.id)), ...knowsLore.filter((e) => !named.has(e.id))]
+    .slice(0, content.ruleset.scene.lorePool)
+    .map((e): PoolFact => ({ id: `lore.${e.id}`, text: e.summary, source: 'lore', unheard: true }))
+  knowledge(0, 1)
+  for (const f of lore) if (named.has(f.id.slice('lore.'.length))) add(f)
+  knowledge(2, 4)
   // What only the running summary brought in stays background in the director's brief, never something to say (task 9,
   // S2: a price named at the scene's start kept four facts about a tram car in a conductor's pool at turn 25).
   for (const d of briefs.details.filter((x) => x.owner === c.id && !x.trigger.startsWith('earlier in the scene'))) {
@@ -337,10 +360,7 @@ function poolOf(content: Pack, state: GameState, c: Character, briefs: Briefs, b
       if (m && !told(m.id)) add({ id: m.id, text: m.text, source: 'memory', unheard: true })
     }
   }
-  const knower = knowerIn(state, c)
-  for (const entry of brought)
-    if (knows(content.setting, entry, knower) && !told(`lore.${entry.id}`))
-      add({ id: `lore.${entry.id}`, text: entry.summary, source: 'lore', unheard: true })
+  for (const f of lore) add(f)
   for (const m of recall(content.ruleset, state, c)) if (!told(m.id)) add({ id: m.id, text: m.text, source: 'memory', unheard: true })
   for (const f of facts.values())
     if (f.kind === 'place' && !told(f.id)) add({ id: f.id, text: f.text, source: 'place', unheard: !toldPlayer(scene, f) })
@@ -359,6 +379,8 @@ export function gatherScene(
   const secrets = secretOptions(content, state, input)
   const { texts, written } = justSaid(state, input)
   const brought = triggeredEntries(content.codex, texts, peopleNames(content, state), written)
+  // What the player's words name, apart from the last turn's: lore named there ranks with what the player asked about.
+  const named = new Set(triggeredEntries(content.codex, [input], peopleNames(content, state)).map((e) => e.id))
   const options: Gathered['options'] = {}
   const pools: Gathered['pools'] = {}
   const considered: Record<string, { bySource: Record<string, number>; over: number }> = {}
@@ -366,7 +388,7 @@ export function gatherScene(
     const c = characterById(content, id)
     if (!c) continue
     options[id] = { secrets: secrets[id] ?? [], ties: tieOptions(content, state, c, input) }
-    const all = poolOf(content, state, c, briefs, brought, input)
+    const all = poolOf(content, state, c, briefs, brought, named, input)
     pools[id] = all.slice(0, content.ruleset.scene.factPool)
     considered[id] = {
       bySource: all.reduce<Record<string, number>>((t, f) => ({ ...t, [f.source]: (t[f.source] ?? 0) + 1 }), {}),

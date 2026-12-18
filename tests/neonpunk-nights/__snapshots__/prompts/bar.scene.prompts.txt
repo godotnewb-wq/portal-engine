@@ -233,16 +233,10 @@ Vex [vex]:
 - [knowledge.vex-slate.1] Vex carries a small standing debt at the Sump Lantern.
 - [knowledge.gin.1] Vex says the bartender waters the cheap gin.
 - [knowledge.vex-runs.1] Vex made two sealed runs for Oria. Both paid on time. One went wrong.
-- [knowledge.courier-pass.1] A Courier on a run owes no tithe on the lower stairs. Off-duty status alone grants no exemption.
-- [knowledge.sef-stop.1] Two years ago the Drowned Saints stopped Sef at a checkpoint.
 
 Brask [brask]:
 - [knowledge.tide.1] The lower level at Pump Station Nine fills with the tide around midnight. Its upper route is separate.
 - [knowledge.chiller.1] Brask fixed the Sump Lantern’s ice chiller last winter and drinks free there on Tuesdays.
-- [knowledge.filter.1] Brask’s filter design needs a ceramic core costing more than a month of his wages.
-- [knowledge.brask-pass.1] Ysolde does not charge Brask the tithe. Her arrangement with him does not bind every collector.
-- [knowledge.stairs-seals.1] The lower-stairs pump seals are overdue for service. Three are bleeding Aether.
-- [knowledge.drain.1] At Pump Station Nine, turning the big wheel-valves in the right order drains the lower level for about twenty minutes only if the seals hold. Failed seals or a wrong sequence grant no dry interval.
 
 Oria Senn [oria-senn]:
 - [knowledge.brask-friend.1] Oria knows Vex is Brask’s friend and that Brask services many Ninth Turn pumps.
@@ -251,14 +245,6 @@ Oria Senn [oria-senn]:
 - [knowledge.sealed-job.1] Oria’s assignment is to retrieve a sealed case from Pump Station Nine’s lower level before a rival crew does.
 - [oria-senn.k1] Oria believes Vex dislikes her.
 - [oria-senn.k2] Oria has heard good things about Brask’s work.
-
-Kesh [kesh]:
-- [knowledge.conductor.1] Kesh has conducted car 14 for eleven years.
-- [knowledge.car-parts.1] Car 14 has been rewired three times. Its heating fails before its lights.
-- [knowledge.crew-eta.1] Dispatch’s last message reported a crew on the way with no arrival time.
-- [knowledge.hatch.1] The roof hatch of car 14 is unlocked.
-- [knowledge.hatch-law.1] Procedure forbids using the roof hatch on an unpowered span.
-- [knowledge.restart.1] The drive coil can be restarted by hand from the cabin with the correct sequence.
 
 # Places the player could go (for move: how long it takes; another tier ends the scene)
 - The Lower Stairs (The Ninth Turn, The Low Turns): 10 min. The lower stairs switch back from the old pumphouse to the water, lined with workshops, noodle counters and lift shafts.
@@ -710,34 +696,31 @@ Vex would back the player up. Brask would back the player up.
 Vex [vex]:
 - [knowledge.vex-runs.1] Vex made two sealed runs for Oria. Both paid on time. One went wrong.
 - [knowledge.crew-packets.1] The Grid’s load-shedding schedule reaches its crews in sealed Courier packets.
-- [knowledge.lantern.1] Dunmar keeps the debt slate at the Sump Lantern. A lantern-pour is the cheapest drink. The cracked conduit is still beyond the bar’s repair budget.
 - [knowledge.stairs-access.1] The Sump Lantern’s back door opens onto an unpatrolled maintenance stair.
 - [knowledge.vex-slate.1] Vex carries a small standing debt at the Sump Lantern.
 - [knowledge.gin.1] Vex says the bartender waters the cheap gin.
+- [knowledge.lantern.1] Dunmar keeps the debt slate at the Sump Lantern. A lantern-pour is the cheapest drink. The cracked conduit is still beyond the bar’s repair budget.
 
 Brask [brask]:
 - [knowledge.stairs-seals.1] The lower-stairs pump seals are overdue for service. Three are bleeding Aether.
 - [knowledge.drain.1] At Pump Station Nine, turning the big wheel-valves in the right order drains the lower level for about twenty minutes only if the seals hold. Failed seals or a wrong sequence grant no dry interval.
-- [knowledge.lantern.1] Dunmar keeps the debt slate at the Sump Lantern. A lantern-pour is the cheapest drink. The cracked conduit is still beyond the bar’s repair budget.
 - [knowledge.tide.1] The lower level at Pump Station Nine fills with the tide around midnight. Its upper route is separate.
 - [knowledge.chiller.1] Brask fixed the Sump Lantern’s ice chiller last winter and drinks free there on Tuesdays.
-- [knowledge.filter.1] Brask’s filter design needs a ceramic core costing more than a month of his wages.
+- [knowledge.lantern.1] Dunmar keeps the debt slate at the Sump Lantern. A lantern-pour is the cheapest drink. The cracked conduit is still beyond the bar’s repair budget.
+- [knowledge.gate-spiral.1] A Garden Guard spiral keeps reappearing after people scrub it from the substation gate.
 
 Oria Senn [oria-senn]:
 - [knowledge.job-pay.1] The client offers triple the usual rate and has not told Oria why.
 - [knowledge.sealed-job.1] Oria’s assignment is to retrieve a sealed case from Pump Station Nine’s lower level before a rival crew does.
 - [knowledge.vex-runs.1] Vex made two sealed runs for Oria. Both paid on time. One went wrong.
 - [knowledge.crew.1] A rival crew has been asking about Pump Station Nine.
-- [knowledge.lantern.1] Dunmar keeps the debt slate at the Sump Lantern. A lantern-pour is the cheapest drink. The cracked conduit is still beyond the bar’s repair budget.
 - [knowledge.brask-friend.1] Oria knows Vex is Brask’s friend and that Brask services many Ninth Turn pumps.
+- [knowledge.tide.1] The lower level at Pump Station Nine fills with the tide around midnight. Its upper route is separate.
 
 Kesh [kesh]:
-- [knowledge.kesh-grip.1] Kesh’s replacement right hand loses grip in cold conditions.
 - [knowledge.lantern.1] Dunmar keeps the debt slate at the Sump Lantern. A lantern-pour is the cheapest drink. The cracked conduit is still beyond the bar’s repair budget.
-- [knowledge.conductor.1] Kesh has conducted car 14 for eleven years.
-- [knowledge.car-parts.1] Car 14 has been rewired three times. Its heating fails before its lights.
-- [knowledge.crew-eta.1] Dispatch’s last message reported a crew on the way with no arrival time.
-- [knowledge.hatch.1] The roof hatch of car 14 is unlocked.
+- [knowledge.kesh-grip.1] Kesh’s replacement right hand loses grip in cold conditions.
+- [knowledge.gate-spiral.1] A Garden Guard spiral keeps reappearing after people scrub it from the substation gate.
 
 # Places the player could go (for move: how long it takes; another tier ends the scene)
 - The Lower Stairs (The Ninth Turn, The Low Turns): 10 min. The lower stairs switch back from the old pumphouse to the water, lined with workshops, noodle counters and lift shafts.
@@ -1190,32 +1173,32 @@ Vex [vex]:
 - [knowledge.stairs-access.1] The Sump Lantern’s back door opens onto an unpatrolled maintenance stair.
 - [knowledge.vex-slate.1] Vex carries a small standing debt at the Sump Lantern.
 - [knowledge.gin.1] Vex says the bartender waters the cheap gin.
-- [knowledge.courier-pass.1] A Courier on a run owes no tithe on the lower stairs. Off-duty status alone grants no exemption.
-- [knowledge.sef-stop.1] Two years ago the Drowned Saints stopped Sef at a checkpoint.
+- [knowledge.night-fee.1] A Courier earns about forty cinders for a night run across the Low Turns.
+- [knowledge.crew-packets.1] The Grid’s load-shedding schedule reaches its crews in sealed Courier packets.
 
 Brask [brask]:
 - [knowledge.tide.1] The lower level at Pump Station Nine fills with the tide around midnight. Its upper route is separate.
 - [knowledge.chiller.1] Brask fixed the Sump Lantern’s ice chiller last winter and drinks free there on Tuesdays.
+- [knowledge.night-fee.1] A Courier earns about forty cinders for a night run across the Low Turns.
 - [knowledge.brask-pass.1] Ysolde does not charge Brask the tithe. Her arrangement with him does not bind every collector.
 - [knowledge.sequence.1] Brask knows how to operate the station valves in order.
 - [knowledge.service.1] Brask services the Saints’ skim pump in the upper gallery at Station Nine. Ysolde knows he understands the valves.
-- [knowledge.filter.1] Brask’s filter design needs a ceramic core costing more than a month of his wages.
 
 Oria Senn [oria-senn]:
 - [knowledge.job-pay.1] The client offers triple the usual rate and has not told Oria why.
 - [knowledge.brask-friend.1] Oria knows Vex is Brask’s friend and that Brask services many Ninth Turn pumps.
 - [knowledge.tide.1] The lower level at Pump Station Nine fills with the tide around midnight. Its upper route is separate.
 - [knowledge.vex-runs.1] Vex made two sealed runs for Oria. Both paid on time. One went wrong.
+- [knowledge.night-fee.1] A Courier earns about forty cinders for a night run across the Low Turns.
 - [knowledge.crew.1] A rival crew has been asking about Pump Station Nine.
-- [knowledge.network-trade.1] Oria’s network passes information to buyers.
 
 Kesh [kesh]:
+- [knowledge.night-fee.1] A Courier earns about forty cinders for a night run across the Low Turns.
+- [knowledge.warden-staff.1] Ward Offices below the Bulk are short of Wardens and money.
 - [knowledge.crew-eta.1] Dispatch’s last message reported a crew on the way with no arrival time.
 - [knowledge.kesh-grip.1] Kesh’s replacement right hand loses grip in cold conditions.
-- [knowledge.conductor.1] Kesh has conducted car 14 for eleven years.
-- [knowledge.car-parts.1] Car 14 has been rewired three times. Its heating fails before its lights.
-- [knowledge.hatch.1] The roof hatch of car 14 is unlocked.
-- [knowledge.hatch-law.1] Procedure forbids using the roof hatch on an unpowered span.
+- [knowledge.workshop.1] Brask’s workshop is two stairs below the Sump Lantern beside the noodle counter.
+- [knowledge.tide.1] The lower level at Pump Station Nine fills with the tide around midnight. Its upper route is separate.
 
 # Places the player could go (for move: how long it takes; another tier ends the scene)
 - The Lower Stairs (The Ninth Turn, The Low Turns): 10 min. The lower stairs switch back from the old pumphouse to the water, lined with workshops, noodle counters and lift shafts.

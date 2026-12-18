@@ -256,9 +256,14 @@ export const RulesetSchema = z.object({
       details: z.number().int().min(0).default(2),
       outcomeFacts: z.number().int().min(0).default(6),
       /** How many new entries one scene's knowledge audit may add to the pool (Milestone 6.6 task 6b; *tune*). */
-      admit: z.number().int().min(0).default(3)
+      admit: z.number().int().min(0).default(3),
+      /**
+       * How many lore entries one person's pool offers in a turn, ranked with their knowledge (knowledge pool design §9,
+       * decided 2026-12-18; *tune*): naming a faction brings in its ranks and titles too.
+       */
+      lorePool: z.number().int().min(0).default(2)
     })
-    .default({ factPool: 6, recentTurns: 2, details: 2, outcomeFacts: 6, admit: 3 })
+    .default({ factPool: 6, recentTurns: 2, details: 2, outcomeFacts: 6, admit: 3, lorePool: 2 })
 })
 export type Ruleset = z.infer<typeof RulesetSchema>
 

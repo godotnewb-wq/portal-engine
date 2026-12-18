@@ -26,6 +26,39 @@ describe('gathering in the Sump Lantern', () => {
     expect(ids('Is the Grid shedding load down here again?', 'brask')).not.toContain('knowledge.priority.1')
   })
 
+  it('asking who the Drowned Saints are offers their lore beside the facts asked about, at most the ruleset’s lore a person (§9, 2026-12-18)', () => {
+    const SAINTS = 'lore.faction.low-turns-syndicates.drowned-saints'
+    const pools = gatherScene(content, barScene(), 'Who are the Drowned Saints, anyway?').pools
+    const vex = pools['vex']!.map((f) => f.id)
+    // After the facts the player asked about (all tied to the stairs or the station), before anything only tied here.
+    expect(vex.indexOf(SAINTS)).toBeGreaterThan(vex.indexOf('knowledge.tithe.1'))
+    expect(vex).not.toContain('knowledge.vex-slate.1')
+    for (const pool of Object.values(pools))
+      expect(pool.filter((f) => f.source === 'lore').length).toBeLessThanOrEqual(content.ruleset.scene.lorePool)
+  })
+
+  it('lore said only last turn ranks with what the last turn said, behind what is tied here', () => {
+    const state = barScene()
+    const said = {
+      ...state,
+      scene: {
+        ...state.scene!,
+        turns: [
+          TurnSchema.parse({
+            id: 't1',
+            player: 'Hm.',
+            beats: [{ kind: 'dialogue', speaker: 'brask', text: 'The Drowned Saints run the stairs.' }],
+            checks: [],
+            speakers: []
+          })
+        ]
+      }
+    }
+    const g = gatherScene(content, said, 'Evening.')
+    expect(g.considered!.pools['vex']!.bySource['lore']).toBeGreaterThan(0)
+    expect(g.pools['vex']!.some((f) => f.source === 'lore')).toBe(false)
+  })
+
   it('never offers more than the ruleset’s pool size', () => {
     for (const pool of Object.values(gatherScene(content, barScene(), 'Is the Grid shedding load down here again?').pools))
       expect(pool.length).toBeLessThanOrEqual(content.ruleset.scene.factPool)

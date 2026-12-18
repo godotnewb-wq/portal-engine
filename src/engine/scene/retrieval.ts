@@ -12,7 +12,9 @@ import { hasOwnTopic } from './addressed'
  * first: only what the person holds is a candidate, in the form they hold it (an old version, a report, a part). Then the
  * ranking: what is tied to the moment (the people present, this place, open business), what the player's words ask
  * about, then what the last turn said. Retrieval stays ties first, then keywords: no model, no embeddings. The region
- * and the groups of the people present are wider ties, which rank but don't bring anything in on their own.
+ * and the groups of the people present are wider ties, which rank but don't bring anything in on their own. The knower
+ * being present is no tie, and the place brings in only what is theirs about it, not what everyone here knows (§9,
+ * decided 2026-12-18 after Task 8's measures showed every list full of the speaker's own entries).
  */
 
 /** How a pool entry is tied to the moment; `place` and `person` are the closest, `region` and `group` wider. */
@@ -70,13 +72,21 @@ function groupsHere(content: Pack, state: GameState): Set<string> {
 const ownTo = (e: Entry, who?: string) => !!who && (e.audience.people.includes(who) || !!e.learned?.some((l) => l.person === who))
 
 /**
+ * Whether an entry is what everyone here knows rather than theirs: common knowledge, or what anyone at a place or its
+ * regulars know, unless it is also named to them or they learned it.
+ */
+const widelyKnown = (e: Entry, who?: string) =>
+  !ownTo(e, who) && (e.audience.common || e.audience.present.length > 0 || e.audience.regulars.length > 0)
+
+/**
  * How closely an entry is tied to the moment for `who`, or undefined when it isn't. A tie to someone present counts for
  * what few people know (a bartender's slate for a regular's drinks) and for what is the knower's own, not for common knowledge
  * they merely share: tied to the fixers at the bar, the station's tide came into every pool there, about anything, but
- * it stays in the pool of the mechanic who works the station.
+ * it stays in the pool of the mechanic who works the station. The knower being there is no tie (§9, decided 2026-12-18):
+ * someone present, for `who`, is anyone else present.
  */
 export function tieOf(content: Pack, state: GameState, e: Entry, who?: string): KnowledgeTie | undefined {
-  const present = new Set(['player', ...presentCast(state.scene!)])
+  const present = new Set(['player', ...presentCast(state.scene!)].filter((p) => p !== who))
   const { here, around } = placeChain(content, state)
   if ((!e.audience.common || ownTo(e, who)) && e.ties.people.some((p) => present.has(p))) return 'person'
   if (e.ties.places.some((p) => here.has(p))) return 'place'
@@ -118,10 +128,11 @@ export function retrieve(
       (e.ties.things ?? []).some((t) => brought.has(t)) ||
       e.ties.groups.some((g) => brought.has(codexFactionId(content.setting, g))) ||
       e.ties.places.some((p) => brought.has(p))
-    // A close tie (someone present, this place, open business) brings an entry in by itself. A wide one (the region,
-    // a group of someone present) only ranks what was asked about or said: alone, one member at the table would bring
-    // in everything known about their faction.
-    const close = !!tie && CLOSE[tie] === 0
+    // A close tie (someone else present, this place, open business) brings an entry in by itself. A wide one (the
+    // region, a group of someone present) only ranks what was asked about or said: alone, one member at the table would
+    // bring in everything known about their faction. Nor does this place bring in what everyone here knows (§9, decided
+    // 2026-12-18): the director has it for outcomes, and a speaker gets it when the conversation reaches it.
+    const close = !!tie && CLOSE[tie] === 0 && !(tie === 'place' && widelyKnown(e, who))
     if (!close && !asked && !recent && !lore) return []
     const tied = close || lore
     const rank = asked && tied ? 0 : asked ? 1 : tied && recent ? 2 : tied ? 3 : 4
@@ -130,7 +141,7 @@ export function retrieve(
   // Within a rank: how many ways it is tied to the moment (each person present, this place), then their own (named to
   // them, learned in play, or a version that has since changed) before what everyone has, then the pack's order, which is
   // the author's. Never the id: alphabetical order cut a bartender's slate for his best customer from the bar's pool.
-  const present = new Set(['player', ...presentCast(state.scene!)])
+  const present = new Set(['player', ...presentCast(state.scene!)].filter((p) => p !== who))
   const { here } = placeChain(content, state)
   const strength = (r: Retrieved) =>
     (r.entry.audience.common && !ownTo(r.entry, who) ? 0 : Math.min(r.entry.ties.people.filter((p) => present.has(p)).length, 2)) +

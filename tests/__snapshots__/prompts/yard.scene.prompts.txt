@@ -138,11 +138,9 @@ Mara would back the player up.
 Mara Quill [mara]:
 - [knowledge.night.1] The Night Shift unloads what comes in after the gate closes. They answer to the Guild, mostly.
 - [knowledge.after-hours.1] Tobin was in the yard after closing.
-- [knowledge.cart.1] A cart with a broken wheel has stood in the yard since last winter.
 
 Tobin [tobin]:
 - [knowledge.night.1] The Night Shift unloads what comes in after the gate closes. They answer to the Guild, mostly.
-- [knowledge.cart.1] A cart with a broken wheel has stood in the yard since last winter.
 
 # Places the player could go (for move: how long it takes; another tier ends the scene)
 - The Tally House (East Gate, The Lower Ward): 5 min. A long room of desks and ledgers beside the yard.
@@ -449,12 +447,10 @@ Mara would back the player up.
 # Facts they could draw on (ids for draws_on)
 Mara Quill [mara]:
 - [knowledge.after-hours.1] Tobin was in the yard after closing.
-- [knowledge.cart.1] A cart with a broken wheel has stood in the yard since last winter.
 - [knowledge.gate.1] Carts queue at East Gate from dawn, and the Guild counts every one of them.
 - [knowledge.night.1] The Night Shift unloads what comes in after the gate closes. They answer to the Guild, mostly.
 
 Tobin [tobin]:
-- [knowledge.cart.1] A cart with a broken wheel has stood in the yard since last winter.
 - [knowledge.gate.1] Carts queue at East Gate from dawn, and the Guild counts every one of them.
 - [knowledge.night.1] The Night Shift unloads what comes in after the gate closes. They answer to the Guild, mostly.
 
@@ -943,10 +939,6 @@ Mara would back the player up.
 # Facts they could draw on (ids for draws_on)
 Mara Quill [mara]:
 - [knowledge.after-hours.1] Tobin was in the yard after closing.
-- [knowledge.cart.1] A cart with a broken wheel has stood in the yard since last winter.
-
-Tobin [tobin]:
-- [knowledge.cart.1] A cart with a broken wheel has stood in the yard since last winter.
 
 # Places the player could go (for move: how long it takes; another tier ends the scene)
 - The Tally House (East Gate, The Lower Ward): 5 min. A long room of desks and ledgers beside the yard.

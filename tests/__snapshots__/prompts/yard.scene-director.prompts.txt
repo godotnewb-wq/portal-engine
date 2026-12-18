@@ -140,11 +140,9 @@ Mara would back the player up.
 Mara Quill [mara]:
 - [knowledge.night.1] The Night Shift unloads what comes in after the gate closes. They answer to the Guild, mostly.
 - [knowledge.after-hours.1] Tobin was in the yard after closing.
-- [knowledge.cart.1] A cart with a broken wheel has stood in the yard since last winter.
 
 Tobin [tobin]:
 - [knowledge.night.1] The Night Shift unloads what comes in after the gate closes. They answer to the Guild, mostly.
-- [knowledge.cart.1] A cart with a broken wheel has stood in the yard since last winter.
 
 # Places the player could go (for move: how long it takes; another tier ends the scene)
 - The Tally House (East Gate, The Lower Ward): 5 min. A long room of desks and ledgers beside the yard.
@@ -305,14 +303,12 @@ Mara would back the player up.
 # Facts they could draw on (ids for draws_on)
 Mara Quill [mara]:
 - [knowledge.after-hours.1] Tobin was in the yard after closing.
-- [knowledge.cart.1] A cart with a broken wheel has stood in the yard since last winter.
 - [knowledge.tallies.1] Every tally is rounded up a crate or two. Porters see it at the gate; members are told to call it spoilage.
 - [knowledge.lamps.1] Lamp Hill keeps its lamps lit all night with shutters closed.
 - [knowledge.night.1] The Night Shift unloads what comes in after the gate closes. They answer to the Guild, mostly.
 - [knowledge.books.1] Clerks at long desks copy the yard's tallies into the Guild's books.
 
 Tobin [tobin]:
-- [knowledge.cart.1] A cart with a broken wheel has stood in the yard since last winter.
 - [knowledge.tallies.1] Every tally is rounded up a crate or two. Porters see it at the gate; members are told to call it spoilage.
 - [knowledge.lamps.1] Lamp Hill keeps its lamps lit all night with shutters closed.
 - [knowledge.night.1] The Night Shift unloads what comes in after the gate closes. They answer to the Guild, mostly.

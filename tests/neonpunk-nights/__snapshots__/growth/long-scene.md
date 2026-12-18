@@ -6,7 +6,7 @@ Director system: 6904, 7084, 7212, 7144, 7147, 7225. Writer system: 4562, 4457, 
 
 | director user | turn 1 | turn 5 | turn 10 | turn 15 | turn 20 | turn 25 |
 |---|---:|---:|---:|---:|---:|---:|
-| **total** | 1506 | 1816 | 2341 | 2341 | 2295 | 2716 |
+| **total** | 1104 | 1769 | 2195 | 2232 | 2124 | 2739 |
 | (top) | 0 | 0 | 0 | 0 | 0 | 0 |
 | # Now | 8 | 8 | 8 | 8 | 8 | 8 |
 | # The situation | 34 | 34 | 34 | 34 | 34 | 34 |
@@ -19,7 +19,7 @@ Director system: 6904, 7084, 7212, 7144, 7147, 7225. Writer system: 4562, 4457, 
 | # Rumors tied to this | 18 | 18 | 18 | 18 | 18 | 18 |
 | # Official stances between the factions here | 14 | 14 | 14 | 14 | 14 | 14 |
 | # What could press on each person this turn | 70 | 70 | 70 | 70 | 70 | 70 |
-| # Facts they could draw on | 643 | 615 | 625 | 643 | 638 | 653 |
+| # Facts they could draw on | 241 | 569 | 479 | 534 | 467 | 676 |
 | # Places the player could go | 174 | 174 | 174 | 174 | 174 | 174 |
 | # The player says or does | 9 | 12 | 15 | 13 | 13 | 11 |
 | # Earlier in the scene |  | 20 | 160 | 303 | 415 | 501 |
@@ -136,20 +136,20 @@ Oria: "Only that the client is patient and I am not."
 
 # Facts they could draw on (ids for draws_on)
 Vex [vex]:
-- [knowledge.sef-tip.1] The Saints stopped Sef on a tip. This does not identify who supplied it.
 - [knowledge.stairs-control.1] The Drowned Saints control the lower stairs and the flooded pump stations beneath them. The Ward Office has nominal authority.
 - [knowledge.tithe.1] The Drowned Saints collect the tithe from people using the lower stairs at the landing halfway down.
 - [knowledge.skim.1] The Drowned Saints skim raw Aether from the water at Pump Station Nine.
 - [knowledge.vex-slate.1] Vex carries a small standing debt at the Sump Lantern.
 - [knowledge.gin.1] Vex says the bartender waters the cheap gin.
+- [knowledge.vex-runs.1] Vex made two sealed runs for Oria. Both paid on time. One went wrong.
 
 Brask [brask]:
-- [knowledge.service.1] Brask services the Saints’ skim pump in the upper gallery at Station Nine. Ysolde knows he understands the valves.
 - [knowledge.stairs-control.1] The Drowned Saints control the lower stairs and the flooded pump stations beneath them. The Ward Office has nominal authority.
 - [knowledge.tithe.1] The Drowned Saints collect the tithe from people using the lower stairs at the landing halfway down.
 - [knowledge.skim.1] The Drowned Saints skim raw Aether from the water at Pump Station Nine.
 - [knowledge.chiller.1] Brask fixed the Sump Lantern’s ice chiller last winter and drinks free there on Tuesdays.
-- [knowledge.filter.1] Brask’s filter design needs a ceramic core costing more than a month of his wages.
+- [knowledge.brask-pass.1] Ysolde does not charge Brask the tithe. Her arrangement with him does not bind every collector.
+- [knowledge.service.1] Brask services the Saints’ skim pump in the upper gallery at Station Nine. Ysolde knows he understands the valves.
 
 Oria Senn [oria-senn]:
 - [knowledge.brask-friend.1] Oria knows Vex is Brask’s friend and that Brask services many Ninth Turn pumps.
@@ -163,7 +163,7 @@ Kesh [kesh]:
 - [knowledge.stairs-control.1] The Drowned Saints control the lower stairs and the flooded pump stations beneath them. The Ward Office has nominal authority.
 - [knowledge.tithe.1] The Drowned Saints collect the tithe from people using the lower stairs at the landing halfway down.
 - [knowledge.skim.1] The Drowned Saints skim raw Aether from the water at Pump Station Nine.
-- [knowledge.conductor.1] Kesh has conducted car 14 for eleven years.
-- [knowledge.car-parts.1] Car 14 has been rewired three times. Its heating fails before its lights.
-- [knowledge.crew-eta.1] Dispatch’s last message reported a crew on the way with no arrival time.
+- [knowledge.checkpoint.1] Bulk checkpoints changed hands twice this year. Present control is uncertain.
+- [lore.faction.low-turns-syndicates.drowned-saints] The Drowned Saints are the Ninth Turn’s syndicate.
+- [lore.faction.low-turns-syndicates.drowned-saints.the-abbess] The title of the Drowned Saints’ boss, above the deacons and the saints.
 

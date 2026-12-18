@@ -39,24 +39,12 @@
           "text": "Tobin was in the yard after closing.",
           "source": "knowledge",
           "unheard": true
-        },
-        {
-          "id": "knowledge.cart.1",
-          "text": "A cart with a broken wheel has stood in the yard since last winter.",
-          "source": "knowledge",
-          "unheard": true
         }
       ],
       "tobin": [
         {
           "id": "knowledge.night.1",
           "text": "The Night Shift unloads what comes in after the gate closes. They answer to the Guild, mostly.",
-          "source": "knowledge",
-          "unheard": true
-        },
-        {
-          "id": "knowledge.cart.1",
-          "text": "A cart with a broken wheel has stood in the yard since last winter.",
           "source": "knowledge",
           "unheard": true
         }
@@ -87,13 +75,13 @@
       "pools": {
         "mara": {
           "bySource": {
-            "knowledge": 3
+            "knowledge": 2
           },
           "over": 0
         },
         "tobin": {
           "bySource": {
-            "knowledge": 2
+            "knowledge": 1
           },
           "over": 0
         }
@@ -191,12 +179,6 @@
           "unheard": true
         },
         {
-          "id": "knowledge.cart.1",
-          "text": "A cart with a broken wheel has stood in the yard since last winter.",
-          "source": "knowledge",
-          "unheard": true
-        },
-        {
           "id": "knowledge.tallies.1",
           "text": "Every tally is rounded up a crate or two. Porters see it at the gate; members are told to call it spoilage.",
           "source": "knowledge",
@@ -222,12 +204,6 @@
         }
       ],
       "tobin": [
-        {
-          "id": "knowledge.cart.1",
-          "text": "A cart with a broken wheel has stood in the yard since last winter.",
-          "source": "knowledge",
-          "unheard": true
-        },
         {
           "id": "knowledge.tallies.1",
           "text": "Every tally is rounded up a crate or two. Porters see it at the gate; members are told to call it spoilage.",
@@ -287,13 +263,13 @@
       "pools": {
         "mara": {
           "bySource": {
-            "knowledge": 6
+            "knowledge": 5
           },
           "over": 0
         },
         "tobin": {
           "bySource": {
-            "knowledge": 5
+            "knowledge": 4
           },
           "over": 0
         }

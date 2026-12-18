@@ -227,16 +227,10 @@ Vex [vex]:
 - [knowledge.stairs-access.1] The Sump Lantern’s back door opens onto an unpatrolled maintenance stair.
 - [knowledge.gin.1] Vex says the bartender waters the cheap gin.
 - [knowledge.vex-runs.1] Vex made two sealed runs for Oria. Both paid on time. One went wrong.
-- [knowledge.courier-pass.1] A Courier on a run owes no tithe on the lower stairs. Off-duty status alone grants no exemption.
-- [knowledge.sef-stop.1] Two years ago the Drowned Saints stopped Sef at a checkpoint.
 
 Brask [brask]:
 - [knowledge.chiller.1] Brask fixed the Sump Lantern’s ice chiller last winter and drinks free there on Tuesdays.
 - [knowledge.tide.1] The lower level at Pump Station Nine fills with the tide around midnight. Its upper route is separate.
-- [knowledge.filter.1] Brask’s filter design needs a ceramic core costing more than a month of his wages.
-- [knowledge.brask-pass.1] Ysolde does not charge Brask the tithe. Her arrangement with him does not bind every collector.
-- [knowledge.stairs-seals.1] The lower-stairs pump seals are overdue for service. Three are bleeding Aether.
-- [knowledge.drain.1] At Pump Station Nine, turning the big wheel-valves in the right order drains the lower level for about twenty minutes only if the seals hold. Failed seals or a wrong sequence grant no dry interval.
 
 Oria Senn [oria-senn]:
 - [knowledge.brask-friend.1] Oria knows Vex is Brask’s friend and that Brask services many Ninth Turn pumps.

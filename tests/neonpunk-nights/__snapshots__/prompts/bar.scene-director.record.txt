@@ -146,18 +146,6 @@
           "text": "Vex made two sealed runs for Oria. Both paid on time. One went wrong.",
           "source": "knowledge",
           "unheard": true
-        },
-        {
-          "id": "knowledge.courier-pass.1",
-          "text": "A Courier on a run owes no tithe on the lower stairs. Off-duty status alone grants no exemption.",
-          "source": "knowledge",
-          "unheard": true
-        },
-        {
-          "id": "knowledge.sef-stop.1",
-          "text": "Two years ago the Drowned Saints stopped Sef at a checkpoint.",
-          "source": "knowledge",
-          "unheard": true
         }
       ],
       "brask": [
@@ -170,30 +158,6 @@
         {
           "id": "knowledge.tide.1",
           "text": "The lower level at Pump Station Nine fills with the tide around midnight. Its upper route is separate.",
-          "source": "knowledge",
-          "unheard": true
-        },
-        {
-          "id": "knowledge.filter.1",
-          "text": "Brask’s filter design needs a ceramic core costing more than a month of his wages.",
-          "source": "knowledge",
-          "unheard": true
-        },
-        {
-          "id": "knowledge.brask-pass.1",
-          "text": "Ysolde does not charge Brask the tithe. Her arrangement with him does not bind every collector.",
-          "source": "knowledge",
-          "unheard": true
-        },
-        {
-          "id": "knowledge.stairs-seals.1",
-          "text": "The lower-stairs pump seals are overdue for service. Three are bleeding Aether.",
-          "source": "knowledge",
-          "unheard": true
-        },
-        {
-          "id": "knowledge.drain.1",
-          "text": "At Pump Station Nine, turning the big wheel-valves in the right order drains the lower level for about twenty minutes only if the seals hold. Failed seals or a wrong sequence grant no dry interval.",
           "source": "knowledge",
           "unheard": true
         }
@@ -412,28 +376,28 @@
       "pools": {
         "vex": {
           "bySource": {
-            "knowledge": 14
+            "knowledge": 4
           },
-          "over": 8
+          "over": 0
         },
         "brask": {
           "bySource": {
-            "knowledge": 12
+            "knowledge": 2
           },
-          "over": 6
+          "over": 0
         },
         "oria-senn": {
           "bySource": {
-            "knowledge": 11,
+            "knowledge": 6,
             "card": 3
           },
-          "over": 8
+          "over": 3
         },
         "dunmar": {
           "bySource": {
-            "knowledge": 12
+            "knowledge": 6
           },
-          "over": 6
+          "over": 0
         }
       },
       "outcomesOver": 0

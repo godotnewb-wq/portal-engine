@@ -28,10 +28,12 @@ const entry = (over: Partial<Entry> & Pick<Entry, 'id' | 'text'>): Entry => ({
 const withEntries = (...entries: Entry[]): Pack => ({ ...fixture, knowledge: [...fixture.knowledge!, ...entries] })
 
 describe('ranking what someone knows (§9)', () => {
-  it('brings in what is closely tied to the moment, the people here and this place, best tied first', () => {
-    // Mara's own note about Tobin, tied to him and the yard, before the yard's broken cart that everyone knows.
-    expect(ids(fixture, yardScene(), 'mara')).toEqual(['knowledge.after-hours.1', 'knowledge.cart.1'])
-    expect(ids(fixture, yardScene(), 'tobin')).toEqual(['knowledge.cart.1'])
+  it('brings in what is closely tied to the moment, the people here and this place, but not what everyone here knows', () => {
+    // Mara's own note about Tobin, tied to him and the yard. The yard's broken cart, which everyone knows, waits until the
+    // conversation reaches it (§9, decided 2026-12-18): the director has it for outcomes.
+    expect(ids(fixture, yardScene(), 'mara')).toEqual(['knowledge.after-hours.1'])
+    expect(ids(fixture, yardScene(), 'tobin')).toEqual([])
+    expect(ids(fixture, yardScene(), 'tobin', 'Whose is the broken cart?')).toEqual(['knowledge.cart.1'])
   })
 
   it('leaves out a wider tie on its own: the region, or a group of someone here', () => {
@@ -50,7 +52,6 @@ describe('ranking what someone knows (§9)', () => {
       'knowledge.tallies.1',
       'knowledge.books.1',
       'knowledge.after-hours.1',
-      'knowledge.cart.1',
       'knowledge.lamps.1'
     ])
   })
@@ -67,12 +68,28 @@ describe('ranking what someone knows (§9)', () => {
         id: 'tobin-oath',
         text: 'Tobin swore never to work the night shift.',
         ties: { people: ['tobin'], places: [], groups: [], business: [] },
-        audience: { common: true, people: ['tobin'], groups: [], present: [], regulars: [] }
+        keywords: ['night shift'],
+        audience: { common: true, people: ['tobin', 'mara'], groups: [], present: [], regulars: [] }
       })
     )
     expect(ids(content, yardScene(), 'mara')).not.toContain('knowledge.tobin-boots.1')
-    expect(ids(content, yardScene(), 'tobin')).toContain('knowledge.tobin-oath.1')
+    // Mara's own knowledge about Tobin, who is here, comes in for her.
+    expect(ids(content, yardScene(), 'mara')).toContain('knowledge.tobin-oath.1')
     expect(ids(content, yardScene(), 'tobin')).not.toContain('knowledge.tobin-boots.1')
+  })
+
+  it('takes no tie from the knower being here: what is about them alone waits to be asked about (§9, decided 2026-12-18)', () => {
+    const content = withEntries(
+      entry({
+        id: 'tobin-oath',
+        text: 'Tobin swore never to work the night shift.',
+        ties: { people: ['tobin'], places: [], groups: [], business: [] },
+        keywords: ['night shift'],
+        audience: { common: false, people: ['tobin'], groups: [], present: [], regulars: [] }
+      })
+    )
+    expect(ids(content, yardScene(), 'tobin')).not.toContain('knowledge.tobin-oath.1')
+    expect(ids(content, yardScene(), 'tobin', 'Do you ever work the night shift?')).toContain('knowledge.tobin-oath.1')
   })
 
   it('brings in what is tied to a thing the conversation just brought up (lore injection)', () => {
