@@ -1,7 +1,8 @@
 import { describe, expect, it } from 'vitest'
 import type { Prompt } from '@engine/core'
 import type { TurnLlm } from '@engine/scene'
-import { AUTO_SLOT_ID, type GameState, type SaveSummary, type SlotId } from '@engine/state'
+import { AUTO_SLOT_ID, closeKnowledge, type GameState, type SaveSummary, type SlotId } from '@engine/state'
+import { EntrySchema } from '@engine/knowledge'
 import { fixture, yardScene } from '@tests/fixture'
 import type { Pack } from '@engine/pack'
 import { GameSession, type SessionHooks, type SessionLlm } from './session'
@@ -361,6 +362,39 @@ describe('a game session', () => {
     expect(closed.state.at).toBe(STREET)
     expect(closed.state.time).toBe(leaving.time + 30)
     expect(closed.state.discovered).toContain(STREET)
+  })
+
+  it('settles a scene that set off for another tier by its closing snapshot, not the trip after it (Milestone 6.6 task 9a)', async () => {
+    // A notice that expires ten minutes after the scene closes: the close keeps it, though the trip takes thirty.
+    const start = yardScene(13)
+    const notice = EntrySchema.parse({
+      id: 'gate-notice',
+      version: 1,
+      kind: 'fact',
+      short: 'A notice on the gate',
+      text: 'A notice on the yard gate lists tonight’s carts.',
+      ties: { places: ['the-yard'] },
+      keywords: ['notice'],
+      audience: { common: true },
+      origin: 'authored',
+      expires: { at: start.time + 10 }
+    })
+    const pack: Pack = { ...fixture, knowledge: [...(fixture.knowledge ?? []), notice] }
+    const { session } = harness({ pack })
+    session.resume(start)
+    await session.turn('Is there a second ledger, Mara?')
+    const played = await session.caughtUp()
+    const leaving = { ...played, scene: { ...played.scene!, ended: true, departure: { to: STREET, minutes: 30 } } }
+    session.resume(leaving)
+    await session.judge()
+    while (session.state!.scene!.pendingTies.length > 0) session.answerTie(true)
+    await session.endScene()
+    const settled = await session.caughtUp()
+    expect(settled.time).toBe(leaving.time + 30)
+    expect(settled.memories.length).toBeGreaterThan(leaving.memories.length)
+    expect(settled.knowledge.retired).not.toContain('gate-notice')
+    // Closed at the time it is now, it would have gone.
+    expect(closeKnowledge(pack, settled).knowledge.retired).toContain('gate-notice')
   })
 
   it('sleeps only at home, to the next morning, awake from then (task 8)', async () => {

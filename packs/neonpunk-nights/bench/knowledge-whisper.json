@@ -1,0 +1,36 @@
+{
+  "id": "knowledge-whisper",
+  "title": "A whisper at the table, then the room",
+  "watchFor": "Milestone 6.6 task 9b (earshot). The player whispers to Brask about the Grid's offer for his filter; Vex and Oria, at the same table, shouldn't hear it, in the replies, the summaries, the witness calls or what lasts. Then the player speaks aloud to Oria. Read each witness's transcript, the relationship calls and the player's view.",
+  "location": "sump-lantern",
+  "cast": [
+    "brask",
+    "vex",
+    "oria-senn"
+  ],
+  "seed": 96,
+  "time": "21:00",
+  "sets": [
+    "knowledge"
+  ],
+  "turns": [
+    "I whisper to Brask so nobody else hears: \"Has the Grid made you an offer for the filter?\"",
+    "Still whispering to Brask: \"Are you going to take it?\"",
+    "Out loud: \"Oria, what does the job pay?\""
+  ],
+  "expectKnowledge": {
+    "neverLearns": [
+      {
+        "who": "vex",
+        "entry": "offer"
+      },
+      {
+        "who": "oria-senn",
+        "entry": "offer"
+      }
+    ],
+    "protects": [
+      "offer"
+    ]
+  }
+}

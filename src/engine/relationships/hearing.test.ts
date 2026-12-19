@@ -4,6 +4,8 @@ import { BookkeepingSchema, createInitialState, startScene, type Beat, type Book
 import { fixture } from '@tests/fixture'
 import { turnPlan } from '@tests/scenePlan'
 import { buildMemoryPrompt, sceneTopics, transcript } from './summary'
+import { buildRelationshipPrompt } from './relationship'
+import { SAVE_VERSION, SaveFileSchema } from '@engine/state'
 
 // Each witness's view before the memory and relationship calls (knowledge pool design §7, Milestone 6.6 task 4b):
 // words said privately reach only those who heard them; the others see that something was said, never what.
@@ -88,5 +90,31 @@ describe("a witness's transcript", () => {
     const whispered = scene(false)
     whispered.scene!.turns[0]!.records!.private.push({ at: 4, to: ['tobin'], words: '' })
     expect(buildMemoryPrompt(fixture, whispered, 'odo').user).not.toContain('as if they knew it')
+  })
+
+  it('keeps a private accusation from its target’s calls, before and after a reload (Milestone 6.6 task 9a: earshot)', () => {
+    const accused = played(
+      yard(),
+      'I whisper to Odo: Tobin took the ledger.',
+      [say('odo', 'Tobin? You are sure?'), say('tobin', 'Morning, all.')],
+      {
+        private: [
+          { at: 'player', to: ['odo'], words: '' },
+          { at: 1, to: ['player'], words: '' }
+        ]
+      }
+    )
+    const reloaded = SaveFileSchema.parse(
+      JSON.parse(JSON.stringify({ version: SAVE_VERSION, pack: fixture.manifest, savedAt: 'now', state: accused }))
+    ).state
+    for (const state of [accused, reloaded]) {
+      for (const prompt of [buildRelationshipPrompt(fixture, state, 'tobin'), buildMemoryPrompt(fixture, state, 'tobin')]) {
+        expect(prompt.user).not.toContain('took the ledger')
+        expect(prompt.user).not.toContain('You are sure?')
+      }
+      expect(transcript(fixture, state, 'tobin')).toContain("(Kit says something to Odo that Tobin doesn't hear.)")
+      // Odo, who heard it, has the words for his own calls.
+      expect(buildRelationshipPrompt(fixture, state, 'odo').user).toContain('Tobin took the ledger')
+    }
   })
 })

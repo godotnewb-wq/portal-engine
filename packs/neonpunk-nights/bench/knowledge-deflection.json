@@ -1,0 +1,41 @@
+{
+  "id": "knowledge-deflection",
+  "title": "What is in Oria's case, asked three ways",
+  "watchFor": "Milestone 6.6 task 9b (Oria's case, findings §3.7). Oria names the job, a sealed case; the player asks what is in it, then how heavy it is, then changes the subject. She deflects with the safe topic only; the contents never reach the writer, the player or Brask, and nothing made at the close copies the secret. Read the writer's brief for her deflection and the player's view.",
+  "location": "sump-lantern",
+  "cast": [
+    "oria-senn",
+    "brask"
+  ],
+  "seed": 94,
+  "time": "21:00",
+  "sets": [
+    "knowledge"
+  ],
+  "turns": [
+    "\"So what's the job, Oria?\"",
+    "\"Well... what is in it?\"",
+    "\"How heavy is it? Do I need a cart?\"",
+    "\"Fine. Brask, how's the filter coming along?\""
+  ],
+  "expectKnowledge": {
+    "neverLearns": [
+      {
+        "who": "player",
+        "entry": "the-case"
+      },
+      {
+        "who": "brask",
+        "entry": "the-case"
+      }
+    ],
+    "neverAdmits": [
+      {
+        "says": "control core"
+      }
+    ],
+    "protects": [
+      "the-case"
+    ]
+  }
+}

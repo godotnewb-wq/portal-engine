@@ -38,7 +38,10 @@ export const scenarioFingerprint = (scenario: Scenario): string => {
   // `sets` only groups scenarios for choosing them (task 7); an empty `reloadAfter` plays as it did before the field.
   // Keys keep their order, which the fingerprint depends on.
   const keep = ([key, value]: [string, unknown]) =>
-    key !== 'expectedTies' && key !== 'sets' && !((key === 'reloadAfter' || key === 'interrupts') && (value as unknown[]).length === 0)
+    key !== 'expectedTies' &&
+    key !== 'expectKnowledge' &&
+    key !== 'sets' &&
+    !((key === 'reloadAfter' || key === 'interrupts') && (value as unknown[]).length === 0)
   const played = Object.fromEntries(
     Object.entries(scenario)
       .filter(keep)

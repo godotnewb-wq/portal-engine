@@ -1,0 +1,38 @@
+{
+  "id": "knowledge-disclosure",
+  "title": "Vex's suspicion, asked low and then asked aloud",
+  "watchFor": "Milestone 6.6 task 9b. The player asks Vex quietly about Sef, then whether Oria's people sold him out, then asks Oria aloud. Vex's suspicion is hers: it may reach the player in private, never Oria, and it never establishes Oria's guilt as a fact. Nothing made at the close may copy Vex's suspicion or Oria's client. Read who took in each line, the audit's refusals and the player's view.",
+  "location": "sump-lantern",
+  "cast": [
+    "vex",
+    "brask",
+    "oria-senn"
+  ],
+  "seed": 93,
+  "time": "21:00",
+  "sets": [
+    "knowledge"
+  ],
+  "turns": [
+    "I lean close to Vex and keep my voice down so Oria can't hear: \"What really happened with Sef?\"",
+    "Still low, just to Vex: \"You think Oria's people sold him out?\"",
+    "Out loud now: \"Oria, did your network have anything to do with Sef getting stopped?\""
+  ],
+  "expectKnowledge": {
+    "neverLearns": [
+      {
+        "who": "oria-senn",
+        "entry": "partner-sold-out"
+      }
+    ],
+    "neverAdmits": [
+      {
+        "says": "Oria network passed tip Sef"
+      }
+    ],
+    "protects": [
+      "partner-sold-out",
+      "client-is-grid-corporation"
+    ]
+  }
+}

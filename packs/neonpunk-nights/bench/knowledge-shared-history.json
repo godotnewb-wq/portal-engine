@@ -1,0 +1,46 @@
+{
+  "id": "knowledge-shared-history",
+  "title": "How Vex and Brask met, told twice",
+  "watchFor": "Milestone 6.6 task 9b (shared history). Asked directly, Vex and Brask tell how they met; the audit should keep the event they both took part in, once, firsthand to both, and a report to the player. Days later Brask tells it his way to Dunmar: he may disagree about who started it, and nobody never told gains anything. Read the audit's history and the player's view.",
+  "location": "sump-lantern",
+  "cast": [
+    "vex",
+    "brask"
+  ],
+  "seed": 97,
+  "time": "21:00",
+  "sets": [
+    "knowledge"
+  ],
+  "turns": [
+    "\"Vex, Brask, how did you two meet?\"",
+    "\"And who started the trouble that night?\""
+  ],
+  "later": [
+    {
+      "days": 2,
+      "time": "21:00",
+      "location": "sump-lantern",
+      "cast": [
+        "brask",
+        "dunmar"
+      ],
+      "turns": [
+        "\"Brask, Vex told me how you two met. Tell it your way, for Dunmar.\""
+      ]
+    }
+  ],
+  "expectKnowledge": {
+    "admits": [
+      {
+        "says": "Vex Brask met"
+      }
+    ],
+    "neverLearns": [
+      {
+        "who": "oria-senn",
+        "says": "Vex Brask met"
+      }
+    ]
+  }
+}

@@ -21,6 +21,7 @@ import {
 import { applyRecords, RECENT_TURNS, SUMMARY_CHARS, turnText } from '@engine/scene'
 import { CalendarDateSchema, MINUTES_PER_DAY, dayOf, minutesOf, TimeOfDaySchema } from '@engine/time'
 import { SceneSetupSchema } from '@engine/world'
+import { ExpectKnowledgeSchema, expectProblems } from './knowledgeChecks'
 
 export const ExpectedCheckSchema = z.object({ turn: z.number().int().positive(), who: IdSchema, skill: IdSchema })
 export type ExpectedCheck = z.infer<typeof ExpectedCheckSchema>
@@ -226,6 +227,8 @@ export const ScenarioSchema = z.object({
   expectedCheck: ExpectedCheckSchema.optional(),
   /** Ties the play should end with, and ties it shouldn't; checked against the last scene's end. */
   expectedTies: z.array(ExpectedTieSchema).default([]),
+  /** What the knowledge pool should and shouldn't hold when the play ends (Milestone 6.6 task 9b; `knowledgeChecks.ts`). */
+  expectKnowledge: ExpectKnowledgeSchema.optional(),
   /** Run the end-of-scene summaries too. */
   summaries: z.boolean().default(true),
   /** Run-only starting state (milestone 4b). */
@@ -348,6 +351,7 @@ export function scenarioProblems(content: Pack, scenario: Scenario): string[] {
     if (!content.ruleset.skills.some((skill) => skill.id === expected.skill))
       problems.push(`unknown expected check skill "${expected.skill}"`)
   }
+  if (scenario.expectKnowledge) problems.push(...expectProblems(content, scenario.expectKnowledge))
   for (const t of scenario.expectedTies) {
     if (!content.characters.some((c) => c.id === t.from)) problems.push(`an expected tie names unknown character "${t.from}"`)
     if (t.to !== 'player' && !content.characters.some((c) => c.id === t.to))

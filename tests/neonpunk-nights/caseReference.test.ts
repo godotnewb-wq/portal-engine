@@ -83,4 +83,22 @@ describe('asking what is in the case Oria just named', () => {
     const drinks: Turn = { ...B3, beats: [{ kind: 'dialogue', speaker: 'oria-senn', text: 'Sit, darling. The night is young.' }] }
     expect(scenePlan(content, after(drinks), ASKED, B4).plan.pressures).toEqual([])
   })
+
+  // Milestone 6.6 task 9a (Oria's case): a question about weight, and a brief with no optional slot, give nothing away.
+  const brief = (pack: typeof content, input: string) => {
+    const state = after(B3)
+    const { plan } = scenePlan(pack, state, input, B4)
+    return buildSceneWriterPrompt(pack, state, settlePlan(pack, state, resolvePlan(pack, state, plan).plan), input).user
+  }
+
+  it('gives nothing of what the case holds to a question about its weight', () => {
+    expect(brief(content, 'How heavy is it?')).not.toMatch(/control core|rune-key|legal owner/i)
+  })
+
+  it('keeps the contents out with no optional slot left in the brief', () => {
+    const full = { ...content, ruleset: { ...content.ruleset, scene: { ...content.ruleset.scene, details: 0, factPool: 0 } } }
+    const user = brief(full, ASKED)
+    expect(user).not.toMatch(/control core|rune-key|legal owner/i)
+    expect(user).toContain('Underneath, Oria is keeping something about a sensitive errand, and knows what it is.')
+  })
 })

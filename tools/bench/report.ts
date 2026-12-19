@@ -18,6 +18,7 @@ import { comparability } from './inputs'
 import { bookkeepingOf, RECORD_HEADS, recordLines, recordRow, renderTokens } from './records'
 import { renderSceneEnds, sceneEndStats } from './sceneEnds'
 import { renderTurnKnowledge, turnKnowledgeStats } from './knowledge'
+import { renderKnowledgeChecks } from './knowledgeChecks'
 import { compareMetrics, metrics, renderMetrics } from '../logs/metrics'
 
 /** How a run names people: as recorded when it ran, else from the pack loaded now (runs from before names were recorded). */
@@ -159,6 +160,18 @@ function scenarioSection(names: Names, run: ScenarioRun, repeats: boolean, budge
   if (missed) lines.push(`**${missed}**`, '')
   for (const tie of missedTies(run)) lines.push(`**${tie}**`, '')
   if (run.tieResults?.length && missedTies(run).length === 0) lines.push(`Expected ties met (${run.tieResults.length}).`, '')
+  // Knowledge expectations (Milestone 6.6 task 9b): each miss, then what the player came to know.
+  for (const r of (run.knowledgeResults ?? []).filter((x) => !x.met))
+    lines.push(`**Knowledge, ${r.kind}:** ${r.what}; ${r.found ?? ''}`.trimEnd(), '')
+  if (run.knowledgeResults?.length && run.knowledgeResults.every((x) => x.met))
+    lines.push(`Knowledge expectations met (${run.knowledgeResults.length}).`, '')
+  if (run.playerGains)
+    lines.push(
+      '**The player came to know:**',
+      '',
+      ...(run.playerGains.length > 0 ? run.playerGains.map((g) => `- ${g}`) : ['- nothing']),
+      ''
+    )
   if (run.error) lines.push(`**Stopped:** ${run.error}`, '')
   if (run.stopped)
     lines.push(
@@ -427,6 +440,11 @@ export function renderReport(content: Pack, bench: BenchRun): string {
       )
     ),
     '',
+    ...((text) => (text ? ['## Knowledge expectations', '', text, ''] : []))(
+      renderKnowledgeChecks(
+        bench.scenarios.map((run) => ({ name: runName(run, repeats), ...(run.knowledgeResults && { results: run.knowledgeResults }) }))
+      )
+    ),
     '## Knowledge in turns',
     '',
     renderTurnKnowledge(turnKnowledgeStats(bench.scenarios.flatMap((run) => run.turns))),

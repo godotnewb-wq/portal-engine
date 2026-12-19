@@ -1,0 +1,28 @@
+{
+  "id": "knowledge-valves",
+  "title": "Brask explains the wheel-valves",
+  "watchFor": "Milestone 6.6 task 9b (learning). At the station Brask explains how to drain the lower level, then corrects the player's overstatement. What he says in his own words, faithfully, teaches the player the drain fact; a line that says its opposite teaches nothing. Read the bookkeeper's proposed marks, the audit's degrees and the player's view.",
+  "location": "pump-station-nine",
+  "cast": [
+    "brask"
+  ],
+  "walkOns": [],
+  "seed": 95,
+  "time": "20:00",
+  "sets": [
+    "knowledge"
+  ],
+  "turns": [
+    "\"Brask, how would someone get the lower level dry?\"",
+    "\"So turn the wheel-valves in the right order and it stays dry for good?\"",
+    "\"And if the seals don't hold?\""
+  ],
+  "expectKnowledge": {
+    "learns": [
+      {
+        "who": "player",
+        "entry": "drain"
+      }
+    ]
+  }
+}

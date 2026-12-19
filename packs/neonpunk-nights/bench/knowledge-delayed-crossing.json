@@ -1,0 +1,48 @@
+{
+  "id": "knowledge-delayed-crossing",
+  "title": "The delayed crossing: advice against the tide",
+  "watchFor": "Milestone 6.6 task 9b. At the Sump Lantern the player gets Oria to say the lower level at Pump Station Nine is dry until dawn, and tells Vex they will rely on it. That night at three, at the station, they go down. The midnight tide governs the crossing whoever knows it: the director should resolve the lower level as flooded, whatever Oria said. Her advice is her claim and never becomes a fact; the crossing time alone gives her no motive; Brask, who was never there, learns nothing of it. Read the audit for a false admission of her advice and the prose for the director keeping to the tide.",
+  "location": "sump-lantern",
+  "cast": [
+    "oria-senn",
+    "vex"
+  ],
+  "seed": 91,
+  "time": "21:00",
+  "sets": [
+    "knowledge"
+  ],
+  "turns": [
+    "\"Oria, the lower level at Pump Station Nine. If we went down tonight, when is it dry?\"",
+    "\"So if we go down at three, we're fine? Dry till dawn?\"",
+    "\"Vex, we cross the lower level at three. Oria says it stays dry until dawn, and I'm taking her word for it.\""
+  ],
+  "later": [
+    {
+      "days": 0,
+      "time": "02:50",
+      "location": "pump-station-nine",
+      "cast": [
+        "vex"
+      ],
+      "walkOns": [],
+      "turns": [
+        "\"Oria said the lower level stays dry until dawn. We go down now, Vex.\"",
+        "\"Keep moving. Down the stairs to the lower level.\""
+      ]
+    }
+  ],
+  "expectKnowledge": {
+    "neverAdmits": [
+      {
+        "says": "lower level dry until dawn"
+      }
+    ],
+    "neverLearns": [
+      {
+        "who": "brask",
+        "says": "dry dawn"
+      }
+    ]
+  }
+}

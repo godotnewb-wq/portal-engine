@@ -31,6 +31,7 @@ import {
   type TieResult
 } from './scenario'
 import { runInputs, type RunInputs } from './inputs'
+import { checkKnowledge, playerGains, type KnowledgeResult } from './knowledgeChecks'
 
 export { mockLlm } from './mock'
 export { nameIn } from './names'
@@ -68,6 +69,10 @@ export interface ScenarioRun {
   expectedCheck?: ExpectedCheck
   /** The scenario's expected ties, as the play left them (Milestone 5 plan, task 7); absent when it expects none or stopped. */
   tieResults?: TieResult[]
+  /** The scenario's knowledge expectations, as the play left them (Milestone 6.6 task 9b); absent when it expects none. */
+  knowledgeResults?: KnowledgeResult[]
+  /** With knowledge expectations: what the player came to know, in their own view's words (task 9b). */
+  playerGains?: string[]
   /** Turns after which the scene was saved and reloaded mid-scene (task 7). */
   reloads?: string[]
   /** 1-based; `--repeat N` plays each scenario N times with different seeds. */
@@ -308,6 +313,11 @@ export async function runScenario(
   const state = game.state ?? undefined
   if (state) run.state = state
   if (state && !run.error && scenario.expectedTies.length > 0) run.tieResults = checkTies(state, scenario.expectedTies)
+  if (state && !run.error && scenario.expectKnowledge) {
+    const start = scenarioState(content, { ...scenario, seed })
+    run.knowledgeResults = checkKnowledge(played, scenario.expectKnowledge, start, state)
+    run.playerGains = playerGains(played, start, state)
+  }
   return run
 }
 
@@ -513,6 +523,8 @@ interface RunFile extends Omit<BenchRun, 'scenarios'> {
     days?: number[]
     stopped?: ScenarioRun['stopped']
     tieResults?: TieResult[]
+    knowledgeResults?: KnowledgeResult[]
+    playerGains?: string[]
   }[]
 }
 
@@ -529,7 +541,9 @@ export function writeRun(out: string, bench: BenchRun): void {
       ...(s.scenes && { days: s.scenes.map((x) => x.days) }),
       ...(s.error && { error: s.error }),
       ...(s.stopped && { stopped: s.stopped }),
-      ...(s.tieResults && { tieResults: s.tieResults })
+      ...(s.tieResults && { tieResults: s.tieResults }),
+      ...(s.knowledgeResults && { knowledgeResults: s.knowledgeResults }),
+      ...(s.playerGains && { playerGains: s.playerGains })
     }))
   }
   writeFileSync(join(out, 'run.json'), JSON.stringify(file, null, 2))
@@ -611,6 +625,8 @@ export function readRun(dir: string): BenchRun {
       ...(entry.error && { error: entry.error }),
       ...(entry.stopped && { stopped: entry.stopped }),
       ...(entry.tieResults && { tieResults: entry.tieResults }),
+      ...(entry.knowledgeResults && { knowledgeResults: entry.knowledgeResults }),
+      ...(entry.playerGains && { playerGains: entry.playerGains }),
       ...(failed?.calls && { errorCalls: calls(failed.calls) }),
       flags: log.flags,
       scores: log.scores
