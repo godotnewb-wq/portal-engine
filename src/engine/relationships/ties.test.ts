@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest'
 import type { Pack } from '@engine/pack'
-import { answerTie, tagsToward, tieQuestion, type GameState } from '@engine/state'
+import { BookkeepingSchema, answerTie, tagsToward, tieQuestion, type GameState } from '@engine/state'
 import { fixture, yardScene } from '@tests/fixture'
 import { buildRelationshipPrompt, judgeScene, parseRelationship } from './relationship'
 import { applySummaries, plainSummary } from './summary'
@@ -50,7 +50,7 @@ describe('the relationship call', () => {
       '- What someone can be to Mara: Blood: older sister/older brother, younger sister/younger brother. Trade: master, hand/apprentice, foe.'
     )
     expect(p.user).toContain('- What each person here is to Mara now: Tobin [tobin]: rival; Kit [player]: no tie.')
-    expect(p.user).toMatch(/Kit: Tobin, will you work for Mara\?\nMara: Work for me, Tobin\. Start at dawn\./)
+    expect(p.user).toMatch(/Kit: Tobin, will you work for Mara\?\n\[t1\.1\] Mara: Work for me, Tobin\. Start at dawn\./)
     // The memory call's material stays out of it.
     expect(p.user).not.toMatch(/Topics that came up|a Core memory/)
   })
@@ -113,8 +113,8 @@ describe('finding the quoted line in the scene', () => {
     expect(findLine(state, `Tobin: "${YES}"`)).toBe(0)
     expect(findLine(state, 'I’m finished here. Find another hand.')).toBe(1)
   })
-  it('takes a line with a few words off when most of its words are in one turn', () => {
-    expect(findLine(state, "I will, I'll be at the gate before the morning bell")).toBe(0)
+  it('refuses a fabricated quote even if most of its words are in the turn', () => {
+    expect(findLine(state, "I will, I'll be at the gate before the morning bell")).toBeUndefined()
     expect(findLine(state, 'I will be your apprentice from now on, Mara')).toBeUndefined()
   })
   it('finds nothing for a line that isn’t there, an empty one, or one too short to mean anything', () => {
@@ -248,6 +248,43 @@ describe('settling what the witnesses said', () => {
       }
     }
 
+    it('resolves each vow by its own ID and refuses wrong speakers, conditions and missing references', () => {
+      const state = holding('fiance')
+      const beats = state.scene!.turns[0]!.beats
+      beats[0]!.text = 'Tobin, I take you.'
+      beats[1]!.text = 'Mara, I take you.'
+      beats.push({ kind: 'dialogue', speaker: 'odo', text: beats[1]!.text })
+      beats.push({ kind: 'dialogue', speaker: 'tobin', text: 'I might marry you.' })
+      beats.push({ kind: 'dialogue', speaker: 'mara', text: beats[0]!.text })
+      state.scene!.turns[0]!.records = BookkeepingSchema.parse({ source: 'bookkeeper', private: [{ at: 5, to: ['player'] }] })
+      const vows = (line: string) =>
+        settleTies(partners, state, [
+          said('mara', 'tobin', { now: 'husband', line: 't1.1' }),
+          said('tobin', 'mara', { now: 'wife', line })
+        ])
+      expect(vows('[t1.2]').applied).toMatchObject([{ added: ['spouse'], line: 'Tobin, I take you.' }])
+      for (const ref of ['t1.3', 't1.4', 't1.5', 't2.1', 't3.2', 't1.1 and t1.2']) expect(vows(ref).applied).toEqual([])
+    })
+
+    it('requires independent reciprocal citations for an unrelated negative in a commitment', () => {
+      const state = holding('fiance')
+      const beats = state.scene!.turns[0]!.beats
+      beats[0]!.text = 'Tobin, I take you as my husband. I never planned a party.'
+      beats[1]!.text = 'Mara, I take you as my wife.'
+      const vows = (mutual?: string) => [
+        said('mara', 'tobin', { now: 'husband', line: 't1.1', mutual: 't1.2' }),
+        said('tobin', 'mara', { now: 'wife', line: 't1.2', mutual })
+      ]
+      expect(settleTies(partners, state, vows('t1.1')).applied).toHaveLength(1)
+      expect(settleTies(partners, state, vows('t1.1').reverse()).applied).toHaveLength(1)
+      expect(settleTies(partners, state, vows()).applied).toEqual([])
+      expect(settleTies(partners, state, vows('t2.1')).applied).toEqual([])
+      beats[0]!.text = 'I will never marry you.'
+      expect(settleTies(partners, state, vows('t1.1')).applied).toEqual([])
+      beats[0]!.text = 'I never planned a party. I might marry you.'
+      expect(settleTies(partners, state, vows('t1.1')).applied).toEqual([])
+    })
+
     it('a wedding both state ends the engagement without anyone saying so, each with their own word', () => {
       const { state, applied } = settleTies(partners, holding('fiance'), [
         said('mara', 'tobin', { now: 'husband' }),
@@ -295,18 +332,31 @@ describe('settling what the witnesses said', () => {
     })
   })
 
+  it('rejects an invitation to a different person and a quote with the wrong speaker label', () => {
+    expect(settleTies(fixture, played(), [said('mara', 'player', { now: 'hand' })]).pending).toEqual([])
+    const result = settleTies(fixture, played(), [
+      said('mara', 'tobin', { now: 'hand', line: 'Tobin: ' + HIRE }),
+      said('tobin', 'mara', { now: 'master', line: YES })
+    ])
+    expect(result.applied).toEqual([])
+    expect(result.refused).toHaveLength(1)
+  })
+
   it('holds an arrangement with the player for their answer, lets a character make the player a foe on their own, and ends a tie with the player at once', () => {
     const state = played()
+    const invitation = 'Work for me, Kit. Start at dawn.'
+    state.scene!.turns[0]!.beats[0]!.text = invitation
+    state.scene!.turns[1]!.player = "Tobin, I'm finished here. Find another hand."
     const {
       state: next,
       applied,
       pending
     } = settleTies(fixture, state, [
-      said('mara', 'Kit', { now: 'hand' }),
+      said('mara', 'Kit', { now: 'hand', line: invitation }),
       said('tobin', 'player', { now: 'foe', line: YES }),
-      said('tobin', 'player', { no_longer: 'master', line: "Mara, I'm finished here. Find another hand." })
+      said('tobin', 'player', { no_longer: 'master', line: "Tobin, I'm finished here. Find another hand." })
     ])
-    expect(pending).toEqual([{ from: 'mara', to: 'player', add: 'hand', word: 'hand', reason: '', line: HIRE }])
+    expect(pending).toEqual([{ from: 'mara', to: 'player', add: 'hand', word: 'hand', reason: '', line: invitation }])
     expect(next.scene!.pendingTies).toEqual(pending)
     expect(next.playerTies['mara']).toBeUndefined()
     expect(applied.map((e) => [e.added, e.ended])).toEqual([
@@ -318,7 +368,7 @@ describe('settling what the witnesses said', () => {
     // A yes applies it and becomes a tie event, so the memory call is told and the Core memory is forced; a no is only recorded.
     const yes = answerTie(fixture, next, 0, true)
     expect(yes.playerTies['mara']).toEqual({ tags: [{ tag: 'hand', word: 'hand' }], note: undefined })
-    expect(yes.scene!.tieEvents.at(-1)).toMatchObject({ from: 'mara', to: 'player', added: ['hand'], line: HIRE })
+    expect(yes.scene!.tieEvents.at(-1)).toMatchObject({ from: 'mara', to: 'player', added: ['hand'], line: invitation })
     const memories = applySummaries(fixture, yes, [{ id: 'mara', summary: plainSummary(fixture, yes, 'mara') }]).state.memories
     expect(memories.find((m) => m.owner === 'mara')).toMatchObject({ level: 'core', reason: expect.stringMatching(/relationship/) })
     const no = answerTie(fixture, next, 0, false)
@@ -418,6 +468,11 @@ describe('ties toward the player, shown by the scene', () => {
         said('mara', 'player', { no_longer: 'foe', line: "Mara, I'm finished here. Find another hand." })
       ]).applied.map((e) => e.ended)
     ).toEqual([['foe']])
-    expect(settleTies(fixture, played(), [said('mara', 'player', { now: 'hand', line: OWN })]).pending.map((p) => p.add)).toEqual(['hand'])
+    expect(settleTies(fixture, played(), [said('mara', 'player', { now: 'hand', line: OWN })]).pending).toEqual([])
+    const proposal = 'Mara, I will work for you.'
+    state.scene!.turns[0]!.player = proposal
+    expect(settleTies(fixture, state, [said('mara', 'player', { now: 'hand', line: proposal })]).pending.map((p) => p.add)).toEqual([
+      'hand'
+    ])
   })
 })

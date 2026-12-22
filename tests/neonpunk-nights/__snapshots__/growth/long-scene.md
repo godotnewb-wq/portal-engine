@@ -2,11 +2,11 @@
 
 Scripted turns at the Sump Lantern, no model call. Tokens are characters ÷ 4. System prompts are measured as totals; user messages by section.
 
-Director system: 6904, 7084, 7212, 7144, 7147, 7225. Writer system: 4562, 4457, 4355, 4355, 4345, 4330.
+Director system: 7460, 7640, 7767, 7699, 7703, 7781. Writer system: 4636, 4531, 4429, 4429, 4419, 4404.
 
 | director user | turn 1 | turn 5 | turn 10 | turn 15 | turn 20 | turn 25 |
 |---|---:|---:|---:|---:|---:|---:|
-| **total** | 1104 | 1769 | 2195 | 2232 | 2124 | 2739 |
+| **total** | 1144 | 1828 | 2248 | 2267 | 2179 | 2794 |
 | (top) | 0 | 0 | 0 | 0 | 0 | 0 |
 | # Now | 8 | 8 | 8 | 8 | 8 | 8 |
 | # The situation | 34 | 34 | 34 | 34 | 34 | 34 |
@@ -19,18 +19,18 @@ Director system: 6904, 7084, 7212, 7144, 7147, 7225. Writer system: 4562, 4457, 
 | # Rumors tied to this | 18 | 18 | 18 | 18 | 18 | 18 |
 | # Official stances between the factions here | 14 | 14 | 14 | 14 | 14 | 14 |
 | # What could press on each person this turn | 70 | 70 | 70 | 70 | 70 | 70 |
-| # Facts they could draw on | 241 | 569 | 479 | 534 | 467 | 676 |
+| # Facts they could draw on | 241 | 569 | 479 | 514 | 467 | 676 |
 | # Places the player could go | 174 | 174 | 174 | 174 | 174 | 174 |
 | # The player says or does | 9 | 12 | 15 | 13 | 13 | 11 |
 | # Earlier in the scene |  | 20 | 160 | 303 | 415 | 501 |
-| # Last turns |  | 99 | 75 | 63 | 60 | 56 |
+| # Last turns |  | 110 | 86 | 75 | 72 | 68 |
 | # Already said on screen |  | 35 | 35 | 100 | 159 | 159 |
-| # Terms on the table this scene |  | 26 | 101 | 101 | 101 | 101 |
+| # Terms on the table this scene |  | 34 | 104 | 104 | 104 | 104 |
 | # Lore that has come up |  | 85 | 228 | 44 |  | 134 |
 
 | writer user | turn 1 | turn 5 | turn 10 | turn 15 | turn 20 | turn 25 |
 |---|---:|---:|---:|---:|---:|---:|
-| **total** | 623 | 885 | 1130 | 1312 | 1414 | 1456 |
+| **total** | 671 | 960 | 1200 | 1381 | 1483 | 1525 |
 | (top) | 0 | 0 | 0 | 0 | 0 | 0 |
 | # Where you are | 45 | 45 | 45 | 45 | 45 | 45 |
 | # Now | 8 | 8 | 8 | 8 | 8 | 8 |
@@ -40,19 +40,19 @@ Director system: 6904, 7084, 7212, 7144, 7147, 7225. Writer system: 4562, 4457, 
 | # What the player has been told this scene | 10 | 55 | 55 | 102 | 148 | 148 |
 | # What each person brings to this exchange | 21 | 35 | 36 | 36 | 35 | 36 |
 | # Also here | 36 | 41 | 44 | 44 | 44 | 43 |
-| # How people here stand with each other | 42 | 42 | 37 | 37 | 42 | 6 |
+| # How people here stand with each other | 90 | 108 | 37 | 37 | 108 | 72 |
 | # The player says or does | 49 | 54 | 60 | 57 | 57 | 52 |
-| # Terms on the table this scene |  | 26 | 101 | 101 | 101 | 101 |
+| # Terms on the table this scene |  | 34 | 104 | 104 | 104 | 104 |
 | # Earlier in the scene |  | 20 | 160 | 303 | 415 | 501 |
 | # Last turns |  | 99 | 75 | 63 | 60 | 56 |
-| # What they know, if it comes up |  |  | 18 | 24 |  |  |
+| # What they know, if it comes up |  |  | 85 | 91 |  |  |
 
 ## What the writer still has at turn 25
 
 # Terms on the table this scene (keep to them: nothing is agreed until someone accepts on screen)
-- [term.1] Oria's offer: forty cinders a head, half on the case, half on delivery. Countered by Rook on the points the counteroffer changes; the rest stands.
-- [term.2] Rook's counteroffer to Oria: sixty cinders a head, half up front. Countered by Oria on the points the counteroffer changes; the rest stands.
-- [term.3] Oria's counteroffer to Rook: fifty cinders a head, half now. Accepted by Rook.
+- [term.1] Oria's offer to Rook: forty cinders a head, half when the case is in your hands, half when it is in mine. Countered by Rook on the points the counteroffer changes; the rest stands.
+- [term.2] Rook's counteroffer to Oria: Make it sixty, half up front. Countered by Oria on the points the counteroffer changes; the rest stands.
+- [term.3] Oria's counteroffer to Rook: Fifty, half now. Accepted by Rook.
 
 
 # What the player has been told this scene

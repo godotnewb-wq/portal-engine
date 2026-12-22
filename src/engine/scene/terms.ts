@@ -25,6 +25,7 @@ export function termsOf(turns: Pick<Turn, 'id' | 'records'>[]): Term[] {
         terms.push({
           id: c.term,
           by: c.by,
+          ...(c.to && { to: c.to }),
           what: c.what,
           turn: t.id,
           ...(c.answers && { answers: c.answers }),
@@ -45,7 +46,7 @@ export function termLines(content: Pack, state: GameState): string[] {
   const who = (id: string) => (id === 'player' ? state.player.name : speakerName(content, id))
   return terms.map((t) => {
     const answered = t.answers ? terms.find((x) => x.id === t.answers) : undefined
-    const kind = answered ? `${who(t.by)}'s counteroffer to ${who(answered.by)}` : `${who(t.by)}'s offer`
+    const kind = answered ? `${who(t.by)}'s counteroffer to ${who(answered.by)}` : `${who(t.by)}'s offer${t.to ? ' to ' + who(t.to) : ''}`
     const now =
       t.status === 'open'
         ? 'Open: not agreed.'

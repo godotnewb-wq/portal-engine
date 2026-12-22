@@ -164,14 +164,14 @@
       ],
       "oria-senn": [
         {
-          "id": "knowledge.brask-friend.1",
-          "text": "Oria knows Vex is Brask’s friend and that Brask services many Ninth Turn pumps.",
+          "id": "knowledge.job-pay.1",
+          "text": "The client offers triple the usual rate and has not told Oria why.",
           "source": "knowledge",
           "unheard": true
         },
         {
-          "id": "knowledge.job-pay.1",
-          "text": "The client offers triple the usual rate and has not told Oria why.",
+          "id": "knowledge.brask-friend.1",
+          "text": "Oria knows Vex is Brask’s friend and that Brask services many Ninth Turn pumps.",
           "source": "knowledge",
           "unheard": true
         },

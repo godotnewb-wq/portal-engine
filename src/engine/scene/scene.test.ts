@@ -104,4 +104,12 @@ describe('runTurn on another pack', () => {
     expect(outcome.calls).toBe(3)
     expect(outcome.problems.map((p) => p.kind)).toEqual(['player-action'])
   })
+
+  it('rewrites a different commitment and keeps the supplied action when paraphrased', async () => {
+    const input = 'I agree to the job.'
+    const llm = scripted('NARRATION: You accept the debt.', 'NARRATION: You accept the job.')
+    const outcome = await runTurn(fixture, yardScene(), input, llm)
+    expect(outcome.problems.map((p) => p.kind)).toContain('player-action')
+    expect(outcome.state.scene!.turns.at(-1)!.beats.map((b) => b.text)).toEqual(['You accept the job.'])
+  })
 })

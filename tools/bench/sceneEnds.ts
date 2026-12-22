@@ -1,4 +1,4 @@
-import { refusalKind, type SceneEndTrace } from '@engine/relationships'
+import { refusalKind, type AuditCoverage, type SceneEndTrace } from '@engine/relationships'
 import type { CallTrace } from '@engine/core'
 
 /** A scene end as the measures read it: its calls need only their ids and roles, so a play log's records will do. */
@@ -37,6 +37,7 @@ export interface KnowledgeStats {
   audits: number
   failed: number
   corrected: number
+  coverage: AuditCoverage[]
   proposed: number
   confirmed: number
   found: number
@@ -70,6 +71,7 @@ function knowledgeStats(ends: MeasuredEnd[]): KnowledgeStats | undefined {
   const sizes = ks.flatMap((k) => (k.pool ? [k.pool.size] : []))
   return {
     audits: audited.length,
+    coverage: ks.flatMap((k) => k.coverage ?? []),
     failed: ks.filter((k) => k.outcome.failed).length,
     corrected: audited.filter((e) => e.calls.some((c) => c.role === 'knowledge' && c.id.endsWith(':2'))).length,
     proposed: sum((k) => k.outcome.marks.filter((m) => m.from === 'proposed').length + k.unconfirmed.length),
@@ -176,16 +178,57 @@ const tallied = (t: Record<string, number>) =>
     .map(([k, n]) => `${k} ${n}`)
     .join(', ') || 'none'
 
+/** Keep old sessions out of the denominator when they predate per-decision logging. */
+export function coverageRows(items: AuditCoverage[]): string[] {
+  if (!items.length) return []
+  const count = (test: (c: AuditCoverage) => boolean) => items.filter(test).length
+  const by = (key: 'first' | 'world' | 'retry' | 'correction') => {
+    const counts = new Map<string, number>()
+    for (const item of items) {
+      const label = item[key]
+      if (label) counts.set(label, (counts.get(label) ?? 0) + 1)
+    }
+    return [...counts].map(([label, n]) => label + ' ' + n).join(', ') || 'none'
+  }
+  const rows = [
+    `| audits with decision coverage | ${items.length} |`,
+    `| first replies / correction replies | ${by('first')} / ${by('retry')} |`,
+    ...(items.some((c) => c.world) ? [`| world replies | ${by('world')} |`] : []),
+    `| correction reasons | ${by('correction')} |`,
+    `| output problems including mixed causes | ${count((c) => c.correction === 'output' || c.correction === 'both')} of ${items.length} |`,
+    `| scenes with unresolved decisions | ${count((c) => c.remaining.length > 0)} of ${items.length} |`
+  ]
+  for (const [label, prefix] of [
+    ['marks', 'm'],
+    ['linked entries', 'linked:'],
+    ['proof', 's'],
+    ['history', 'h']
+  ] as const) {
+    const n = (key: 'required' | 'omitted' | 'open' | 'remaining') =>
+      items.reduce((sum, c) => sum + c[key].filter((id) => id.startsWith(prefix)).length, 0)
+    const required = n('required')
+    const open = n('open')
+    const omitted = n('omitted')
+    const remaining = n('remaining')
+    if (required)
+      rows.push(
+        `| mandatory ${label} | ${required} required, ${omitted} omitted, ${open - omitted} submitted but unresolved, ${open - remaining} recovered, ${remaining} still open |`
+      )
+  }
+  return rows
+}
+
 function knowledgeRows(k: KnowledgeStats): string[] {
   const per = (n: number) => (n / k.audits).toFixed(1)
   return [
     `| knowledge audits | ${k.audits}: failed ${k.failed}, needed the correction ${k.corrected} |`,
+    ...coverageRows(k.coverage),
     `| heard marks | ${k.confirmed} of ${k.proposed} proposed confirmed, ${k.found} found missed |`,
     `| admitted a scene | ${per(Object.values(k.admitted).reduce((a, b) => a + b, 0))} (${tallied(k.admitted)}) |`,
     `| added to the pool | ${tallied(k.added)} |`,
     `| shared history kept a scene | ${per(k.history)} |`,
     `| rumors settled by the director / in passing | ${k.settled.director} / ${k.settled.passing} |`,
-    `| answers proved on screen / director's decisions shown nowhere | ${k.proved} / ${k.unproved} |`,
+    `| proofs accepted / listed decisions without accepted proof | ${k.proved} / ${k.unproved} |`,
     `| secrets split / facts revised | ${k.splits} / ${k.changes} |`,
     `| put to the audit a scene | ${per(k.candidates.shown)} entries; ${k.candidates.over} left out by the cap in all |`,
     `| comparisons missing from a first reply | ${k.missing} |`,

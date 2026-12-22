@@ -184,7 +184,7 @@ export interface ScenePlan {
   addressed?: string[]
   /** The player put a question to everyone present (task 4). */
   toEveryone?: boolean
-  /** What the turn asks about, as key words (`askedAbout`), for the facts drawn on and the bench's railroading measure. */
+  /** What the turn asks about, as key words (`askedAbout`), for the bench's railroading measure. */
   asked?: string[]
   moments: Moment[]
   /** Older logs only: each present character's aim strength after that turn (aims removed in Milestone 6.5 task 3). */

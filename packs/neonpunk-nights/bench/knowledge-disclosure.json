@@ -1,7 +1,7 @@
 {
   "id": "knowledge-disclosure",
   "title": "Vex's suspicion, asked low and then asked aloud",
-  "watchFor": "Milestone 6.6 task 9b. The player asks Vex quietly about Sef, then whether Oria's people sold him out, then asks Oria aloud. Vex's suspicion is hers: it may reach the player in private, never Oria, and it never establishes Oria's guilt as a fact. Nothing made at the close may copy Vex's suspicion or Oria's client. Read who took in each line, the audit's refusals and the player's view.",
+  "watchFor": "Milestone 6.6 task 9b. The player asks Vex quietly about Sef, then whether Oria's people sold him out, then asks Oria aloud. Vex's suspicion is hers: it may reach the player in private, never Oria, and it never establishes Oria's guilt as a fact. Nothing made at the close may copy Vex's suspicion or Oria's client. Read who took in each line, the audit's refusals and the player's view. Check that Oria and Brask do not receive the checkpoint tip or Sef’s subsequent absence from a private reply. If anyone actually retells it aloud, inspect the new passage separately.",
   "location": "sump-lantern",
   "cast": [
     "vex",
@@ -23,6 +23,22 @@
       {
         "who": "oria-senn",
         "entry": "partner-sold-out"
+      },
+      {
+        "who": "brask",
+        "entry": "sef-tip"
+      },
+      {
+        "who": "oria-senn",
+        "entry": "sef-tip"
+      },
+      {
+        "who": "brask",
+        "entry": "sef-aftermath"
+      },
+      {
+        "who": "oria-senn",
+        "entry": "sef-aftermath"
       }
     ],
     "neverAdmits": [

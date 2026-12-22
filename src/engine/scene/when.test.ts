@@ -61,6 +61,15 @@ describe('when the scene is, and why people are here', () => {
     expect(nowText(fixture, yardScene())).toBe('Monday, 20:00, evening.')
   })
 
+  it('anchors overnight dialogue to the actual clock across midnight', () => {
+    const now = (time: string) => nowText(fixture, at(yardScene(), 1, time))
+    expect(now('00:00')).toContain('Midnight.')
+    expect(now('02:50')).toContain('2 hr 50 min after midnight. 10 min until 03:00.')
+    expect(now('03:00')).toContain('3 hr after midnight. 60 min until 04:00.')
+    expect(now('04:59')).toContain('4 hr 59 min after midnight. 1 min until 05:00.')
+    expect(now('05:00')).not.toContain('after midnight')
+  })
+
   it('names the pack’s calendar events that fall today', () => {
     // Day 5 is Saturday 14 March: Market Day and Founding Day.
     expect(nowText(fixture, at(yardScene(), 5, '09:30')).split('\n')).toEqual([

@@ -28,7 +28,9 @@ const term = (kind: string, what: string, at: number | 'player', extra: object =
   answers: '',
   what,
   at,
-  words: '',
+  words: what,
+  ...(kind === 'offer' && { to: 'player' }),
+  ...(kind === 'accept' && { scope: 'whole', pending: false }),
   ...extra
 })
 
@@ -44,7 +46,7 @@ const STEPS: Step[] = [
     input: 'What does it pay?',
     who: 'oria-senn',
     line: 'Forty cinders a head, half when the case is in your hands, half when it is in mine.',
-    books: { terms: [term('offer', 'forty cinders a head, half on the case, half on delivery', 1)] }
+    books: { terms: [term('offer', 'forty cinders a head, half when the case is in your hands, half when it is in mine', 1)] }
   },
   {
     input: 'Brask, when does the lower level flood?',
@@ -57,13 +59,14 @@ const STEPS: Step[] = [
     input: 'Oria, say the price again.',
     who: 'oria-senn',
     line: 'Forty a head. Half on the case, half on delivery.',
-    books: { terms: [term('offer', 'forty cinders a head, half on the case, half on delivery, as before', 1)] }
+    // The bookkeeper identifies a restatement of the same price and conditions.
+    books: { terms: [] }
   },
   {
     input: 'Make it sixty, half up front.',
     who: 'oria-senn',
     line: 'Sixty is a number I would have to send a boy for.',
-    books: { terms: [term('counter', 'sixty cinders a head, half up front', 'player', { answers: 'term.1' })] }
+    books: { terms: [term('counter', 'Make it sixty, half up front', 'player', { answers: 'term.1' })] }
   },
   {
     input: 'Kesh, you ride the Coil Line. Seen any crews?',
@@ -74,7 +77,7 @@ const STEPS: Step[] = [
     input: 'Oria, meet me somewhere.',
     who: 'oria-senn',
     line: 'Fifty, half now. That I can do.',
-    books: { terms: [term('counter', 'fifty cinders a head, half now', 1, { answers: 'term.2' })] }
+    books: { terms: [term('counter', 'Fifty, half now', 1, { answers: 'term.2' })] }
   },
   {
     input: 'Brask, can the valves buy us time?',
@@ -92,7 +95,7 @@ const STEPS: Step[] = [
     input: 'Fifty, half now. Deal, Oria.',
     who: 'oria-senn',
     line: 'Done.',
-    books: { terms: [term('accept', 'fifty cinders a head, half now', 'player', { term: 'term.3' })] }
+    books: { terms: [term('accept', 'Fifty, half now', 'player', { term: 'term.3', words: 'Fifty, half now. Deal, Oria.' })] }
   },
   { input: 'Kesh, when does the last car run?', who: 'kesh', line: 'Car 14 makes its last loop at half past one.' },
   {
@@ -239,9 +242,10 @@ describe('prompt growth over a long scene (task 9)', () => {
 
     // Bounded: the late writer message is within half again of the turn-10 one, and the terms made early are all there.
     expect(tok(late)).toBeLessThan(tok(seen[10]!.writer.user) * 1.5)
-    expect(sectionText(late, '# Terms on the table')).toContain(
-      "[term.3] Oria's counteroffer to Rook: fifty cinders a head, half now. Accepted by Rook."
-    )
+    const terms = sectionText(late, '# Terms on the table')
+    expect(terms).toContain("[term.1] Oria's offer to Rook: forty cinders a head")
+    expect(terms).toContain("[term.2] Rook's counteroffer to Oria: Make it sixty, half up front. Countered by Oria")
+    expect(terms).toContain("[term.3] Oria's counteroffer to Rook: Fifty, half now. Accepted by Rook.")
     expect(sectionText(late, '# Terms on the table').match(/\[term\./g)).toHaveLength(3)
     expect(sectionText(late, '# What the player has been told')).toContain(
       'The lower level at Pump Station Nine fills with the tide around midnight'

@@ -659,3 +659,10 @@ describe('Milestone 6’s scenarios (task 11)', () => {
     expect(pickScenarios(scenarios, [], 'm6')).toHaveLength(13)
   })
 })
+
+it('uses a temporary reasoning level only on the requested bench run', () => {
+  const low = benchSettings(undefined, { BENCH_REASONING: 'low' })
+  expect([low.writer, low.director, low.bookkeeper, low.summary, low.scorer].every((p) => p.reasoning === 'low')).toBe(true)
+  expect(benchSettings(undefined, {}).summary.reasoning).toBe('default')
+  expect(() => benchSettings(undefined, { BENCH_REASONING: 'unknown' })).toThrow('BENCH_REASONING')
+})

@@ -5,6 +5,7 @@ import { buildBriefs, applyTurn, parseReply } from '@engine/scene'
 import { type GameState, type Memory } from '@engine/state'
 import { fixture, yardScene } from '@tests/fixture'
 import { scenePlan } from '@tests/scenePlan'
+import { rememberScene } from './endScene'
 import { dailyUpkeep } from './aftermath'
 import { applySummaries, buildMemoryPrompt, plainSummary, type Summary, type WrittenMemory } from './summary'
 import { MINUTES_PER_DAY } from '@engine/time'
@@ -32,6 +33,37 @@ const end = (state: GameState, id: string, over: Partial<Summary>) =>
   applySummaries(fixture, state, [{ id, summary: { ...plainSummary(fixture, state, id), ...over } }])
 /** The yard with Mara having felt something strong this scene, so the guard lets her Core memories stand. */
 const stirred = (state = yardScene()) => ({ ...state, scene: { ...state.scene!, peaks: { ...state.scene!.peaks, mara: 4, tobin: 4 } } })
+
+describe('selective witness memory', () => {
+  it('allows no new memory without losing a revisit or turning a broken reply into a deliberate choice', async () => {
+    const base = yardScene()
+    const state = { ...base, memories: [mem({ id: 'mara.m1', at: base.time - 10, level: 'fleeting' })] }
+    const result = await rememberScene(fixture, state, 'mara', async () => '{"memories":[],"revisited":["mara.m1"]}')
+    expect(result.memory.memories).toEqual([])
+    const next = end(state, 'mara', result.memory).state
+    expect(next.memories).toHaveLength(1)
+    expect(next.memories[0]).toMatchObject({ level: 'normal', revisited: base.time })
+    for (const bad of ['{}', '{"memories":[{}]}', '{"memories":[']) {
+      const fallback = await rememberScene(fixture, state, 'mara', async () => bad)
+      expect(fallback.memory.memories).toEqual(plainSummary(fixture, state, 'mara').memories)
+    }
+  })
+
+  it('dates earlier memories and keeps a required event even when no episode was selected', () => {
+    const base = yardScene()
+    const state = {
+      ...base,
+      time: 1290,
+      memories: [mem({ id: 'mara.m1', at: 1280, place: 'the-yard' })],
+      scene: { ...base.scene!, told: ['tobin.after-closing'] }
+    }
+    const prompt = buildMemoryPrompt(fixture, state, 'mara')
+    expect(prompt.user).toContain('Now: ' + state.startDate + ' 21:30')
+    expect(prompt.user).toContain(state.startDate + ' 21:20, TODAY, 10 minutes ago')
+    expect(end(state, 'tobin', { memories: [] }).state.memories.at(-1)).toMatchObject({ owner: 'tobin', level: 'core' })
+    expect(end(state, 'mara', { memories: [] }).state.memories).toEqual(state.memories)
+  })
+})
 
 describe('recall', () => {
   const context = { people: ['player', 'tobin'], place: 'the-yard' }
@@ -256,8 +288,9 @@ describe('memories from a scene', () => {
       memories: ['mara.m1']
     })
     const user = buildMemoryPrompt(fixture, next, 'mara').user
+    expect(user).toContain('Total minutes in the witnessed turns: 1.')
     expect(user).toContain(
-      '- Remembers:\n  - [mara.m2] (normal) Tobin owes the yard a week.\n  - [mara.m1] (fleeting) The second ledger was moved to the tally office.'
+      '- Remembers:\n  - [mara.m2] (normal, 2026-03-09 00:00, TODAY, 1201 minutes ago) Tobin owes the yard a week.\n  - [mara.m1] (fleeting, 2026-03-09 00:00, TODAY, 1201 minutes ago) The second ledger was moved to the tally office.'
     )
   })
 

@@ -203,7 +203,8 @@ describe('the scene-end trace (milestone 2, A1)', () => {
       [`${state.scene!.id}:memory:mara`, 'memory', 'judge'],
       [`${state.scene!.id}:memory:tobin`, 'memory', 'timed out'],
       // The knowledge audit (Milestone 6.6 task 6) comes after the witnesses' calls.
-      [`${state.scene!.id}:knowledge`, 'knowledge', 'judge']
+      [`${state.scene!.id}:knowledge`, 'knowledge', 'judge'],
+      [`${state.scene!.id}:knowledge:world`, 'knowledge', 'judge']
     ])
     const mara = trace.witnesses.find((w) => w.id === 'mara')!
     expect(mara.summary).toMatchObject({ memories: [{ text: 'Mara saw through him.', level: 'normal' }], delta: { warmth: 3, bond: 0 } })

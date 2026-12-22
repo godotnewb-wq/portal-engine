@@ -40,4 +40,22 @@ describe('the knowledge measures in turns', () => {
     expect(text).toContain('| lists cut by the cap | 1 of 3, 4 entries left out |')
     expect(renderTurnKnowledge(turnKnowledgeStats([{}]))).toContain('before Milestone 6.6 task 8')
   })
+
+  it('counts the passages only some heard from the bookkeeper’s records when given them', () => {
+    const traced = { knowledge: { pools: {}, outcomesOver: 0, restricted: [] } }
+    expect(
+      turnKnowledgeStats(
+        [traced, traced],
+        [
+          {
+            private: [
+              { at: 'player', to: ['b'], words: '' },
+              { at: 2, to: ['player'], words: '' }
+            ]
+          },
+          { private: [] }
+        ]
+      ).restricted
+    ).toBe(2)
+  })
 })

@@ -20,6 +20,7 @@ import {
 import { buildSceneDirectorPrompt } from './sceneDirector'
 import { buildSceneWriterPrompt } from './sceneWriter'
 import { gatherScene } from './gather'
+import { nowText } from './when'
 import { RawScenePlanSchema, validateScenePlan, sceneView } from './scenePlan'
 
 const place = fixture.manifest.start.location
@@ -88,10 +89,43 @@ function writer(s: GameState, who: string) {
     draws_on: [{ who, facts: ['knowledge.hours.1', 'knowledge.hours.2'] }]
   })
   const { plan } = validateScenePlan(pack, s, raw, g, 'When does the bridge close?')
-  return JSON.stringify(buildSceneWriterPrompt(pack, s, sceneView(plan), 'When does the bridge close?'))
+  const prompt = buildSceneWriterPrompt(pack, s, sceneView(plan), 'When does the bridge close?')
+  // At 02:00 everyone gets the public clock relative to midnight. Check for a leak everywhere else.
+  const clock = '# Now\n' + nowText(pack, s)
+  expect(prompt.user).toContain(clock)
+  return JSON.stringify({ ...prompt, user: prompt.user.replace(clock, '') })
 }
 
 describe('knowledge across a scene boundary', () => {
+  it('keeps the reporter of an independently known fact local to the listener and version', () => {
+    const s = open(['mara', 'tobin'], 'reported')
+    s.knowledge.accounts.push({
+      person: 'mara', entry: 'hours', version: 1, degree: 'said', basis: 'report', source: 'odo', meaning: midnight
+    })
+    const saved = reload(s)
+    const note = 'Mara Quill heard this from Odo'
+    expect(account(saved, 'mara')?.basis).toBe('firsthand')
+    expect(buildSceneDirectorPrompt(pack, saved, 'When does the bridge close?').user).toContain(note)
+    expect(writer(saved, 'mara')).toContain(note)
+    expect(writer(saved, 'tobin')).not.toContain(note)
+    const report = saved.knowledge.accounts[0]!
+    report.degree = 'part'
+    report.meaning = 'closed from midnight'
+    const part = 'Mara Quill heard only this part from Odo: closed from midnight'
+    const partial = reload(saved)
+    expect(writer(partial, 'mara')).toContain(part)
+    expect(writer(partial, 'tobin')).not.toContain(part)
+    expect(buildSceneDirectorPrompt(pack, partial, 'When does the bridge close?').user).toContain(part)
+    report.degree = 'mention'
+    expect(writer(saved, 'mara')).not.toContain('from Odo')
+    report.degree = 'said'
+    report.meaning = advice
+    expect(writer(saved, 'mara')).not.toContain(note)
+    report.meaning = midnight
+    report.version = 2
+    expect(writer(saved, 'mara')).not.toContain(note)
+  })
+
   it('keeps private advice private, resolves by the current schedule and remembers an absent adviser’s account', () => {
     let s = open(['mara', 'tobin'], 'first')
     expect(writer(s, 'mara')).toContain(midnight.slice(0, -1))

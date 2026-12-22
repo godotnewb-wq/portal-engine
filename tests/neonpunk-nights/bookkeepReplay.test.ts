@@ -22,16 +22,19 @@ describe('the bookkeeper replay', () => {
   it('sends the turn as written and keeps what the current checks keep, terms included', async () => {
     const prompts: string[] = []
     const spoken = log.turns[1]!.beats.findIndex((b) => b.beat.kind === 'dialogue') + 1
+    const words = 'A radio call to dispatch, for the fare.'
+    const sample = structuredClone(log)
+    sample.turns[1]!.beats[spoken - 1]!.beat.text = words
     const reply = JSON.stringify({
       terms: [
-        { kind: 'offer', what: 'a radio call to dispatch, for the fare', at: spoken },
-        { kind: 'accept', term: 'term.9', at: spoken }
+        { kind: 'offer', what: 'a radio call to dispatch, for the fare', at: spoken, words },
+        { kind: 'accept', term: 'term.9', at: spoken, words }
       ],
       changed: 'Kesh has offered to radio dispatch.'
     })
     const replay = await replayBookkeeper(
       content,
-      log,
+      sample,
       2,
       async (prompt) => {
         prompts.push(prompt.user)

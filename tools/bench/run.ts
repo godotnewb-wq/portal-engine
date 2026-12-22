@@ -4,7 +4,7 @@ import type { Pack } from '@engine/pack'
 import { TracedError, type CallTrace, type LlmReply, type Prompt } from '@engine/core'
 import { GameSession } from '@platform/session'
 import { type ConsolidationTrace, type RelationshipTrace, type SceneEndTrace, type Summarize } from '@engine/relationships'
-import { GameStateSchema, type GameState, type SaveSummary } from '@engine/state'
+import { GameStateSchema, stateProblems, type GameState, type SaveSummary } from '@engine/state'
 import {
   cutTrace,
   PIPELINE,
@@ -161,7 +161,12 @@ export interface BenchOptions {
 export const repeatSeed = (scenario: Scenario, repeat: number): number => scenario.seed + repeat - 1
 
 /** A save and reload, as between play sessions: the state through JSON and the save schema. */
-const reload = (state: GameState): GameState => GameStateSchema.parse(JSON.parse(JSON.stringify(state)))
+function reload(content: Pack, state: GameState): GameState {
+  const saved = GameStateSchema.parse(JSON.parse(JSON.stringify(state)))
+  const problems = stateProblems(content, saved)
+  if (problems.length) throw new Error('Invalid bench save: ' + problems.join('; '))
+  return saved
+}
 
 /**
  * Plays one scenario through the real pipeline: every turn, then the end-of-scene summaries. A scenario with later
@@ -251,7 +256,7 @@ export async function runScenario(
       if (!game.state) state = scenarioState(content, { ...scenario, seed })
       else {
         where = 'scene-end'
-        game.resume(reload(game.state))
+        game.resume(reload(played, game.state))
         for (let day = 0; day < scene.days; day++) {
           const night = await game.nextDay()
           if (night.error) throw new Error(night.error)
@@ -285,7 +290,7 @@ export async function runScenario(
         if (game.state!.scene?.ended) break
         // A save and reload mid-scene (task 7): the scene in progress has to come back whole.
         if (scene.reloadAfter.includes(turnInScene)) {
-          game.resume(reload(game.state!))
+          game.resume(reload(played, game.state!))
           ;(run.reloads ??= []).push(`${sceneId}-${turnInScene}`)
         }
       }

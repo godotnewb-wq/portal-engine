@@ -79,7 +79,8 @@ ${perceptionRules(me)} Judge only from what ${me} took in.
 - feels: how ${me} feels as the scene ends, when it isn't about one person: a shade from the list below, family only when the shade is listed under more than one, intensity 1 to 5, and why in a few words. Leave it out if nothing much.
 - toward: feelings this scene left ${me} with toward one person (who: ${people}): what happened between them, not how ${me} feels about them overall, which the meters hold. Only for something between them that will still be felt tomorrow, at intensity ${r.people.aftermath.towardMin} or more; a pleasant chat or a small slight is none. A shade, intensity and why ("forgot our anniversary"). They pass in days. Most scenes leave none: [].
 - resolved: the people (as ids) toward whom a feeling ${me} already carries was settled in this scene (an apology accepted, a fear put to rest); [] if none.
-- ties: what someone here became to ${me} in this scene, or stopped being, as ${me} would say it. "Ada is now my wife" is {"with": "ada", "now": "wife", "line": "..."}; "Ben is no longer my partner" is {"with": "ben", "no_longer": "partner", "line": "..."}. with: ${people}. now, no_longer: one of the words under "What someone can be to ${me}" below, the one ${me} would use for them. line: the words from the scene that show it, copied exactly.${lasting ? `\n- lasting: only for a new ${lastingWords.join('/')} tie, one of: ${lasting.words.map((w) => w.word).join(', ')}. Whether the work goes on past this scene; line then shows it going on, not one job agreed.` : ''}
+- ties: what someone here became to ${me} in this scene, or stopped being, as ${me} would say it. "Ada is now my wife" is {"with": "ada", "now": "wife", "line": "..."}; "Ben is no longer my partner" is {"with": "ben", "no_longer": "partner", "line": "..."}. with: ${people}. now, no_longer: one of the words under "What someone can be to ${me}" below, the one ${me} would use for them. line: give ONE dialogue ID such as "t2.3" for the words that actually made the change. Prefer ${me}'s own commitment or decision. For mutual vows cite ${me}'s vow, never a witness naming the result. Only the two people involved can speak for this tie. For an action, player input or a single sentence within a longer line, copy the exact sentence instead. Never combine lines or add commentary.
+- For a new mutual tie between two characters who each commit in dialogue, give both IDs: "line" for ${me}’s own decision and "mutual" for the other person’s. Give mutual ONLY if both whole speeches make the change final and unconditional. Check what any negative is about. A negative about a different subject need not deny the commitment. A denial, doubt about agreeing, condition or promise to decide later cannot establish a tie. If a pair has several ties, ending one leaves the others alone unless separately ended on screen.${lasting ? `\n- lasting: only for a new ${lastingWords.join('/')} tie, one of: ${lasting.words.map((w) => w.word).join(', ')}. Whether the work goes on past this scene; line then shows it going on, not one job agreed.` : ''}
 - A tie is only what happened on screen and was carried through: vows made, a breakup said and meant, steady work taken on or quit, a debt paid off. Not what was only talked about, joked about, offered and left open, or felt: feelings are not ties. It is what ${me} would still call them next week: one job hired for or offered, an order given once, one favor or help with one task is not a tie.
 - Go through what each person here already is to ${me} (listed with them below): did this scene make, end or change it? Vows exchanged turn a fiancé into a spouse; a breakup said and meant ends a partner or lover and makes them an ex. Give each such change, even when nothing else between them changed. Most scenes change none: [].
 - Shades by family (usual intensity): ${shadeList(r)}.
@@ -97,7 +98,7 @@ export function buildRelationshipPrompt(content: Pack, state: GameState, id: str
     user: [
       about(content, state, c, others, 'relationship'),
       scenePlaceLine(content, state),
-      `The scene:\n${transcript(content, state, id) || '(Nothing much was said.)'}`
+      `The scene:\n${transcript(content, state, id, true) || '(Nothing much was said.)'}`
     ].join('\n\n')
   }
 }
@@ -133,7 +134,7 @@ export function parseRelationship(content: Pack, reply: string): Relationship | 
       ? raw['ties'].filter(isObject).flatMap((t): WrittenTie[] => {
           const [who, now, gone, lasting] = [str(t['with']), str(t['now']), str(t['no_longer']), str(t['lasting'])]
           return who && (now || gone)
-            ? [{ with: who, ...(now && { now }), ...(gone && { no_longer: gone }), ...(lasting && { lasting }), line: str(t['line']) }]
+            ? [{ with: who, ...(now && { now }), ...(gone && { no_longer: gone }), ...(lasting && { lasting }), ...(str(t['mutual']) && { mutual: str(t['mutual']) }), line: str(t['line']) }]
             : []
         })
       : []

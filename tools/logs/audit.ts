@@ -3,6 +3,10 @@ import { replyText, type Prompt } from '@engine/core'
 import {
   applyAudit,
   auditCallId,
+  auditCoverage,
+  auditWorldId,
+  combineAuditReads,
+  type AuditCoverage,
   auditKnowledge,
   poolChange,
   readAudit,
@@ -14,6 +18,7 @@ import {
 import { closeKnowledge, type GameState } from '@engine/state'
 import { promptOf, type SessionLog } from '@platform/logs'
 import { scenarioContent, scenarioState } from '../bench/scenario'
+import { coverageRows } from '../bench/sceneEnds'
 import { endedScenes } from './remember'
 import { toSceneEnd } from './scenario'
 
@@ -29,6 +34,7 @@ import { toSceneEnd } from './scenario'
  */
 
 export interface AuditSample {
+  coverage?: AuditCoverage
   outcome?: AuditOutcome
   ms: number
   /** Calls made: 2 when the correction attempt ran. */
@@ -62,26 +68,79 @@ function sceneAtEnd(content: Pack, log: SessionLog, sceneId: string, knowledge?:
   return { played, state: { ...state, scene: { ...state.scene!, id: sceneId }, ...(knowledge && { knowledge }) } }
 }
 
+/** Revalidate exactly the responses in a log. A current requirement may not have appeared in an older prompt.
+ * Never generate a replacement response, or carry simulated changes forward into the next recorded scene. */
+export function recordedCoverage(content: Pack, log: SessionLog) {
+  let running: GameState['knowledge'] | undefined
+  return endedScenes(log).map((sceneId) => {
+    const { played, state } = sceneAtEnd(content, log, sceneId, running)
+    const logged = loggedAudit(log, sceneId)
+    running = logged
+      ? closeKnowledge(played, { ...state, knowledge: applyAudit(played, state, logged.outcome).knowledge }).knowledge
+      : state.knowledge
+    const first = log.calls.get(auditCallId(sceneId))
+    const retry = log.calls.get(auditCallId(sceneId, 2))
+    const row = { session: log.session.id, sceneId }
+    if (!first) return { ...row, coverage: undefined }
+    const failed = { form: 'failed' as const, problems: ['recorded call failed'], missing: [], uncovered: [] }
+    const world = log.calls.get(auditWorldId(sceneId))
+    const heard = first.error ? failed : readAudit(played, state, first.reply, [], undefined, world ? 'hearing' : 'both')
+    const a = world ? combineAuditReads(heard, world.error ? failed : readAudit(played, state, world.reply, [], heard, 'world')) : heard
+    const b = !retry ? undefined : retry.error ? failed : readAudit(played, state, retry.reply, a.missing, a)
+    return { ...row, coverage: auditCoverage(played, state, a, b) }
+  })
+}
+
+export function renderRecordedCoverage(rows: ReturnType<typeof recordedCoverage>): string {
+  const items = rows.flatMap((r) => (r.coverage ? [r.coverage] : []))
+  const ids = (values: string[]) => values.join(', ') || '—'
+  return [
+    '# Recorded knowledge decisions',
+    '',
+    'Offline check of logged replies against current requirements. Older prompts may have asked for fewer decisions. Correction reasons reflect current validation. Only actual recorded retries count as replies.',
+    '',
+    '| Measure | Value |',
+    '|---|---|',
+    `| ended scenes / missing first call | ${rows.length} / ${rows.length - items.length} |`,
+    ...coverageRows(items),
+    '',
+    '| Session | Scene | First | World | Correction needed | Recorded retry | Required | Omitted | Initially open | Still open |',
+    '|---|---|---|---|---|---|---|---|---|---|',
+    ...rows.map(
+      ({ session, sceneId, coverage: c }) =>
+        `| ${session} | ${sceneId} | ${c ? [c.first, c.world ?? '—', c.correction ?? '—', c.retry ?? '—', ids(c.required), ids(c.omitted), ids(c.open), ids(c.remaining)].join(' | ') : 'missing | — | — | — | — | — | — | —'} |`
+    ),
+    ''
+  ].join('\n')
+}
+
 /** One audit on `state`, as the close would apply it. */
-async function sample(content: Pack, state: GameState, call: Summarize, logged?: Prompt): Promise<AuditSample> {
+async function sample(content: Pack, state: GameState, call: Summarize, logged?: Prompt, world?: Prompt): Promise<AuditSample> {
   const started = Date.now()
   try {
     let outcome: AuditOutcome | undefined
+    let coverage: AuditCoverage | undefined
     let calls = 1
     if (logged) {
       // The logged prompt names its marks and history as play numbered them: read it on the same scene, no correction.
-      const read = readAudit(content, state, replyText(await call(logged)))
+      const heard = readAudit(content, state, replyText(await call(logged, 'knowledge')), [], undefined, world ? 'hearing' : 'both')
+      if (world) calls++
+      const read = world
+        ? combineAuditReads(heard, readAudit(content, state, replyText(await call(world, 'knowledge')), [], heard, 'world'))
+        : heard
       outcome = read.outcome ? { ...read.outcome, problems: read.problems } : undefined
       if (!outcome) return { ms: Date.now() - started, calls, refused: [], error: read.problems.join('; ') }
     } else {
       const trace = await auditKnowledge(content, state, call)
       outcome = trace.outcome
+      coverage = trace.coverage
       calls = trace.calls.length
     }
     const applied = applyAudit(content, state, outcome)
     const after = closeKnowledge(content, { ...state, knowledge: applied.knowledge }).knowledge
     return {
       outcome,
+      ...(coverage && { coverage }),
       ms: Date.now() - started,
       calls,
       refused: applied.refused,
@@ -109,12 +168,15 @@ export async function replayAudits(
     // A scene that ended before the audit existed has nothing to replay as logged; on the current prompt it still runs.
     if (!asLogged || call1) {
       const prompt = asLogged && call1 ? promptOf(log, call1) : undefined
+      const world = asLogged && log.calls.get(auditWorldId(sceneId))
       out.push({
         session: log.session.id,
         sceneId,
         ...(asLogged && { asLogged }),
         ...(logged && { played: { outcome: logged.outcome, refused: logged.refused } }),
-        samples: await Promise.all(Array.from({ length: samples }, () => sample(played, state, call, prompt)))
+        samples: await Promise.all(
+          Array.from({ length: samples }, () => sample(played, state, call, prompt, world ? promptOf(log, world) : undefined))
+        )
       })
     }
     // The next scene starts from this one's pool as play left it.
@@ -125,7 +187,7 @@ export async function replayAudits(
 }
 
 const markLine = (m: AuditOutcome['marks'][number]) =>
-  `- \`${m.entry}\` at ${m.passage}, ${m.degree}${m.from === 'missed' ? ' (missed)' : ''}${m.words ? `: “${m.words}”` : ''}`
+  `- \`${m.entry}\` at ${[...(m.requires ?? []), m.passage].join(' + ')}, ${m.degree}${m.from === 'missed' ? ' (missed)' : ''}${m.words ? `: “${m.words}”` : ''}`
 
 /** An outcome as lines: what it confirmed, settled, admitted, split and revised. */
 function outcomeLines(o: AuditOutcome, refused: string[]): string[] {
@@ -156,6 +218,8 @@ export function renderAuditReplays(replays: AuditReplay[], header: { label?: str
     `Knowledge audit calls: ${header.model}. Each sample is the scene's audit sent again${replays.some((r) => r.asLogged) ? ' with the logged prompt (no correction attempt)' : ' on the current prompt'}, applied as the close would apply it to the pool as play left it before the scene; nothing is kept.`,
     ''
   ]
+  const measured = replays.flatMap((r) => r.samples.flatMap((s) => (s.coverage ? [s.coverage] : [])))
+  if (measured.length) out.push('| Measure | Value |', '|---|---|', ...coverageRows(measured), '')
   for (const r of replays) {
     out.push(`## ${r.session}, ${r.sceneId}`, '', '### As played', '')
     out.push(...(r.played ? outcomeLines(r.played.outcome, r.played.refused) : ['No audit was logged for this scene.', '']))

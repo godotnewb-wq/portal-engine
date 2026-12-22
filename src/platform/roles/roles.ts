@@ -39,8 +39,13 @@ function metaOf(settings: Settings, routed: RoutedReply, info: ReturnType<typeof
  */
 export const DIRECTOR_MIN_TOKENS = 4000
 export const SUMMARY_MIN_TOKENS = 2000
+// All eight empty audit replies in the 9b sample used the entire 2,000-token allowance.
+export const KNOWLEDGE_MIN_TOKENS = 4000
+// One empty hearing correction needed 5,271 tokens even after narrowing its list (6.6 Task 9d).
+export const KNOWLEDGE_RECOVERY_MIN_TOKENS = 6000
 export const SCORER_MIN_TOKENS = 3000
-export const BOOKKEEPER_MIN_TOKENS = 1500
+// In the 9b plays, all 31 empty turn records used the full 1,500-token budget.
+export const BOOKKEEPER_MIN_TOKENS = 3000
 
 /** A JSON call through a role's profile, with its metadata. `minTokens` raises the profile's reply limit if it is lower. */
 async function judged(settings: Settings, role: LlmRole, prompt: Prompt, minTokens?: number, signal?: AbortSignal) {
@@ -93,9 +98,13 @@ export function bookkeeperLlm(settings: Settings, signal?: AbortSignal): (prompt
  */
 export const bookkeeperWaitMs = (settings: Settings): number => settings[profileFor(settings, 'bookkeeper')].timeoutSeconds * 1000
 
-/** The end-of-scene calls (a witness's relationship call and memory call) and consolidation: low temperature, JSON. */
+/** Witness judgments, memories, knowledge audits and consolidation share the summary profile. */
 export function summaryLlm(settings: Settings, signal?: AbortSignal): Summarize {
-  return (prompt) => judged(settings, 'summary', prompt, SUMMARY_MIN_TOKENS, signal)
+  return (prompt, purpose) => {
+    const minimum =
+      purpose === 'knowledge-recovery' ? KNOWLEDGE_RECOVERY_MIN_TOKENS : purpose === 'knowledge' ? KNOWLEDGE_MIN_TOKENS : SUMMARY_MIN_TOKENS
+    return judged(settings, 'summary', prompt, minimum, signal)
+  }
 }
 
 /** The AI scorer's call (milestone 2, A5): JSON, after play only. */

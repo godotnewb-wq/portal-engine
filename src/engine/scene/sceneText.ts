@@ -32,7 +32,7 @@ export function speakerName(content: Pack, id: string): string {
  * name the writer uses, so it can't be read as narration (session 2026-11-06_1757_9630: walk-ons by id, full names where the writer uses first names).
  * A turn the player cut in on (Milestone 5 task 8c) ends where they cut in, and says so.
  */
-export function turnText(content: Pack, playerName: string, turn: Turn): string {
+export function turnText(content: Pack, playerName: string, turn: Turn, number?: number): string {
   const name = (id: string) => (id === 'player' ? playerName : speakerName(content, id))
   // A private passage says who took it in (Milestone 6.6 task 4b), so no one else answers it or acts on it.
   const only = (at: 'player' | number) => {
@@ -41,14 +41,17 @@ export function turnText(content: Pack, playerName: string, turn: Turn): string 
     const to = p.to.filter((id) => id !== 'player').map(name)
     return at !== 'player' && turn.beats[at - 1]?.kind === 'narration'
       ? `(Only ${listed([playerName, ...to])} noticed this.) `
-      : ` (to ${to.length > 0 ? listed(to) : playerName} only; no one else heard)`
+      : // Keep audience notes out of speaker labels. Copying an annotated name into
+        // a new reply would cause its quoted dialogue to be parsed as narration.
+        `[Private line to ${to.length > 0 ? listed(to) : playerName} only]\n`
   }
   const beats = turn.beats.map((b, i) =>
-    b.kind === 'narration' ? `${only(i + 1)}${b.text}` : `${speakerName(content, b.speaker)}${only(i + 1)}: "${b.text}"`
+    b.kind === 'narration' ? `${only(i + 1)}${b.text}` : `${only(i + 1)}${speakerName(content, b.speaker)}: "${b.text}"`
   )
-  return [`${playerName}${only('player')}: ${turn.player}`, ...beats, ...(turn.interrupted ? [`(${playerName} cuts in here.)`] : [])].join(
-    '\n'
-  )
+  const lines = [`${only('player')}${playerName}: ${turn.player}`, ...beats]
+  const labeled = number ? lines.map((line, i) => `[t${number}.${i || 'p'}] ${line}`) : lines
+  if (turn.interrupted) labeled.push(`(${playerName} cuts in here.)`)
+  return labeled.join('\n')
 }
 
 /** "Ada", "Ada and Ben", "Ada, Ben and Cy". */

@@ -1,5 +1,9 @@
 # Log tools
 
+For scenarios reconstructed from a log, start from the clock before the first recorded turn in that scene and use the logged elapsed minutes. Older logs without a clock still use scenario defaults. This restores time of day. It does not reconstruct the original calendar date or all prior scenes’ accounts.
+
+A scorer reply with no applicable item ratings counts as a failure. The next explicit score command can retry that turn, including legacy empty records. Other scored turns remain untouched. Reports show coverage separately from the mean of valid items.
+
 `npm run logs` reads play sessions (the app's `userData/logs/<pack-id>/`, opened from Settings → **Open logs folder**) and bench runs (`bench-output/<run>/`) the same way: both are session folders in the layout of `@platform/logs`. Every command takes a session folder, or a folder of them, and joins each session's files by id.
 
 ```
@@ -23,6 +27,7 @@ npm run logs -- rewrite <paths…> [--turn N | --sample N [--seed S]] [--samples
                                                       turn under the paths (written to bench-output/rewrite-….md)
 npm run logs -- bookkeep <paths…> [--turn N | --sample N [--seed S]] [--samples 2] [--label x] [--out r.md]
 npm run logs -- remember <paths…> [--samples 3] [--as-logged] [--label x] [--out r.md]
+npm run logs -- audit-coverage <paths…> [--out r.md]
 npm run logs -- audit <paths…> [--samples 3] [--as-logged] [--label x] [--out r.md]
 npm run logs -- score <paths…> [--config bench.config.json]
                                                       AI-score turns not yet scored by the current scorer version
@@ -46,7 +51,11 @@ Output goes to stdout unless `--out` names a file; nothing is written into the l
 
 **remember** (Milestone 6.5 revision 3C) rebuilds each ended scene under the paths as it stood at its end (`toSceneEnd`: every turn in the history with its topics, the cast as the last turn left it, the opening) and sends each witness's memory call again `--samples` times through the `summary` profile: on the current prompt, or with `--as-logged` on the logged one, the "before". The report gives each witness's memories as played, then each sample's. Only the memory calls are replayed: relationship calls and ties are not. Rebuilt from the logs, a prompt differs from play's only by what the code changed. Written to `bench-output/remember-<time>-<label>.md`.
 
-**audit** (Milestone 6.6 task 8) rebuilds each ended scene under the paths as it stood at its end, as **remember** does, named as play named it, and sends its knowledge audit again `--samples` times through the `summary` profile: on the current prompt with its correction attempt, or with `--as-logged` on the logged prompt (read once, no correction). Each sample is applied as the close would apply it (`applyAudit`, then `closeKnowledge`) and nothing is kept: the report gives what play concluded and refused, then each sample's marks, settlements, new entries, history, splits, revisions, refusals by kind and what it would add to the pool. A session's scenes go in order, each starting from the pool as the earlier scenes' logged audits left it; what was learned before the session's first logged scene end isn't there. Written to `bench-output/audit-<time>-<label>.md`.
+**audit-coverage** rechecks recorded responses offline. In two-stage logs `:knowledge` is hearing, `:knowledge:world` is world review and `:knowledge:2` is their shared correction. Older logs have no world call and the first reply covers both tasks. It reads each scene with the knowledge carried forward from the original play. It never calls a provider. The table shows required IDs, omissions, unresolved submissions and remaining gaps after any logged retry. Missing first calls are counted separately. Older prompts may lack current instructions, so the correction reasons in this view describe what current validation would request. Use the recorded retry column for what actually ran. Select only the completed replacement for any interrupted bench play.
+
+**Multi-scene replay (6.6, Task 9b.2).** Bench turn numbers restart in each scene. Both audit and memory replays locate the final turn by its position in the session and include only the requested scene's history. Rebuild earlier multi-scene reports before relying on their later scenes. This does not affect the original play logs.
+
+**audit** (Milestone 6.6 task 8) rebuilds each ended scene under the paths as it stood at its end, as **remember** does, named as play named it, and sends its knowledge audit again `--samples` times through the `summary` profile: on the current two prompts with one shared correction if needed, or with `--as-logged` on the original prompt or pair of prompts (read once each, no correction). In the latter case the world prompt keeps the original marks, even if the replayed hearing call differs. Each sample is applied as the close would apply it (`applyAudit`, then `closeKnowledge`) and nothing is kept: the report gives what play concluded and refused, then each sample's marks, settlements, new entries, history, splits, revisions, refusals by kind and what it would add to the pool. A session's scenes go in order, each starting from the pool as the earlier scenes' logged audits left it; what was learned before the session's first logged scene end isn't there. Written to `bench-output/audit-<time>-<label>.md`.
 
 **to-scenario** carries the scene as it stood: its setup (premise and a place held still; from the scene's start record since Milestone 6.5, else, for an older bench play, its scenario's setup in the pack as it is now; play sessions logged before Milestone 6.5 have none), cast, moods (from turns logged since milestone 4b; older turns' mood words can't be carried, so the card's default mood stands in), comfort, meters toward the player, the dice, and the scene's earlier turns, with what each played live (`live`, from the logged plan, since Milestone 6.5 task 4: without it a secret live last turn read as fresh). Memories from earlier scenes and relations between characters aren't in the logs, so the replay uses the pack's.
 

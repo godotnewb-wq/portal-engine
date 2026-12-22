@@ -94,7 +94,7 @@ describe('the plan from the player’s action', () => {
   })
 
   // A fact in Mara's pool from an earlier subject (W1); what the player says now has nothing to do with it.
-  const unrelated = (input: string) => {
+  const unrelated = (input: string, answer?: string) => {
     const state = yardScene()
     const gathered = gatherScene(fixture, state, input)
     gathered.pools['mara'] = [
@@ -106,7 +106,14 @@ describe('the plan from the player’s action', () => {
         { who: 'mara', lands: 'a fair question' },
         { who: 'tobin', lands: 'asked about the carts' }
       ],
-      draws_on: [{ who: 'mara', facts: ['knowledge.after-hours.1'] }]
+      draws_on: [
+        {
+          who: 'mara',
+          facts: [
+            answer ? { id: 'knowledge.after-hours.1', for: 'someone asks who stayed late', answers: answer } : 'knowledge.after-hours.1'
+          ]
+        }
+      ]
     })
     return validateScenePlan(fixture, state, raw, gathered, input)
   }
@@ -118,6 +125,14 @@ describe('the plan from the player’s action', () => {
       draws_on: [{ who: 'mara', facts: ['knowledge.after-hours.1'] }]
     })
     expect(asked.plan.pools['mara']!.map((f) => f.id)).toEqual(['knowledge.after-hours.1'])
+  })
+
+  it('passes a relevant paraphrase from a second speaker only with the current request', () => {
+    const ask = 'Tobin, did anybody stay late?'
+    expect(unrelated(ask, ask).plan.pools.mara).toMatchObject([{ id: 'knowledge.after-hours.1' }])
+    expect(unrelated(ask, 'Mara, what happened?').plan.pools.mara).toBeUndefined()
+    expect(unrelated('Tobin, which yard handles freight?').plan.pools.mara).toBeUndefined()
+    expect(unrelated('Tobin?').plan.pools.mara).toBeUndefined()
   })
 
   it('drops an unrelated fact held by someone the player didn’t address (W5)', () => {

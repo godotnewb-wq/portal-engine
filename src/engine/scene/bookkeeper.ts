@@ -1,5 +1,19 @@
+import { contentWords } from './brief'
 import { isSuccess } from '@engine/rules'
-import { firstName, namesCharacter, traced, type CallTrace, type LlmReply, type Prompt } from '@engine/core'
+import {
+  addressedTo,
+  amountsSupported,
+  citedSentence,
+  passageText,
+  firstName,
+  namesCharacter,
+  negated,
+  quotedIn as quoted,
+  traced,
+  type CallTrace,
+  type LlmReply,
+  type Prompt
+} from '@engine/core'
 import { readFeeling, shadeList } from '@engine/characters'
 import { characterById, placeNamed, placeOfLocation, type Pack } from '@engine/pack'
 import { holdsSecret, knownSecrets, secretById as keptById, secretKnowers, secretsOf } from '@engine/state'
@@ -7,6 +21,7 @@ import type { Beat, Bookkeeping, GameState, Term, TermChange } from '@engine/sta
 import { NEW_FACT_WORDS } from './plan'
 import { canSay, sceneFacts } from './facts'
 import { statesFact } from './phrases'
+import { DAYS, PERIODS, daysOf, minutesOf, timeOfDay, windowsOverlap, type Window } from '@engine/time'
 import { termLines } from './terms'
 import { nowText } from './when'
 import { presentCast, speakerName, turnText } from './sceneText'
@@ -64,20 +79,32 @@ export interface WrittenSecret {
 /** The bookkeeper's reply as written, before the game checks it. */
 export interface WrittenBookkeeping {
   secrets: WrittenSecret[]
+  theories?: { at: unknown; words: string }[]
   /**
    * Facts from the writer's pool that a line stated (the `scene` pipeline only). `how` (Milestone 6.5 revision 3B):
    * `said`, `part` or `mention`; empty reads as `said`.
    */
   facts: { id: string; at: unknown; words: string; how?: string }[]
   /** Changes to the terms on the table (Milestone 6.5 task 6). */
-  terms: { kind: string; term: string; answers: string; what: string; at: unknown; words: string }[]
+  terms: {
+    kind: string
+    to?: string
+    scope?: string
+    pending?: boolean
+    term: string
+    answers: string
+    what: string
+    at: unknown
+    words: string
+  }[]
   changed: string
   moods: Record<string, unknown>[]
   checks: Record<string, unknown>[]
   /** Places a line told the player of, and where and when someone can be found, by name (Milestone 6 task 4). */
   places: { name: string; at: unknown; words: string }[]
-  haunts: { who: string; place: string; at: unknown; words: string }[]
+  haunts: { who: string; when?: string; place: string; at: unknown; words: string }[]
   /** Passages only some of those present took in (Milestone 6.6 task 4b): who could, besides whoever said it. */
+  aloud?: { at: unknown; cue: string }[]
   private: { at: unknown; to: string[]; words: string }[]
   /** Past events told as the teller's own experience (Milestone 6.6 task 4c): the line, who else was there, what happened. */
   history: { at: unknown; with: string[]; event: string; words: string }[]
@@ -99,14 +126,24 @@ type Turned = Pick<TurnWritten, 'input' | 'beats' | 'plan'>
  * Other facts the people speaking this turn know (Milestone 6.5 task 6): their own knowledge, and the place's news,
  * that the writer wasn't offered. A speaker may say what they know unasked; recorded, the player has heard it and it
  * isn't introduced again (bookkeeper replay of 2026-12-09: a speaker's own fact, said unoffered, was lost). Only the
- * speakers' facts, so the list stays short. Never secrets.
+ * speakers' facts. The pack may cap this supplementary list. Never secrets.
  */
 export function speakersKnow(content: Pack, before: GameState, written: Turned): { id: string; text: string }[] {
   const speakers = new Set(written.beats.flatMap((b) => (b.kind === 'dialogue' ? [b.speaker] : [])))
   const pool = offered(written)
-  return sceneFacts(content, before)
+  const facts = sceneFacts(content, before)
     .filter((f) => !pool.has(f.id) && ((f.kind === 'knows' && speakers.has(f.owner)) || f.kind === 'place'))
     .map((f) => ({ id: f.id, text: f.text }))
+  const limit = content.ruleset.bookkeeper.otherFacts
+  if (!limit || facts.length <= limit) return facts
+  // Only the supplementary list is bounded. Never remove writer-selected
+  // facts or use a text match to create a record.
+  const cues = contentWords(written.beats.map((b) => b.text).join(' '))
+  return facts
+    .map((f) => ({ f, hits: [...contentWords(f.text)].filter((word) => cues.has(word)).length }))
+    .sort((a, b) => b.hits - a.hits)
+    .slice(0, limit)
+    .map((x) => x.f)
 }
 
 /** The facts the scene writer was offered this turn, by id, with who was offered each. */
@@ -166,9 +203,12 @@ function task(content: Pack, limit: number): string {
   const r = content.ruleset
   return `You keep the records for one turn of a visual-novel RPG scene. You read what was written and report what it did on screen. You don't judge whether anything was allowed; the game does that.
 
-Reply with only a JSON object:
-{"secrets": [{"id": "...", "at": 1, "how": "stated", "words": "...", "answers": "player"}], "facts": [{"id": "...", "at": 1, "how": "said", "words": "..."}], "terms": [{"kind": "offer", "term": "...", "answers": "...", "what": "...", "at": 1, "words": "..."}], "changed": "...", "moods": [{"id": "...", "shade": "...", "family": "...", "intensity": 1}], "checks": [{"id": "...", "shown": "doesn't happen", "at": 1, "words": "..."}], "places": [{"name": "...", "at": 1, "words": "..."}], "haunts": [{"who": "...", "place": "...", "at": 1, "words": "..."}], "private": [{"at": 1, "to": ["id"], "words": "..."}], "history": [{"at": 1, "with": ["..."], "event": "...", "words": "..."}]}
+Return compact JSON. Always include "changed" (empty string when unchanged). Omit empty lists. First cover private passages, decisions, disclosures and checks. Use only the fields needed for each row. For example:
+{"changed":"","private":[{"at":1,"to":["player"],"words":"..."}],"facts":[{"id":"...","at":1,"how":"part","words":"..."}]}
+Every evidence row needs "at" ("player" or the line number) and "words" copied from that line. Never fill in evidence from the plan.
+For terms use {"kind":"offer","at":1,"to":"player","words":"...","what":"..."} or {"kind":"accept","term":"term.1","at":2,"scope":"whole","pending":false,"words":"...","what":"..."}. For a counter add "answers". Always give the line for each term, even when repeating the same words in what.
 
+- theories: at and words. Cite each sentence putting forward, retelling, revising or abandoning a suspicion, even a mistaken one. Copy one entire sentence per row, including its source and uncertainty. Exclude offers, quoted prices, refusals, banter and simple attribution of a listed report without a new inference. A conclusion about who caused an effect is a theory even when stated confidently, unless the speaker witnessed the act or cites reliable proof. Include a claimed observation added to support a theory if it lacks a basis in the earlier scene. Never count speculation as facts, firsthand history or evidence.
 - secrets: each secret from the list whose hidden part this turn's lines or narration touched, in the order it happened. Each is listed by what is hidden, then in full. Only the hidden part counts: the background around it (a job, a place, a price, who is involved, what people there already know) is not the secret, and talk about it is none of these. id: from the list. at: "player" for the player's words, or the number of the line. words: the words that did it, copied exactly from that line. how is one of:
   - "stated": the whole hidden part said as true and known, outright or by confirming it ("Yes, that's what's in it", answering a question about it). Then answers: what it confirms, "player", an earlier line's number, or "earlier" for the turn before. A denial, or a line that says or implies the opposite, is never "stated", and neither is saying one doesn't know or won't say.
   - "partial": part of the hidden part said as true and known, but not all of it (what happened, but not who was behind it).
@@ -176,16 +216,15 @@ Reply with only a JSON object:
   - "around": talk that touches the hidden part without saying it is true: asking about it, dodging, refusing to say, denying it ("It wasn't the courier"), hinting, wondering whether something is hidden.
   - "evidence": the prose shows the hidden part itself, so anyone looking would know (a box opened and its contents seen, a letter read out).
   - "unclear": you can't tell which.
-  Most turns touch none: [].
-- facts: each fact under "Facts the writer could use" that a line said as true, or that the narration showed, and each fact under "Other things the speakers know" that the one who knows it said: id from the list, at the line's number, words copied exactly from that line. how is "said" (someone who had never heard it would learn the whole of it from the line), "part" (some of it, the rest left out) or "mention" (a name for it, or a reference only someone who already knew could follow: "the Harbor job", "her story didn't hold"). Asking about it, denying it, hinting at it or saying its opposite is none of these: leave it out. Most turns use one or two, or none: [].
-- terms: each change this turn to the terms on the table, in the order it happened. kind is "offer" (an offer or a demand: what someone will give or wants, on what terms), "counter" (a counteroffer to an earlier term: answers is its id), "accept", "decline" or "withdraw" (term: the id from "Terms on the table", or "new" for one made earlier this turn). what: the exact terms as the line gives them (amount, price, schedule, conditions), only as exact as the line: "it's not far" gives no distance; for "accept", "decline" or "withdraw", what is accepted, refused or withdrawn. at and words: the line, words copied exactly. An offer, a demand or a counteroffer is not an agreement: "accept" only when the one it was made to says yes on screen, and for the player only in the player's own words. Saying an open offer again is no change. A condition counts as an offer as soon as someone states it, before any price and before the whole offer is made ("Bring it back sealed and you're paid" is an offer: what: paid if it comes back sealed); leave out what the line doesn't state. A price or a condition added later to an open term is a new offer by the one who adds it. Agreeing to one point is not accepting the rest. At most ${limit} offers and counteroffers. Most turns have none: [].
+- facts: each fact under "Facts the writer could use" that a line said as true, or that the narration showed, and each fact under "Other things the speakers know" that the one who knows it said: id from the list, at the line's number, words copied exactly from that line. how is "said" (someone who had never heard it would learn the whole of it from the line), "part" (some of it, the rest left out) or "mention" (a name for it, or a reference only someone who already knew could follow: "the Harbor job", "her story didn't hold"). Asking about it, denying it, hinting at it or saying its opposite is none of these: leave it out.
+- terms: each change this turn to the terms on the table, in the order it happened. kind is "offer" (an offer or a demand: what someone will give or wants, on what terms), "counter" (a counteroffer to an earlier term: answers is its id), "accept", "decline" or "withdraw" (term: the id from "Terms on the table", or "new" for one made earlier this turn). what: the exact terms as the line gives them (amount, price, schedule, conditions), only as exact as the line: "it's not far" gives no distance; for "accept", "decline" or "withdraw", what is accepted, refused or withdrawn. For offers give to (intended recipient id, player or empty if unclear). For an offer or counter copy the same complete sentence verbatim in what and words (at most ${NEW_FACT_WORDS} words). Include every qualification, using the entire line if needed. Omit unrelated reactions or questions. Give separate independent offers their own rows. For accept, decline and withdraw read the speaker's entire turn. Is any point still being negotiated or the decision left open? Give pending (true or false). Leaving the price open or agreeing to the date alone is no decision, including no refusal. Give scope: whole only for the speaker's own unconditional decision about that exact term, else partial. An offer, a demand or a counteroffer is not an agreement: "accept" only when the one it was made to says yes on screen, and for the player only in the player's own words. Saying an open offer again is no change. Keep a quoted price even when the recipient expressly withholds agreement. A condition counts as an offer as soon as someone states it, before any price and before the whole offer is made ("Bring it back sealed and you're paid" is an offer: what: paid if it comes back sealed); leave out what the line doesn't state. A changed price or condition from the original maker is a new offer to the same recipient. Use counter only when the recipient proposes terms back to the maker. Agreeing to one point is not accepting the rest. At most ${limit} offers and counteroffers.
 - changed: one sentence on what is actually different after this turn; "" if nothing is. Anything that changed in private words says who heard them. An offer, a demand or a proposal is made, not accepted: it is agreed only when the one agreeing says so on screen, and the player only in the player's own words.
-- moods: each character present whose feeling the prose shows: where it seemed to land, as a shade from the list below (family only when the shade is listed under more than one) and intensity 1 to 5. Leave out anyone it doesn't show.
-- checks: for each check below, whether what "If it works" describes happens in the lines: shown is "happens", "at a cost" (it happens, at a price the lines show), "doesn't happen" (the person misses it, fails, or is turned down) or "unclear" (the lines don't show either way). Judge that person's attempt only: someone else's dodge landing is the attempt failing. A check to notice or read someone happens only when that person shows they noticed, in what they say or do; the other one's dodge or tell on screen is not anyone noticing it. Someone other than the player who succeeds may keep it to themselves: when nothing shows either way, that is "unclear". at and words: the line that shows it, copied exactly, from that person's own line or what they do; for "unclear", none.
-- places: each place a line names as somewhere real the player could go, other than where the scene is: a single place someone could walk into, never a district, a region or a city's tier. name as the line gives it, at the line's number, words copied exactly from that line. Most turns name none: [].
-- haunts: each time a line tells the player where someone can usually be found, and when ("she's at the clinic most nights"): who by name, the place as named, at and words as above. Most turns have none: [].
-- private: each line said so that only some of those present could hear it (low, aside, behind a hand, to one person across the room), the player's words when they are, and narration of something only the player, or someone it names, notices ("you spot the papers under the slate", "Ben's eyes go to the papers"). at: "player" or the line's number. to: the ids of who could hear or see it besides whoever said it ("player" for the player); [] when it is clearly private but not clear to whom. words: copied exactly from that line. A line said to the whole table, or narration anyone there could see, is none. Each line under "Planned as private", if written, is one. Most turns have none: [].
-- history: each time someone tells something from before this scene that they lived through themselves (how two people met, what happened the night the pumps failed), not something they only heard about. at: "player" or the line's number. with: everyone else the teller says was there, by name ("player" for the player); [] if no one. event: what anyone there would have seen happen, in one sentence, without how anyone felt or why. words: copied exactly from that line. A passing mention of a habit or a job is none. Most turns have none: [].
+- moods: id, shade, family and intensity for each character present whose feeling the prose shows: where it seemed to land, as a shade from the list below (family only when the shade is listed under more than one) and intensity 1 to 5. Leave out anyone it doesn't show.
+- checks: id and shown for each check below, whether what "If it works" describes happens in the lines: shown is "happens", "at a cost" (it happens, at a price the lines show), "doesn't happen" (the person misses it, fails, or is turned down) or "unclear" (the lines don't show either way). Judge that person's attempt only: someone else's dodge landing is the attempt failing. A check to notice or read someone happens only when that person shows they noticed, in what they say or do; the other one's dodge or tell on screen is not anyone noticing it. Someone other than the player who succeeds may keep it to themselves: when nothing shows either way, that is "unclear". at and words: the line that shows it, copied exactly, from that person's own line or what they do; for "unclear", none.
+- places: each place a line names as somewhere real the player could go, other than where the scene is: a single place someone could walk into, never a district, a region or a city's tier. name as the line gives it, at the line's number, words copied exactly from that line.
+- haunts: each time a line tells the player where someone can usually be found, and when ("she's at the clinic most nights"): who by name, the place as named, at, words copying the complete sentence including the days. In when copy just the exact period or HH:MM from the sentence. Keep separated days in words, never splice them into when. Exclude single visits.
+- private: each line said so that only some of those present could hear it (low, aside, behind a hand, to one person across the room), the player's words when they are, and narration of something only the player, or someone it names, notices ("you spot the papers under the slate", "Ben's eyes go to the papers"). at: "player" or the line's number. to: the ids of who could hear or see it besides whoever said it ("player" for the player); [] when it is clearly private but not clear to whom. words: copied exactly from that line. A line said to the whole table, or narration anyone there could see, is none. Each line under "Planned as private", if written, is one.
+- history: each time someone tells something from before this scene that they lived through themselves (how two people met, what happened the night the pumps failed), not something they only heard about. at: "player" or the line's number. with: everyone else the teller says was there, by name ("player" for the player); [] if no one. event: what anyone there would have seen happen, in one sentence, without how anyone felt or why. words: copied exactly from that line. A passing mention of a habit or a job is none.
 - Shades by family (usual intensity): ${shadeList(r)}.`
 }
 
@@ -222,6 +261,8 @@ export function buildBookkeeperPrompt(content: Pack, before: GameState, written:
               `- ${p.who === 'player' ? player : speakerName(content, p.who)} to ${p.to.map((x) => (x === 'player' ? player : `${speakerName(content, x)} [${x}]`)).join(', ')}: ${p.what}`
           )
           .join('\n')}`,
+      written.plan.private?.some((p) => p.who === 'player') &&
+        'Mark each spoken reply to a private question private too, including follow-up lines. A gesture alone does not cover the speech. Only if the narration immediately before a line clearly shows the speaker deliberately addressing everyone, add "aloud": [{"at": 2, "cue": "exact preceding narration"}] for that public line.',
       // Past events the plan offered (task 4c), so a telling of one is found; told or not, the prose decides.
       (written.plan.history ?? []).length > 0 &&
         `Past events someone might tell:\n${written.plan
@@ -242,7 +283,7 @@ const str = (x: unknown): string => (typeof x === 'string' ? x.trim() : typeof x
 const isObject = (x: unknown): x is Record<string, unknown> => typeof x === 'object' && x !== null && !Array.isArray(x)
 const objects = (x: unknown): Record<string, unknown>[] => (Array.isArray(x) ? x.filter(isObject) : [])
 
-/** Reads the bookkeeper's reply; undefined when it isn't a JSON object. Nothing in it is trusted yet (`checkBookkeeping`). */
+/** Reads the bookkeeper's reply; an empty object supplies no record. Explicit empty lists are valid. Nothing in it is trusted yet (`checkBookkeeping`). */
 export function parseBookkeeping(reply: string): WrittenBookkeeping | undefined {
   const body = reply.replace(/<think(?:ing)?>[\s\S]*?<\/think(?:ing)?>/gi, '')
   const start = body.indexOf('{')
@@ -253,8 +294,9 @@ export function parseBookkeeping(reply: string): WrittenBookkeeping | undefined 
   } catch {
     raw = undefined
   }
-  if (!isObject(raw)) return undefined
+  if (!isObject(raw) || Object.keys(raw).length === 0) return undefined
   return {
+    theories: objects(raw['theories']).map((o) => ({ at: o['at'], words: str(o['words']) })),
     secrets: objects(raw['secrets']).map((o) => ({
       id: str(o['id']),
       at: o['at'],
@@ -265,6 +307,9 @@ export function parseBookkeeping(reply: string): WrittenBookkeeping | undefined 
     facts: objects(raw['facts']).map((o) => ({ id: str(o['id']), at: o['at'], words: str(o['words']), how: str(o['how']).toLowerCase() })),
     terms: objects(raw['terms']).map((o) => ({
       kind: str(o['kind']).toLowerCase(),
+      to: str(o['to']),
+      scope: str(o['scope']).toLowerCase(),
+      ...(typeof o['pending'] === 'boolean' && { pending: o['pending'] }),
       term: str(o['term']).replace(/^\[|\]$/g, ''),
       answers: str(o['answers']).replace(/^\[|\]$/g, ''),
       what: str(o['what']),
@@ -275,7 +320,14 @@ export function parseBookkeeping(reply: string): WrittenBookkeeping | undefined 
     moods: objects(raw['moods']),
     checks: objects(raw['checks']),
     places: objects(raw['places']).map((o) => ({ name: str(o['name']), at: o['at'], words: str(o['words']) })),
-    haunts: objects(raw['haunts']).map((o) => ({ who: str(o['who']), place: str(o['place']), at: o['at'], words: str(o['words']) })),
+    haunts: objects(raw['haunts']).map((o) => ({
+      who: str(o['who']),
+      ...(str(o['when']) && { when: str(o['when']) }),
+      place: str(o['place']),
+      at: o['at'],
+      words: str(o['words'])
+    })),
+    ...(Array.isArray(raw['aloud']) && { aloud: objects(raw['aloud']).map((o) => ({ at: o['at'], cue: str(o['cue']) })) }),
     private: objects(raw['private']).map((o) => ({
       at: o['at'],
       to: (Array.isArray(o['to']) ? o['to'] : o['to'] === undefined || o['to'] === null ? [] : [o['to']]).map(str).filter(Boolean),
@@ -299,16 +351,6 @@ const norm = (t: string): string =>
     .replace(/[’‘]/g, "'")
     .replace(/[^\p{L}\p{N}']+/gu, ' ')
     .trim()
-/** Whether quoted words are in a line: every part between ellipses, word for word. */
-function quoted(words: string, line: string): boolean {
-  const parts = words
-    .split(/\.{3}|…/)
-    .map(norm)
-    .filter(Boolean)
-  const text = ` ${norm(line)} `
-  return parts.length > 0 && parts.every((p) => text.includes(` ${p} `))
-}
-
 const SMALL_WORDS = new Set(['the', 'and', 'for', 'but', 'with', 'from', 'that', 'this', 'are', 'was', 'will', 'has', 'have', 'its', 'not'])
 const keyWords = (t: string) =>
   new Set(
@@ -327,6 +369,22 @@ export function repeats(a: string, b: string): boolean {
   return shared >= 3 && shared / Math.min(x.size, y.size) >= 0.6
 }
 
+// A paraphrase is the bookkeeper's judgment. Compare the actual qualifications too, so
+// reusing a summary cannot erase a changed price, recipient, date or condition.
+const offerText = (text: string) => passageText(text).replace(/^(?:as i said |i repeat |i offer )| as (?:i said|before)$/g, '')
+
+function answerFits(kind: string, sentence: string): boolean {
+  // Quoting a reply, asking about it and agreeing conditionally are not decisions.
+  const line = sentence.trim().replace(/^“([^”]+)”$|^"([^"]+)"$/, '$1$2')
+  if (/[?“”"]|\b(?:if|unless|would|might|could|provided|assuming|only|except)\b/i.test(line)) return false
+  const answer = passageText(line)
+  if (/\b(?:said|says|asked|asks|thinks?|suppose|maybe|perhaps|reconsider)\b/.test(answer)) return false
+  if (kind === 'withdraw') return !negated(line)
+  if (kind === 'decline') return !/^(?:yes|deal|agreed|i accept)\b/.test(answer)
+  // The bookkeeper classifies the decision. Veto contradictory, indirect or partial answers.
+  return !negated(line) && !/\b(?:but|refuse|reject|decline)\b/.test(answer)
+}
+
 /** Where a record came from: the player's words or a beat's number, read leniently ("3", 3, "line 3", "player"). */
 function readAt(at: unknown, beats: Beat[]): 'player' | number | undefined {
   const s = str(at).toLowerCase()
@@ -337,58 +395,119 @@ function readAt(at: unknown, beats: Beat[]): 'player' | number | undefined {
 const order = (at: 'player' | number) => (at === 'player' ? 0 : at)
 
 /** The bookkeeper's term changes, checked (Milestone 6.5 task 6): each kept change carries the id it concerns or opens. */
-function checkTerms(raw: WrittenBookkeeping['terms'], before: Term[], written: Turned, refused: string[], limit: number): TermChange[] {
+function checkTerms(
+  raw: WrittenBookkeeping['terms'],
+  content: Pack,
+  state: GameState,
+  written: Turned,
+  refused: string[],
+  hearers: (at: 'player' | number) => string[]
+): TermChange[] {
+  const before = state.scene!.terms
+  const limit = content.ruleset.bookkeeper.terms
   const out: TermChange[] = []
-  // The terms as they stand while this turn's changes are read in order: earlier turns', then this turn's.
-  const open = new Map(before.filter((t) => t.status === 'open').map((t) => [t.id, { by: t.by, what: t.what }]))
+  const open = new Map<string, Pick<Term, 'by' | 'to' | 'what' | 'heard'>>(before.filter((t) => t.status === 'open').map((t) => [t.id, t]))
+  const opened = new Set<string>()
   let next = before.length + 1
-  let made = 0
-  const lineOf = (at: 'player' | number) => (at === 'player' ? written.input : written.beats[at - 1]!.text)
-  for (const c of raw) {
+  const inOrder = [...raw].sort((a, b) => order(readAt(a.at, written.beats) ?? 0) - order(readAt(b.at, written.beats) ?? 0))
+  for (const c of inOrder) {
     const what = `term ${c.kind || '(no kind)'}${c.what ? ` "${c.what}"` : ''}`
     const at = readAt(c.at, written.beats)
     const beat = typeof at === 'number' ? written.beats[at - 1] : undefined
     const by = at === 'player' ? 'player' : beat?.kind === 'dialogue' ? beat.speaker : undefined
-    if (!['offer', 'counter', 'accept', 'decline', 'withdraw'].includes(c.kind)) refused.push(`${what}: not a kind of change`)
-    else if (at === undefined) refused.push(`${what}: no such line (${str(c.at) || 'none given'})`)
-    else if (!by) refused.push(`${what}: terms are made in speech, not narration`)
-    else if (c.words && !quoted(c.words, lineOf(at)))
-      refused.push(`${what}: "${c.words}" isn't in ${at === 'player' ? "the player's words" : `line ${at}`}`)
+    const line = at === 'player' ? written.input : (beat?.text ?? '')
+    const evidence = citedSentence(c.words, line) ?? (c.words && passageText(c.words) === passageText(line) ? line : undefined)
+    if (!['offer', 'counter', 'accept', 'decline', 'withdraw'].includes(c.kind)) refused.push(what + ': not a kind of change')
+    else if (at === undefined) refused.push(what + ': no such line')
+    else if (!by) refused.push(what + ': terms are made in speech, not narration')
+    else if (!evidence) refused.push(what + ': cite the exact words on one line')
     else if (c.kind === 'offer' || c.kind === 'counter') {
       const answers = c.kind === 'counter' ? c.answers : undefined
-      const same = [...open].find(([, t]) => t.by === by && (norm(t.what) === norm(c.what) || repeats(c.what, t.what)))
-      if (!c.what) refused.push(`${what}: no terms given`)
-      else if (c.what.split(/\s+/).length > NEW_FACT_WORDS) refused.push(`${what}: over ${NEW_FACT_WORDS} words`)
-      else if (answers !== undefined && !open.has(answers)) refused.push(`${what}: answers "${answers}", which isn't an open term`)
-      else if (answers !== undefined && open.get(answers)!.by === by) refused.push(`${what}: a counteroffer to one's own term`)
-      else if (same) refused.push(`${what}: says ${same[0]} again; no change`)
-      else if (made >= limit) refused.push(`${what}: over the limit of ${limit}`)
+      const prior = answers ? open.get(answers) : undefined
+      const heard = hearers(at)
+      const to = c.to ? personHere(content, state, c.to) : prior?.by
+      const addressed = addressedTo(evidence, (word) => personHere(content, state, word))
+      // Preserve all qualifications in the retained sentence when the summary leaves anything out.
+      const terms = passageText(c.what) === passageText(evidence) ? c.what : evidence.trim().replace(/[.!]$/, '')
+      const same = [...open].find(([, t]) => t.by === by && t.to === to && offerText(t.what) === offerText(terms))
+      if (!c.what) refused.push(what + ': no terms given')
+      else if ((addressed && addressed !== to) || (c.to && !to) || (to && (to === by || !heard.includes(to))))
+        refused.push(what + ': invalid recipient')
+      else if (!amountsSupported(c.what, evidence) || negated(c.what) !== negated(evidence))
+        refused.push(what + ': the terms contradict the cited line')
+      else if (terms.split(/\s+/).length > NEW_FACT_WORDS) refused.push(what + ': too long')
+      else if (answers !== undefined && (!prior || prior.to !== by || prior.by !== to || (prior.heard && !prior.heard.includes(by))))
+        refused.push(what + ': not a counter between the parties to an open term')
+      else if (same) refused.push(what + ': says ' + same[0] + ' again; no change')
+      else if (opened.size >= limit) refused.push(what + ': over the limit of ' + limit)
       else {
-        const id = `term.${next++}`
-        made++
+        const id = 'term.' + next++
         if (answers !== undefined) open.delete(answers)
-        open.set(id, { by, what: c.what })
-        out.push({ kind: c.kind, term: id, ...(answers !== undefined && { answers }), what: c.what, by, at, words: c.words })
+        opened.add(id)
+        open.set(id, { by, ...(to && { to }), what: terms, heard })
+        out.push({ kind: c.kind, term: id, ...(answers && { answers }), what: terms, by, ...(to && { to }), at, words: c.words })
       }
     } else {
-      // "new", or no id: the latest term made this turn that this change can concern.
       const mine = c.kind === 'withdraw'
-      const id =
-        c.term && c.term !== 'new'
-          ? c.term
-          : [...out].reverse().find((x) => (x.kind === 'offer' || x.kind === 'counter') && open.has(x.term!) && (x.by === by) === mine)
-              ?.term
+      const eligible = [...opened].filter((id) => (mine ? open.get(id)?.by : open.get(id)?.to) === by)
+      const id = c.term && c.term !== 'new' ? c.term : eligible.length === 1 ? eligible[0] : undefined
       const term = id ? open.get(id) : undefined
-      if (!id || !term) refused.push(`${what}: "${c.term || 'none given'}" isn't an open term`)
-      else if (mine && term.by !== by) refused.push(`${what}: only ${term.by} can withdraw ${id}`)
-      else if (!mine && term.by === by) refused.push(`${what}: ${by} can't ${c.kind} their own ${id}`)
+      if (!id || !term) refused.push(what + ': "' + (c.term || 'none given') + '" isn\'t an open term')
+      else if (mine && term.by !== by) refused.push(what + ': only ' + term.by + ' can withdraw ' + id)
+      else if (!mine && term.by === by) refused.push(what + ': ' + by + " can't " + c.kind + ' their own ' + id)
+      else if (
+        mine
+          ? term.to && !hearers(at).includes(term.to)
+          : term.to !== by || (term.heard && !term.heard.includes(by)) || !hearers(at).includes(term.by)
+      )
+        refused.push(what + ': the parties did not exchange these words')
+      else if (c.scope !== 'whole' || c.pending !== false || !answerFits(c.kind, evidence) || !amountsSupported(evidence, term.what))
+        refused.push(what + ': the line does not establish this decision')
       else {
         open.delete(id)
-        out.push({ kind: c.kind as TermChange['kind'], term: id, what: c.what || term.what, by, at, words: c.words })
+        out.push({ kind: c.kind as TermChange['kind'], term: id, what: term.what, by, at, words: c.words })
       }
     }
   }
   return out
+}
+
+// The bookkeeper identifies a routine and cites its timing. Resolve only one matching
+// authored window. Never give the model a character's full timetable to choose from.
+function reportedWindow(when: string, sentence: string): Window | undefined {
+  if (
+    /\b(?:visited|saw|sighted|was|went|met|stopped by)\b/i.test(sentence) &&
+    !/\b(?:every|most|usually|regularly|always)\b/i.test(sentence)
+  )
+    return
+  if (
+    !when ||
+    !quoted(when, sentence) ||
+    negated(sentence) ||
+    /\?|\b(?:once|today|yesterday|tomorrow|tonight|visiting|used to|last|if|might)\b/i.test(sentence)
+  )
+    return
+  const words = passageText(sentence).split(' ')
+  if (/\bweekends?\b/i.test(sentence) && /\bweekdays?\b/i.test(sentence)) return
+  const named = DAYS.filter((d) => words.includes(d) || words.includes(d + 's'))
+  const days = /\bweekends?\b/i.test(sentence)
+    ? 'weekends'
+    : /\bweekdays?\b/i.test(sentence)
+      ? 'weekdays'
+      : /\b(?:daily|every day|every (?:morning|afternoon|evening|night))\b/i.test(sentence)
+        ? [...DAYS]
+        : named.length
+          ? named
+          : undefined
+  const times = when.match(/\b(?:[01]\d|2[0-3]):[0-5]\d\b/g)
+  if (times && times.length > 1) return
+  const time = times?.[0]
+  if (time) return { from: time, to: timeOfDay(minutesOf(time) + 1), days }
+  const periods = PERIODS.filter((p) => quoted(p.id, when) || quoted(p.id + 's', when))
+  const exact = periods.filter((p) => !periods.some((q) => q !== p && q.id.endsWith(p.id)))
+  if (exact.length !== 1) return
+  const p = exact[0]!
+  return { from: p.from, to: PERIODS[(PERIODS.indexOf(p) + 1) % PERIODS.length]!.from, days }
 }
 
 /** Everyone present for this turn as the bookkeeper reads it: the cast here, the walk-ons, and the player. */
@@ -424,7 +543,8 @@ function checkPrivate(
   before: GameState,
   written: Turned,
   raw: WrittenBookkeeping['private'],
-  refused: string[]
+  refused: string[],
+  aloud: WrittenBookkeeping['aloud'] = []
 ): Bookkeeping['private'] {
   const out: Bookkeeping['private'] = []
   const lineOf = (at: 'player' | number) => (at === 'player' ? written.input : written.beats[at - 1]!.text)
@@ -476,6 +596,27 @@ function checkPrivate(
     )
     for (const at of lines) out.push({ at, to: p.to, words: '' })
   }
+  // A model can mark just the gesture, or miss the second half of a whispered reply.
+  // Default the recipient's speech to the private exchange on both record paths.
+  // An explicit plan for that speaker has its own audience. A public switch needs
+  // a separate judgment grounded in the immediately preceding narration.
+  const recipients = new Set([...(plannedTo('player') ?? []), ...(out.find((p) => p.at === 'player')?.to ?? [])])
+  written.beats.forEach((beat, i) => {
+    if (beat.kind !== 'dialogue' || !recipients.has(beat.speaker) || plannedTo(beat.speaker)) return
+    const at = i + 1
+    const marked = out.find((p) => p.at === at)
+    if (marked) {
+      marked.to = marked.to.filter((id) => id === 'player' || recipients.has(id))
+      return
+    }
+    const cue = written.beats[i - 1]
+    if (
+      cue?.kind === 'narration' &&
+      aloud.some((p) => readAt(p.at, written.beats) === at && p.cue.trim() && p.cue.trim() === cue.text.trim())
+    )
+      return
+    out.push({ at, to: ['player'], words: '' })
+  })
   return out.sort((a, b) => order(a.at) - order(b.at))
 }
 
@@ -564,7 +705,7 @@ export function checkBookkeeping(content: Pack, before: GameState, written: Turn
     checks: [],
     places: [],
     haunts: [],
-    private: checkPrivate(content, before, written, raw.private, refused),
+    private: checkPrivate(content, before, written, raw.private, refused, raw.aloud),
     history: checkHistory(content, before, written, raw.history, refused),
     refused
   }
@@ -590,6 +731,24 @@ export function checkBookkeeping(content: Pack, before: GameState, written: Turn
     refused.push(why)
     return []
   }
+  for (const theory of raw.theories ?? []) {
+    const at = readAt(theory.at, written.beats)
+    const words = at !== undefined && citedSentence(theory.words, lineOf(at))
+    if (at === undefined || !words || byOf(at) === 'narration') {
+      refused.push('theory: cite a sentence spoken in this turn')
+      continue
+    }
+    const theories = (records.theories ??= [])
+    if (!theories.some((t) => t.at === at && t.words === words)) theories.push({ at, by: byOf(at), words })
+  }
+  const speculation = (at: 'player' | number, words: string) =>
+    [...(records.theories ?? []), ...records.guesses].some(
+      (t) =>
+        t.at === at &&
+        (quoted(words, t.words) ||
+          quoted(t.words, words) ||
+          (citedSentence(words, lineOf(at)) !== undefined && citedSentence(words, lineOf(at)) === citedSentence(t.words, lineOf(at))))
+    )
   const observed = raw.secrets.flatMap((o) => {
     const at = readAt(o.at, written.beats)
     const what = `secret ${o.id || '(no id)'}`
@@ -631,6 +790,20 @@ export function checkBookkeeping(content: Pack, before: GameState, written: Turn
       refused.push(`${o.id} at ${where(o.at)}: a guess by ${by}, who knows it`)
     else if (o.how === 'guess') records.guesses.push(note)
     else if (o.how === 'unclear') records.unresolved.push({ ...note, why: "the bookkeeper couldn't tell" })
+    else if (o.how === 'evidence' && by !== 'narration')
+      records.unresolved.push({ ...note, why: 'speech alone cannot show physical evidence' })
+    else if (
+      speculation(o.at, o.words) ||
+      observed.some(
+        (other) =>
+          other.at === o.at &&
+          other.id === o.id &&
+          other.how === 'guess' &&
+          quoted(other.words, lineOf(o.at)) &&
+          citedSentence(other.words, lineOf(o.at)) === citedSentence(o.words, lineOf(o.at))
+      )
+    )
+      records.unresolved.push({ ...note, why: 'the same sentence was identified as speculation' })
     else if (done.has(o.id)) continue
     else if (o.how === 'stated' && by === secret.holder && kept.has(o.id))
       records.unresolved.push({ ...note, why: `${by} said it while keeping it` })
@@ -677,6 +850,7 @@ export function checkBookkeeping(content: Pack, before: GameState, written: Turn
     else if (!fact) refused.push(`${what}: ${others.has(f.id) ? 'not said by the one who knows it' : 'not on the list'}`)
     else if (at === undefined) refused.push(`${what}: no such line (${str(f.at) || 'none given'})`)
     else if (at === 'player') refused.push(`${what}: the player's words`)
+    else if (speculation(at, f.words)) refused.push(what + ': the statement was speculation')
     else if (!quoted(f.words, lineOf(at))) refused.push(`${what}: "${f.words}" isn't in line ${at}`)
     else {
       // Said aloud, it was heard, whoever said it: refused, it stayed "new to the player" and came back (m5-task4, 32
@@ -687,10 +861,16 @@ export function checkBookkeeping(content: Pack, before: GameState, written: Turn
     }
   }
 
+  records.history = records.history.filter((h) => {
+    if (!speculation(h.at, h.words)) return true
+    refused.push('history: speculation is not a witnessed event')
+    return false
+  })
+
   // Terms (task 6; facts design §8): who did it comes from the line, never the reply; a term is made in speech; an
   // offer, demand or counteroffer is no agreement; only the one it was made to accepts or refuses it, and only its
   // maker withdraws it; saying an open term again changes nothing.
-  records.terms = checkTerms(raw.terms, scene.terms, written, refused, content.ruleset.bookkeeper.terms)
+  records.terms = checkTerms(raw.terms, content, before, written, refused, hearers)
   if (raw.changed) records.changed = raw.changed
 
   for (const m of raw.moods) {
@@ -745,12 +925,17 @@ export function checkBookkeeping(content: Pack, before: GameState, written: Turn
     else return line
     return undefined
   }
+  const namesPlace = (place: NonNullable<ReturnType<typeof placeNamed>>, words: string) =>
+    [place.entry.title, place.entry.label, ...place.entry.aliases, place.location?.name].some(
+      (name) => name && placeNamed(content, name)?.id === place.id && quoted(name.replace(/^the /i, ''), words)
+    )
   for (const p of raw.places) {
     const what = `place "${p.name}"`
     const at = heardIn(what, p.at, p.words)
     if (at === undefined) continue
     const place = placeNamed(content, p.name)
     if (!place) refused.push(`${what}: not one of the pack's places`)
+    else if (!namesPlace(place, p.words)) refused.push(`${what}: the cited words do not identify the place`)
     else if (place.id !== sceneAt && !records.places.some((x) => x.place === place.id))
       records.places.push({ place: place.id, at, words: p.words })
   }
@@ -763,9 +948,23 @@ export function checkBookkeeping(content: Pack, before: GameState, written: Turn
     if (who.length !== 1) refused.push(`${what}: ${who.length === 0 ? 'no one by that name' : 'more than one person by that name'}`)
     else if (!place) refused.push(`${what}: not one of the pack's places`)
     else {
-      const haunts = who[0]!.haunts.flatMap((x, i) => (x.location === place.id ? [i] : []))
-      if (haunts.length === 0) refused.push(`${what}: ${who[0]!.id} has no haunt there`)
-      else if (!records.haunts.some((x) => x.who === who[0]!.id && x.place === place.id))
+      const person = who[0]!
+      const sentence = citedSentence(h.words, lineOf(at))
+      const window = sentence && reportedWindow(h.when ?? '', sentence)
+      const haunts = person.haunts.flatMap((x, i) => {
+        if (x.location !== place.id || !window || !windowsOverlap(x, window)) return []
+        if (window.days && !daysOf(window.days).every((day) => windowsOverlap(x, { ...window, days: [day] }))) return []
+        return [i]
+      })
+      if (!person.haunts.some((x) => x.location === place.id)) refused.push(`${what}: ${who[0]!.id} has no haunt there`)
+      else if (
+        haunts.length !== 1 ||
+        !namesPlace(place, h.words) ||
+        !quoted(h.when ?? '', h.words) ||
+        ![firstName(person.name), person.name, h.who].some((n) => quoted(n, h.words))
+      )
+        refused.push(`${what}: the cited words do not establish this routine`)
+      else if (!records.haunts.some((x) => x.who === person.id && x.haunts[0] === haunts[0]))
         records.haunts.push({ who: who[0]!.id, place: place.id, haunts, at, words: h.words })
     }
   }
@@ -773,12 +972,21 @@ export function checkBookkeeping(content: Pack, before: GameState, written: Turn
 }
 
 /**
- * The records the plan gives when the bookkeeper can't (decision L, change 1, 2026-11-18, user; the scene plan since
- * Milestone 5 task 4): a fact the plan offered counts as said when a line by someone it was offered to carries a run of
- * its words, the same test as `ownedProblems`. Secrets are never taken from the plan: only the bookkeeper's records
- * bring one out. The turn is marked unaudited.
+ * On fallback the phrase match is a candidate for the closing audit only. It must not put anything on the
+ * scene's told list or authorize retelling. Planned privacy still restricts the candidate's audience.
  */
 export function planBookkeeping(_content: Pack, _before: GameState, written: Turned): Bookkeeping {
+  const privacy = checkPrivate(_content, _before, written, [], [])
+  // With no record, the director may have marked just the answer in a
+  // one-to-one exchange. Don't send the question to the rest of the room.
+  const addressed = written.plan.addressed ?? []
+  if (
+    addressed.length === 1 &&
+    !privacy.some((p) => p.at === 'player') &&
+    written.plan.private?.some((p) => p.who === addressed[0] && p.to.length === 1 && p.to[0] === 'player')
+  ) {
+    privacy.unshift({ at: 'player', to: [...addressed], words: '' })
+  }
   const records: Bookkeeping = {
     source: 'plan',
     out: [],
@@ -794,7 +1002,7 @@ export function planBookkeeping(_content: Pack, _before: GameState, written: Tur
     places: [],
     haunts: [],
     // Planned private words (task 4b): with no reading of the prose, every line of their speaker stays private.
-    private: checkPrivate(_content, _before, written, [], []),
+    private: privacy,
     // A past event is recorded only from a reading of the prose (task 4c): the plan's is what might be told, not what was.
     history: [],
     refused: [],
@@ -843,7 +1051,7 @@ export async function bookkeep(
       const records = checkBookkeeping(content, before, written, raw)
       return { records, trace: trace(records) }
     }
-    error = 'the reply was not a JSON object'
+    error = 'the reply was not a nonempty JSON object'
   } catch (e) {
     error = (e as Error).message
   }

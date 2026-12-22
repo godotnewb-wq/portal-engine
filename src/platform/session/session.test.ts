@@ -200,7 +200,7 @@ describe('a game session', () => {
     expect(closed.reports.map((r) => r.id).sort()).toEqual(['mara', 'tobin'])
     // Two relationship calls, two memory calls, and the knowledge audit with its one correction attempt (the stand-in
     // model's empty reply can't be read; Milestone 6.6 task 6).
-    expect(roles()).toEqual(['director', 'writer', 'bookkeeper', 'summary', 'summary', 'summary', 'summary', 'summary', 'summary'])
+    expect(roles()).toEqual(['director', 'writer', 'bookkeeper', 'summary', 'summary', 'summary', 'summary', 'summary', 'summary', 'summary'])
   })
 
   it('ends a scene in one wave: the summary waits only for the relationship calls, the memories settle after (task 9)', async () => {
@@ -232,7 +232,7 @@ describe('a game session', () => {
     await session.turn('Is there a second ledger, Mara?')
     await session.judge()
     // Every witness's relationship and memory call started together, with the knowledge audit; the memories are still out.
-    expect(roles.sort()).toEqual(['knowledge', 'memory', 'memory', 'relationship', 'relationship'])
+    expect(roles.sort()).toEqual(['knowledge', 'knowledge', 'memory', 'memory', 'relationship', 'relationship'])
     expect(session.settling).toBe(true)
     const shown = await session.endScene()
     expect(shown.state.scene).toBeNull()

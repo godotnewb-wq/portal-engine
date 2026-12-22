@@ -1160,9 +1160,7 @@
         "interest": 0
       }
     },
-    "told": [
-      "knowledge.sealed-job.1"
-    ],
+    "told": [],
     "terms": [],
     "tells": [
       "oria-senn.client-is-grid-corporation"
@@ -1736,10 +1734,7 @@
         "interest": 0
       }
     },
-    "told": [
-      "knowledge.sealed-job.1",
-      "knowledge.job-pay.1"
-    ],
+    "told": [],
     "terms": [],
     "tells": [
       "oria-senn.client-is-grid-corporation"
@@ -2208,33 +2203,48 @@
     "candidates": {
       "shown": [
         "job-pay",
+        "client-is-grid-corporation",
+        "tide",
         "sealed-job",
-        "brask-friend",
-        "crew-eta",
-        "night-fee",
-        "saints-grid",
+        "crew",
+        "the-case",
+        "gin",
+        "drain",
         "brask-key",
-        "saw-the-flood",
-        "canteen-kesh",
-        "kesh-grip",
-        "network",
-        "crew-packets",
-        "gate-spiral",
-        "harl-check",
+        "chiller",
+        "oria-tab",
+        "brask-friend",
+        "night-fee",
         "brask-pass",
-        "patrol",
         "stairs-seals",
         "brask-lease",
         "workshop",
-        "visit-count",
-        "news-5-1",
-        "news-5-2",
-        "news-6-2",
-        "client-is-grid-corporation"
+        "sequence",
+        "service",
+        "lantern",
+        "sef-tip",
+        "vex-runs",
+        "crew-eta",
+        "saints-grid"
       ],
-      "over": 15
+      "over": 17
     },
     "missing": [],
+    "coverage": {
+      "required": [
+        "m1",
+        "m2",
+        "linked:client-is-grid-corporation",
+        "linked:the-case",
+        "linked:tide",
+        "linked:crew"
+      ],
+      "first": "object",
+      "world": "object",
+      "open": [],
+      "omitted": [],
+      "remaining": []
+    },
     "refused": [],
     "director": [],
     "pool": {

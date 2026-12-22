@@ -447,7 +447,14 @@ export function renderReport(content: Pack, bench: BenchRun): string {
     ),
     '## Knowledge in turns',
     '',
-    renderTurnKnowledge(turnKnowledgeStats(bench.scenarios.flatMap((run) => run.turns))),
+    renderTurnKnowledge(
+      turnKnowledgeStats(
+        bench.scenarios.flatMap((run) => run.turns),
+        bench.scenarios.some((run) => run.bookkeeping)
+          ? bench.scenarios.flatMap((run) => (run.bookkeeping ?? []).map((b) => b.records))
+          : undefined
+      )
+    ),
     '',
     '## Tokens by role',
     '',

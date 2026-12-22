@@ -1,5 +1,7 @@
 # engine/codex
 
+**Milestone 6.6 Task 9c.** `keywordHits` counts each distinct authored cue once across the supplied texts. Use it to rank candidates. Repetition gives no extra weight and a hit establishes no fact or entitlement.
+
 **Milestone 6.6 Task 2.** The migrated packs use the codex for stable public identities. Restricted or revisable claims live in [the knowledge pool](../knowledge/README.md). The legacy circles checks below remain available for old pack data. **Task 3:** the codex has no `secret` level: secrets are pool entries with keeping records (knowledge pool design §§10–11), so `known-by`, `cap`, `Knower.holds` and `mayHold` are gone, and a header that asks for them is refused.
 
 The codex: a pack's lore as one Markdown file per entry under `codex/`, read into entries the prompt layers will draw on (milestone 3). Each file has a small header in a YAML subset (`header.ts`, parsed by hand so the engine imports only zod) and a body that is the entry's full text. Every entry has a `title`, its heading; an entry for a thing with an in-world name also has a `label`, and only a labelled entry may have `aliases` (milestone 3.5). The id comes from the path: the top folder names the kind (`locations`, `factions`, `species`, `philosophies`, `concepts`, `current`, `history`, `background`), each folder below adds a part, and `main.md` takes its folder's id.

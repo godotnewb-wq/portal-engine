@@ -126,7 +126,12 @@ export async function playScene(
       if (prompt.system.startsWith('You check what one scene')) {
         prompts.push(promptText('knowledge audit', prompt))
         const ids = [...prompt.user.matchAll(/^- \[(m\d+)\]/gm)].map((m) => m[1]!)
-        return JSON.stringify({ marks: ids.map((id) => ({ id, degree: 'said', words: '' })), missed: [], settled: [] })
+        const linked = prompt.user.match(/^Related entries requiring separate answers: (.+?)\. For EACH/m)?.[1]?.split(', ') ?? []
+        return JSON.stringify({
+          marks: ids.map((id) => ({ id, degree: 'said', words: '' })),
+          missed: linked.map((entry) => ({ entry, degree: 'none' })),
+          settled: []
+        })
       }
       const id = order[asked++]!
       prompts.push(promptText(`memory: ${id}`, prompt))

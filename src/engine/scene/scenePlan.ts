@@ -1,7 +1,8 @@
 import { z } from 'zod'
 import { candidates, mentions } from '@engine/codex'
 import type { Feeling } from '@engine/characters'
-import { firstName, namesCharacter } from '@engine/core'
+import { firstName, namesCharacter, negated, passageText, quotedIn } from '@engine/core'
+import { settlementResult } from '@engine/knowledge'
 import { characterById, type Pack } from '@engine/pack'
 import { personalKnowledge, secretById, type GameState } from '@engine/state'
 import type { Ruleset } from '@engine/rules'
@@ -12,8 +13,7 @@ import { recovered } from './retrieval'
 import { validateAccompanying, validateMove, validateUnaccompanying } from './travel'
 import { timeUp, validateDrawIn, validateStays } from './room'
 import { sharedBeyond, sharedWords } from './phrases'
-import { contentWords } from './brief'
-import { addressedIn, answersAsked, askedAbout, toEveryone } from './addressed'
+import { addressedIn, askedAbout, toEveryone } from './addressed'
 import {
   list,
   MAX_CHECKS,
@@ -47,12 +47,29 @@ export const RawScenePlanSchema = z.object({
   player_action: z
     .object({ doing: text, uncertain: z.boolean().catch(false), reading: z.string().optional().catch(undefined) })
     .catch({ doing: '', uncertain: false }),
-  checks: list(PlannedCheckSchema),
+  // The dependency is private to planning. It never goes into a rolled check or the writer's brief.
+  checks: list(
+    PlannedCheckSchema.extend({
+      depends_on: z
+        .object({
+          rumor: z.string(),
+          scope: z.enum(['claim', 'effect', 'other']),
+          same_observation_possible: z.boolean()
+        })
+        .optional()
+        .catch(undefined)
+    })
+  ),
   focus: oneOrList(z.string()),
   moments: list(z.object({ who: z.string(), feels: RawFeelsSchema.optional().catch(undefined), lands: text, wants: text })),
   pressures: list(z.object({ who: z.string(), kind: text, secret: text, with: text, touched: text, approach: text })),
   // Each fact with what it is for (task 5); a bare id, as older replies give it, is read with none.
-  draws_on: list(z.object({ who: z.string(), facts: oneOrList(z.union([z.string(), z.object({ id: z.string(), for: text })])) })),
+  draws_on: list(
+    z.object({
+      who: z.string(),
+      facts: oneOrList(z.union([z.string(), z.object({ id: z.string(), for: text, answers: text.optional() })]))
+    })
+  ),
   details: list(z.object({ who: z.string(), text })),
   stakes: text,
   walk_ons: list(z.object({ id: z.string(), line: z.string() })),
@@ -77,11 +94,13 @@ export const RawScenePlanSchema = z.object({
   private: list(z.object({ who: z.string(), to: oneOrList(z.string()), what: text })),
   /** A past event someone in focus may tell, with who else was there (Milestone 6.6 task 4c). */
   history: list(z.object({ who: z.string(), with: oneOrList(z.string()), event: text })),
-  /** Rumors this turn's outcome rests on, settled (Milestone 6.6 task 5): `true` read leniently ("true", "yes"). */
+  /** The director judges what happened. Only a decisive finding can settle a claim. */
   settle: list(
     z.object({
       rumor: z.string(),
-      true: z.union([z.boolean(), z.string()]).optional().catch(undefined),
+      finding: text,
+      action: text,
+      at: text,
       reason: text,
       check: text,
       says: text
@@ -146,8 +165,7 @@ function tieFor(content: Pack, state: GameState, options: TieOption[], written: 
  *   Someone in focus without one is moved out of focus (still present), unless no one has one.
  * - **Pressures:** at most one each, for people in focus, and only from the gathered options: a secret something just
  *   said touched, or a tie in play (aims were removed in Milestone 6.5 task 3).
- * - **Facts:** only from the character's gathered pool, and only one that shares a word with what the turn asks about
- *   (`askedAbout`, task 4).
+ * - **Facts:** use only eligible accounts. A secondary speaker cites the request their answer serves.
  * - **Checks, walk-ons, departures:** `validateChecks`, `playerChecks`, `validateWalkOns`, `validateLeaves`.
  * - **Time:** one of the ruleset's duration words (`turnTime`); anything else counts as the shortest.
  * - **Travel:** a destination the player knows or one nearby, and who comes along (`validateMove`); who starts or stops
@@ -373,7 +391,7 @@ export function validateScenePlan(
       .replace(/[.\s]+$/, '')
   // The person the player asked needs what they know to answer (decided 2026-12-06: 23 of the 39 facts the check
   // dropped in m65-task4-scored were the addressed person's own), and a question to the group asks everyone.
-  const askedOf = (id: string) => addressed.includes(id) || toEveryone(input, addressed)
+  const askedOf = (id: string) => addressed.includes(id) || toEveryone(input, addressed) || (!addressed.length && focus[0] === id)
   for (const d of raw.draws_on) {
     const id = who(d.who)
     if (!id || !focus.includes(id)) {
@@ -401,9 +419,15 @@ export function validateScenePlan(
             }
           : undefined)
       if (!fact) fix(`${id} can't draw on "${f}": ${lookup ? 'no room left in what they draw on' : 'not in their pool'}`)
-      // A fact handed over gets said (W5: a flood fact nobody asked about became a line), so one that shares nothing
-      // with what the turn asks about stays off (task 4, *tune*). A detail the director adds for stated terms stays.
-      else if (asked.size > 0 && !askedOf(id) && !answersAsked(fact.text, asked))
+      // A secondary speaker can answer in entirely different words. Validate the
+      // director's citation against this input, never against the hidden answer.
+      else if (
+        !askedOf(id) &&
+        (typeof given === 'string' ||
+          !why ||
+          !given.answers ||
+          !input.split(/(?<=[.!?])\s+/).some((line) => passageText(line) === passageText(given.answers!)))
+      )
         fix(`${id} can't draw on "${f}": nothing in it answers what was asked`)
       else if (!(pools[id] ?? []).some((x) => x.id === fact.id)) (pools[id] ??= []).push(why ? { ...fact, for: why } : fact)
     }
@@ -489,7 +513,13 @@ export function validateScenePlan(
     state,
     raw.settle,
     gathered,
-    checks.map((c) => c.id),
+    checks.map((c) => {
+      const sources = raw.checks.filter((r) => r.id === c.id)
+      const source = sources.length === 1 && sources[0]?.stakes === c.stakes ? sources[0] : undefined
+      const test = source?.depends_on
+      const decisive = source?.stakes.trim() && test?.scope === 'claim' && !test.same_observation_possible
+      return { id: c.id, dependency: decisive ? test.rumor.trim().replace(/^\[|\]$/g, '') : '' }
+    }),
     input,
     fix
   )
@@ -539,34 +569,32 @@ export function validateSettle(
   state: GameState,
   raw: RawScenePlan['settle'],
   gathered: Gathered,
-  checks: string[],
+  checks: { id: string; dependency: string }[],
   input: string,
   fix: (why: string) => void
 ): Settlement[] {
   const scene = state.scene!
   const out: Settlement[] = []
-  const said = contentWords([input, ...scene.turns.flatMap((t) => [t.player, ...t.beats.map((b) => b.text)])].join('\n'))
+  const passages = new Map([['input', input]])
+  scene.turns.forEach((turn, i) => {
+    passages.set(`t${i + 1}.p`, turn.player)
+    turn.beats.forEach((beat, j) => passages.set(`t${i + 1}.${j + 1}`, beat.text))
+  })
   const secrets = sceneFacts(content, state)
     .filter((f) => f.kind === 'secret')
     .map((f) => f.text)
   for (const r of raw) {
     const name = r.rumor.trim().replace(/^\[|\]$/g, '')
     const what = `settling "${name || '(none)'}"`
-    const truth =
-      typeof r.true === 'boolean'
-        ? r.true
-        : /^(true|yes)$/i.test(r.true ?? '')
-          ? true
-          : /^(false|no)$/i.test(r.true ?? '')
-            ? false
-            : undefined
+    const result = settlementResult(r.finding.trim())
+    if (result === null) continue
     const reason = r.reason.trim()
     if (out.length >= MAX_SETTLE) {
       fix(`${what}: over the limit of ${MAX_SETTLE}`)
       continue
     }
-    if (truth === undefined) {
-      fix(`${what}: no true or false given`)
+    if (result === undefined) {
+      fix(`${what}: no valid finding`)
       continue
     }
     if (!reason) {
@@ -574,19 +602,46 @@ export function validateSettle(
       continue
     }
     const check = r.check.trim()
-    if (check && !checks.includes(check)) fix(`${what}: "${check}" isn't one of this turn's checks; not linked`)
+    const current = check ? checks.find((c) => c.id === check) : undefined
+    if (check && !current) fix(`${what}: "${check}" isn't one of this turn's checks; not linked`)
+    // The finding answers a claim. Separately require the action that needed that answer now.
+    // A conversation can still lead to visible proof in passing, judged from the finished narration at close.
+    const action = passageText(r.action)
+    const cited =
+      action &&
+      input
+        .split(/“[^”]*”|"[^"]*"/)
+        .some((part) => part.split(/(?<=[.!?])\s+|\n/).some((sentence) => !sentence.includes('?') && passageText(sentence) === action))
+    // Testing an effect can succeed without resolving its cause. The director must identify
+    // the actual dependency when setting the stakes, before proposing a private finding.
+    if (current && (!current.dependency || current.dependency !== name)) {
+      fix(`${what}: check "${check}" did not identify this claim as necessary to its stakes`)
+      continue
+    }
+    if (!current && !cited) {
+      fix(`${what}: no current check or unquoted action cited`)
+      continue
+    }
     const base = {
-      result: truth ? ('confirmed' as const) : ('disproved' as const),
+      result,
       reason: situationLine(reason, `${what}'s reason`, MOMENT_WORDS, fix),
-      ...(check && checks.includes(check) && { check })
+      ...(current && { check })
     }
     if (name === 'new' || name === 'said') {
       const says = r.says.trim()
-      const words = [...contentWords(says)].filter((w) => w.length >= 4)
+      const passage = passages.get(r.at.trim().replace(/^\[|\]$/g, ''))
       if (!says) fix(`${what}: no words given for it`)
       else if (says.split(/\s+/).length > NEW_FACT_WORDS) fix(`${what}: over ${NEW_FACT_WORDS} words`)
-      else if (words.filter((w) => said.has(w)).length < Math.min(2, words.length) || words.length === 0)
-        fix(`${what}: "${says}" wasn't said in this scene`)
+      else if (
+        !passage
+          ?.split(/(?<=[.!?])\s+/)
+          .some(
+            (clause) => quotedIn(says, clause) && negated(clause) === negated(says) && !/\b(if|unless)\b/i.test(clause.replace(says, ''))
+          )
+      )
+        fix(`${what}: "${says}" wasn't said in the cited passage`)
+      else if ([...gathered.outcomes, ...out].some((x) => passageText(x.text) === passageText(says)))
+        fix(`${what}: that claim already has a reference`)
       else if (secrets.some((t) => sharedWords(says, t) >= DETAIL_SECRET_WORDS)) fix(`${what}: it says a secret`)
       else out.push({ ref: `said.${scene.turns.length + 1}.${out.length + 1}`, text: says, ...base })
       continue

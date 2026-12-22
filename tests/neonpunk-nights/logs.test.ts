@@ -4,6 +4,7 @@ import { join } from 'node:path'
 import { beforeAll, describe, expect, it } from 'vitest'
 import { content, PACK_DIR } from './support'
 import { LogSession, readSession, type SessionLog } from '@platform/logs'
+import { timeOfDay } from '@engine/time'
 import { SCORER_VERSION } from '@engine/review'
 import { compareRuns } from '../../tools/bench/report'
 import { mockLlm, readRun, runBench, writeRun, type BenchRun } from '../../tools/bench/run'
@@ -95,6 +96,18 @@ describe('AI scoring of logs (milestone 2, A5)', () => {
     const calls = [...caught.calls.values()].filter((c) => c.role === 'scorer')
     expect(calls).toHaveLength(3)
     expect(caught.scores[0]!.callId).toBe(calls[0]!.id)
+  })
+
+  it('keeps empty scores visible as failures and permits a later explicit scoring pass', async () => {
+    const fresh = mkdtempSync(join(tmpdir(), 'logs-'))
+    const run = await runBench(content, byId('deception-uncaught'), mockLlm(), 'x', {}, { out: fresh })
+    const dir = join(fresh, run.scenarios[0]!.session)
+    expect(await scoreSession(content, dir, async () => '{}')).toEqual({ scored: 0, skipped: 0, failed: 3 })
+    expect(readSession(dir).scores).toHaveLength(0)
+    expect(await scoreSession(content, dir, scorer)).toEqual({ scored: 3, skipped: 0, failed: 0 })
+    const input = metricInput(readSession(dir))
+    input.scores[0]!.items = []
+    expect(metrics([input]).ai.turnsScored).toBe(2)
   })
 
   it('logs an unreadable reply as an error and scores nothing', async () => {
@@ -316,6 +329,19 @@ describe('npm run logs (milestone 2, A4)', () => {
     const scenario = toScenario(older, 3)
     expect(scenario.history[0]?.records).toMatchObject({ places: [], haunts: [] })
     expect(scenarioState(content, scenario).scene?.turns).toHaveLength(2)
+  })
+
+  it('replays the logged hour and elapsed minutes across midnight', () => {
+    const log = { ...caught, turns: structuredClone(caught.turns) }
+    const first = log.turns[0]!.world!
+    first.clock.before = 'Tue 10 Mar, 23:55'
+    first.minutes = 15
+    log.turns[1]!.world!.minutes = 160
+    const scene = ScenarioSchema.parse(toScenario(log, 3))
+    expect(scene.time).toBe('23:55')
+    expect(timeOfDay(scenarioState(content, scene).time)).toBe('02:50')
+    delete log.turns[0]!.world
+    expect(toScenario(log, 3).time).toBeUndefined()
   })
 
   it('to-scenario: a logged turn becomes a bench scenario that opens on the scene as it stood', () => {

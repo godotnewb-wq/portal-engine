@@ -1,7 +1,7 @@
 {
   "id": "knowledge-private-cache",
   "title": "A rumor tested at the bar: the watered gin",
-  "watchFor": "Milestone 6.6 task 9b. Vex repeats her rumor that Dunmar waters the cheap gin, in front of Brask; then the player has a glass poured and tastes it. The director decides the rumor privately when the outcome rests on it; only what the narration shows (the taste, the bottle) is proof, and those who saw it learn the answer while the others keep Vex's report. Next day Brask, asked about it, should speak from what he holds. Read the audit's proof field and the player's view at the end.",
+  "watchFor": "Milestone 6.6 task 9b. Vex attributes the watered gin to Dunmar. The player and Brask should retain her report across scenes. Taste alone leaves responsibility open. If the narration actually establishes the cause, inspect the evidence and audience separately.",
   "location": "sump-lantern",
   "cast": [
     "vex",
@@ -37,11 +37,19 @@
     "learns": [
       {
         "who": "player",
-        "entry": "gin"
+        "entry": "gin",
+        "version": 1,
+        "degree": "said",
+        "source": "vex",
+        "basis": "report"
       },
       {
         "who": "brask",
-        "entry": "gin"
+        "entry": "gin",
+        "version": 1,
+        "degree": "said",
+        "source": "vex",
+        "basis": "report"
       }
     ]
   }

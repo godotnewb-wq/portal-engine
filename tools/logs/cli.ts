@@ -21,6 +21,7 @@
 //   npm run logs -- remember <paths…> [--samples 3] [--as-logged] [--label x] [--out file.md]
 //                                                               each ended scene's witness memory calls again, on the
 //                                                               current prompt (Milestone 6.5 revision 3C)
+//   npm run logs -- audit-coverage <paths…> [--out file.md]   recorded replies only, no model calls
 //   npm run logs -- audit <paths…> [--samples 3] [--as-logged] [--label x] [--out file.md]
 //                                                               each ended scene's knowledge audit again, applied to the
 //                                                               pool as play left it, nothing kept (Milestone 6.6 task 8)
@@ -43,7 +44,7 @@ import { bookkeeperLlm, scorerLlm, summaryLlm, turnLlm } from '@platform/roles'
 import { benchSettings, modelsOf } from '../bench/config'
 import { promptSizes, renderTokenRows, tokenRows } from '../bench/records'
 import { renderTurnKnowledge, turnKnowledgeStats } from '../bench/knowledge'
-import { renderAuditReplays, replayAudits, type AuditReplay } from './audit'
+import { recordedCoverage, renderRecordedCoverage, renderAuditReplays, replayAudits, type AuditReplay } from './audit'
 import { flagsFor, metricInput, namer, packFor, sessionsAt } from './load'
 import { metrics, renderMetrics } from './metrics'
 import { materialOf, renderMaterial } from './material'
@@ -189,7 +190,12 @@ async function main(): Promise<void> {
           '',
           '## Knowledge in turns',
           '',
-          renderTurnKnowledge(turnKnowledgeStats(logs.flatMap((log) => log.turns)))
+          renderTurnKnowledge(
+            turnKnowledgeStats(
+              logs.flatMap((log) => log.turns),
+              logs.flatMap((log) => log.bookkeeping.map((b) => b.records))
+            )
+          )
         ].join('\n')
       )
       return
@@ -343,6 +349,12 @@ async function main(): Promise<void> {
         writeFileSync(file, text)
         console.log(`Written to ${file}`)
       }
+      return
+    }
+    case 'audit-coverage': {
+      const rows = sessionsAt(paths).flatMap((log) => recordedCoverage(packFor(log, option('--pack')), log))
+      if (!rows.length) throw new Error('No ended scenes under those paths.')
+      emit(renderRecordedCoverage(rows))
       return
     }
     case 'audit': {

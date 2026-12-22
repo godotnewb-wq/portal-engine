@@ -8,6 +8,7 @@ import {
   PassageSchema,
   pool,
   prune,
+  type Account,
   type Entry,
   type Gone,
   type Passage,
@@ -48,7 +49,14 @@ export function knowledgeProblems(content: Pack, state: GameState): string[] {
       const version = view.at(a.entry, a.version)
       // An answer is held only as the settled version's stored answer, all of it or a part of it (task 9a).
       const answer = version?.settlement?.answer
-      if (a.holds === 'answer') {
+      if (a.excerpt) {
+        const cited = a.excerpt
+        if (
+          a.degree !== 'part' || a.holds || !version || version.topic || a.meaning === version.text ||
+          cited.entry !== a.entry || cited.version !== a.version || cited.words !== a.meaning
+        )
+          problems.push('Unsupported account: ' + key)
+      } else if (a.holds === 'answer') {
         if (!answer || (a.degree === 'said' ? a.meaning !== answer.text : !answer.text.includes(a.meaning) || a.meaning === answer.text))
           problems.push('Unsupported account: ' + key)
       } else if (
@@ -221,9 +229,18 @@ export function personalKnowledge(content: Pack, state: GameState, id: string) {
   const scene = state.scene
   const notes = scene && { ...scene.evidence, passages: scene.evidence.passages.filter((p) => retained(scene, p)) }
   const view = knowledgePool(content, state)
+  // Index this reader's retained versions once per list. accountFor still
+  // resolves access, version, attribution and provisional evidence.
+  const held = new Map<string, Account[]>()
+  for (const account of state.knowledge.accounts) {
+    if (account.person !== id) continue
+    const list = held.get(account.entry) ?? []
+    list.push(account)
+    held.set(account.entry, list)
+  }
   return [...view.current.values()].flatMap((e) => {
     if (e.expires?.at !== undefined && e.expires.at <= state.time) return []
-    const a = accountFor(content.setting, who, e, state.knowledge, notes ?? undefined)
+    const a = accountFor(content.setting, who, e, { ...state.knowledge, accounts: held.get(e.id) ?? [] }, notes ?? undefined)
     return a ? [{ account: a, say: disclosure(a, keeping, sourceName), entry: e }] : []
   })
 }

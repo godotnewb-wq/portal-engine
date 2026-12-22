@@ -70,6 +70,26 @@ const SCENE = [
 ].join('\n')
 
 describe('a scene turn', () => {
+  it('lets another holder answer the cited question in different words', async () => {
+    const input = 'Tobin, did anybody stay late?'
+    const id = 'knowledge.after-hours.1'
+    const llm = scripted(
+      {
+        focus: ['tobin', 'mara'],
+        moments: [
+          { who: 'tobin', lands: 'asked about the shift' },
+          { who: 'mara', lands: 'can answer' }
+        ],
+        draws_on: [{ who: 'mara', facts: [{ id, for: 'someone asks who stayed late', answers: input }] }]
+      },
+      ['Tobin: "Why?"\nMara: "Tobin stayed past the bell."']
+    )
+    const out = await runTurn(fixture, yardScene(), input, llm)
+    expect(out.plan?.pools['mara']).toContainEqual(expect.objectContaining({ id }))
+    expect(llm.prompts[1]!.user).toContain('Mara knows: Tobin was in the yard after closing.')
+    expect(out.problems).toEqual([])
+    expect(llm.prompts).toHaveLength(2)
+  })
   it('plays end to end: the scene plan rides along, its view is applied, and the turn keeps what was live', async () => {
     const llm = scripted(LEDGER, [SCENE])
     const out = await runTurn(fixture, yard(), 'Is there a second ledger, Mara?', llm, () => {}, { forceNatural: 15 })
@@ -320,17 +340,23 @@ describe('what the player has heard, on the scene pipeline (task 4, Q12)', () =>
 
   it('a pool fact a line said is heard: it joins told, leaves the pool, and the writer lists it as told', async () => {
     const out = await runTurn(fixture, yardScene(13), 'How do the tallies work?', scripted(TALLIES, [SAID]))
-    const scene = out.state.scene!
+    expect(out.state.scene!.told).not.toContain('knowledge.tallies.1')
+    const confirmed = applyRecords(out.state, {
+      ...out.state.scene!.turns.at(-1)!.records!,
+      source: 'bookkeeper',
+      unaudited: false
+    })
+    const scene = confirmed.scene!
     expect(scene.told).toContain('knowledge.tallies.1')
     expect(scene.turns.at(-1)!.toldFacts).toEqual(['knowledge.tallies.1'])
-    expect((gatherScene(fixture, out.state, 'How do the tallies work?').pools['tobin'] ?? []).map((f) => f.id)).not.toContain(
+    expect((gatherScene(fixture, confirmed, 'How do the tallies work?').pools['tobin'] ?? []).map((f) => f.id)).not.toContain(
       'knowledge.tallies.1'
     )
     const next = scripted({ ...TALLIES, draws_on: [] }, ['Tobin: "Same as ever."'])
-    await runTurn(fixture, out.state, 'And the watch?', next)
+    await runTurn(fixture, confirmed, 'And the watch?', next)
     expect(next.prompts[1]!.user).toContain('# What the player has been told this scene\n- Every tally is rounded up a crate or two.')
     // Applying the same records again changes nothing.
-    expect(applyRecords(out.state, scene.turns.at(-1)!.records!)).toEqual(out.state)
+    expect(applyRecords(confirmed, scene.turns.at(-1)!.records!)).toEqual(confirmed)
   })
 })
 
@@ -358,7 +384,13 @@ describe('the director’s concrete details (task 4: a move’s `new`)', () => {
       ])
     )
     expect(llm.prompts[1]!.user).toContain('May draw on, if a line needs it: two pennies a crate.')
-    expect(out.state.scene!.told).toContain('detail.1.1')
+    expect(out.state.scene!.told).not.toContain('detail.1.1')
+    const confirmed = applyRecords(out.state, {
+      ...out.state.scene!.turns.at(-1)!.records!,
+      source: 'bookkeeper',
+      unaudited: false
+    })
+    expect(confirmed.scene!.told).toContain('detail.1.1')
   })
 })
 

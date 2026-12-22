@@ -183,6 +183,13 @@ export const mentions = (text: string, term: string): boolean => {
   const t = normalize(term).trim().replace(/^the /, '')
   return t.length > 1 && matches(normalize(text), t)
 }
+/** Retrieval only. Count each distinct cue once even in a long transcript. */
+export function keywordHits(keywords: readonly string[], texts: readonly string[]): number {
+  let hits = 0
+  for (const term of new Set(keywords)) if (texts.some((text) => mentions(text, term))) hits++
+  return hits
+}
+
 const matches = (text: string, term: string) => new RegExp(`(?<![\\w-])${escape(term).replace(/ /g, '\\s+')}(?:s|es)?(?![\\w-])`).test(text)
 
 /** Removes character names, so a keyword inside a name never triggers an entry. Case is kept for the strict match. */

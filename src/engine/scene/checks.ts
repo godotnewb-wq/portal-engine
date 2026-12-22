@@ -1,3 +1,4 @@
+import { passageText } from '@engine/core'
 import type { Beat, GameState } from '@engine/state'
 import { checkNames, nameIndex, withProseNames, type NameIndex } from '@engine/codex'
 import type { Pack } from '@engine/pack'
@@ -63,6 +64,12 @@ const PLAYER_VERBS = [
   'accept',
   'accepted',
   'accepts',
+  'decline',
+  'declined',
+  'declines',
+  'reject',
+  'rejected',
+  'rejects',
   'refuse',
   'refused',
   'refuses',
@@ -95,16 +102,50 @@ const IRREGULAR: Record<string, string> = { said: 'say', says: 'say', told: 'tel
 const stem = (verb: string) => IRREGULAR[verb] ?? verb.replace(/(?:ing|ed|es|e|s|d)$/, '').replace(/(.)\1$/, '$1')
 const PLAYER_DOES = new RegExp(`\\byou\\s+(?:\\w+ly\\s+)?(${PLAYER_VERBS.join('|')})\\b`, 'gi')
 
+// A supplied gesture does not also authorize a choice in "you nod and agree".
+const CONTINUES = new RegExp(`^\\s*,?\\s*(?:and(?: then)?|then)\\s+(?:\\w+ly\\s+)?(${PLAYER_VERBS.join('|')})\\b`, 'i')
+
 /** "you say, "…"" or "you tell her, "…"" — words in quotes put in the player's mouth. */
 const PLAYER_QUOTED =
   /\byou\s+(?:\w+\s+){0,3}?(?:say|said|reply|replied|tell|told|ask|asked|answer|answered|murmur|murmured|whisper|whispered)\b[^.!?\n]{0,40}["“]/i
 
-function playerAllows(input: string, verb: string): boolean {
-  const asked = stem(verb.toLowerCase())
-  return input
+// Match the player's own clause, including the object of a decision. A director's paraphrase
+// can clarify an object only after the input establishes an affirmative action.
+const choice = (word: string) => {
+  const v = stem(word.toLowerCase())
+  if (['accept', 'agree'].some((x) => stem(x) === v)) return 'accept'
+  if (['refuse', 'decline', 'reject'].some((x) => stem(x) === v)) return 'refuse'
+  return v
+}
+const objectOf = (text: string) =>
+  passageText(text)
+    .replace(/^(?:to |on )?(?:the |a |an |your |my )?/, '')
+    .replace(/^(?:it|that|this)$/, '')
+
+function playerAllows(input: string, verb: string, rest: string, doing: string): boolean {
+  const asked = choice(verb)
+  const outside = input
+    .replace(/“[^”]*”|"[^"]*"|‘[^’]*’|(?<!\w)'[^']*'(?!\w)/g, ' ')
+    .replace(/’/g, "'")
     .toLowerCase()
-    .split(/[^a-z']+/)
-    .some((word) => word.length > 1 && stem(word) === asked)
+  const target = objectOf(rest.split(/[.,;!?](?!\d)|\s+(?:and|then|as|while)\s+/i)[0]!)
+  return outside.split(/(?<=[.?!;])\s+|\n/).some((sentence) => {
+    if (/\b(?:if|unless|would|could|might|never|not|cannot|[a-z]+n't|suppose|assuming|provided)\b/.test(sentence)) return false
+    const action = sentence.trim().replace(/^(?:i\s+|i'm\s+)(?:\w+ly\s+)?/, '')
+    if (asked === 'ask' && /^(?:ask|whisper)\b/.test(action) && input.includes('?')) return true
+    if (sentence.includes('?')) return false
+    if (!/^(?:i\s+|i'm\s+)/.test(sentence.trim()) && !PLAYER_VERBS.includes(action.split(/\s+/)[0]!)) return false
+    return action.split(/\s+(?:and|then)\s+/).some((part) => {
+      const match = /^(?:i\s+)?(?:\w+ly\s+)?([a-z']+)\b(.*)$/.exec(part)
+      if (!match || choice(match[1]!) !== asked) return false
+      if (!['accept', 'refuse', 'promis', 'decid'].includes(asked) || !target) return true
+      const supplied = objectOf(match[2]!)
+      if (supplied === target) return true
+      // Only resolve a pronoun from the director's description. Do not replace a named object.
+      const plan = /^(?:the player |player |you |i )?(\w+)\s+(.+)$/i.exec(doing.trim())
+      return !supplied && !!plan && choice(plan[1]!) === asked && objectOf(plan[2]!) === target
+    })
+  })
 }
 
 const words = (text: string) => text.split(/\s+/).filter(Boolean).length
@@ -189,8 +230,18 @@ export function checkReply(
     if (quoted) {
       problems.push({ kind: 'player-voice', beat: n, text: quoted[0], fix: `Beat ${n} puts words in the player's mouth. Remove them.` })
     } else if (beat.kind === 'narration') {
-      for (const m of text.matchAll(PLAYER_DOES)) {
-        if (!playerAllows(input, m[1]!)) {
+      for (const start of text.matchAll(PLAYER_DOES)) {
+        let m: RegExpMatchArray = start
+        let rest = text.slice(start.index! + start[0].length)
+        let allowed = playerAllows(input, m[1]!, rest, plan.player_action.doing)
+        while (allowed) {
+          const next = CONTINUES.exec(rest)
+          if (!next) break
+          m = next
+          rest = rest.slice(next[0].length)
+          allowed = playerAllows(input, m[1]!, rest, plan.player_action.doing)
+        }
+        if (!allowed) {
           problems.push({
             kind: 'player-action',
             beat: n,

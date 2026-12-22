@@ -1,3 +1,4 @@
+import { citedSentence } from '@engine/core'
 import type { Scene, Turn } from './scene'
 import { sawTurn } from './state'
 
@@ -49,7 +50,7 @@ export const heardBy = (scene: Scene, index: number, at: At, who: string): boole
 export function toldTo(scene: Scene, id: string): string[] {
   const out = new Set<string>()
   scene.turns.forEach((t, i) => {
-    for (const f of t.records?.said ?? [])
+    for (const f of t.records?.unaudited ? [] : (t.records?.said ?? []))
       if (f.fact === id) for (const w of f.at ? hearersOf(scene, i, f.at) : presentOn(scene, i)) out.add(w)
     for (const o of t.records?.out ?? []) if (o.secret === id) for (const w of hearersOf(scene, i, o.at)) out.add(w)
   })
@@ -57,4 +58,28 @@ export function toldTo(scene: Scene, id: string): string[] {
   if (out.size === 0 && scene.told.includes(id))
     return ['player', ...scene.cast.filter((c) => !scene.departed.includes(c)), ...scene.walkOns]
   return [...out]
+}
+
+/** Delivered speculation, with no indication of whether it touches an actual secret. Use
+ * the sentence the player saw, never a model's paraphrase or a private entry's wording. */
+export function theoriesOf(scene: Scene, witness?: string) {
+  return scene.turns.flatMap((turn, i) => {
+    const records = turn.records
+    if (!records || records.unaudited) return []
+    const seen = new Set<string>()
+    return [...(records.theories ?? []), ...records.guesses].flatMap(({ at, by, words }) => {
+      if (by === 'narration' || speakerAt(turn, at) !== by) return []
+      const heard = hearersOf(scene, i, at)
+      if (witness && !heard.includes(witness)) return []
+      const line = at === 'player' ? turn.player : turn.beats[at - 1]?.text
+      if (!line) return []
+      const text = citedSentence(words, line) ?? (line === words ? line : undefined)
+      if (!text) return []
+      const passage = 't' + (i + 1) + '.' + (at === 'player' ? 'p' : at)
+      const id = passage + '.' + line.indexOf(text)
+      if (seen.has(id)) return []
+      seen.add(id)
+      return [{ id, passage, by, text, heard }]
+    })
+  })
 }

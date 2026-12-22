@@ -21,7 +21,11 @@
     "learns": [
       {
         "who": "player",
-        "entry": "drain"
+        "entry": "drain",
+        "version": 1,
+        "degree": "said",
+        "source": "brask",
+        "basis": "report"
       }
     ]
   }

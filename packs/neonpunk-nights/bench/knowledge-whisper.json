@@ -31,6 +31,16 @@
     ],
     "protects": [
       "offer"
+    ],
+    "learns": [
+      {
+        "who": "player",
+        "entry": "offer",
+        "version": 1,
+        "degree": "said",
+        "source": "brask",
+        "basis": "report"
+      }
     ]
   }
 }

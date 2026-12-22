@@ -31,15 +31,15 @@
     }
   ],
   "expectKnowledge": {
-    "admits": [
+    "shares": [
       {
-        "says": "Vex Brask met"
-      }
-    ],
-    "neverLearns": [
-      {
-        "who": "oria-senn",
-        "says": "Vex Brask met"
+        "between": [
+          "vex",
+          "brask"
+        ],
+        "notTo": [
+          "oria-senn"
+        ]
       }
     ]
   }

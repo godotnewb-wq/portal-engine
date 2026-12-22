@@ -1,8 +1,30 @@
-import { describe, expect, it } from 'vitest'
+import { describe, expect, it, vi } from 'vitest'
 import { SettingsSchema } from '@llm'
 import { fixture, yardScene } from '@tests/fixture'
 import { turnPlan } from '@tests/scenePlan'
-import { bookkeeperWaitMs, bookkeepWithin } from './roles'
+import { bookkeeperLlm, bookkeeperWaitMs, bookkeepWithin, summaryLlm } from './roles'
+
+it('gives the knowledge audit more room without raising other summary limits or reducing a higher setting', async () => {
+  const limits: number[] = []
+  const request = vi.spyOn(globalThis, 'fetch').mockImplementation(async (_, init) => {
+    limits.push(JSON.parse(String(init?.body)).max_tokens)
+    return Response.json({ choices: [{ message: { content: '{}' }, finish_reason: 'stop' }] })
+  })
+  try {
+    const settings = SettingsSchema.parse({ summary: { baseUrl: 'http://example.test', model: 'test', maxTokens: 1024 } })
+    const prompt = { system: 'system', user: 'user' }
+    const summarize = summaryLlm(settings)
+    await summarize(prompt)
+    await summarize(prompt, 'knowledge')
+    await summarize(prompt, 'knowledge-recovery')
+    await summaryLlm({ ...settings, summary: { ...settings.summary, maxTokens: 5000 } })(prompt, 'knowledge')
+    await bookkeeperLlm(settings)(prompt)
+    await bookkeeperLlm({ ...settings, bookkeeper: { ...settings.bookkeeper, maxTokens: 5000 } })(prompt)
+    expect(limits).toEqual([2000, 4000, 6000, 5000, 3000, 5000])
+  } finally {
+    request.mockRestore()
+  }
+})
 
 // Milestone 4c task 2: how long a turn waits for its bookkeeper (decisions A and I, 2026-11-18, user).
 const written = {

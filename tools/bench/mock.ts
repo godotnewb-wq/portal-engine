@@ -40,7 +40,12 @@ export function mockLlm(): BenchLlm {
       // The knowledge audit (Milestone 6.6 task 6) confirms every proposed mark as said, and finds nothing else.
       if (prompt.system.startsWith('You check what one scene')) {
         const ids = [...prompt.user.matchAll(/^- \[(m\d+)\]/gm)].map((m) => m[1]!)
-        return JSON.stringify({ marks: ids.map((id) => ({ id, degree: 'said', words: '' })), missed: [], settled: [] })
+        const linked = prompt.user.match(/^Related entries requiring separate answers: (.+?)\. For EACH/m)?.[1]?.split(', ') ?? []
+        return JSON.stringify({
+          marks: ids.map((id) => ({ id, degree: 'said', words: '' })),
+          missed: linked.map((entry) => ({ entry, degree: 'none' })),
+          settled: []
+        })
       }
       if (prompt.system.startsWith('You merge')) {
         const who = prompt.user.match(/^(\S+)'s memories/)?.[1] ?? 'Someone'

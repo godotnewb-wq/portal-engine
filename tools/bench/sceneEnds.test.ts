@@ -1,11 +1,31 @@
 import { describe, expect, it } from 'vitest'
 import type { SceneEndTrace } from '@engine/relationships'
-import { renderSceneEnds, sceneEndStats } from './sceneEnds'
+import { coverageRows, renderSceneEnds, sceneEndStats } from './sceneEnds'
 
 // The scene-end measures over a run (Milestone 6 task 11; scene end calls, Measures).
 const end = (over: Partial<SceneEndTrace>): SceneEndTrace => ({ sceneId: 's', at: '', witnesses: [], calls: [], ...over })
 
 describe('the scene-end measures', () => {
+  it('counts recovered decisions separately from open, omitted and invalid responses', () => {
+    const summary = coverageRows([
+      {
+        required: ['m1', 's1', 'h1'],
+        omitted: ['s1'],
+        open: ['s1', 'h1'],
+        remaining: ['h1'],
+        first: 'object',
+        retry: 'object',
+        correction: 'both'
+      },
+      { required: ['linked:lock'], omitted: [], open: [], remaining: [], first: 'object', retry: 'empty object', correction: 'unshown' }
+    ]).join('\n')
+    expect(summary).toContain('output problems including mixed causes | 1 of 2')
+    expect(summary).toContain('mandatory proof | 1 required, 1 omitted, 0 submitted but unresolved, 1 recovered, 0 still open')
+    expect(summary).toContain('mandatory history | 1 required, 0 omitted, 1 submitted but unresolved, 0 recovered, 1 still open')
+    expect(summary).toContain('mandatory linked entries | 1 required, 0 omitted')
+    expect(coverageRows([])).toEqual([])
+  })
+
   it('report witnesses per scene, the quiet share, re-runs, disagreement, the wait and "Settling…"', () => {
     const stats = sceneEndStats(
       [

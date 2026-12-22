@@ -73,6 +73,9 @@ describe('what the bookkeeper is shown', () => {
     // A migrated secret is named by its short form: what is hidden, apart from the background in full.
     expect(p.user).toMatch(/\[mara\.two-books\] Mara's secret: [A-Za-z][^.]*\. In full: /)
     expect(p.system).toContain('Only the hidden part counts')
+    expect(p.system).toContain('Omit empty lists')
+    expect(parseBookkeeping('{"changed":""}')).toMatchObject({ private: [], terms: [], theories: [], changed: '' })
+    expect(parseBookkeeping('{}')).toBeUndefined()
     expect(p.user).toContain('1. Tobin: "Nothing happened."')
     expect(p.user).toContain('2. (narration) Mara looks away.')
     expect(p.user).toContain('(player): What happened last night?')
@@ -304,7 +307,13 @@ describe('when the call fails (decision L, change 1)', () => {
     expect(failed.records).toMatchObject({ source: 'plan', unaudited: true })
     expect(failed.trace).toMatchObject({ turnId: 't1', error: 'timeout', calls: [{ role: 'bookkeeper', error: 'timeout' }] })
     const garbled = await bookkeep(fixture, yardScene(), written, async () => 'sorry')
-    expect(garbled.trace.error).toBe('the reply was not a JSON object')
+    expect(garbled.trace.error).toBe('the reply was not a nonempty JSON object')
+    const empty = await bookkeep(fixture, yardScene(), written, async () => '{}')
+    expect(empty.records).toMatchObject({ source: 'plan', unaudited: true, out: [] })
+    expect(empty.trace.error).toBeDefined()
+    const negative = await bookkeep(fixture, yardScene(), written, async () => '{"facts":[],"secrets":[]}')
+    expect(negative.records).toMatchObject({ source: 'bookkeeper', said: [], out: [] })
+    expect(negative.trace.error).toBeUndefined()
     const good = await bookkeep(fixture, yardScene(), written, async () =>
       JSON.stringify({ secrets: [{ id: TOBIN, at: 1, how: 'stated', words: 'I did', answers: 'player' }] })
     )
@@ -444,7 +453,7 @@ describe('the bookkeeper records places and haunts the prose told the player of'
   it('matches a place by its name and a haunt by the person and the place', () => {
     const records = run({
       places: [{ name: 'the ferry steps', at: 1, words: 'the Ferry Steps' }],
-      haunts: [{ who: 'Wren', place: 'Ferry Steps', at: 1, words: 'Wren runs the night ferry off the Ferry Steps' }]
+      haunts: [{ who: 'Wren', place: 'Ferry Steps', when: 'night', at: 1, words: 'Wren runs the night ferry off the Ferry Steps' }]
     })
     expect(records.places).toEqual([{ place: 'location.lower.riverside.ferry-steps', at: 1, words: 'the Ferry Steps' }])
     expect(records.haunts).toEqual([
@@ -527,7 +536,8 @@ describe('keeping the record true (task 6)', () => {
     answers: '',
     what,
     at,
-    words: ''
+    words: what,
+    to: 'player'
   })
   const change = (kind: string, term: string, at: number | 'player' = 1, more: object = {}) => ({
     kind,
@@ -535,7 +545,9 @@ describe('keeping the record true (task 6)', () => {
     answers: '',
     what: '',
     at,
-    words: '',
+    words: 'Done.',
+    scope: 'whole',
+    pending: false,
     ...more
   })
   /** The yard scene after the records of earlier turns, so their terms stand on the table. */
@@ -543,12 +555,19 @@ describe('keeping the record true (task 6)', () => {
     let state = yardScene()
     records.forEach((terms, i) => {
       const id = `t${i + 1}`
+      const input = 'Done.'
+      const beats: Beat[] = []
+      const cited = terms.map((c) => {
+        if (c.at === 'player') return c
+        const words = c.words || c.what
+        beats.push(say(c.at === 1 ? 'tobin' : 'mara', words))
+        return { ...c, at: beats.length, words }
+      })
       const base = {
         ...state,
-        scene: { ...state.scene!, turns: [...state.scene!.turns, TurnSchema.parse({ id, player: 'Well?', beats: [] })] }
+        scene: { ...state.scene!, turns: [...state.scene!.turns, TurnSchema.parse({ id, player: input, beats })] }
       }
-      const beats = [say('tobin', 'Three pennies a crate, paid at the gate.'), say('mara', 'Done.')]
-      const kept = checkBookkeeping(fixture, base, turn(beats, { input: 'Deal.' }), reply([], { terms }))
+      const kept = checkBookkeeping(fixture, state, turn(beats, { input }), reply([], { terms: cited }))
       state = applyRecords(base, kept)
     })
     return state
@@ -568,9 +587,11 @@ describe('keeping the record true (task 6)', () => {
   it('records an offer with who made it, from the line, and its exact terms', () => {
     const state = afterTurns([offer('ignored', 'three pennies a crate, paid at the gate')])
     expect(state.scene!.terms).toEqual([
-      { id: 'term.1', by: 'tobin', what: 'three pennies a crate, paid at the gate', turn: 't1', status: 'open' }
+      { id: 'term.1', by: 'tobin', to: 'player', what: 'three pennies a crate, paid at the gate', turn: 't1', status: 'open' }
     ])
-    expect(termLines(fixture, state)).toEqual(["- [term.1] Tobin's offer: three pennies a crate, paid at the gate. Open: not agreed."])
+    expect(termLines(fixture, state)).toEqual([
+      "- [term.1] Tobin's offer to Kit: three pennies a crate, paid at the gate. Open: not agreed."
+    ])
   })
 
   it('an acceptance only by the one the offer was made to, on screen; the player only in the player’s words', () => {
@@ -584,7 +605,7 @@ describe('keeping the record true (task 6)', () => {
 
   it('a demand or a counteroffer is no agreement; a counteroffer closes the term it answers and opens its own', () => {
     const state = afterTurns(
-      [offer('', 'three pennies a crate, paid at the gate')],
+      [{ ...offer('', 'three pennies a crate, paid at the gate'), to: 'mara' }],
       [{ kind: 'counter', term: '', answers: 'term.1', what: 'two pennies a crate, half now', at: 2, words: '' }]
     )
     expect(state.scene!.terms.map((t) => [t.id, t.by, t.status, t.answers])).toEqual([
@@ -594,7 +615,7 @@ describe('keeping the record true (task 6)', () => {
     expect(termLines(fixture, state)[1]).toBe("- [term.2] Mara's counteroffer to Tobin: two pennies a crate, half now. Open: not agreed.")
     // A counteroffer changes the points it names; the rest of the term still stands (facts design §8, 2026-12-11).
     expect(termLines(fixture, state)[0]).toBe(
-      "- [term.1] Tobin's offer: three pennies a crate, paid at the gate. Countered by Mara on the points the counteroffer changes; the rest stands."
+      "- [term.1] Tobin's offer to Mara: three pennies a crate, paid at the gate. Countered by Mara on the points the counteroffer changes; the rest stands."
     )
   })
 
@@ -625,7 +646,11 @@ describe('keeping the record true (task 6)', () => {
       [],
       {},
       {
-        terms: [offer('', 'the tally, for nothing', 1), offer('', 'three pennies a crate', 2), change('accept', 'new', 3)]
+        terms: [
+          offer('', 'the tally, for nothing', 1),
+          { ...offer('', 'three pennies a crate', 2), to: 'mara' },
+          change('accept', 'new', 3)
+        ]
       }
     )
     expect(r.terms.map((t) => [t.kind, t.term, t.by])).toEqual([
@@ -659,7 +684,7 @@ describe('keeping the record true (task 6)', () => {
 
     it('a counteroffer on one point leaves the rest of the term standing, and its acceptance closes it', () => {
       const state = afterTurns(
-        [condition],
+        [{ ...condition, to: 'mara' }],
         [{ kind: 'counter', term: '', answers: 'term.1', what: 'paid if dry, and paid half if opened', at: 2, words: '' }],
         [change('accept', 'term.2', 1)]
       )
@@ -681,6 +706,7 @@ describe('keeping the record true (task 6)', () => {
       {
         id: 'term.1',
         by: 'tobin',
+        to: 'player',
         what: 'forty a head, half when the case is in your hands, half on delivery',
         turn: 't1',
         status: 'accepted',

@@ -86,7 +86,13 @@ const receipt = z.object({
  * Someone's account of a version. `holds: 'answer'` binds it to the settled version's answer (what proof showed) rather
  * than the entry's own text, which for a settled rumor is the original report (§5.3; Milestone 6.6 task 9a).
  */
-const account = receipt.extend({ entry: key, version, holds: z.literal('answer').optional() })
+const account = receipt.extend({
+  entry: key,
+  version,
+  holds: z.literal('answer').optional(),
+  // An audited part can be a paraphrase. Keep only the words conveyed, never the whole line.
+  excerpt: z.object({ scene: key, passage: key, entry: key, version, words: key }).optional()
+})
 export type Account = z.infer<typeof account>
 export const KnowledgeSchema = z.object({
   changes: z.array(EntrySchema),

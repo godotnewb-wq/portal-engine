@@ -1,7 +1,6 @@
-import { mentions } from '@engine/codex'
-import { codexFactionId } from '@engine/codex'
+import { keywordHits, mentions, codexFactionId } from '@engine/codex'
 import { outcome, type Entry } from '@engine/knowledge'
-import type { Pack } from '@engine/pack'
+import { locationById, placeIdOf, type Pack } from '@engine/pack'
 import { knowledgePool, sceneSettlements, type GameState } from '@engine/state'
 import { openBusiness, placeChain, tieOf } from './retrieval'
 
@@ -53,15 +52,27 @@ export function outcomeCandidates(
   const notes = sceneSettlements(scene)
   const { here } = placeChain(content, state)
   const business = new Set(openBusiness(state))
+  const recent = scene.turns.slice(-content.ruleset.scene.recentTurns).map((t) => t.player)
   const ranked = [...knowledgePool(content, state).current.values()].flatMap((e, order) => {
     if (e.topic || (e.expires?.at !== undefined && state.time >= e.expires.at)) return []
     const tie = tieOf(content, state, e)
     const close = tie === 'person' || tie === 'place' || tie === 'business'
-    const asked = e.keywords.some((k) => mentions(input, k))
+    const hits = keywordHits(e.keywords, [input])
+    const asked = hits > 0
     const lore =
       (e.ties.things ?? []).some((t) => brought.has(t)) ||
       e.ties.groups.some((g) => brought.has(codexFactionId(content.setting, g))) ||
-      e.ties.places.some((p) => brought.has(p))
+      e.ties.places.some((p) => {
+        if (brought.has(p)) return true
+        // Scene ties often name a location file while triggered lore names its codex entry.
+        const location = locationById(content, p)
+        const codex = location && placeIdOf(location)
+        // A conditional rule may still govern a follow-up about the place
+        // the player just named. This lookup never grants speaker access.
+        return (
+          (!!codex && brought.has(codex)) || (!!location && !!e.conditions && asked && recent.some((text) => mentions(text, location.name)))
+        )
+      })
     // This place's own (or open business's) always come: actions here are resolved by them. Beyond them, only what the
     // action is about: the player's words, or a thing the conversation brought up. A tie to someone present ranks; alone
     // it brought in what they know, not what governs the action (whose friend a fixer took the mechanic to be, every turn).
@@ -95,10 +106,10 @@ export function outcomeCandidates(
     }
     // The rest rank, asked and tied first, and only `scene.outcomeFacts` of them come.
     const rank = asked && (close || lore) ? 0 : asked ? 1 : 2
-    return [{ item, own, rank, order }]
+    return [{ item, own, rank, hits, order }]
   })
   const byRank = (a: (typeof ranked)[number], b: (typeof ranked)[number]) =>
-    a.rank - b.rank || Number(!!b.item.conditions) - Number(!!a.item.conditions) || a.order - b.order
+    a.rank - b.rank || Number(!!b.item.conditions) - Number(!!a.item.conditions) || b.hits - a.hits || a.order - b.order
   const others = ranked.filter((x) => !x.own)
   const fromPool = [
     ...ranked.filter((x) => x.own).sort((a, b) => a.order - b.order),

@@ -1,4 +1,4 @@
-import { hearersOf, toldTo, type GameState, type Scene } from '@engine/state'
+import { theoriesOf, hearersOf, toldTo, type GameState, type Scene } from '@engine/state'
 import { type Ruleset } from '@engine/rules'
 import { characterById, locationById, type Pack } from '@engine/pack'
 import { textureAt, tierById } from '@engine/world'
@@ -85,7 +85,9 @@ export function sceneSoFar(content: Pack, state: GameState, lore: TurnLore): { b
     // Where everyone was when the scene opened (Milestone 5 task 8), so the plan keeps people where they are.
     scene.opening && scene.opening.length > 0 && `# How the scene opened\n${scene.opening.map((b) => b.text).join('\n')}`,
     scene.summary && `# Earlier in the scene\n${scene.summary}`,
-    recent.length > 0 ? `# Last turns\n${recent.map((t) => turnText(content, player.name, t)).join('\n\n')}` : '# The scene opens now.',
+    recent.length > 0
+      ? `# Last turns\n${recent.map((t, i) => turnText(content, player.name, t, scene.turns.length - recent.length + i + 1)).join('\n\n')}`
+      : '# The scene opens now.',
     cutIn(content, state) && `# Cut in\n${cutIn(content, state)}`,
     said.length > 0
       ? `# Already said on screen (anyone who heard it can use these)\n${said.map((f) => `- [${f.id}] ${f.text}${heardOnly(content, state, f.id)}`).join('\n')}`
@@ -173,9 +175,18 @@ export function cutIn(content: Pack, state: GameState): string | undefined {
  */
 export function claimLines(content: Pack, state: GameState): string[] {
   const scene = state.scene!
-  return scene.turns.flatMap((t, i) =>
-    (t.records?.leaks ?? [])
-      .filter((l) => l.by !== 'narration' && l.by !== 'player' && !scene.told.includes(l.secret))
-      .map((l) => `- ${speakerName(content, l.by)} said, as if they knew it, "${l.words}" (turn ${i + 1}). Nobody has confirmed it.`)
+  const name = (id: string) => (id === 'player' ? state.player.name : speakerName(content, id))
+  const audience = (heard: string[]) =>
+    presentCast(scene).every((id) => heard.includes(id)) ? '' : ' (heard only by ' + listed(heard.map(name)) + ')'
+  const theories = theoriesOf(scene).map((t) => '- ' + name(t.by) + ' speculated: "' + t.text + '"' + audience(t.heard))
+  return theories.concat(
+    scene.turns.flatMap((t, i) =>
+      (t.records?.leaks ?? [])
+        .filter((l) => l.by !== 'narration' && l.by !== 'player' && !scene.told.includes(l.secret))
+        .map(
+          (l) =>
+            `- ${speakerName(content, l.by)} said, as if they knew it, "${l.words}" (turn ${i + 1}). Nobody has confirmed it.${audience(hearersOf(scene, i, l.at))}`
+        )
+    )
   )
 }

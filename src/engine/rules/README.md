@@ -1,5 +1,7 @@
 # engine/rules
 
+**Milestone 6.6 Task 9c.** `bookkeeper.otherFacts` is an optional positive limit for supplementary speaker and place facts. Omit it to preserve the complete supplementary list. It never reduces the facts selected for the writer.
+
 Story checks, read entirely from the pack's ruleset: attributes and their modifier formula, skills, rank caps by level, difficulty words and their targets, degree margins, criticals, advantage (never stacked; advantage and disadvantage cancel) and assists. The ruleset also holds the codex's tuning (`codex`: the entry word cap, the scene and triggered layers' token budgets; the lore lines a turn went with the `situation` pipeline in Milestone 5 task 9, and a ruleset or saved setting that still has `loreLines` loads without it). **Lore budgets** (`loreBudgets.ts`): the player may override the scene and triggered budgets in Settings, one set for every pack; `cleanLoreBudgets` keeps only numbers within `LORE_BUDGET_BOUNDS` (rounded and clamped, with warnings) and `loreBudgets(ruleset, overrides)` gives the budgets in effect and which were set.
 
 **Public API** (`@engine/rules`)

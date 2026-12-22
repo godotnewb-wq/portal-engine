@@ -16,8 +16,8 @@ import {
   type WitnessReport
 } from './summary'
 
-/** Asks the summary model: a witness's relationship call or memory call, or a consolidation. */
-export type Summarize = (prompt: Prompt) => Promise<LlmReply>
+/** The knowledge audit shares the summary profile but needs room for every required decision. */
+export type Summarize = (prompt: Prompt, purpose?: 'knowledge' | 'knowledge-recovery') => Promise<LlmReply>
 
 /** What the end of a scene did, for the logs: each witness's call, what was read from it, and what changed. */
 export interface SceneEndTrace {
@@ -195,7 +195,7 @@ const memoryCallId = (sceneId: string, id: string) => `${sceneId}:memory:${id}`
  * One witness's memory call (memory §3; scene end calls #4, Milestone 6 task 9): run in the same wave as the
  * relationship calls, on the scene as it ended, so it sees none of the relationship answers and assumes no tie changed.
  * A re-run after a tie change is the same call on the state with the change in it (`tieEvents`), which its prompt
- * tells. A failed or empty reply keeps the plain memory; it never throws.
+ * tells. A failed or unusable reply keeps the plain memory. An explicit empty list is a valid choice.
  */
 export async function rememberScene(
   content: Pack,
@@ -213,7 +213,11 @@ export async function rememberScene(
       summarize(prompt)
     )
     const memory = parseSummary(content.ruleset, reply)
-    return { id, memory: memory.memories.length > 0 ? memory : { ...memory, memories: plainSummary(content, state, id).memories } }
+    return {
+      id,
+      memory:
+        memory.memories.length > 0 || memory.intentionalEmpty ? memory : { ...memory, memories: plainSummary(content, state, id).memories }
+    }
   } catch (error) {
     return { id, memory: plainSummary(content, state, id), error: (error as Error).message }
   }
@@ -287,6 +291,7 @@ export function closeScene(
         unconfirmed: audit.unconfirmed,
         ...(audit.candidates && { candidates: audit.candidates }),
         ...(audit.missing && { missing: audit.missing }),
+        ...(audit.coverage && { coverage: audit.coverage }),
         refused,
         director: sceneSettlements(state.scene!).flatMap((s) => (s.entry ? [{ entry: s.entry, result: s.result }] : [])),
         pool: poolChange(content, state.knowledge, next.knowledge)

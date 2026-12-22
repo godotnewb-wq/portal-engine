@@ -1,5 +1,5 @@
 import { existsSync, readFileSync } from 'node:fs'
-import { SettingsSchema, isConfigured, profileFor, type Settings } from '@llm'
+import { LLM_PROFILE_IDS, REASONING_LEVELS, SettingsSchema, isConfigured, profileFor, type Settings } from '@llm'
 import { cleanLoreBudgets, type LoreBudgetOverrides } from '@engine/rules'
 
 /**
@@ -11,6 +11,18 @@ import { cleanLoreBudgets, type LoreBudgetOverrides } from '@engine/rules'
  * The file wins where both are given.
  */
 export function benchSettings(configPath: string | undefined, env: Record<string, string | undefined>): Settings {
+  const settings = configuredSettings(configPath, env)
+  // A one-run comparison can change the effort without editing any saved profile.
+  const requested = env['BENCH_REASONING']
+  if (requested) {
+    const level = REASONING_LEVELS.find((x) => x === requested)
+    if (!level) throw new Error('BENCH_REASONING must be one of ' + REASONING_LEVELS.join(', '))
+    for (const id of LLM_PROFILE_IDS) settings[id].reasoning = level
+  }
+  return settings
+}
+
+function configuredSettings(configPath: string | undefined, env: Record<string, string | undefined>): Settings {
   if (configPath && existsSync(configPath)) return SettingsSchema.parse(JSON.parse(readFileSync(configPath, 'utf8')))
   const endpoint = { baseUrl: env['BENCH_BASE_URL'] ?? '', apiKey: env['BENCH_API_KEY'] ?? '' }
   const model = (name: string | undefined) => (name ? { ...endpoint, model: name } : {})

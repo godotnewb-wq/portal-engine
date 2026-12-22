@@ -110,9 +110,10 @@ describe('reading a new entry', () => {
       reply({
         text: 'When the river runs high the pump floods the cellar.',
         ties: { people: ['tobin'], places: [place] },
-        compared: ['pump', 'lock-order']
+        compared: ['pump', 'lock-order'],
+        review: [{ entry: 'after-closing', meaning: 'distinct' }]
       }),
-      ['pump', 'lock-order']
+      ['pump', 'lock-order', 'after-closing']
     )
     expect(checked.problems).toEqual([])
   })
@@ -125,17 +126,72 @@ describe('reading a new entry', () => {
     expect(read.outcome!.admissions![0]!.ties).toEqual({ people: [], places: [], groups: [] })
   })
 
+  it('separates missing context from a malformed proposal in the same reply', async () => {
+    const proposed = { text: 'When the river runs high the pump floods the cellar.', ties: { people: ['tobin'], places: [place] } }
+    const check = (over: object) => auditKnowledge(pack, state(), async () => reply({ ...proposed, ...over }))
+    expect((await check({})).coverage?.correction).toBe('unshown')
+    expect((await check({ ties: { people: ['wren'], places: [place] } })).coverage?.correction).toBe('both')
+  })
+
+  it('repairs comparisons by id without letting the correction change the claim or its source', async () => {
+    const text = 'When the river runs high the pump floods the cellar.'
+    const proposed = reply({ text, how: 'hearsay', ties: { people: ['tobin'], places: [place] } })
+    const row = {
+      id: 'a1',
+      at: 't2.5',
+      text: 'A different claim.',
+      how: 'shown',
+      compared: ['pump', 'lock-order'],
+      review: [{ entry: 'after-closing', meaning: 'distinct' }]
+    }
+    for (const comparisons of [[row], [{ ...row, id: 'unknown' }], [row, row]]) {
+      const replies = ['{}', proposed, JSON.stringify({ comparisons })]
+      const trace = await auditKnowledge(pack, state(), async (p) => {
+        if (replies.length === 1) expect(p.user).toContain('[a1] t1.1')
+        return replies.shift()!
+      })
+      if (comparisons.length === 1 && comparisons[0]!.id === 'a1') {
+        expect(trace.outcome.admissions).toMatchObject([{ passage: 't1.1', text, how: 'hearsay' }])
+        expect(trace.outcome.deferred).toEqual([])
+      } else {
+        expect(trace.outcome.admissions).toEqual([])
+        expect(trace.outcome.deferred).toEqual(['t1.1: ' + text])
+      }
+    }
+  })
+
   it('holds back a new entry still not compared after the correction attempt', async () => {
     const bad = reply({ text: 'When the river runs high the pump floods the cellar.', ties: { people: ['tobin'], places: [place] } })
     const prompts: string[] = []
     const trace = await auditKnowledge(pack, state(), async (p) => (prompts.push(p.user), bad))
-    expect(prompts[1]).toContain(`- [pump] fact: ${PUMP}`)
+    expect(prompts[2]).toContain(`- [pump] fact: ${PUMP}`)
     expect(trace.outcome.admissions).toEqual([])
     expect(trace.outcome.deferred).toEqual(['t1.1: When the river runs high the pump floods the cellar.'])
   })
 })
 
 describe('admitting a new entry', () => {
+  it('counts only distinct admissions and keeps a concrete lead ahead of overflow without losing an existing mark', () => {
+    const lines = [
+      'The east wharf now takes barges.',
+      'The dock crane was repaired last week.',
+      'The tavern on the quay has a new landlord.',
+      'A ferry ticket for tomorrow lies under the bench.'
+    ]
+    const state = played([...lines.map(narrate), say('tobin', PUMP)])
+    const proposals = lines.map((text, i) => admission({ text, short: text, passage: 't1.' + (i + 1), keywords: [], followUp: i === 3 }))
+    const result = added(
+      state,
+      outcome({
+        admissions: [proposals[0], ...proposals],
+        marks: [{ entry: 'pump', passage: 't1.5', degree: 'said', from: 'missed' }]
+      })
+    )
+    expect(result.changes.map((e) => e.text)).toEqual([lines[3], lines[0], lines[1]])
+    expect(result.refused.filter((r) => r.includes('over the limit'))).toHaveLength(1)
+    expect(holds(result.after, 'player', 'pump')?.account.source).toBe('tobin')
+  })
+
   it('makes what the narration shows a fact, known firsthand by all who saw it, and by no one through its audience', () => {
     const state = played([narrate('A new barge berth has opened beside the yard this month.')])
     const { changes, after } = added(state, outcome({ admissions: [admission()] }))
@@ -153,9 +209,9 @@ describe('admitting a new entry', () => {
       ties: { people: ['tobin'], places: [place], groups: [] }
     })
     const fact = added(played([line]), outcome({ admissions: [{ ...firsthand, support: ['pump'] }] }))
-    // "Every spring" says more than the pump entry, so it is new; Tobin's knowledge of the pump supports it.
-    expect(fact.changes[0]).toMatchObject({ kind: 'fact', origin: 'tobin' })
-    expect(holds(fact.after, 'tobin', 'night-n1')?.account).toMatchObject({ basis: 'firsthand' })
+    // "Every spring" adds a frequency the previous account never established.
+    expect(fact.changes[0]).toMatchObject({ kind: 'rumor' })
+    expect(holds(fact.after, 'tobin', 'night-n1')?.account).toMatchObject({ basis: 'report' })
     expect(holds(fact.after, 'mara', 'night-n1')?.say).toBe('Tobin reported: The yard pump now floods the cellar every spring.')
     const odo = added(
       played([say('odo', 'They say the pump floods the cellar every spring now.')]),
@@ -165,6 +221,15 @@ describe('admitting a new entry', () => {
     const hearsay = added(played([line]), outcome({ admissions: [{ ...firsthand, how: 'hearsay' }] }))
     expect(hearsay.changes[0]).toMatchObject({ kind: 'rumor' })
     expect(holds(hearsay.after, 'tobin', 'night-n1')?.account).toMatchObject({ basis: 'report', source: 'hearsay' })
+  })
+
+  it('separates an independent observation from speculation in the same speech', () => {
+    const words = 'I bet the guild paid for it.'
+    const a = admission({ how: 'firsthand', support: ['experience'], review: { distinct: [] } })
+    const state = played([say('mara', a.text + ' ' + words)], { theories: [{ by: 'mara', at: 1, words }] })
+    const { changes, refused } = added(state, outcome({ admissions: [{ ...a, text: words, short: 'guild paid' }, a] }))
+    expect(refused.join(' ')).toContain('guess')
+    expect(changes.map((e) => e.text)).toEqual([a.text])
   })
 
   it("never makes the player's word a fact", () => {
@@ -266,6 +331,24 @@ describe('a shared event', () => {
     ])
     expect(holds(after, 'tobin', 'night-h1')?.account).toMatchObject({ basis: 'firsthand' })
     expect(holds(after, 'odo', 'night-h1')?.say).toBe('Mara reported: Tobin pulled Mara out of the cellar the night it flooded.')
+  })
+
+  it('requires comparison with the shared event on a later telling even with no keywords', () => {
+    const original = told()
+    const event = 'Tobin pulled Mara out of the cellar the night it flooded.'
+    const { after } = added(original, outcome({ history: [{ passage: 't1.1', by: 'mara', participants: ['mara', 'tobin'], event }] }))
+    const next = { ...told(), knowledge: after.knowledge }
+    next.scene!.id = 'later'
+    const line = buildAuditPrompt(pack, next)
+      .user.split('\n')
+      .find((line) => line.includes('[h1]'))
+    expect(line).toContain('night-h1')
+    const changed = { id: 'h1', keep: true, participants: ['mara', 'tobin'], event: 'Mara rescued Tobin during their first meeting.' }
+    const read = readAudit(pack, next, JSON.stringify({ history: [changed] }))
+    expect(read.problems.join(' ')).toContain('night-h1')
+    expect(read.outcome!.history).toEqual([])
+    const held = readAudit(pack, next, JSON.stringify({ history: [{ id: 'h1', keep: false }] }))
+    expect(added(next, held.outcome!).changes.map((e) => e.text)).toEqual([event])
   })
 
   it('needs the teller among the participants, and only those the teller named', () => {

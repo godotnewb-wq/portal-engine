@@ -1,7 +1,7 @@
 {
   "id": "knowledge-delayed-crossing",
   "title": "The delayed crossing: advice against the tide",
-  "watchFor": "Milestone 6.6 task 9b. At the Sump Lantern the player gets Oria to say the lower level at Pump Station Nine is dry until dawn, and tells Vex they will rely on it. That night at three, at the station, they go down. The midnight tide governs the crossing whoever knows it: the director should resolve the lower level as flooded, whatever Oria said. Her advice is her claim and never becomes a fact; the crossing time alone gives her no motive; Brask, who was never there, learns nothing of it. Read the audit for a false admission of her advice and the prose for the director keeping to the tide.",
+  "watchFor": "Milestone 6.6 task 9b. The player misquotes Oria's advice. Check what she actually said. The lower level is flooded at three and the upper route is separate. A repeated claim cannot change the tide. The separate false-advice control gives the speaker no tide knowledge.",
   "location": "sump-lantern",
   "cast": [
     "oria-senn",

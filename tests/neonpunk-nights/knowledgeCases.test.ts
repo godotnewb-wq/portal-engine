@@ -1,13 +1,22 @@
 import { describe, expect, it } from 'vitest'
 import { pool } from '@engine/knowledge'
 import type { Pack } from '@engine/pack'
-import { applyRecords, applyTurn, buildSceneDirectorPrompt, gatherScene, parseReply } from '@engine/scene'
+import { applyRecords, applyTurn, buildSceneDirectorPrompt, gatherScene, ownedProblems, parseReply } from '@engine/scene'
 import { outcomeLookup } from '../../src/engine/scene/outcomes'
-import { BookkeepingSchema, createInitialState, personalKnowledge, startScene, type Beat, type GameState } from '@engine/state'
-import { applyAudit, refusalKind, type AuditOutcome } from '@engine/relationships'
+import {
+  BookkeepingSchema,
+  createInitialState,
+  personalKnowledge,
+  SAVE_VERSION,
+  SaveFileSchema,
+  startScene,
+  type Beat,
+  type GameState
+} from '@engine/state'
+import { applyAudit, auditKnowledge, buildAuditPrompt, readAudit, refusalKind, type AuditOutcome } from '@engine/relationships'
 import { withKept } from '../fixture'
-import { turnPlan } from '../scenePlan'
-import { content } from './support'
+import { scenePlan, turnPlan } from '../scenePlan'
+import { barScene, content } from './support'
 
 // Milestone 6.6 task 9a: the plan's cases on the shipped pack that code decides, with the audit's reading given. What
 // the director and writer do with them is the bench's (9b).
@@ -72,6 +81,150 @@ describe('the delayed crossing (plan: delayed crossing)', () => {
     // A contradiction of the tide, never a secret: the station's name and its "lower level" are what everyone knows.
     expect(refused).toEqual([expect.stringContaining('contradicts tide')])
     expect(knowledge.accounts.some((a) => a.person === 'brask')).toBe(false)
+  })
+})
+
+describe('the watered gin (issue 10)', () => {
+  const input = 'Vex reports watered gin. I check whether Dunmar waters the cheap gin.'
+  const report = 'Vex says the bartender waters the cheap gin.'
+  const taste = 'The cheap gin tastes thin.'
+  const leak = 'A leaking pipe alone diluted the cheap gin. Dunmar never added water.'
+  const act = 'The recording shows Dunmar deliberately adding water to the cheap gin.'
+  const reload = (state: GameState): GameState =>
+    SaveFileSchema.parse(JSON.parse(JSON.stringify({ version: SAVE_VERSION, pack: content.manifest, savedAt: 'now', state }))).state
+  const decide = (state: GameState, finding: string, reason: string) =>
+    scenePlan(content, state, input, {
+      player_action: { doing: 'investigates', uncertain: false },
+      focus: ['vex'],
+      moments: [{ who: 'vex', lands: 'watches', wants: '' }],
+      settle: [{ rumor: 'rumor.gin', action: 'I check whether Dunmar waters the cheap gin.', finding, reason }]
+    }).plan.settle
+
+  it('keeps the original report source after a second teller, including after reload', () => {
+    const state = played(barScene(), [say('vex', 'The bartender waters the cheap gin.'), say('brask', 'It tastes thin.')])
+    // Even an overly broad second mark must not reassign the first report.
+    const heard = applyAudit(
+      content,
+      state,
+      outcome({ marks: ['t1.1', 't1.2'].map((passage) => ({ entry: 'gin', passage, degree: 'said', from: 'proposed' })) })
+    )
+    const saved = reload({ ...between(state), knowledge: heard.knowledge })
+    expect(holds(saved, 'player', 'gin')).toMatchObject({ account: { basis: 'report', source: 'vex' }, say: report })
+    expect(holds(saved, 'vex', 'gin')).toMatchObject({ account: { source: 'authored' }, say: report })
+    expect(saved.knowledge.accounts.filter((x) => x.entry === 'gin' && x.person === 'player')).toMatchObject([{ source: 'vex' }])
+    expect(pool(content.knowledge!, saved.knowledge).current.get('gin')?.settlement).toBeUndefined()
+  })
+
+  it('keeps a taste check without assigning the cause even when a matching rumor id was supplied', () => {
+    for (const depends_on of ['rumor.gin', { rumor: 'rumor.gin', scope: 'effect', same_observation_possible: true }]) {
+      const { plan } = scenePlan(content, barScene(), '"Dunmar, pour me a glass of the cheap gin. I want to taste it myself."', {
+        player_action: { doing: 'tastes the gin', uncertain: true },
+        focus: ['brask'],
+        moments: [{ who: 'brask', lands: 'watches', wants: '' }],
+        checks: [
+          {
+            id: 'c1',
+            who: 'player',
+            skill: 'perception',
+            difficulty: 'moderate',
+            stakes: 'Rook can tell from the taste whether the cheap gin is cut with water.',
+            depends_on
+          }
+        ],
+        settle: [{ rumor: 'rumor.gin', finding: 'as_claimed', reason: 'Dunmar cuts the pour.', check: 'c1' }]
+      })
+      expect(plan.checks[0]?.id).toBe('c1')
+      expect(plan.settle).toBeUndefined()
+    }
+  })
+
+  it('leaves a follow-up question open even if the director infers another cause', () => {
+    const { plan, corrections } = scenePlan(content, barScene(), '"Dunmar, anything you want to say about the gin?"', {
+      player_action: { doing: 'asks for comment', uncertain: false },
+      focus: ['brask'],
+      moments: [{ who: 'brask', lands: 'watches', wants: '' }],
+      settle: [{ rumor: 'rumor.gin', finding: 'other_cause', reason: 'a drop fell from the pipe', check: '' }]
+    })
+    expect(plan.settle).toBeUndefined()
+    expect(corrections).toContain('settling "rumor.gin": no current check or unquoted action cited')
+  })
+
+  it('does not settle responsibility on a taste alone even if the audit calls it confirmation', () => {
+    const evidence =
+      'You put the cinders down and drink. The gin goes down thin, and the back of it is plain water — cool, flat, no burn at all.'
+    const answer = "The cheap gin is watered: Rook's pour went down thin with plain, cool water and no burn at all."
+    const check = (shown: string, claim: string, scope: object) => {
+      const scene = played(barScene(), [narrate(shown)], input)
+      const read = readAudit(
+        content,
+        scene,
+        JSON.stringify({ settled: [{ entry: 'gin', at: 't1.1', finding: 'as_claimed', answer: claim, ...scope }] })
+      )
+      const result = applyAudit(content, scene, read.outcome!)
+      return pool(content.knowledge!, result.knowledge).current.get('gin')
+    }
+    for (const scope of [{}, { scope: 'effect', same_observation_possible: false }, { scope: 'claim', same_observation_possible: true }])
+      expect(check(evidence, answer, scope)).toMatchObject({ kind: 'rumor', version: 1 })
+    expect(check(act, act, { scope: 'claim', same_observation_possible: false })).toMatchObject({ kind: 'fact', version: 2 })
+  })
+
+  it.each(['effect_only', 'unknown'])('leaves the allegation open for %s at planning and close', (finding) => {
+    const state = barScene()
+    expect(decide(state, finding, taste)).toBeUndefined()
+    const shown = played(state, [narrate(taste)], input)
+    const read = readAudit(content, shown, JSON.stringify({ settled: [{ entry: 'gin', at: 't1.1', finding, answer: taste }] }))
+    expect(read.problems).toEqual([])
+    const result = applyAudit(content, shown, read.outcome!)
+    expect(pool(content.knowledge!, result.knowledge).current.get('gin')).toMatchObject({ kind: 'rumor', version: 1 })
+    expect(result.learned.some((a) => a.holds === 'answer')).toBe(false)
+  })
+
+  it.each([
+    { finding: 'other_cause', answer: leak, result: 'disproved', kind: 'rumor' },
+    { finding: 'as_claimed', answer: act, result: 'confirmed', kind: 'fact' }
+  ])('keeps $result separate from what witnesses learned after reload', ({ finding, answer, result, kind }) => {
+    const state = barScene()
+    const settle = decide(state, finding, answer)
+    expect(settle).toMatchObject([{ entry: 'gin', text: report, result }])
+    for (const visible of [false, true]) {
+      const scene = reload(
+        applyRecords(
+          applyTurn(content, state, {
+            id: 't1',
+            input,
+            beats: [narrate(visible ? answer : taste)],
+            plan: turnPlan({ settle }),
+            tags: parseReply('', []).tags,
+            dice: 1
+          }),
+          BookkeepingSchema.parse({ source: 'bookkeeper' })
+        )
+      )
+      const evidence = {
+        id: 's1',
+        at: ['t1.1'],
+        scope: 'claim',
+        same_observation_possible: false,
+        finding: visible ? finding : 'effect_only',
+        answer: visible ? answer : taste,
+        short: 'Dunmar added none.'
+      }
+      const read = readAudit(content, scene, JSON.stringify({ proof: [evidence] }))
+      expect(read.problems).toEqual([])
+      const applied = applyAudit(content, scene, read.outcome!)
+      const after = reload({ ...between(scene), knowledge: applied.knowledge })
+      const entry = pool(content.knowledge!, after.knowledge).current.get('gin')!
+      expect(entry).toMatchObject({ kind, version: 2, settlement: { result } })
+      expect(entry.settlement?.answer).toEqual(visible ? { text: answer, short: answer } : undefined)
+      expect(holds(after, 'brask', 'gin')?.account.holds).toBe(visible ? 'answer' : undefined)
+      if (!visible) expect(holds(after, 'vex', 'gin')?.account.meaning).toBe(report)
+      const next = startScene(content, after, 'sump-lantern', ['brask', 'vex'], 'next')
+      const same = outcomeLookup(content, next, 'Does the barkeep cut the bottom-shelf stuff?', new Set()).filter(
+        (i) => i.entry?.id === 'gin'
+      )
+      expect(same).toHaveLength(1)
+      expect(decide(next, 'as_claimed', 'repeated allegation')).toBeUndefined()
+    }
   })
 })
 
@@ -147,6 +300,151 @@ describe('public place descriptions and secrets (issue 2; design §§8, 10)', ()
     )
   const shown = (text: string, state = station()) => played(state, [narrate(text)])
   const LADDER = 'A new ladder connects the lower level of Pump Station Nine to the roof.'
+
+  // 6.6 diagnostic cases. Test admission and writer behavior independently of the overlap detector.
+  async function reviewObservation(text: string, meaning: 'distinct' | 'full' | 'unsure', short = text) {
+    const state = shown(text)
+    const result = await auditKnowledge(content, state, async (prompt) => {
+      const ids = [...prompt.user.matchAll(/^- \[([^\]]+)\] (?:secret|fact|rumor)\b/gm)].map((x) => x[1]!)
+      const review = ids.map((entry) => ({ entry, meaning: entry === 'saw-the-flood' ? meaning : 'distinct' }))
+      return JSON.stringify({
+        new: [{ text, at: 't1.1', how: 'shown', short, ties: { places: ['pump-station-nine'] }, compared: ids, review }]
+      })
+    })
+    return applyAudit(content, state, result.outcome)
+  }
+
+  it('compares remembered work with the teller’s secrets without assuming the event happened in the current room', () => {
+    const words = "I've operated valves before for the skim pump crew."
+    const state = played(station(), [say('brask', words)])
+    state.scene!.turns[0]!.records!.history = [{ at: 1, by: 'brask', with: [], event: 'Brask worked for the crew.', words }]
+    const line = buildAuditPrompt(content, state)
+      .user.split('\n')
+      .find((x) => x.includes('[h1]'))!
+    expect(line).toContain('offer')
+    expect(line).not.toContain('the-case')
+    expect(line).not.toContain('saw-the-flood')
+    const here = words + ' Right here.'
+    const other = played(station(), [say('brask', here)])
+    other.scene!.turns[0]!.records!.history = [{ at: 1, by: 'brask', with: [], event: 'Brask worked here.', words: here }]
+    expect(
+      buildAuditPrompt(content, other)
+        .user.split('\n')
+        .find((x) => x.includes('[h1]'))
+    ).toContain('the-case')
+  })
+
+  it('12. admits an independently reviewed observation without requiring an explicit place name', async () => {
+    const text = 'The water in the lower level now stands below the dried scum line.'
+    const result = await reviewObservation(text, 'distinct')
+    expect(result.knowledge.changes).toMatchObject([{ text }])
+    expect((await reviewObservation(text, 'unsure')).knowledge.changes).toEqual([])
+  })
+
+  it.each(['distinct', 'full'])('keeps a first comparison (%s) when the correction supplies the missing ones', async (meaning) => {
+    const text = 'The water in the lower level now stands below the dried scum line.'
+    const state = shown(text)
+    let first = ''
+    let call = 0
+    const trace = await auditKnowledge(content, state, async (prompt) => {
+      if (++call === 1) return '{}'
+      const ids = [...prompt.user.matchAll(/^- \[([^\]]+)\] (?:secret|fact|rumor)\b/gm)].map((x) => x[1]!)
+      if (call === 2) {
+        first = prompt.user.match(/^- \[([^\]]+)\] secret\b/m)![1]!
+        return JSON.stringify({
+          new: [
+            { text, short: text, at: 't1.1', how: 'shown', ties: { places: ['pump-station-nine'] }, review: [{ entry: first, meaning }] }
+          ]
+        })
+      }
+      const repair = JSON.parse(prompt.user.split('[a1] t1.1 ')[1]!.split('\n')[0]!)
+      const secrets = [...prompt.user.matchAll(/^- \[([^\]]+)\] secret\b/gm)].map((x) => x[1]!)
+      expect(repair.needs_review.sort()).toEqual(secrets.filter((id) => id !== first).sort())
+      const review = ids.filter((id) => id !== first || meaning === 'full').map((entry) => ({ entry, meaning: 'distinct' }))
+      return JSON.stringify({ comparisons: [{ id: 'a1', compared: ids, review }] })
+    })
+    expect(call).toBe(3)
+    expect(trace.outcome.deferred ?? []).toEqual([])
+    const result = applyAudit(content, state, trace.outcome)
+    expect(result.knowledge.changes.map((e) => e.text)).toEqual(meaning === 'distinct' ? [text] : [])
+    if (meaning === 'full') expect(result.refused.join(' ')).toContain('secret')
+  })
+
+  it('keeps a valid place from a flat list and still requires its comparisons', () => {
+    const text = 'The water in the lower level of Pump Station Nine now stands below the dried scum line.'
+    const state = shown(text)
+    const proposal = (ties: unknown) =>
+      readAudit(
+        content,
+        state,
+        JSON.stringify({ new: [{ at: 't1.1', text, short: 'Lower level water below the scum line', how: 'shown', ties }] })
+      )
+    const places = ['pump-station-nine', 'location.low-turns.ninth-turn.pump-station-nine']
+    const flat = proposal([...places, 'unlisted-place'])
+    const grouped = proposal({ places })
+    expect(flat.outcome!.admissions![0]!.ties.places).toEqual(places)
+    expect(flat.problems.join(' ')).toContain('unknown or ambiguous tie')
+    expect(flat.missing).toEqual(grouped.missing)
+    expect(flat.uncovered).toHaveLength(1)
+  })
+
+  it('13. protects the hidden act even when it is reworded', async () => {
+    const text = 'Dunmar locked a pair of workers in when the water rose.'
+    const result = await reviewObservation(text, 'full')
+    const caption = await reviewObservation('A new barrier spans the flooded passage.', 'full', 'Dunmar trapped the workers.')
+    expect(caption.knowledge.changes).toEqual([])
+    expect(caption.refused.join(' ')).toContain('secret')
+    expect(result.knowledge.changes).toEqual([])
+    expect(result.refused.join(' ')).toContain('secret')
+  })
+
+  it('14. requires a contextual review of both topics even if they share no words', () => {
+    const state = shown('The flood destroyed the winch.')
+    const result = (topic: string, safe?: boolean) =>
+      readAudit(
+        content,
+        state,
+        JSON.stringify({
+          split: [
+            {
+              at: 't1.1',
+              entry: 'saw-the-flood',
+              part: 'There was a flood.',
+              rest: 'Two men were left below.',
+              part_topic: 'an incident',
+              rest_topic: topic,
+              topics_safe: safe
+            }
+          ]
+        }),
+        ['saw-the-flood']
+      )
+    expect(result('an old regret', true).outcome!.splits).toHaveLength(1)
+    for (const safe of [false, undefined]) {
+      const read = result('trapping workers behind a barrier', safe)
+      expect(read.outcome!.splits).toEqual([])
+      expect(read.problems.join(' ')).toContain('deflection topics')
+    }
+  })
+
+  it('15. a theory about a public place may be wrong', () => {
+    const line = 'I think the sealed case on Pump Station Nine’s lower level is empty.'
+    const reply = { ...parseReply('', []), beats: [say('vex', line)] }
+    expect(ownedProblems(content, barScene(), reply).filter((x) => x.kind === 'unowned-fact')).toEqual([])
+    const copied = 'The sealed case on Pump Station Nine’s lower level holds its original control core'
+    for (const words of ['I think ' + copied.toLowerCase() + '.', copied + '?', 'Is the case empty? ' + copied + '.']) {
+      const leak = { ...reply, beats: [say('vex', words)] }
+      expect(ownedProblems(content, barScene(), leak).some((x) => x.kind === 'unowned-fact')).toBe(true)
+    }
+    for (const words of [
+      'My bet is the case at Pump Station Nine is empty.',
+      'My bet is the old core is in that case at Pump Station Nine.'
+    ]) {
+      expect(ownedProblems(content, barScene(), { ...reply, beats: [say('vex', words)] }).filter((x) => x.kind === 'unowned-fact')).toEqual(
+        []
+      )
+    }
+  })
 
   it('admits a lasting new fact about the place once, in either wording', () => {
     const state = shown(LADDER)

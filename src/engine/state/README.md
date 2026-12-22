@@ -1,5 +1,17 @@
 # engine/state
 
+A version 18 partial account may carry a reviewed excerpt for nonliteral delivery. Validate its entry, version and words and reject use as a full account, secret or answer. Existing literal accounts remain valid.
+
+**Milestone 6.6 Task 9d.** `Turn.reviewFacts` is optional on version 18. It carries versioned knowledge IDs for unmarked hearing review through reload, separately from records of what the speaker said. Earlier saves can omit it.
+
+**Milestone 6.6 Task 9c.** `personalKnowledge` indexes retained accounts for the reader by entry for this lookup. Keep version and access checks in the existing resolver. No persistent index or save change.
+
+**Milestone 6.6 Task 9b.4 · 2026-12-20.** Optional `Bookkeeping.theories` stores a speaker, passage position and cited words in version 18. `theoriesOf` derives sentence IDs and actual hearers from retained turns, including recorded guesses. It ignores unaudited fallback records. These IDs are local to the scene. Memories retain attributed text and the knowledge pool gets no automatic entry.
+
+**Milestone 6.6 Task 9b.3 · 2026-12-20.** `TermChange.to` and `Term.to` carry the intended recipient through reload. Both fields are optional in version 18. `heard` still describes who heard a private offer. An older or unclear offer without a recipient cannot be accepted, declined or countered on a bystander’s authority.
+
+**Milestone 6.6, Task 9b.3.** A fallback record marked `unaudited` may supply candidates for the scene-end audit. `toldTo` excludes these hits. The scene's told list changes only after confirmation by the bookkeeper.
+
 **Milestone 6.6 Task 2.** Save version 16 still holds changes against pack IDs. `knowledgePool` merges versions. `personalKnowledge` returns an account and its permitted wording, including named partial reports. Use only `say` in speaker pools. `worldAnswers` omits secret entries and supplies action conditions to the director. `rumorHints` is separate. `retainPassage` binds audiences, `visibleTurns` filters records and `auditScene` validates the closing snapshot.
 
 **Milestone 6.6 Task 3: secrets on the pool** (knowledge pool design §10). Save version 17: memories carry no secret pointers (`Memory.secret`, `codex`, `inherited` are gone) and the player's learned secrets are their accounts in the pool, not `facts` (gone). `knowledgePool` is kept per pack and save pair, since both are replaced rather than changed. `secretsOf(content, state, card)` gives the secrets someone keeps now, each a keeping record with the current version of its entry; `secretById` finds one by `<keeper>.<record>`. `holdsSecret` says whether the pool counts someone a knower of all of it; `secretKnowers` adds whoever it came out in front of this scene, the player included; `knownSecrets` gives the secrets someone knows without keeping them. `learnSecrets` ran at the scene's end until task 6a, when the knowledge audit (`@engine/relationships`) replaced it.

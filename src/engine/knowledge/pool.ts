@@ -60,11 +60,22 @@ const strength = { mention: 0, part: 1, said: 2 }
  * Keeps the stronger of two accounts of an entry: a newer version; at the same version, the answer to a settled rumor
  * over its report (later hearsay never displaces proof, §5.3), then more of it, then firsthand over a report.
  */
-function remember(accounts: Account[], next: Account) {
+function remember(accounts: Account[], next: Account, original = false) {
   const i = accounts.findIndex((a) => a.entry === next.entry && a.person === next.person)
   if (i < 0) accounts.push(next)
   else {
     const old = accounts[i]
+    // Repetition adds no evidence. When reading a holder's original report, it predates later deliveries.
+    if (
+      !original &&
+      old.version === next.version &&
+      old.holds === next.holds &&
+      old.degree === next.degree &&
+      old.basis === 'report' &&
+      next.basis === 'report' &&
+      old.meaning === next.meaning
+    )
+      return
     const answer = (a: Account) => (a.holds === 'answer' ? 1 : 0)
     if (
       old.version > next.version ||
@@ -101,7 +112,7 @@ export function accountFor(setting: Setting, who: Reader, e: Entry, save: Knowle
   const personal = e.learned?.find((r) => r.person === who.id)
   if (personal && !accounts.some((a) => a.version >= e.version)) remember(accounts, { ...personal, entry: e.id, version: e.version })
   if (authorized(setting, who, e) && !accounts.some((a) => a.version === e.version && a.degree === 'said' && a.basis !== 'report'))
-    remember(accounts, initial(e, who.id))
+    remember(accounts, initial(e, who.id), true)
   for (const p of notes?.passages ?? []) {
     if (p.entry !== e.id || p.version !== e.version || p.provisional || !p.audience.includes(who.id)) continue
     const r = p.receipts.find((r) => r.person === who.id)
@@ -123,6 +134,8 @@ export function disclosure(
   // A keeper keeps every piece split from what they keep (`<entry>~<n>`, task 6c).
   if (!account || account.degree === 'mention' || keeping.some((k) => k.entry === account.entry.split('~')[0])) return undefined
   const source = account.basis === 'report' ? nameOf(account.source) : undefined
+  // Display only. Keep the intermediary when another person relays an already attributed report.
+  if (source && account.meaning.startsWith(source + ' says ')) return account.meaning
   return source ? source + ' reported: ' + account.meaning : account.meaning
 }
 
@@ -145,13 +158,30 @@ export interface Settled {
   reason: string
 }
 
+/** Same interpretation for a director's private finding and an independent observation at close.
+ * null is an explicit inconclusive reading. undefined means the model supplied no usable judgment. */
+export function settlementResult(finding: string): Settled['result'] | null | undefined {
+  switch (finding) {
+    case 'as_claimed':
+      return 'confirmed'
+    case 'ruled_out':
+    case 'other_cause':
+      return 'disproved'
+    case 'effect_only':
+    case 'unknown':
+      return null
+    default:
+      return undefined
+  }
+}
+
 /**
  * Applies a closing scene's settlements to the pool, once (`settle:<scene>` in `applied`). A pool rumor settled true
  * becomes a fact in a new version with no audience: a private resolution teaches no one by itself, so those who held the
  * rumor keep their report by the accounts made for them at the change (`@engine/relationships`, the audit) and a later
  * joiner learns nothing. Settled false, it stays a rumor that no longer decides anything and keeps its audience: people
  * still repeat it. Either way the new version has the settlement's scope (where it was settled) and reason. A rumor first heard in the scene and settled true is added as a fact tied to that
- * place that no one knows by audience; settled false, it never entered the pool. Who saw enough to learn the answer is
+ * place that no one knows by audience. Settled false, it remains a disproved rumor. Who saw enough to learn the answer is
  * the knowledge audit's (task 6). A settlement of a rumor already settled, changed or gone is refused, by its reference.
  */
 /** The stable id of the record a rumor first heard in a scene gets when it is settled (`said.<turn>.<n>`). */

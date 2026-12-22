@@ -121,6 +121,14 @@ describe('the writer’s brief', () => {
 })
 
 describe('the prose', () => {
+  it('does not let the keeper or narration validate a complete guess during deflection', () => {
+    const state = yardScene()
+    const claim = 'A second ledger records what the yard really takes in'
+    const input = claim + '?'
+    const plan = deflecting(state, 'to change the subject', input)
+    const beats = [beat('mara', claim + '.'), { kind: 'narration', text: claim + '.' }, beat('mara', 'What ledger?')]
+    expect(deflectionProblems(fixture, state, plan, input, { beats } as never).map((p) => p.beat)).toEqual([1, 2])
+  })
   it('sends back the keeper’s line or the narration that gives it away, never another speaker’s', () => {
     const state = yardScene()
     const plan = deflecting(state)

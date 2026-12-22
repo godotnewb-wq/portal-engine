@@ -1,7 +1,7 @@
 import { firstName } from '@engine/core'
 import { characterById, locationById, placeIdOf, type Pack } from '@engine/pack'
 import { arrivedWithMove, hauntNow, type GameState } from '@engine/state'
-import { eventsOn, whenWords } from '@engine/time'
+import { eventsOn, minutesOf, periodAt, timeOfDay, whenWords } from '@engine/time'
 import { presentCast } from './sceneText'
 
 /**
@@ -11,7 +11,19 @@ import { presentCast } from './sceneText'
  */
 export function nowText(content: Pack, state: GameState): string {
   const today = eventsOn(content.setting.calendar, state.startDate, state.time)
-  return [`${whenWords(state.startDate, state.time)}.`, ...today.map((e) => `Today is ${e.name}: ${e.line}`)].join('\n')
+  const clock = whenWords(state.startDate, state.time)
+  // At 02:50 a speaker treated midnight as ten minutes away. Compute the interval once for everyone.
+  let anchor = ''
+  if (periodAt(state.time) === 'night') {
+    const since = minutesOf(timeOfDay(state.time))
+    const next = 60 - (since % 60)
+    const elapsed = [Math.floor(since / 60), since % 60]
+      .map((n, i) => (n ? n + (i ? ' min' : ' hr') : ''))
+      .filter(Boolean)
+      .join(' ')
+    anchor = since ? ` ${elapsed} after midnight. ${next} min until ${timeOfDay(state.time + next)}.` : ' Midnight.'
+  }
+  return [`${clock}.${anchor}`, ...today.map((e) => `Today is ${e.name}: ${e.line}`)].join('\n')
 }
 
 /**

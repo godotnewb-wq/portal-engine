@@ -1,4 +1,5 @@
 import type { TurnTrace } from '@engine/scene'
+import type { Bookkeeping } from '@engine/state'
 
 /**
  * The turn side of the knowledge measures (Milestone 6.6 task 8), over a bench run or play sessions: what each
@@ -23,7 +24,12 @@ export interface TurnKnowledgeStats {
   gatherMs?: { mean: number; p95: number }
 }
 
-export function turnKnowledgeStats(turns: Pick<TurnTrace, 'knowledge'>[]): TurnKnowledgeStats {
+/**
+ * `records`: the bookkeeper's records of the same turns, when there are any. The passages only some heard are counted
+ * from them (its private passages), since that is where play records them; the turn's own trace keeps only what the
+ * director was told before the bookkeeper ran (task 9b found it always empty in play).
+ */
+export function turnKnowledgeStats(turns: Pick<TurnTrace, 'knowledge'>[], records?: Pick<Bookkeeping, 'private'>[]): TurnKnowledgeStats {
   const traced = turns.flatMap((t) => (t.knowledge ? [t.knowledge] : []))
   const lists = traced.flatMap((k) => Object.values(k.pools))
   const candidates: Record<string, number> = {}
@@ -35,8 +41,10 @@ export function turnKnowledgeStats(turns: Pick<TurnTrace, 'knowledge'>[]): TurnK
     offered: lists.reduce((n, l) => n + l.offered.length, 0),
     cut: { lists: lists.filter((l) => l.over > 0).length, entries: lists.reduce((n, l) => n + l.over, 0) },
     outcomesCut: { turns: traced.filter((k) => k.outcomesOver > 0).length, facts: traced.reduce((n, k) => n + k.outcomesOver, 0) },
-    // A passage stays restricted for the rest of the scene; count each once.
-    restricted: new Set(traced.flatMap((k) => k.restricted.map((r) => r.passage))).size,
+    restricted: records
+      ? records.reduce((n, r) => n + (r.private ?? []).length, 0)
+      : // A passage stays restricted for the rest of the scene; count each once.
+        new Set(traced.flatMap((k) => k.restricted.map((r) => r.passage))).size,
     ...((ms) =>
       ms.length > 0
         ? {

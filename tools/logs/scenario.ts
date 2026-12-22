@@ -1,4 +1,5 @@
 import { BookkeepingSchema, type Turn } from '@engine/state'
+import { TimeOfDaySchema } from '@engine/time'
 import { currentFlags } from '@engine/review'
 import { asLogged, liveRecords, SHOWN_WHEN_CUT, turnPlanOf } from '@engine/scene'
 import type { SessionLog, TurnRecord } from '@platform/logs'
@@ -17,6 +18,7 @@ const asTurn = (t: TurnRecord, log?: SessionLog): Turn => {
   return {
     id: t.turnId,
     player: t.input,
+    ...(t.world && { time: { word: plan?.time?.word ?? '', minutes: t.world.minutes } }),
     beats: t.beats.map((b) => b.beat),
     checks: t.checks
       .filter((c) => !t.interrupted || stands(c.id))
@@ -99,6 +101,8 @@ export function toScenario(log: SessionLog, n: number, flags = log.flags, pack?:
   if (!location) throw new Error(`Turn ${n}'s scene has no recorded location.`)
   const setup = sceneSetup(log, turn.sceneId, pack)
   const before = log.turns.filter((t) => t.sceneId === turn.sceneId && t.turn < turn.turn)
+  // scenarioState advances through history, so start at the first turn of this scene.
+  const clock = TimeOfDaySchema.safeParse((before[0] ?? turn).world?.clock.before.slice(-5))
   const present = turn.cast.before.filter((c) => !c.departed)
   const notes = [...currentFlags(flags.filter((f) => f.turnSession === log.session.id && f.turnId === turn.turnId)).values()].map(
     (f) =>
@@ -117,6 +121,7 @@ export function toScenario(log: SessionLog, n: number, flags = log.flags, pack?:
     inRoom: [],
     // The dice as they stood, so the turn's checks roll as they did in play (if the plan asks for the same ones).
     seed: turn.dice.before,
+    ...(clock.success && { time: clock.data }),
     ...castState(present),
     history: before.map((t) => asTurn(t, log)),
     ...openingOf(log, turn.sceneId),
@@ -138,9 +143,11 @@ export function toScenario(log: SessionLog, n: number, flags = log.flags, pack?:
  * are as at the last turn; nothing is left to play.
  */
 export function toSceneEnd(log: SessionLog, sceneId: string, pack?: string): Scenario {
-  const last = log.turns.filter((t) => t.sceneId === sceneId).at(-1)
+  // Bench turn numbers restart each scene. toScenario expects a one-based position in the whole session.
+  const index = log.turns.findLastIndex((t) => t.sceneId === sceneId)
+  const last = log.turns[index]
   if (!last) throw new Error(`${log.session.id} has no turns in scene ${sceneId}.`)
-  const before = toScenario(log, last.turn, [], pack)
+  const before = toScenario(log, index + 1, [], pack)
   const present = last.cast.after.filter((c) => !c.departed)
   return {
     ...before,

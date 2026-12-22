@@ -41,7 +41,7 @@ export async function scoreSession(
   const session = LogSession.resume(dir)
   const now = options.now ?? Date.now
   const done = new Set(
-    log.scores.filter((s) => s.turnSession === log.session.id && s.scorer.version === SCORER_VERSION).map((s) => s.turnId)
+    log.scores.filter((s) => s.turnSession === log.session.id && s.scorer.version === SCORER_VERSION && s.items.length > 0).map((s) => s.turnId)
   )
   const result: ScoreRun = { scored: 0, skipped: 0, failed: 0 }
   for (const turn of log.turns) {
@@ -58,8 +58,8 @@ export async function scoreSession(
         scorer(prompt)
       )
       const parsed = parseScore(reply, turn)
-      if (!parsed) {
-        session.error({ where: 'scorer', message: 'The scorer reply could not be read.', turnId: turn.turnId, calls })
+      if (!parsed?.items.length) {
+        session.error({ where: 'scorer', message: parsed ? 'No applicable rubric items were scored.' : 'The scorer reply could not be read.', turnId: turn.turnId, calls })
         result.failed++
         continue
       }

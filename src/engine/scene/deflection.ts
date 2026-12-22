@@ -14,7 +14,8 @@ import { presentCast } from './sceneText'
  * writer's brief can still carry what is kept (a want the director wrote, a fact on hand, a note between two people, a
  * place's news), and so can the prose. Before writing, a sentence of the brief that gives it away is taken out; after
  * writing, a line that gives it away goes back through the one rewrite. Only what is kept this turn is checked, and only
- * against what hasn't been said on screen: once the scene has said it, saying it again gives nothing away.
+ * against details absent from the scene. A deflecting keeper or narration still cannot repeat a complete answer
+ * supplied as a guess.
  */
 
 /**
@@ -63,6 +64,8 @@ export interface Deflected {
   names: string[]
   /** Runs of the entry's words in a row, as the ownership check reads them, each with at least one of `words`. */
   runs: string[]
+  /** Whole protected statements, including those a player may have guessed. */
+  answers: string[]
 }
 
 /** Everything said or shown on screen in this scene so far, the player's words this turn included. */
@@ -120,6 +123,10 @@ export function deflections(content: Pack, state: GameState, plan: Pick<TurnPlan
       topic,
       words,
       names,
+      answers: [s.entry.short, ...s.entry.text.split(/(?<=[.!?])\s+/)]
+        .map(plainWords)
+        .filter((a) => a.length >= OWNED_PHRASE_WORDS)
+        .map((a) => a.join(' ')),
       // A run counts only with a word of its own: "that's why she won't open" is how anyone talks.
       runs: runs(s.entry.text, OWNED_PHRASE_WORDS).filter((r) => r.split(' ').some((w) => words.has(w)))
     }
@@ -189,7 +196,8 @@ export function deflectionProblems(content: Pack, state: GameState, plan: TurnPl
   parsed.beats.forEach((b, i) => {
     for (const d of deflected) {
       if (b.kind === 'dialogue' && b.speaker !== d.keeper) continue
-      const hit = givesAway(d, b.text)
+      const line = ' ' + plainWords(b.text).join(' ') + ' '
+      const hit = d.answers.find((a) => line.includes(' ' + a + ' ')) ?? givesAway(d, b.text)
       if (!hit) continue
       problems.push({
         kind: 'kept-secret',

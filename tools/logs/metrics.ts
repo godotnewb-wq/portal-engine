@@ -474,7 +474,7 @@ export function metrics(inputs: MetricInput[]): Metrics {
         const judged = inputs.flatMap((i) => (i.checks ?? []).flatMap((t) => t.checks)).filter((c) => c.honored !== undefined)
         return judged.length === 0 ? Number.NaN : share(judged.filter((c) => c.honored === false).length, judged.length)
       })(),
-      turnsScored: scores.length,
+      turnsScored: scores.filter((s) => s.items.length > 0).length,
       mean: (() => {
         const all = scores.flatMap((s) => s.items.map((i) => i.score))
         return all.length > 0 ? all.reduce((a, b) => a + b, 0) / all.length : Number.NaN
@@ -637,7 +637,7 @@ export function renderMetrics(m: Metrics, nameOf: (id: string) => string = (id) 
         .map(([k, v]) => `${k} ${v.bad}/${v.beats}`)
         .join(', ') || '—'
     }`,
-    `- **AI scores:** ${m.ai.turnsScored} turns${Number.isNaN(m.ai.mean) ? '' : `, mean over every score ${num(m.ai.mean)}`}; ${
+    `- **AI scores:** ${m.ai.turnsScored} of ${m.turns} turns rated${Number.isNaN(m.ai.mean) ? '' : `, mean over every score ${num(m.ai.mean)}`}; ${
       Object.entries(m.ai.items)
         .sort((x, y) => parseInt(x[0]) - parseInt(y[0]))
         .map(([k, v]) => `${k} ${num(v)}`)
@@ -662,6 +662,9 @@ export function compareMetrics(a: Metrics, b: Metrics): string {
       const mark = d === 0 || better === 'info' ? '' : (better === 'lower') === d < 0 ? ' ✓' : ' ✗'
       return `| ${name} | ${show(va)} | ${show(vb)} | ${d === 0 ? '—' : `${d > 0 ? '+' : ''}${isRate(name) ? `${Math.round(d * 100)} pts` : num(d)}${mark}`} |`
     }),
+    ...(a.ai.turnsScored || b.ai.turnsScored
+      ? [`| Turns with rubric ratings | ${a.ai.turnsScored}/${a.turns} | ${b.ai.turnsScored}/${b.turns} | — |`]
+      : []),
     // The AI scores (milestone 4c: the rubric is an acceptance check, so a comparison shows it), higher is better.
     ...(a.ai.turnsScored > 0 || b.ai.turnsScored > 0
       ? [

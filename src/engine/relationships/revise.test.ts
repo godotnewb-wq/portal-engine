@@ -77,6 +77,7 @@ describe('reading splits and changes', () => {
             entry: DEBT_ID,
             at: 't1.1',
             part: 'Mara owes the Tally House forty crowns.',
+            topics_safe: true,
             part_topic: 'an obligation',
             rest: 'x',
             rest_topic: 'y'

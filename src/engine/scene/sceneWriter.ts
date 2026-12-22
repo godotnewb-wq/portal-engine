@@ -1,7 +1,7 @@
-import { visibleTurns } from '@engine/state'
+import { personalKnowledge, theoriesOf, visibleTurns } from '@engine/state'
 import { knows, writerStage } from '@engine/codex'
 import { textureAt } from '@engine/world'
-import { firstName, type Prompt } from '@engine/core'
+import { firstName, passageText, quotedIn, type Prompt } from '@engine/core'
 import { characterById, knowerOf, locationById, type Pack } from '@engine/pack'
 import { intensityOn, knownByName, secretById, secretKnowers, seenAs, type GameState, type Scene } from '@engine/state'
 import { dayOf } from '@engine/time'
@@ -20,6 +20,7 @@ import { FUNCTION_WORDS, OWNED_PHRASE_WORDS, plainWords, runs, wholeWords } from
 import { OVERUSED_PHRASES, SCENE_LENGTH } from './style'
 import { knowledgeLines, speakerTies, voiceCard } from './writerParts'
 import { deflections, keptAbout, scrubbed } from './deflection'
+import { reportNotes } from './retrieval'
 import { RECENT_TURNS, listed, presentCast, turnText } from './sceneText'
 import { arrivalText, nowText, premiseOf, whyHereLines } from './when'
 import { outsideNow, settingOffText } from './travel'
@@ -62,6 +63,7 @@ export const SCENE_STYLE = `How it should read:
 - The player knows only what they have seen and heard, and what "What the player has been told this scene" lists. Someone bringing up something new to them says what it is first, before what it pays, where it is or what comes of it, and why it matters to what is being said; nobody talks as if the player already knew.
 - Whatever the player does is answered, not only what they say. When they look around, examine someone or something, search, listen, handle something, go somewhere or try something, the narration shows what comes of it from where they are: what they see, hear or find, or what happens, as something you see or hear. A real look or search gets the lines it needs: who is worth noticing and what they are doing, and what stands out, starting with what the scene hasn't shown yet, from the place's details and the people here. Examining someone shows what can be seen of them; what they hide shows only as the brief allows. A check result decides what an uncertain attempt finds. When the player also speaks, both are answered: the action is never dropped for the talk.
 - Each person knows their own card, what they have seen and heard in this scene, and what anyone in their place would know; another person's facts and notes about others are that person's. Someone who doesn't know something may ask about it, guess, suspect or deny it, but never say it as something they know, and the narration never confirms it unless the turn shows it. What someone only heard said, they pass on as heard, not as something they saw.
+- Let people form, repeat, revise or abandon theories from what they could know. Keep a source's suspicion attributed and uncertain. Someone who observes an effect can suspect the cause. Show their uncertainty even when they stand by that suspicion. Do not invent a past observation to support it.
 - Don't settle what the scene leaves open: what an object is, who is behind something, what a job holds. Unless the brief says, people don't know it, or keep it to themselves. Small things anyone here could see or say are yours to fill in, and so is someone's own past, within the rule above.
 - A feeling shows only as much as the brief says. Name what someone feels only when it shows clearly to the player, or the player's own successful read reveals it; otherwise show the surface. Someone else's read shows in what they do or say, not in the narration naming it. When a tell or the way a feeling shows needs something that isn't in this scene, show the same feeling another way; never bring in an object or place for it.
 - The brief is material, not lines. A fact a line uses comes out the way this person would say it here, to these people: never the brief's sentence read out, and never vaguer than what they mean to tell. A short plain answer may share the brief's words. What people are to each other is background. Never write the brief's notes out as prose.
@@ -241,7 +243,7 @@ export function privateText(plan: TurnPlan, nameOf: (id: string) => string): str
   const name = (id: string) => (id === 'player' ? 'you' : nameOf(id))
   const lines = asides.map((p) => {
     const to = listed(p.to.map(name))
-    if (p.who === 'player') return `- You, to ${to} only: ${p.what}. The others see you lean in, not what you say.`
+    if (p.who === 'player') return `- You, to ${to} only: ${p.what}. The others see you lean in, not what you say. Keep the reply between you too, unless the speaker deliberately answers aloud. Bystanders can react to the whispering but cannot refer to details from either side of it.`
     const overheard = p.to.includes('player') ? '' : " You aren't close enough to hear it: show only what you can see."
     return `- ${nameOf(p.who)}, to ${to} only: ${p.what}.${overheard}`
   })
@@ -298,7 +300,9 @@ export function buildSceneWriterPrompt(content: Pack, state: GameState, plan: Tu
   const facts = sceneFacts(content, state)
   // What the player has heard: sheet facts by id, and lore or memories said on screen, which no sheet holds (task 4).
   const sheets = new Set(facts.map((f) => f.id))
-  const heard = scene.turns.flatMap((t) => (t.records?.said ?? []).filter((f) => !sheets.has(f.fact) && scene.told.includes(f.fact)))
+  const heard = scene.turns.flatMap((t) =>
+    (t.records?.unaudited ? [] : (t.records?.said ?? [])).filter((f) => !sheets.has(f.fact) && scene.told.includes(f.fact))
+  )
   const told = [
     ...facts.filter((f) => scene.told.includes(f.id)).map((f) => ({ text: f.text })),
     ...heard.filter((f, i) => heard.findIndex((x) => x.fact === f.fact) === i).map((f) => ({ text: f.text }))
@@ -386,12 +390,13 @@ export function buildSceneWriterPrompt(content: Pack, state: GameState, plan: Tu
   // a fact on hand got said whether asked or not (56–62% of those offered before task 4, 38% after). Set apart as
   // background, each with what it is for, a replay of eight turns said none of 18 unneeded facts (inline: 9) and every
   // needed one.
+  const sourceNote = reportNotes(content, state)
   const known = plan.focus.flatMap((who) =>
     (plan.pools[who] ?? [])
       .filter((f) => f.source !== 'plan')
       .map(
         (f) =>
-          `- ${f.for?.trim() ? `If ${clip(f.for)}, ${nameOf(who)} knows: ` : `${nameOf(who)} knows: `}${clip(f.text)}.${f.unheard ? '' : " [already said; don't repeat it]"}`
+          `- ${f.for?.trim() ? `If ${clip(f.for)}, ${nameOf(who)} knows: ` : `${nameOf(who)} knows: `}${clip(f.text)}.${sourceNote(who, f)}${f.unheard ? '' : " [already said; don't repeat it]"}`
       )
   )
   const claims = claimLines(content, state)
@@ -481,6 +486,8 @@ export function buildSceneWriterPrompt(content: Pack, state: GameState, plan: Tu
     // A natural close is a pause, not an ending (Milestone 6 task 9, finding A4): the player may play on.
     plan.end_scene &&
       '# The moment is winding down\nLet it settle on a natural pause, with everyone still where they are. No one leaves unless the brief says so.',
+    "A player's account of what someone said is a claim. Use what the listener actually heard. If the words are missing, leave them uncertain. Never invent a quote or promise to match the claim.",
+    scene.turns.length > 0 && 'Answer the point without echoing the question. Let a gesture stand once.',
     recent.length > 0 &&
       `# Used already: slang in the last turns, gestures this scene (don't repeat these, or bring back the things in them)\n${recent.join('\n')}`,
     brief(plan.avoid.length > 0 && `# Avoid\n${plan.avoid.join('; ')}`),
@@ -524,18 +531,29 @@ const ASKING =
   /\b(?:wants? to know|wanted to know|like to know|need to know|don'?t know|doesn'?t know|didn'?t know|do (?:you|they|we) know|does (?:she|he|it) know|no idea|ask(?:s|ed|ing)?|wonder(?:s|ed|ing)?|whether|if)\b/
 
 /**
- * Whether a run of another's words sits in a question or a wish to know: in a sentence ending with "?", or after a word
+ * Whether a run of another's words sits in a question or a wish to know: in a direct question, or after a word
  * of asking or not knowing in the same sentence (2026-12-08 replay: "I want to know what's in the case" and "we don't
  * know what's in the case" were sent back as saying what only the holder knew, in 2 of 3 drafts). Asking isn't saying.
  */
 function askedAbout(line: string, run: string): boolean {
-  return line.split(/(?<=[.!?])\s+/).some((sentence) => {
-    const words = ` ${plainWords(sentence).join(' ')} `
-    const at = words.indexOf(` ${run} `)
-    if (at < 0) return false
-    if (sentence.trim().endsWith('?')) return true
-    return ASKING.test(`${words.slice(0, at)} ${run.split(' ')[0]}`)
-  })
+  // A later assertion in the same beat must be checked even if an earlier question
+  // contains the same phrase. A question mark on a statement grants no exception.
+  const sentences = line
+    .split(/(?<=[.!?])\s+/)
+    .map((sentence) => ({
+      words: ' ' + plainWords(sentence).join(' ') + ' ',
+      question:
+        /^(?:who|what|where|when|why|how|can|could|does|did|do|has|have|is|are|will|would|was|were)\b/i.test(sentence.trim()) &&
+        sentence.trim().endsWith('?')
+    }))
+    .filter(({ words }) => words.includes(' ' + run + ' '))
+  return (
+    sentences.length > 0 &&
+    sentences.every(({ words, question }) => {
+      const at = words.indexOf(' ' + run + ' ')
+      return question || ASKING.test(words.slice(0, at) + ' ' + run.split(' ')[0])
+    })
+  )
 }
 
 export function ownedProblems(content: Pack, state: GameState, parsed: ParsedReply): Problem[] {
@@ -549,7 +567,12 @@ export function ownedProblems(content: Pack, state: GameState, parsed: ParsedRep
         ? content.codex.filter((e) => knows(content.setting, e, knowerOf(c))).flatMap((e) => [e.summary, e.full, e.stage ?? ''])
         : []
       const said = facts.filter((f) => canSay(scene, f, speaker)).map((f) => f.text)
-      theirs.set(speaker, ` ${plainWords([...lore, ...said].join(' . ')).join(' ')} `)
+      // Public location names and their descriptions may occur in private records too. Only use the
+      // speaker's accessible version, never the director's conditions or the contents of an unopened case.
+      const publicFacts = personalKnowledge(content, state, speaker)
+        .filter(({ entry }) => entry.audience.common && entry.kind === 'fact')
+        .map(({ account }) => account.meaning)
+      theirs.set(speaker, ` ${plainWords([...lore, ...said, ...publicFacts].join(' . ')).join(' ')} `)
     }
     return theirs.get(speaker)!
   }
@@ -563,16 +586,35 @@ export function ownedProblems(content: Pack, state: GameState, parsed: ParsedRep
     )
   ]
   const problems: Problem[] = []
+  // A public location can occur inside another person's much longer private statement. Do not
+  // treat a run crossing the place name as the answer to a character's speculation about it.
+  const theories = theoriesOf(scene)
+  const places = content.locations.map((l) => plainWords(l.name).join(' ')).filter(Boolean)
   parsed.beats.forEach((b, i) => {
     if (b.kind !== 'dialogue') return
     const said = ` ${plainWords(b.text).join(' ')} `
+    const locations = places.filter((place) => said.includes(' ' + place + ' ') && ownWords(b.speaker).includes(' ' + place + ' '))
+    // A speaker may repeat their own exact theory. A copied answer is still checked.
+    const repeated = theories.some((t) => t.heard.includes(b.speaker) && passageText(b.text) === passageText(t.text) && t.by === b.speaker)
+    // Exclude only runs crossing an actual occurrence of a public name. Check the
+    // remaining words separately even in a question or a mixed statement.
+    const withoutPlaces = locations.reduce((line, place) => line.replaceAll(' ' + place + ' ', ' | '), said)
+    const aboutPlace = (run: string) => !withoutPlaces.includes(' ' + run + ' ')
     for (const f of facts) {
       const kept = f.kind === 'secret' ? secretById(content, state, f.id) : undefined
       const knows = canSay(scene, f, b.speaker) || (!!kept && secretKnowers(content, state, kept).includes(b.speaker))
       if (knows) continue
-      const hit = runs(f.text, OWNED_PHRASE_WORDS).find(
-        (r) => said.includes(` ${r} `) && !ownWords(b.speaker).includes(` ${r} `) && !askedAbout(b.text, r)
-      )
+      const copied =
+        kept &&
+        [kept.entry.short, ...kept.entry.text.split(/(?<=[.!?])\s+/)].find(
+          (line) => plainWords(line).length >= OWNED_PHRASE_WORDS && quotedIn(line, b.text)
+        )
+      if (repeated && !copied) continue
+      const hit =
+        copied ||
+        runs(f.text, OWNED_PHRASE_WORDS).find(
+          (r) => said.includes(` ${r} `) && !ownWords(b.speaker).includes(` ${r} `) && !askedAbout(b.text, r) && !aboutPlace(r)
+        )
       if (!hit) continue
       const holder = firstName(characterById(content, f.owner)?.name ?? f.owner)
       const speaker = firstName(characterById(content, b.speaker)?.name ?? b.speaker)

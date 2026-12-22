@@ -47,6 +47,8 @@ const SecretOutSchema = z.object({
  * counteroffer to `term` (`counter`), its acceptance, refusal or withdrawal. `by` is who did it, from the line.
  */
 export const TermChangeSchema = z.object({
+  /** Intended recipient. An unaddressed proposal stays open until clarified. */
+  to: z.string().optional(),
   kind: z.enum(['offer', 'counter', 'accept', 'decline', 'withdraw']),
   /** The term this change is about; for an offer or counteroffer, the id it opens. */
   term: z.string().optional(),
@@ -64,6 +66,8 @@ export type TermChange = z.infer<typeof TermChangeSchema>
  * answers another (`answers`). Payment is not tracked here: it needs a payment event (facts design §8).
  */
 export const TermSchema = z.object({
+  /** Intended recipient. An unaddressed proposal stays open until clarified. */
+  to: z.string().optional(),
   id: z.string(),
   by: z.string(),
   what: z.string(),
@@ -89,6 +93,8 @@ export const BookkeepingSchema = z.object({
   out: z.array(SecretOutSchema).default([]),
   leaks: z.array(SecretNoteSchema).default([]),
   guesses: z.array(SecretNoteSchema).default([]),
+  /** An expressed theory can be wrong or entirely unrelated to any protected entry. */
+  theories: z.array(z.object({ by: z.string(), at: AtSchema, words: z.string() })).optional(),
   /** Talk that touched a secret without saying it was true: asking, dodging, denying, hinting. Teaches no one. */
   around: z.array(SecretNoteSchema).default([]),
   /** Part of a secret said as true, not all of it (Milestone 5 plan, Q11): kept and shown, teaching no one. */
@@ -194,6 +200,8 @@ export const TurnSchema = z.object({
    * turn. Absent when nobody kept one.
    */
   kept: z.array(z.string()).optional(),
+  /** Versioned knowledge IDs selected for actual speakers. Hearing review only, never evidence of delivery. */
+  reviewFacts: z.array(z.string()).optional(),
   /**
    * The pressures the `scene` pipeline played live this turn (Milestone 5 plan, task 1): who, what kind, and what it
    * was (a secret by its fact id, a tie by the other person). The next turns' gathering reads

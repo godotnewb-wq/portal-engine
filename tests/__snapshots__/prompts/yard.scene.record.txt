@@ -995,15 +995,23 @@
     "unconfirmed": [],
     "candidates": {
       "shown": [
-        "gate",
+        "after-hours",
         "two-books",
+        "gate",
         "back-door",
-        "night",
-        "after-hours"
+        "night"
       ],
       "over": 0
     },
     "missing": [],
+    "coverage": {
+      "required": [],
+      "first": "object",
+      "world": "object",
+      "open": [],
+      "omitted": [],
+      "remaining": []
+    },
     "refused": [],
     "director": [],
     "pool": {

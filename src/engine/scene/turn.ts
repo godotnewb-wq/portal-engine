@@ -190,7 +190,9 @@ export function applyRecords(state: GameState, records: Bookkeeping): GameState 
   const before = scene.told.filter((id) => !(turn.toldSecrets ?? []).includes(id) && !(turn.toldFacts ?? []).includes(id))
   const out = unique(records.out.map((o) => o.secret))
   const toldSecrets = out.filter((id) => !before.includes(id))
-  const toldFacts = unique(records.said.map((f) => f.fact)).filter((id) => !before.includes(id) && !toldSecrets.includes(id))
+  const toldFacts = unique((records.unaudited ? [] : records.said).map((f) => f.fact)).filter(
+    (id) => !before.includes(id) && !toldSecrets.includes(id)
+  )
   const exposed = out.flatMap((secret) => {
     const to = unique(records.out.filter((o) => o.secret === secret).flatMap((o) => o.to))
     return to.length > 0 ? [{ secret, to }] : []
@@ -257,6 +259,12 @@ export function applyTurn(content: Pack, state: GameState, written: TurnWritten)
   }
   const kept = written.plan.speakers.flatMap((s) => s.kept ?? [])
   if (kept.length > 0) turn.kept = kept
+  // Retain only IDs from speaking roles that survived interruption. A selection need not be spoken.
+  const spoken = new Set(written.beats.flatMap((b) => (b.kind === 'dialogue' ? [b.speaker] : [])))
+  const review = [...spoken].flatMap((id) =>
+    (written.plan.pools[id] ?? []).filter((f) => f.source === 'knowledge' && !f.stale).map((f) => f.id)
+  )
+  if (review.length) turn.reviewFacts = [...new Set(review)]
   if (written.live && written.live.length > 0) turn.live = written.live
   if (reads.length > 0) turn.reads = reads
   if (written.cut) turn.interrupted = written.cut

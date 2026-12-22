@@ -1,7 +1,7 @@
-import { codexFactionId, locationChain, mentions } from '@engine/codex'
+import { codexFactionId, locationChain, keywordHits, mentions } from '@engine/codex'
 import type { Entry, Account } from '@engine/knowledge'
 import { characterById, locationById, placeIdOf, type Pack } from '@engine/pack'
-import { personalKnowledge, type GameState } from '@engine/state'
+import { knowledgePool, personalKnowledge, type GameState } from '@engine/state'
 import { factionChain } from '@engine/world'
 import { presentCast } from './sceneText'
 import { contentWords, pointsBack, topicWords } from './brief'
@@ -39,6 +39,7 @@ export interface Retrieved {
   lore: boolean
   /** 0 best: asked and closely tied, asked, closely tied and recent, closely tied or brought up, recent only. */
   rank: number
+  hits: number
 }
 
 /**
@@ -122,7 +123,8 @@ export function retrieve(
     if (!say || e.topic) return []
     const id = 'knowledge.' + account.entry + '.' + account.version
     const tie = tieOf(content, state, e, who)
-    const asked = !!options.answers?.has(id) || e.keywords.some((k) => mentions(input, k))
+    const hits = keywordHits(e.keywords, [input])
+    const asked = !!options.answers?.has(id) || hits > 0
     const recent = e.keywords.some((k) => lastWords.some((t) => mentions(t, k)))
     const lore =
       (e.ties.things ?? []).some((t) => brought.has(t)) ||
@@ -136,9 +138,9 @@ export function retrieve(
     if (!close && !asked && !recent && !lore) return []
     const tied = close || lore
     const rank = asked && tied ? 0 : asked ? 1 : tied && recent ? 2 : tied ? 3 : 4
-    return [{ id, entry: e, account, say, stale: account.version !== e.version, ...(tie && { tie }), asked, recent, lore, rank }]
+    return [{ id, entry: e, account, say, stale: account.version !== e.version, ...(tie && { tie }), asked, recent, lore, rank, hits }]
   })
-  // Within a rank: how many ways it is tied to the moment (each person present, this place), then their own (named to
+  // Within a rank: proximity, distinct keyword hits, then ties to present people and this place, then their own (named to
   // them, learned in play, or a version that has since changed) before what everyone has, then the pack's order, which is
   // the author's. Never the id: alphabetical order cut a bartender's slate for his best customer from the bar's pool.
   const present = new Set(['player', ...presentCast(state.scene!)].filter((p) => p !== who))
@@ -153,6 +155,7 @@ export function retrieve(
       (a, b) =>
         a.r.rank - b.r.rank ||
         (a.r.tie ? CLOSE[a.r.tie] : 2) - (b.r.tie ? CLOSE[b.r.tie] : 2) ||
+        b.r.hits - a.r.hits ||
         strength(b.r) - strength(a.r) ||
         Number(personal(b.r)) - Number(personal(a.r)) ||
         a.order - b.order
@@ -192,6 +195,38 @@ export function recovered(content: Pack, state: GameState, who: string, id: stri
     asked: true,
     recent: false,
     lore: false,
-    rank: 1
+    rank: 1,
+    hits: 0
+  }
+}
+
+/** Common access can outrank a personal report. Preserve its source for dialogue without
+ * changing the winning account, ranking, or which facts reach either prompt. */
+export function reportNotes(content: Pack, state: GameState) {
+  type Report = { account: Account; name: string }
+  const sources = new Map<string, Map<string, Report>>()
+  let current: ReturnType<typeof knowledgePool>['current'] | undefined
+  for (const a of state.knowledge.accounts) {
+    if (a.basis !== 'report' || a.degree === 'mention' || a.holds || a.source === a.person) continue
+    const name = a.source === 'player' ? state.player.name : characterById(content, a.source)?.name
+    if (!name) continue
+    const heard = sources.get(a.person) ?? new Map<string, Report>()
+    heard.set(`knowledge.${a.entry}.${a.version}`, { account: a, name })
+    sources.set(a.person, heard)
+  }
+  return (who: string, fact: { id: string; text: string; source: string }) => {
+    const source = fact.source === 'knowledge' && sources.get(who)?.get(fact.id)
+    if (!source) return ''
+    const { account } = source
+    if (account.degree === 'part') {
+      // The whole fact must already be independently present. Only attribute the received part.
+      current ??= knowledgePool(content, state).current
+      const entry = current.get(account.entry)
+      if (!entry || entry.version !== account.version || entry.kind !== 'fact' || entry.topic || entry.text !== fact.text)
+        return ''
+      return ` [${characterById(content, who)?.name ?? who} heard only this part from ${source.name}: ${account.meaning} Treat this as the gist. Correct conflicting recollections without inventing quotes.]`
+    }
+    if (account.meaning !== fact.text) return ''
+    return ` [${characterById(content, who)?.name ?? who} heard this from ${source.name}. Meaning only. Correct a conflicting recollection without inventing a quote.]`
   }
 }

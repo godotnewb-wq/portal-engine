@@ -1,7 +1,19 @@
-import { firstName } from '@engine/core'
+import { addressedTo, citedSentence, firstName, negated, quotedIn, passageText } from '@engine/core'
 import { tagWord } from '@engine/characters'
 import { characterById, type Pack } from '@engine/pack'
-import { applyTie, needsAgreement, tagNamed, tagsToward, tieProblem, type GameState, type TieChange, type TieEvent } from '@engine/state'
+import {
+  applyTie,
+  heardBy,
+  speakerAt,
+  needsAgreement,
+  tagNamed,
+  tagsToward,
+  tieProblem,
+  visibleTurns,
+  type GameState,
+  type TieChange,
+  type TieEvent
+} from '@engine/state'
 import { witnesses } from './summary'
 
 /**
@@ -31,6 +43,8 @@ export interface WrittenTie {
   no_longer?: string
   /** For a new work tie in the ruleset's `ties.lasting`: one of its words, saying whether the work goes on past the scene. */
   lasting?: string
+  /** Other speaker's commitment, only when both whole speeches establish an unconditional change. */
+  mutual?: string
   line: string
 }
 
@@ -51,39 +65,59 @@ export interface SettledTies {
 
 const norm = (s: string) => s.trim().toLowerCase()
 
-/** Letters and digits only, lower case, single spaces: how a quoted line and the scene are compared. */
-const plain = (s: string) =>
-  s
-    .toLowerCase()
-    .replace(/[’‘]/g, "'")
-    .replace(/[^\p{L}\p{N}]+/gu, ' ')
-    .trim()
-
-/** A quoted line needs at least this many words to be looked for; "Yes." is in every scene. */
-const LINE_MIN_WORDS = 2
-/** A line that isn't in the scene word for word still counts when it is long enough and this share of its words is in one turn (tune). */
-const LINE_LOOSE_WORDS = 4
-const LINE_LOOSE_SHARE = 0.8
-
-/**
- * The turn a quoted line is in, by index, or undefined when it isn't in the scene. Forgiving about punctuation, case
- * and a speaker's name in front; a line with a few words off still counts when most of its words are in one turn.
- * Reads the player's words too, unless `playerWords` is false: a breakup the player said is the player's line.
- */
-export function findLine(state: GameState, line: string, { playerWords = true }: { playerWords?: boolean } = {}): number | undefined {
+/** Locate a single retained citation. Never pool fragments from a turn, or cite a private line a witness missed. */
+export function findLine(
+  state: GameState,
+  line: string,
+  {
+    citation,
+    checkPair,
+    playerWords = true,
+    witness,
+    other,
+    begins,
+    pending,
+    labelFor,
+    resolve
+  }: {
+    citation?: string
+    checkPair?: boolean
+    playerWords?: boolean
+    witness?: string
+    other?: string
+    begins?: boolean
+    pending?: boolean
+    labelFor?: (id: string) => string[]
+    resolve?: (word: string) => string | undefined
+  } = {}
+): number | undefined {
   const scene = state.scene!
-  const asked = plain(line.replace(/^\s*[\p{L}' -]{1,30}:\s*(?=\S)/u, ''))
-  const words = asked.split(' ').filter(Boolean)
-  if (words.length < LINE_MIN_WORDS) return undefined
-  const texts = scene.turns.map((t) => [...(playerWords ? [t.player] : []), ...t.beats.map((b) => b.text)].map(plain))
-  const exact = texts.findIndex((parts) => parts.some((p) => ` ${p} `.includes(` ${asked} `)))
-  if (exact >= 0) return exact
-  if (words.length < LINE_LOOSE_WORDS) return undefined
-  const loose = texts.findIndex((parts) => {
-    const said = new Set(parts.join(' ').split(' '))
-    return words.filter((w) => said.has(w)).length / words.length >= LINE_LOOSE_SHARE
-  })
-  return loose >= 0 ? loose : undefined
+  const prefix = /^\s*([\p{L}' -]{1,30}):\s*(?=\S)/u.exec(line)?.[1]?.trim().toLowerCase()
+  const quote = line.replace(/^\s*[\p{L}' -]{1,30}:\s*(?=\S)/u, '').replace(/^["“]|["”]$/g, '')
+  if (passageText(quote).split(' ').length < 2) return undefined
+  for (const [i, turn] of scene.turns.entries()) {
+    for (let n = playerWords ? 0 : 1; n <= turn.beats.length; n++) {
+      if (citation && citation !== `t${i + 1}.${n}`) continue
+      const at = n || 'player'
+      const speaker = speakerAt(turn, at)
+      if (witness && (!heardBy(scene, i, at, witness) || ![witness, other, 'narration'].includes(speaker))) continue
+      const text = n ? turn.beats[n - 1]!.text : turn.player
+      if (prefix && labelFor && !labelFor(speaker).includes(prefix)) continue
+      if (!quotedIn(quote, text)) continue
+      const evidence = citedSentence(quote, text) ?? text
+      const target = resolve && addressedTo(evidence, resolve)
+      if (target && target !== witness && target !== other) continue
+      // An invitation from the witness may ask for confirmation. It cannot itself create the tie.
+      const invitation = pending && speaker === witness && evidence.includes('?')
+      if (begins && /\b(?:if|unless|might|suppose)\b/i.test(evidence)) continue
+      // A mixed speech can include a negative about something else. Hold for reciprocal review below.
+      if (begins && negated(evidence) && !checkPair) continue
+      if (begins && !invitation && /\?|\bwould\b/i.test(evidence)) continue
+      if (!negated(quote) && negated(text) && !text.split(/(?<=[.!?])\s+/).some((s) => quotedIn(quote, s) && !negated(s))) continue
+      return i
+    }
+  }
+  return undefined
 }
 
 /** One statement, read: who it is about, the tag that began with its word, the tag that ended, and the turn of its line. */
@@ -95,6 +129,7 @@ interface Claim {
   end?: string
   line: string
   turn?: string
+  exchange?: { own: string; other: string; needsReview: boolean }
   /** Its counterpart on the other side was found, or it was applied. */
   used?: boolean
 }
@@ -163,9 +198,38 @@ export function settleTies(content: Pack, state: GameState, stated: StatedTie[])
       }
     }
     const unasked = to === 'player' && !!add && !needsAgreement(content, add)
-    const at = findLine(state, t.line, { playerWords: !unasked })
+    // A dialogue ID selects exactly one retained beat. A duplicate elsewhere cannot rescue an inadmissible citation.
+    let line = t.line.trim()
+    const ref = /^(t([1-9]\d*)\.([1-9]\d*))$/.exec(line.replace(/^\[(.+)\]$/, '$1'))
+    let exchange: Claim['exchange']
+    if (ref) {
+      const i = Number(ref[2]) - 1
+      const beat = scene.turns[i]?.beats[Number(ref[3]) - 1]
+      if (beat?.kind !== 'dialogue' || !visibleTurns(scene, [by])[i]?.beats.includes(beat)) {
+        refused.push(`${about}: invalid dialogue reference ${ref[1]}`)
+        continue
+      }
+      line = beat.text
+      if (t.mutual && add && !def(add)!.oneSided && to !== 'player' && beat.speaker === by && heardBy(scene, i, Number(ref[3]), to)) {
+        const other = t.mutual.trim().replace(/^\[(.+)\]$/, '$1')
+        const sentences = line.split(/(?<=[.!?])\s+/)
+        if (!negated(line) || (sentences.some(negated) && sentences.some((s) => !negated(s))))
+          exchange = { own: ref[1]!, other, needsReview: negated(line) }
+      }
+    }
+    const at = findLine(state, line, {
+      citation: ref?.[1],
+      checkPair: exchange?.needsReview,
+      playerWords: !unasked,
+      witness: by,
+      other: to,
+      begins: !!add,
+      pending: to === 'player' && !!add && !unasked,
+      resolve: (word) => (isPlayer(word) ? 'player' : who(word)),
+      labelFor: (id) => [id, name(id), characterById(content, id)?.name ?? id].map(norm)
+    })
     if (at === undefined) {
-      const theirs = unasked && findLine(state, t.line) !== undefined
+      const theirs = unasked && findLine(state, line, { citation: ref?.[1] }) !== undefined
       refused.push(
         theirs
           ? `${about}: a new ${words(add)} tie toward the player needs the scene to show it, not the player's own words ("${t.line.trim()}")`
@@ -174,7 +238,7 @@ export function settleTies(content: Pack, state: GameState, stated: StatedTie[])
       continue
     }
     const word = add && t.now ? wordOf(add, t.now) : undefined
-    claims.push({ by, to, ...(add && { add }), ...(word && { word }), ...(end && { end }), line: t.line.trim(), turn: scene.turns[at]!.id })
+    claims.push({ by, to, ...(add && { add }), ...(word && { word }), ...(end && { end }), line, exchange, turn: scene.turns[at]!.id })
   }
 
   let next = state
@@ -208,7 +272,14 @@ export function settleTies(content: Pack, state: GameState, stated: StatedTie[])
       apply(c, change)
       continue
     }
-    const other = claims.find((x) => !x.used && x.by === c.to && x.to === c.by && x.add === tag.counterpart)
+    const other = claims.find((x) => {
+      if (x.used || x.by !== c.to || x.to !== c.by || x.add !== tag.counterpart) return false
+      if (!c.exchange?.needsReview && !x.exchange?.needsReview) return true
+      // Both witnesses must independently identify exactly the same pair, each from their own side.
+      const a = c.exchange
+      const b = x.exchange
+      return !!a && !!b && a.own === b.other && a.other === b.own
+    })
     if (!other) {
       alone.push(
         `${name(c.by)} says ${name(c.to)} is now ${name(c.by)}'s ${words(c.add, c.word)}; ${name(c.to)} doesn't say ${name(c.by)} is now ${name(c.to)}'s ${words(tag.counterpart)}`

@@ -556,7 +556,20 @@ describe('settled answers (issue 1; design §5.3, §7)', () => {
       readAudit(
         pack,
         scene([narrate(EMPTY)]),
-        JSON.stringify({ marks: [], proof: [{ id: 's1', at: ['t1.1'], answer: 'Not so: ' + BOARD, short: 'Not so' }] })
+        JSON.stringify({
+          marks: [],
+          proof: [
+            {
+              id: 's1',
+              at: ['t1.1'],
+              scope: 'claim',
+              same_observation_possible: false,
+              finding: 'ruled_out',
+              answer: 'Not so: ' + BOARD,
+              short: 'Not so'
+            }
+          ]
+        })
       ).problems
     ).toEqual(["proof s1: the answer isn't what the narration shows"])
   })

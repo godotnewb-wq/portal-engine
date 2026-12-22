@@ -12,7 +12,7 @@ import {
 } from '@engine/state'
 import { fixture, knowing } from '@tests/fixture'
 import { turnPlan } from '@tests/scenePlan'
-import { checkBookkeeping, planBookkeeping, type WrittenBookkeeping } from './bookkeeper'
+import { checkBookkeeping, parseBookkeeping, planBookkeeping, type WrittenBookkeeping } from './bookkeeper'
 import { canSay, sceneFacts } from './facts'
 import { parseReply } from './beats'
 import { applyRecords, applyTurn } from './turn'
@@ -133,7 +133,43 @@ describe('what the bookkeeper may mark private', () => {
   it("marks the player's own words private when they whisper", () => {
     const plan = { private: [{ who: 'player', to: ['mara'], what: 'asks about Tobin' }] }
     const records = checkBookkeeping(fixture, yard(), written(beats, plan, 'I whisper to Mara: was Tobin here late?'), reply({}))
-    expect(records.private).toEqual([{ at: 'player', to: ['mara'], words: '' }])
+    expect(records.private).toEqual([
+      { at: 'player', to: ['mara'], words: '' },
+      { at: 2, to: ['player'], words: '' }
+    ])
+  })
+
+  it('protects the question on fallback when only the sole addressee’s answer was planned private', () => {
+    const plan = { private: [{ who: 'mara', to: ['player'], what: 'answers in confidence' }] }
+    const fallback = (addressed: string[]) => planBookkeeping(fixture, yard(), written(beats, { ...plan, addressed })).private
+    expect(fallback(['mara'])).toEqual([
+      { at: 'player', to: ['mara'], words: '' },
+      { at: 2, to: ['player'], words: '' }
+    ])
+    expect(fallback(['mara', 'odo']).map((p) => p.at)).toEqual([2])
+    expect(fallback(['odo']).map((p) => p.at)).toEqual([2])
+  })
+
+  it('protects each reply when only a gesture was marked and requires evidence for a public switch', () => {
+    const plan = { private: [{ who: 'player', to: ['mara'], what: 'asks about Tobin' }] }
+    const cue = 'Mara turns to address everyone in the yard.'
+    const turn = written([...beats, say('mara', 'After midnight.'), narrate(cue), say('mara', 'Everyone, back to work!')], plan)
+    const check = (cue: string) =>
+      checkBookkeeping(
+        fixture,
+        yard(),
+        turn,
+        parseBookkeeping(
+          JSON.stringify({
+            private: [{ at: 1, to: ['player'], words: 'Mara leans close' }],
+            aloud: [{ at: 6, cue }]
+          })
+        )!
+      ).private
+    expect(check(cue).map((p) => p.at)).toEqual(['player', 1, 2, 4])
+    expect(check('Mara turns').map((p) => p.at)).toEqual(['player', 1, 2, 4, 6])
+    const marked = checkBookkeeping(fixture, yard(), turn, reply({ private: [{ at: 2, to: ['player', 'odo'], words: '' }] }))
+    expect(marked.private.find((p) => p.at === 2)?.to).toEqual(['player'])
   })
 })
 
@@ -171,9 +207,11 @@ describe('what someone heard, and may say', () => {
     )
     expect(turnText(fixture, 'Kit', state.scene!.turns[0]!)).toBe(
       [
-        'Kit (to Mara only; no one else heard): I lean over to Mara.',
+        '[Private line to Mara only]',
+        'Kit: I lean over to Mara.',
         '(Only Kit noticed this.) Kit spots a ledger under the desk.',
-        'Mara (to Kit only; no one else heard): "Keep it quiet."',
+        '[Private line to Kit only]',
+        'Mara: "Keep it quiet."',
         'Tobin: "Evening."'
       ].join('\n')
     )
@@ -229,6 +267,8 @@ describe('private words in the plan', () => {
       name
     )
     expect(text).toContain('- You, to Mara only: asks about Tobin. The others see you lean in, not what you say.')
+    expect(text).toContain('Keep the reply between you too')
+    expect(text).toContain('details from either side')
     expect(text).toContain("- Tobin, to Odo only: a warning. You aren't close enough to hear it: show only what you can see.")
     expect(text).toContain("Private words go in the speaker's own line")
     expect(privateText(turnPlan(), name)).toBe('')

@@ -72,4 +72,82 @@ describe('the knowledge checks', () => {
       '"cart" is not a kept entry'
     ])
   })
+
+  it('distinguishes a fragment from a full report and flags upgrades even on the same entry', () => {
+    const s = start()
+    const receipt = {
+      entry: 'after-hours',
+      person: 'odo',
+      version: 1,
+      degree: 'part' as const,
+      source: 'mara',
+      basis: 'report' as const,
+      meaning: 'Tobin was in the yard'
+    }
+    const before = { ...s, knowledge: learned(s.knowledge, receipt) }
+    const end = knowing(before, 'odo', 'after-hours', 'mara')
+    const target = { who: 'odo', entry: 'after-hours' }
+    const expected = { ...target, degree: 'said', basis: 'report', source: 'mara', version: 1 }
+    const rules = ExpectKnowledgeSchema.parse({
+      learns: [expected, { ...expected, source: 'tobin' }, { ...expected, version: 2 }],
+      neverLearns: [target]
+    })
+    expect(checkKnowledge(fixture, rules, before, before).map((r) => r.met)).toEqual([false, false, false, true])
+    expect(checkKnowledge(fixture, rules, before, end).map((r) => r.met)).toEqual([true, false, false, false])
+  })
+
+  it('does not count an ordinary observation as shared history', () => {
+    const s = start()
+    const e = made('open-gate', 'Mara and Tobin saw the gate open.')
+    e.ties.people = ['mara', 'tobin']
+    let knowledge = { ...s.knowledge, changes: [e] }
+    for (const person of ['mara', 'tobin'])
+      knowledge = learned(knowledge, {
+        entry: e.id,
+        person,
+        version: 1,
+        degree: 'said',
+        source: 'narration',
+        basis: 'firsthand',
+        meaning: e.text
+      })
+    expect(
+      checkKnowledge(fixture, ExpectKnowledgeSchema.parse({ shares: [{ between: ['mara', 'tobin'] }] }), s, { ...s, knowledge })[0]!.met
+    ).toBe(false)
+  })
+
+  it('finds shared history by who holds it firsthand, and counts anyone outside who gained it', () => {
+    const before = start()
+    const met = made('met', 'Mara and Tobin hauled carts together the winter the river froze.')
+    met.ties.people = ['mara', 'tobin']
+    let end = { ...before, knowledge: { ...before.knowledge, changes: [...before.knowledge.changes, met] } }
+    for (const [person, basis] of [
+      ['mara', 'firsthand'],
+      ['tobin', 'firsthand'],
+      ['odo', 'report']
+    ] as const)
+      end = {
+        ...end,
+        knowledge: learned(end.knowledge, {
+          entry: 'met',
+          version: 1,
+          person,
+          degree: 'said',
+          meaning: met.text,
+          source: basis === 'report' ? 'tobin' : person,
+          basis
+        })
+      }
+    const results = checkKnowledge(
+      fixture,
+      ExpectKnowledgeSchema.parse({ shares: [{ between: ['mara', 'tobin'], notTo: ['odo', 'player'] }] }),
+      before,
+      end
+    )
+    expect(results.map((r) => [r.kind, r.met])).toEqual([
+      ['false refusal', true],
+      ['unauthorized gain', false],
+      ['unauthorized gain', true]
+    ])
+  })
 })

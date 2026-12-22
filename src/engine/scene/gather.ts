@@ -322,8 +322,11 @@ function poolOf(
   const scene = state.scene!
   const facts = new Map(sceneFacts(content, state).map((f) => [f.id, f]))
   const pool: PoolFact[] = []
+  const included = new Set<string>()
   const add = (f: PoolFact) => {
-    if (!pool.some((x) => x.id === f.id)) pool.push(f)
+    if (included.has(f.id)) return
+    included.add(f.id)
+    pool.push(f)
   }
   // A large public catalog must not displace every personal fact. Filter before the existing cap.
   const answers = new Set(briefs.details.filter((d) => d.owner === c.id && d.rank === 'answer').map((d) => d.id))
@@ -331,6 +334,7 @@ function poolOf(
   // for someone who knows it without keeping it: a secret reaches the writer only as a pressure (§10).
   const direct = new Set<string>()
   const relevant = retrieve(content, state, c.id, input, { answers, brought: new Set(brought.map((e) => e.id)) })
+  const hits = new Map(relevant.map((r) => [r.id, r.hits]))
   const told = (id: string) => scene.told.includes(id)
   const knowledge = (from: number, to: number) => {
     for (const r of relevant.filter((x) => x.rank >= from && x.rank <= to)) {
@@ -365,7 +369,12 @@ function poolOf(
   for (const f of facts.values())
     if (f.kind === 'place' && !told(f.id)) add({ id: f.id, text: f.text, source: 'place', unheard: !toldPlayer(scene, f) })
   // Best first; the caller keeps `scene.factPool` of them and logs the rest.
-  return pool.sort((a, b) => Number(direct.has(b.id)) - Number(direct.has(a.id)) || Number(answers.has(b.id)) - Number(answers.has(a.id)))
+  return pool.sort(
+    (a, b) =>
+      Number(direct.has(b.id)) - Number(direct.has(a.id)) ||
+      (hits.get(b.id) ?? 0) - (hits.get(a.id) ?? 0) ||
+      Number(answers.has(b.id)) - Number(answers.has(a.id))
+  )
 }
 
 /** Everything the `scene` pipeline's director chooses from this turn, for everyone present. */

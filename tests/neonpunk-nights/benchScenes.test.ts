@@ -6,6 +6,7 @@ import { readSession } from '@platform/logs'
 import { holdsSecret, secretById, tagsToward, type GameState } from '@engine/state'
 import { content, PACK_DIR } from './support'
 import { renderReport } from '../../tools/bench/report'
+import { toSceneEnd } from '../../tools/logs/scenario'
 import { callsOf, mockLlm, readRun, runBench, runScenario, writeRun, type BenchLlm } from '../../tools/bench/run'
 import {
   loadScenarios,
@@ -163,12 +164,29 @@ describe('run-only starting state', () => {
 
 /**
  * The mock, with some witnesses stating a tie in their relationship call after the scenario's first scene (keyed by the
- * first name their prompt opens with), quoting the player's first words as the line that shows it.
+ * first name their prompt opens with), quoting each person's actual declaration. An invitation from the player cannot establish the tie.
  */
 function stating(scenario: Scenario, ties: Record<string, { with: string; now?: string; no_longer?: string }>): BenchLlm {
   const said = new Set<string>()
+  const declarations: Record<string, string> = {
+    Kesh: 'Teo, I take you as my spouse.',
+    Teo: 'Kesh, I take you as my spouse.',
+    Dunmar: 'Brask, it is over between us.',
+    Vex: scenario.id === 'tie-breakup-player' ? 'Rook, we are through.' : 'Rook, will you be my partner?'
+  }
+  const mock = mockLlm()
   return {
-    ...mockLlm(),
+    ...mock,
+    turn: {
+      ...mock.turn,
+      write: async (prompt, onDelta, onRestart) => {
+        const draft = await mock.turn.write(prompt, () => {}, onRestart)
+        if (typeof draft !== 'string') throw new Error('expected a mock draft')
+        const lines = draft.replace(/Mock line from ([^.]+)\./g, (line, who: string) => (ties[who] ? declarations[who]! : line))
+        onDelta(lines)
+        return lines
+      }
+    },
     summarize: async (p) => {
       const who = p.user.match(/^About (\S+)/)?.[1] ?? ''
       if (!p.system.startsWith('You judge how one scene') || !ties[who] || said.has(who)) return mockLlm().summarize(p)
@@ -177,7 +195,7 @@ function stating(scenario: Scenario, ties: Record<string, { with: string; now?: 
         approval: 'unchanged',
         trust: 'unchanged',
         interest: 'unchanged',
-        ties: [{ ...ties[who], line: scenario.turns[0]! }]
+        ties: [{ ...ties[who], line: declarations[who] }]
       })
     }
   }
@@ -199,6 +217,22 @@ describe('scenarios with several scenes', () => {
     expect(run.state!.memories.filter((m) => m.owner === 'vex').map((m) => m.scene)).toEqual(['two-scenes', 'two-scenes-s2'])
     expect(directorPrompt(run, 'two-scenes-s2-1')).toContain('Vex remembers a mock scene.')
     expect(run.state!.scene).toBeNull()
+  })
+
+  it('rebuilds the requested scene when the bench restarts turn numbering', async () => {
+    const out = mkdtempSync(join(tmpdir(), 'bench-scene-replay-'))
+    const scenario = twoScenes({
+      turns: ['First night.', 'At the bar.'],
+      later: [{ days: 1, location: 'coil-line-car-14', cast: ['vex', 'kesh'], turns: ['On the train.', 'Next stop?'] }]
+    })
+    const bench = await runBench(content, [scenario], mockLlm(), 'test', { all: 'mock' }, { out })
+    writeRun(out, bench)
+    const log = readSession(join(out, 'two-scenes-1'))
+    const second = toSceneEnd(log, 'two-scenes-s2')
+    expect(second.location).toBe('coil-line-car-14')
+    expect(second.history.map((t) => t.id)).toEqual(['two-scenes-s2-1', 'two-scenes-s2-2'])
+    expect(second.history.map((t) => t.player)).toEqual(['On the train.', 'Next stop?'])
+    expect(toSceneEnd(log, 'two-scenes').history.map((t) => t.player)).toEqual(['First night.', 'At the bar.'])
   })
 
   it('writes every scene and night to the session and reads back to the same report', async () => {

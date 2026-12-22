@@ -1,4 +1,15 @@
-import { closeKnowledge, heardBy, holdsSecret, privateAt, secretById, secretsOf, toldTo, visibleTurns, type Turn } from '@engine/state'
+import {
+  closeKnowledge,
+  theoriesOf,
+  heardBy,
+  holdsSecret,
+  privateAt,
+  secretById,
+  secretsOf,
+  toldTo,
+  visibleTurns,
+  type Turn
+} from '@engine/state'
 import { caresAbout, feelingWords, tagWord, type Character, type Meters } from '@engine/characters'
 import { meterWords, type Ruleset } from '@engine/rules'
 import {
@@ -20,7 +31,7 @@ import { entryById } from '@engine/codex'
 import type { Prompt } from '@engine/core'
 import { memoryId, recall, recallContext } from '@engine/memory'
 import { firstName } from '@engine/core'
-import { agoWords, daysSince } from '@engine/time'
+import { agoWords, daysSince, dateOf, timeOfDay } from '@engine/time'
 
 /**
  * How much each of the ruleset's meters moves. The LLM judges changes in the ruleset's scale words; the ruleset maps
@@ -88,7 +99,7 @@ export function perceptionRules(me: string): string {
  * said, the beats, and the rolls. With a witness, only the turns they were there for (Milestone 6 task 0b.9): someone who
  * arrived late or left early is told what they saw, and gets the opening only if they were there for it.
  */
-export function transcript(content: Pack, state: GameState, witness?: string): string {
+export function transcript(content: Pack, state: GameState, witness?: string, labelDialogue = false): string {
   const scene = state.scene!
   const name = (id: string) => {
     const c = characterById(content, id)
@@ -114,19 +125,21 @@ export function transcript(content: Pack, state: GameState, witness?: string): s
     const to = (privateAt(t, at)?.to ?? []).filter((x) => x !== witness).map((x) => (x === 'player' ? state.player.name : name(x)))
     return `(${by} says something to ${to.length > 0 ? listed(to) : 'someone'} that ${name(witness!)} doesn't hear.)`
   }
-  const turns = (witness === undefined ? scene.turns : visibleTurns(scene, [witness]))
+  const visible = witness === undefined ? scene.turns : visibleTurns(scene, [witness])
+  const turns = scene.turns
     .flatMap((t, i) => (witness === undefined || sawTurn(scene, witness, i) ? [{ t, i }] : []))
     .map(({ t, i }) =>
       [
         heard(i, 'player') ? `${state.player.name}: ${t.player}` : unheard(t, 'player', state.player.name),
         ...t.checks.map((c) => `(${c.line})`),
-        ...t.beats.flatMap((b, j) =>
-          heard(i, j + 1)
-            ? [b.kind === 'narration' ? b.text : `${name(b.speaker)}: ${b.text}`]
-            : b.kind === 'narration'
-              ? []
-              : [unheard(t, j + 1, name(b.speaker))]
-        ),
+        // Passage permissions use the original beat index even when an earlier beat is hidden.
+        ...t.beats.flatMap((b, j) => {
+          if (!visible[i]!.beats.includes(b)) return []
+          if (!heard(i, j + 1)) return b.kind === 'narration' ? [] : [unheard(t, j + 1, name(b.speaker))]
+          if (b.kind === 'narration') return [b.text]
+          const label = labelDialogue ? `[t${i + 1}.${j + 1}] ` : ''
+          return [label + name(b.speaker) + ': ' + b.text]
+        }),
         ...moved(i)
       ].join('\n')
     )
@@ -166,6 +179,7 @@ export function meterTask(r: Ruleset): { fields: string; names: string; meaning:
 function task(content: Pack, state: GameState, c: Character, others: Character[]): string {
   const r = content.ruleset
   const heard = exposedTo(content, state, c).length > 0
+  const speculation = theoriesOf(state.scene!, c.id).length > 0
   const topics = sceneTopics(content, state, c.id).length > 0
   const perScene = r.memory.perScene[c.tier]
   const core = r.memory.core[c.tier]
@@ -174,13 +188,14 @@ function task(content: Pack, state: GameState, c: Character, others: Character[]
   return `You write what one character remembers of a scene in a visual-novel RPG. Write ${me}'s memories of the scene. ${player} is the player (${state.player.pronouns}).
 
 Reply with only a JSON object:
-{"memories": [{"text": "...", "level": "core|normal|fleeting", "why": "...", "about": []${topics ? ', "topics": []' : ''}}], "revisited": []${heard ? ', "heard": [{"id": "...", "memory": "..."}]' : ''}}
+{"memories": [{"text": "...", "level": "core|normal|fleeting", "why": "...", "about": []${speculation ? ', "theories": [], "quotes": []' : ''}${topics ? ', "topics": []' : ''}}], "revisited": []${heard ? ', "heard": [{"id": "...", "memory": "..."}]' : ''}}
 
-- memories: what stays with ${me} from this scene, one for each distinct moment, most important first. Most scenes leave one; at most ${perScene}. text: one or two sentences, past tense, third person, from ${me}'s point of view: what ${me} said, did, noticed and felt, and how ${player} treated ${me}. End on what stayed with ${me} most.
-- level: "core" for a moment that changed something lasting for ${me}, one ${me} would still bring up in a year (a first betrayal or first real job, a loss, a secret of theirs coming out, a promise made or broken, real danger to their life; rare; at most ${core}, each with why: what it changed for ${me}); "normal" for something that matters for weeks (a deal, an argument, a favor, learning something useful); "fleeting" for small talk, routine, atmosphere.
-- about: for each memory, who it is really about: ${[...others.map((o) => `"${o.id}"`), `"player" for ${player}`].join(', ')}. Not everyone who was there: a memory of small talk or a card game is about no one; one of a night out with ${player}, or of telling ${player} something, is about "player". [] if it's about no one in particular.
-${topics ? `- topics: for each memory, the ids of the topics that came up this scene that it is about; [] if none.\n` : ''}- revisited: the ids of memories under "Remembers" that this scene came back to (a debt raised again, a promise kept); [] if none.${heard ? `\n- heard: every one of the other people's secrets listed as coming out in front of ${me} (${me} took each in), each with memory: one sentence, past tense, from ${me}'s point of view, of learning it.` : ''}
+- memories: what stays with ${me} from this scene, one for each distinct moment, most important first. Keep at most ${perScene}. Return "memories": [] when nothing new matters. Ordinary small talk, routine and atmosphere alone leave no memory. A small moment can matter if it changes how ${me} feels or would act. Give the concrete change or incident in why. If nothing changed and nothing distinctive happened, omit it. Keep the development, never a fresh copy of a familiar scene. Do not invent a pattern, feeling or elapsed days from repeated lines or scene count. Use only the supplied dates and what this witness experienced. text: one or two sentences, past tense, third person, from ${me}'s point of view: what ${me} said, did, noticed and felt, and how ${player} treated ${me}. End on what stayed with ${me} most.
+- level: "core" for a moment that changed something lasting for ${me}, one ${me} would still bring up in a year (a first betrayal or first real job, a loss, a secret of theirs coming out, a promise made or broken, real danger to their life; rare; at most ${core}, each with why: what it changed for ${me}); "normal" for something that matters for weeks (a deal, an argument, a favor, learning something useful); "fleeting" for a distinctive passing moment worth recalling briefly.
+${speculation ? '- theories: for each memory about a guess, including a revision or a competing explanation, list ALL relevant IDs under Speculation heard here. For a mixed memory also cite the separate dialogue IDs in quotes for exact offers, conditions or replies worth retaining. Only the cited words survive in a theory memory. Use [] for unrelated memories. Keep observations separate.\n' : ''}- about: for each memory, who it is really about: ${[...others.map((o) => `"${o.id}"`), `"player" for ${player}`].join(', ')}. Not everyone who was there: a memory of small talk or a card game is about no one; one of a night out with ${player}, or of telling ${player} something, is about "player". [] if it's about no one in particular.
+${topics ? `- topics: for each memory, the ids of the topics that came up this scene that it is about; [] if none.\n` : ''}- revisited: the ids of memories under "Remembers" deliberately revisited (a debt raised again, a promise kept). Repeating a routine alone is never a revisit. Use [] if none.${heard ? `\n- heard: every one of the other people's secrets listed as coming out in front of ${me} (${me} took each in), each with memory: one sentence, past tense, from ${me}'s point of view, of learning it.` : ''}
 - What is listed about ${me} as having changed between people, come out or been felt in this scene is settled: the memories fit it, and never say that something listed didn't happen or that something else did.
+- Keep events in order. One person's ignorance says nothing about what others know. Preserve who made each claim, including a mistaken recollection.
 - A guess, a suspicion or a claim nobody confirmed stays one in the memory ("Ben claimed…", "${me} wondered whether…"), never a fact ${me} learned.
 ${perceptionRules(me)}
 - Keep apart what happened, what ${me} already knew, how ${me} felt about it and what ${me} made of it: a conclusion is ${me}'s own and can be wrong, and says so ("${me} took it to mean…").`
@@ -304,6 +319,11 @@ export function about(content: Pack, state: GameState, c: Character, others: Cha
   const me = firstName(c.name)
   const meters = state.meters[c.id]!
   const memories = remembered(content, state, c)
+  const recorded = (at: number) => {
+    const same = dateOf(state.startDate, at) === dateOf(state.startDate, state.time)
+    const minutes = state.time - at
+    return dateOf(state.startDate, at) + ' ' + timeOfDay(at) + (same ? `, TODAY, ${minutes} minute${minutes === 1 ? '' : 's'} ago` : '')
+  }
   const relations = others.flatMap((o) => {
     const rel = state.relations.find((x) => x.from === c.id && x.to === o.id)
     return rel ? [`- Toward ${firstName(o.name)}: ${meterWords(r, rel.meters)}${rel.note ? ` (${rel.note})` : ''}`] : []
@@ -319,7 +339,8 @@ export function about(content: Pack, state: GameState, c: Character, others: Cha
     `- Before this scene, toward ${state.player.name}: ${meterWords(r, meters)}`,
     ...relations,
     !memory && tiesNow(content, state, c, others),
-    memories.length > 0 && `- Remembers:\n${memories.map((m) => `  - [${m.id}] (${m.level}) ${m.text}`).join('\n')}`,
+    memories.length > 0 &&
+      `- Remembers:\n${memories.map((m) => `  - [${m.id}] (${m.level}${memory ? ', ' + recorded(m.at) : ''}) ${m.text}`).join('\n')}`,
     ...carriedLines(content, state, c, others),
     ...(memory ? tieLines(content, state, c) : []),
     ...revealedSecrets(content, state, c).map(
@@ -360,12 +381,28 @@ export function buildMemoryPrompt(content: Pack, state: GameState, id: string): 
   const others = witnesses(state)
     .filter((x) => x !== id)
     .map((x) => characterById(content, x)!)
+  const seen = state.scene!.turns.filter((_, i) => sawTurn(state.scene!, id, i))
+  const timed = seen.length > 0 && seen.every((t) => t.time !== undefined)
   return {
     system: task(content, state, c, others),
     user: [
       about(content, state, c, others, 'memory'),
+      `Now: ${dateOf(state.startDate, state.time)} ${timeOfDay(state.time)}. Dates are recording times. Describe this event without guessing when another happened. Leave elapsed time to the game clock. TODAY means the same calendar date, even if someone left and returned.`,
+      ...(timed
+        ? [
+            `Total minutes in the witnessed turns: ${seen.reduce((minutes, t) => minutes + t.time!.minutes, 0)}. Do not extend this scene beyond that duration.`
+          ]
+        : []),
+      ...(() => {
+        const theories = theoriesOf(state.scene!, id)
+        if (!theories.length) return []
+        return [
+          'Speculation heard here, including your own. A memory about it must cite its IDs in "theories". Keep the source and any revision. Never remember it as witnessed or confirmed.',
+          ...theories.map((t) => '[' + t.id + '] ' + speakerLabel(content, state, t.by) + ': ' + t.text)
+        ]
+      })(),
       scenePlaceLine(content, state),
-      `The scene:\n${transcript(content, state, id) || '(Nothing much was said.)'}`
+      `The scene:\n${transcript(content, state, id, theoriesOf(state.scene!, id).length > 0) || '(Nothing much was said.)'}`
     ].join('\n\n')
   }
 }
@@ -381,8 +418,13 @@ const word = (r: Ruleset, value: unknown): number => {
 export const deltaOf = (r: Ruleset, given: Record<string, unknown>): MeterDelta =>
   Object.fromEntries(r.meters.list.map((m) => [m.id, word(r, given[m.id])]))
 
+const speakerLabel = (content: Pack, state: GameState, id: string) =>
+  id === 'player' ? state.player.name : firstName(characterById(content, id)?.name ?? id)
+
 /** A memory as the summary writes it: its text, a level, and why, for Core. */
 export interface WrittenMemory {
+  theories?: string[]
+  quotes?: string[]
   text: string
   level: Memory['level']
   why: string
@@ -395,6 +437,8 @@ export interface WrittenMemory {
 export interface Summary {
   /** The scene's memories, most important first (memory §3; several since milestone 4b). */
   memories: WrittenMemory[]
+  /** Explicit empty list, distinct from a missing field or an unusable reply. */
+  intentionalEmpty?: boolean
   /** Ids of earlier memories this scene came back to (memory §4). */
   revisited: string[]
   /** What moved their meters. */
@@ -457,6 +501,8 @@ export function parseSummary(r: Ruleset, reply: string): Summary {
           ? [
               {
                 text: text(m['text']),
+                ...(Array.isArray(m['quotes']) && { quotes: m['quotes'].map(text) }),
+                ...(Array.isArray(m['theories']) && { theories: m['theories'].map(text) }),
                 level: level(m['level']),
                 why: text(m['why']),
                 ...(Array.isArray(m['topics']) && {
@@ -472,6 +518,7 @@ export function parseSummary(r: Ruleset, reply: string): Summary {
       : []
   return {
     memories: written,
+    ...(Array.isArray(given['memories']) && given['memories'].length === 0 && { intentionalEmpty: true }),
     revisited: Array.isArray(given['revisited'])
       ? given['revisited'].filter((x): x is string => typeof x === 'string').map((x) => x.trim())
       : [],
@@ -581,7 +628,49 @@ function makeMemories(
     Number(summary.feels?.intensity) || 0,
     ...summary.toward.map((t) => Number(t.intensity) || 0)
   )
-  let written = summary.memories
+  const theories = theoriesOf(scene, c.id)
+  const visible = visibleTurns(scene, [c.id])
+  let written = summary.memories.flatMap((m) => {
+    if (!m.theories?.length) return [m]
+    const ids = new Set(m.theories)
+    const cited = theories.filter((t) => ids.has(t.id))
+    if (cited.length !== ids.size) {
+      notes.push('unheard or unknown theory in ' + m.theories.join(', '))
+      return []
+    }
+    // Rebuild a mixed episode only from delivered dialogue and the original attributed theories.
+    const quotes = new Set(m.quotes)
+    const lines = cited.map(({ passage, by, text }) => ({ passage, by, text, verb: 'speculated' }))
+    if (quotes.size) {
+      for (const [i, turn] of scene.turns.entries()) {
+        if (!sawTurn(scene, c.id, i)) continue
+        for (const [j, beat] of turn.beats.entries()) {
+          const passage = `t${i + 1}.${j + 1}`
+          if (!quotes.has(passage) || beat.kind !== 'dialogue' || theories.some((t) => t.passage === passage)) continue
+          if (!visible[i]!.beats.includes(beat) || !heardBy(scene, i, j + 1, c.id)) continue
+          lines.push({ passage, by: beat.speaker, text: beat.text, verb: 'said' })
+        }
+      }
+      // A player's input comes before beat one. Preserve the order of theories in the same line.
+      const order = (id: string) => id.replace(/\.p$/, '.0')
+      lines.sort((a, b) => order(a.passage).localeCompare(order(b.passage), 'en', { numeric: true }))
+    }
+    return [
+      {
+        ...m,
+        text: lines.map((t) => speakerLabel(content, state, t.by) + ' ' + t.verb + ', “' + t.text + '”').join(' '),
+        about: [...(m.about ?? []), ...lines.map((t) => t.by)]
+      }
+    ]
+  })
+  // Even an intentional silence or a rejected theory cannot cancel a required Core event.
+  if (forced && !written.length) {
+    const changes = tieEventsFor(state, c.id).map((e) =>
+      tieWords(content, state, { from: e.from, to: e.to, add: e.added[0], end: e.ended[0], reason: e.reason })
+    )
+    if (learned.length) changes.push(`One of ${firstName(c.name)}'s secrets came out.`)
+    written = [{ text: changes.join(' '), level: 'core', why: forced }]
+  }
   if (written.length > r.memory.perScene[c.tier]) {
     notes.push(`kept the first ${r.memory.perScene[c.tier]} of ${written.length} memories`)
     written = written.slice(0, r.memory.perScene[c.tier])
